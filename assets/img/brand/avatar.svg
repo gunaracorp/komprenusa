@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="outer" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#073B73"/>
+      <stop offset="0.55" stop-color="#0A5BA6"/>
+      <stop offset="1" stop-color="#092E58"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#31D0E8"/>
+      <stop offset="0.48" stop-color="#0B83D1"/>
+      <stop offset="1" stop-color="#0A3D82"/>
+    </linearGradient>
+    <linearGradient id="green" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#70D36A"/>
+      <stop offset="1" stop-color="#24A66D"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="12"/>
+      <feOffset dy="7"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.18"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="1024" height="1024" fill="#F4F8FC"/>
+  <circle cx="512" cy="512" r="492" fill="url(#outer)"/>
+  <circle cx="512" cy="512" r="472" fill="#FFFFFF" stroke="#2ABCE4" stroke-width="11"/>
+  <circle cx="512" cy="512" r="451" fill="none" stroke="#D8EAF6" stroke-width="3"/>
+
+  <!-- Cooling airflow orbit -->
+  <path d="M228 355 C300 210 724 170 813 331" fill="none" stroke="#24BDE4" stroke-width="18" stroke-linecap="round" opacity=".95"/>
+  <path d="M232 379 C317 257 694 222 786 357" fill="none" stroke="url(#green)" stroke-width="8" stroke-linecap="round" opacity=".95"/>
+  <path d="M235 382 C176 425 176 485 233 519" fill="none" stroke="#20B7DF" stroke-width="13" stroke-linecap="round"/>
+  <path d="M789 382 C848 425 848 485 791 519" fill="none" stroke="#20B7DF" stroke-width="13" stroke-linecap="round"/>
+
+  <!-- Compressor/fan emblem -->
+  <g filter="url(#shadow)">
+    <circle cx="512" cy="363" r="157" fill="url(#blue)" stroke="#073B73" stroke-width="12"/>
+    <circle cx="512" cy="363" r="133" fill="none" stroke="#BCEFFA" stroke-width="4" opacity=".9"/>
+    <g stroke="#FFFFFF" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <path d="M512 278 V448 M427 363 H597 M452 303 L572 423 M572 303 L452 423"/>
+      <path d="M512 278 l-19 22 M512 278 l19 22 M512 448 l-19 -22 M512 448 l19 -22"/>
+      <path d="M427 363 l22 -19 M427 363 l22 19 M597 363 l-22 -19 M597 363 l-22 19"/>
+      <path d="M452 303 l27 4 M452 303 l4 27 M572 423 l-27 -4 M572 423 l-4 -27"/>
+      <path d="M572 303 l-27 4 M572 303 l-4 27 M452 423 l27 -4 M452 423 l4 -27"/>
+    </g>
+    <circle cx="512" cy="363" r="26" fill="#FFFFFF"/>
+    <circle cx="512" cy="363" r="12" fill="#1B9BCF"/>
+  </g>
+
+  <!-- Wordmark -->
+  <text x="512" y="625" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="111" font-weight="800" letter-spacing="-5" fill="#073B73">KOMPRESA</text>
+  <path d="M244 666 H780" stroke="#2ABCE4" stroke-width="6" stroke-linecap="round"/>
+  <text x="512" y="720" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="27" font-weight="700" letter-spacing="1.1" fill="#0B4D88">PUSAT SPAREPART AC &amp; KOMPRESOR AC</text>
+  <text x="512" y="772" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="25" font-weight="600" fill="#2787B9">kompresornusa.web.id</text>
+  <text x="512" y="846" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="600" letter-spacing="2" fill="#54748B">SOLUSI PENDINGINAN • MITRA TERPERCAYA</text>
+</svg>

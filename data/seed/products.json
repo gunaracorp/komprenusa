@@ -53,7 +53,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-split-ac.webp"
+   "/assets/img/products/ac-split/ftkc25tvm4-daikin-ftkc25tvm4-01-utama.webp",
+   "/assets/img/products/ac-split/ftkc25tvm4-daikin-ftkc25tvm4-02-detail.webp",
+   "/assets/img/products/ac-split/ftkc25tvm4-daikin-ftkc25tvm4-03-samping.webp"
   ],
   "price": 5350000,
   "compare_at": 5800000,
@@ -122,7 +124,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-split-ac.webp"
+   "/assets/img/products/ac-split/cs-pu12vkj-panasonic-cs-pu12vkj-01-utama.webp",
+   "/assets/img/products/ac-split/cs-pu12vkj-panasonic-cs-pu12vkj-02-detail.webp",
+   "/assets/img/products/ac-split/cs-pu12vkj-panasonic-cs-pu12vkj-03-samping.webp"
   ],
   "price": 4950000,
   "compare_at": 5300000,
@@ -191,7 +195,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-split-ac.webp"
+   "/assets/img/products/ac-split/ar10tyhqasinse-samsung-ar10tyhqasinse-01-utama.webp",
+   "/assets/img/products/ac-split/ar10tyhqasinse-samsung-ar10tyhqasinse-02-detail.webp",
+   "/assets/img/products/ac-split/ar10tyhqasinse-samsung-ar10tyhqasinse-03-samping.webp"
   ],
   "price": 4650000,
   "compare_at": 5100000,
@@ -260,7 +266,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-split-ac.webp"
+   "/assets/img/products/ac-split/t06ev4-lg-t06ev4-01-utama.webp",
+   "/assets/img/products/ac-split/t06ev4-lg-t06ev4-02-detail.webp",
+   "/assets/img/products/ac-split/t06ev4-lg-t06ev4-03-samping.webp"
   ],
   "price": 3250000,
   "compare_at": 3500000,
@@ -329,7 +337,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-split-ac.webp"
+   "/assets/img/products/ac-split/gpk-12tpl-gree-gpk-12tpl-01-utama.webp",
+   "/assets/img/products/ac-split/gpk-12tpl-gree-gpk-12tpl-02-detail.webp",
+   "/assets/img/products/ac-split/gpk-12tpl-gree-gpk-12tpl-03-samping.webp"
   ],
   "price": 4200000,
   "compare_at": 4600000,
@@ -398,7 +408,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-split-ac.webp"
+   "/assets/img/products/ac-split/ftkj35tv16-daikin-ftkj35tv16-01-utama.webp",
+   "/assets/img/products/ac-split/ftkj35tv16-daikin-ftkj35tv16-02-detail.webp",
+   "/assets/img/products/ac-split/ftkj35tv16-daikin-ftkj35tv16-03-samping.webp"
   ],
   "price": 6750000,
   "compare_at": 7200000,
@@ -467,7 +479,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-split-ac.webp"
+   "/assets/img/products/ac-split/cs-xu13xkj-panasonic-cs-xu13xkj-01-utama.webp",
+   "/assets/img/products/ac-split/cs-xu13xkj-panasonic-cs-xu13xkj-02-detail.webp",
+   "/assets/img/products/ac-split/cs-xu13xkj-panasonic-cs-xu13xkj-03-samping.webp"
   ],
   "price": 8200000,
   "compare_at": 8900000,
@@ -536,7 +550,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-split-ac.webp"
+   "/assets/img/products/ac-split/msy-gl10na-mitsubishi-msy-gl10na-01-utama.webp",
+   "/assets/img/products/ac-split/msy-gl10na-mitsubishi-msy-gl10na-02-detail.webp",
+   "/assets/img/products/ac-split/msy-gl10na-mitsubishi-msy-gl10na-03-samping.webp"
   ],
   "price": 5900000,
   "compare_at": 6300000,
@@ -604,7 +620,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-kompresor.webp"
+   "/assets/img/products/kompresor/tzs220-kompresor-daikin-rotary-1pk-r32-01-utama.webp",
+   "/assets/img/products/kompresor/tzs220-kompresor-daikin-rotary-1pk-r32-02-detail.webp",
+   "/assets/img/products/kompresor/tzs220-kompresor-daikin-rotary-1pk-r32-03-samping.webp"
   ],
   "price": 1850000,
   "compare_at": 2100000,
@@ -672,7 +690,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-kompresor.webp"
+   "/assets/img/products/kompresor/2ps164d5ca01-kompresor-panasonic-rotory-1.5pk-r410a-01-utama.webp",
+   "/assets/img/products/kompresor/2ps164d5ca01-kompresor-panasonic-rotory-1.5pk-r410a-02-detail.webp",
+   "/assets/img/products/kompresor/2ps164d5ca01-kompresor-panasonic-rotory-1.5pk-r410a-03-samping.webp"
   ],
   "price": 2150000,
   "compare_at": 2400000,
@@ -740,7 +760,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-kompresor.webp"
+   "/assets/img/products/kompresor/stk-3102c-kompresor-samsung-twin-rotary-1pk-r32-01-utama.webp",
+   "/assets/img/products/kompresor/stk-3102c-kompresor-samsung-twin-rotary-1pk-r32-02-detail.webp",
+   "/assets/img/products/kompresor/stk-3102c-kompresor-samsung-twin-rotary-1pk-r32-03-samping.webp"
   ],
   "price": 1750000,
   "compare_at": 1950000,
@@ -808,7 +830,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-kompresor.webp"
+   "/assets/img/products/kompresor/gz-090t1-kompresor-gree-scroll-2pk-r410a-01-utama.webp",
+   "/assets/img/products/kompresor/gz-090t1-kompresor-gree-scroll-2pk-r410a-02-detail.webp",
+   "/assets/img/products/kompresor/gz-090t1-kompresor-gree-scroll-2pk-r410a-03-samping.webp"
   ],
   "price": 2650000,
   "compare_at": 2900000,
@@ -876,7 +900,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-kompresor.webp"
+   "/assets/img/products/kompresor/ls55673601-kompresor-lg-dual-inverter-1.5pk-r32-01-utama.webp",
+   "/assets/img/products/kompresor/ls55673601-kompresor-lg-dual-inverter-1.5pk-r32-02-detail.webp",
+   "/assets/img/products/kompresor/ls55673601-kompresor-lg-dual-inverter-1.5pk-r32-03-samping.webp"
   ],
   "price": 2300000,
   "compare_at": 2550000,
@@ -944,7 +970,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-kompresor.webp"
+   "/assets/img/products/kompresor/zr72kce-tfd-kompresor-copeland-scroll-5hp-r404a-01-utama.webp",
+   "/assets/img/products/kompresor/zr72kce-tfd-kompresor-copeland-scroll-5hp-r404a-02-detail.webp",
+   "/assets/img/products/kompresor/zr72kce-tfd-kompresor-copeland-scroll-5hp-r404a-03-samping.webp"
   ],
   "price": 18500000,
   "compare_at": 20000000,
@@ -1012,7 +1040,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-kompresor.webp"
+   "/assets/img/products/kompresor/sc18g-kompresor-danfoss-reciprocating-3hp-r22-01-utama.webp",
+   "/assets/img/products/kompresor/sc18g-kompresor-danfoss-reciprocating-3hp-r22-02-detail.webp",
+   "/assets/img/products/kompresor/sc18g-kompresor-danfoss-reciprocating-3hp-r22-03-samping.webp"
   ],
   "price": 12500000,
   "compare_at": 14000000,
@@ -1080,7 +1110,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-kompresor.webp"
+   "/assets/img/products/kompresor/gl104mbyk-kompresor-toshiba-rotary-2pk-r410a-01-utama.webp",
+   "/assets/img/products/kompresor/gl104mbyk-kompresor-toshiba-rotary-2pk-r410a-02-detail.webp",
+   "/assets/img/products/kompresor/gl104mbyk-kompresor-toshiba-rotary-2pk-r410a-03-samping.webp"
   ],
   "price": 2450000,
   "compare_at": 2700000,
@@ -1147,7 +1179,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-kompresor.webp"
+   "/assets/img/products/kompresor/zr72kce-tfd-copeland-scroll-zr72kce-tfd-5hp-01-utama.webp",
+   "/assets/img/products/kompresor/zr72kce-tfd-copeland-scroll-zr72kce-tfd-5hp-02-detail.webp",
+   "/assets/img/products/kompresor/zr72kce-tfd-copeland-scroll-zr72kce-tfd-5hp-03-samping.webp"
   ],
   "price": 18500000,
   "compare_at": 21000000,
@@ -1214,7 +1248,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-kompresor.webp"
+   "/assets/img/products/kompresor/zr94k3e-tfd-copeland-scroll-zr94k3e-tfd-7hp-01-utama.webp",
+   "/assets/img/products/kompresor/zr94k3e-tfd-copeland-scroll-zr94k3e-tfd-7hp-02-detail.webp",
+   "/assets/img/products/kompresor/zr94k3e-tfd-copeland-scroll-zr94k3e-tfd-7hp-03-samping.webp"
   ],
   "price": 28000000,
   "compare_at": 32000000,
@@ -1281,7 +1317,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-kompresor.webp"
+   "/assets/img/products/kompresor/zr108k3e-tfd-copeland-scroll-zr108k3e-tfd-8hp-01-utama.webp",
+   "/assets/img/products/kompresor/zr108k3e-tfd-copeland-scroll-zr108k3e-tfd-8hp-02-detail.webp",
+   "/assets/img/products/kompresor/zr108k3e-tfd-copeland-scroll-zr108k3e-tfd-8hp-03-samping.webp"
   ],
   "price": 35000000,
   "compare_at": 39000000,
@@ -1348,7 +1386,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-kompresor.webp"
+   "/assets/img/products/kompresor/6dj-1500-copeland-semi-hermetic-6dj-1500-15hp-01-utama.webp",
+   "/assets/img/products/kompresor/6dj-1500-copeland-semi-hermetic-6dj-1500-15hp-02-detail.webp",
+   "/assets/img/products/kompresor/6dj-1500-copeland-semi-hermetic-6dj-1500-15hp-03-samping.webp"
   ],
   "price": 55000000,
   "compare_at": 62000000,
@@ -1415,7 +1455,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-kompresor.webp"
+   "/assets/img/products/kompresor/4d-3000-copeland-semi-hermetic-4d-3000-25hp-01-utama.webp",
+   "/assets/img/products/kompresor/4d-3000-copeland-semi-hermetic-4d-3000-25hp-02-detail.webp",
+   "/assets/img/products/kompresor/4d-3000-copeland-semi-hermetic-4d-3000-25hp-03-samping.webp"
   ],
   "price": 78000000,
   "compare_at": 85000000,
@@ -1482,7 +1524,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-kompresor.webp"
+   "/assets/img/products/kompresor/3d-3500-copeland-discus-3d-3500-30hp-01-utama.webp",
+   "/assets/img/products/kompresor/3d-3500-copeland-discus-3d-3500-30hp-02-detail.webp",
+   "/assets/img/products/kompresor/3d-3500-copeland-discus-3d-3500-30hp-03-samping.webp"
   ],
   "price": 95000000,
   "compare_at": 105000000,
@@ -1549,7 +1593,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-kompresor.webp"
+   "/assets/img/products/kompresor/sh180a1al-danfoss-scroll-sh180a1al-6hp-01-utama.webp",
+   "/assets/img/products/kompresor/sh180a1al-danfoss-scroll-sh180a1al-6hp-02-detail.webp",
+   "/assets/img/products/kompresor/sh180a1al-danfoss-scroll-sh180a1al-6hp-03-samping.webp"
   ],
   "price": 22000000,
   "compare_at": 25000000,
@@ -1616,7 +1662,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-kompresor.webp"
+   "/assets/img/products/kompresor/sh295a1al-danfoss-scroll-sh295a1al-10hp-01-utama.webp",
+   "/assets/img/products/kompresor/sh295a1al-danfoss-scroll-sh295a1al-10hp-02-detail.webp",
+   "/assets/img/products/kompresor/sh295a1al-danfoss-scroll-sh295a1al-10hp-03-samping.webp"
   ],
   "price": 38000000,
   "compare_at": 42000000,
@@ -1683,7 +1731,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-kompresor.webp"
+   "/assets/img/products/kompresor/mt64-5-danfoss-reciprocating-mt64-5-8hp-01-utama.webp",
+   "/assets/img/products/kompresor/mt64-5-danfoss-reciprocating-mt64-5-8hp-02-detail.webp",
+   "/assets/img/products/kompresor/mt64-5-danfoss-reciprocating-mt64-5-8hp-03-samping.webp"
   ],
   "price": 32000000,
   "compare_at": 36000000,
@@ -1750,7 +1800,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-kompresor.webp"
+   "/assets/img/products/kompresor/mt80-5-danfoss-reciprocating-mt80-5-12hp-01-utama.webp",
+   "/assets/img/products/kompresor/mt80-5-danfoss-reciprocating-mt80-5-12hp-02-detail.webp",
+   "/assets/img/products/kompresor/mt80-5-danfoss-reciprocating-mt80-5-12hp-03-samping.webp"
   ],
   "price": 45000000,
   "compare_at": 50000000,
@@ -1817,7 +1869,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-kompresor.webp"
+   "/assets/img/products/kompresor/sm160-4-danfoss-semi-hermetic-sm160-4-20hp-01-utama.webp",
+   "/assets/img/products/kompresor/sm160-4-danfoss-semi-hermetic-sm160-4-20hp-02-detail.webp",
+   "/assets/img/products/kompresor/sm160-4-danfoss-semi-hermetic-sm160-4-20hp-03-samping.webp"
   ],
   "price": 65000000,
   "compare_at": 72000000,
@@ -1884,7 +1938,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-kompresor.webp"
+   "/assets/img/products/kompresor/sz180-4ca-danfoss-scroll-sz180-4ca-7hp-01-utama.webp",
+   "/assets/img/products/kompresor/sz180-4ca-danfoss-scroll-sz180-4ca-7hp-02-detail.webp",
+   "/assets/img/products/kompresor/sz180-4ca-danfoss-scroll-sz180-4ca-7hp-03-samping.webp"
   ],
   "price": 25000000,
   "compare_at": 28000000,
@@ -1951,7 +2007,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-kompresor.webp"
+   "/assets/img/products/kompresor/csh8573-720-bitzer-screw-csh8573-720-40hp-01-utama.webp",
+   "/assets/img/products/kompresor/csh8573-720-bitzer-screw-csh8573-720-40hp-02-detail.webp",
+   "/assets/img/products/kompresor/csh8573-720-bitzer-screw-csh8573-720-40hp-03-samping.webp"
   ],
   "price": 92000000,
   "compare_at": 98000000,
@@ -2018,7 +2076,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-kompresor.webp"
+   "/assets/img/products/kompresor/6ge-30y-bitzer-semi-hermetic-6ge-30y-10hp-01-utama.webp",
+   "/assets/img/products/kompresor/6ge-30y-bitzer-semi-hermetic-6ge-30y-10hp-02-detail.webp",
+   "/assets/img/products/kompresor/6ge-30y-bitzer-semi-hermetic-6ge-30y-10hp-03-samping.webp"
   ],
   "price": 42000000,
   "compare_at": 47000000,
@@ -2085,7 +2145,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-kompresor.webp"
+   "/assets/img/products/kompresor/6h-25-2-bitzer-semi-hermetic-6h-25-2-15hp-01-utama.webp",
+   "/assets/img/products/kompresor/6h-25-2-bitzer-semi-hermetic-6h-25-2-15hp-02-detail.webp",
+   "/assets/img/products/kompresor/6h-25-2-bitzer-semi-hermetic-6h-25-2-15hp-03-samping.webp"
   ],
   "price": 58000000,
   "compare_at": 64000000,
@@ -2152,7 +2214,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-kompresor.webp"
+   "/assets/img/products/kompresor/4g-30-2-bitzer-semi-hermetic-4g-30-2-20hp-01-utama.webp",
+   "/assets/img/products/kompresor/4g-30-2-bitzer-semi-hermetic-4g-30-2-20hp-02-detail.webp",
+   "/assets/img/products/kompresor/4g-30-2-bitzer-semi-hermetic-4g-30-2-20hp-03-samping.webp"
   ],
   "price": 72000000,
   "compare_at": 79000000,
@@ -2219,7 +2283,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-kompresor.webp"
+   "/assets/img/products/kompresor/csh6553-540-bitzer-screw-csh6553-540-25hp-01-utama.webp",
+   "/assets/img/products/kompresor/csh6553-540-bitzer-screw-csh6553-540-25hp-02-detail.webp",
+   "/assets/img/products/kompresor/csh6553-540-bitzer-screw-csh6553-540-25hp-03-samping.webp"
   ],
   "price": 85000000,
   "compare_at": 92000000,
@@ -2286,7 +2352,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-kompresor.webp"
+   "/assets/img/products/kompresor/rsi-540e-refcomp-scroll-rsi-540e-4hp-01-utama.webp",
+   "/assets/img/products/kompresor/rsi-540e-refcomp-scroll-rsi-540e-4hp-02-detail.webp",
+   "/assets/img/products/kompresor/rsi-540e-refcomp-scroll-rsi-540e-4hp-03-samping.webp"
   ],
   "price": 15000000,
   "compare_at": 17000000,
@@ -2353,7 +2421,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-kompresor.webp"
+   "/assets/img/products/kompresor/rsi-720e-refcomp-scroll-rsi-720e-6hp-01-utama.webp",
+   "/assets/img/products/kompresor/rsi-720e-refcomp-scroll-rsi-720e-6hp-02-detail.webp",
+   "/assets/img/products/kompresor/rsi-720e-refcomp-scroll-rsi-720e-6hp-03-samping.webp"
   ],
   "price": 23000000,
   "compare_at": 26000000,
@@ -2420,7 +2490,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-kompresor.webp"
+   "/assets/img/products/kompresor/rsi-1500-refcomp-reciprocating-rsi-1500-10hp-01-utama.webp",
+   "/assets/img/products/kompresor/rsi-1500-refcomp-reciprocating-rsi-1500-10hp-02-detail.webp",
+   "/assets/img/products/kompresor/rsi-1500-refcomp-reciprocating-rsi-1500-10hp-03-samping.webp"
   ],
   "price": 40000000,
   "compare_at": 45000000,
@@ -2487,7 +2559,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-kompresor.webp"
+   "/assets/img/products/kompresor/rsa-3000-refcomp-screw-rsa-3000-30hp-01-utama.webp",
+   "/assets/img/products/kompresor/rsa-3000-refcomp-screw-rsa-3000-30hp-02-detail.webp",
+   "/assets/img/products/kompresor/rsa-3000-refcomp-screw-rsa-3000-30hp-03-samping.webp"
   ],
   "price": 88000000,
   "compare_at": 95000000,
@@ -2554,7 +2628,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-kompresor.webp"
+   "/assets/img/products/kompresor/s3612y-frascold-scroll-s3612y-5hp-01-utama.webp",
+   "/assets/img/products/kompresor/s3612y-frascold-scroll-s3612y-5hp-02-detail.webp",
+   "/assets/img/products/kompresor/s3612y-frascold-scroll-s3612y-5hp-03-samping.webp"
   ],
   "price": 19000000,
   "compare_at": 22000000,
@@ -2621,7 +2697,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-kompresor.webp"
+   "/assets/img/products/kompresor/e7125y-frascold-semi-hermetic-e7125y-12hp-01-utama.webp",
+   "/assets/img/products/kompresor/e7125y-frascold-semi-hermetic-e7125y-12hp-02-detail.webp",
+   "/assets/img/products/kompresor/e7125y-frascold-semi-hermetic-e7125y-12hp-03-samping.webp"
   ],
   "price": 48000000,
   "compare_at": 53000000,
@@ -2688,7 +2766,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-kompresor.webp"
+   "/assets/img/products/kompresor/e10150y-frascold-semi-hermetic-e10150y-18hp-01-utama.webp",
+   "/assets/img/products/kompresor/e10150y-frascold-semi-hermetic-e10150y-18hp-02-detail.webp",
+   "/assets/img/products/kompresor/e10150y-frascold-semi-hermetic-e10150y-18hp-03-samping.webp"
   ],
   "price": 62000000,
   "compare_at": 68000000,
@@ -2755,7 +2835,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-kompresor.webp"
+   "/assets/img/products/kompresor/v1840y-frascold-screw-v1840y-35hp-01-utama.webp",
+   "/assets/img/products/kompresor/v1840y-frascold-screw-v1840y-35hp-02-detail.webp",
+   "/assets/img/products/kompresor/v1840y-frascold-screw-v1840y-35hp-03-samping.webp"
   ],
   "price": 90000000,
   "compare_at": 97000000,
@@ -2822,7 +2904,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-kompresor.webp"
+   "/assets/img/products/kompresor/mbe6010z-embraco-semi-hermetic-mbe6010z-5hp-01-utama.webp",
+   "/assets/img/products/kompresor/mbe6010z-embraco-semi-hermetic-mbe6010z-5hp-02-detail.webp",
+   "/assets/img/products/kompresor/mbe6010z-embraco-semi-hermetic-mbe6010z-5hp-03-samping.webp"
   ],
   "price": 18000000,
   "compare_at": 20000000,
@@ -2889,7 +2973,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-kompresor.webp"
+   "/assets/img/products/kompresor/mbe8012z-embraco-semi-hermetic-mbe8012z-8hp-01-utama.webp",
+   "/assets/img/products/kompresor/mbe8012z-embraco-semi-hermetic-mbe8012z-8hp-02-detail.webp",
+   "/assets/img/products/kompresor/mbe8012z-embraco-semi-hermetic-mbe8012z-8hp-03-samping.webp"
   ],
   "price": 30000000,
   "compare_at": 34000000,
@@ -2956,7 +3042,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-kompresor.webp"
+   "/assets/img/products/kompresor/ne6213z-embraco-reciprocating-ne6213z-3hp-01-utama.webp",
+   "/assets/img/products/kompresor/ne6213z-embraco-reciprocating-ne6213z-3hp-02-detail.webp",
+   "/assets/img/products/kompresor/ne6213z-embraco-reciprocating-ne6213z-3hp-03-samping.webp"
   ],
   "price": 15500000,
   "compare_at": 17500000,
@@ -3023,7 +3111,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-kompresor.webp"
+   "/assets/img/products/kompresor/nek6214z-embraco-reciprocating-nek6214z-4hp-01-utama.webp",
+   "/assets/img/products/kompresor/nek6214z-embraco-reciprocating-nek6214z-4hp-02-detail.webp",
+   "/assets/img/products/kompresor/nek6214z-embraco-reciprocating-nek6214z-4hp-03-samping.webp"
   ],
   "price": 17000000,
   "compare_at": 19500000,
@@ -3090,7 +3180,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-kompresor.webp"
+   "/assets/img/products/kompresor/06da229-carlyle-semi-hermetic-06da229-6hp-01-utama.webp",
+   "/assets/img/products/kompresor/06da229-carlyle-semi-hermetic-06da229-6hp-02-detail.webp",
+   "/assets/img/products/kompresor/06da229-carlyle-semi-hermetic-06da229-6hp-03-samping.webp"
   ],
   "price": 24000000,
   "compare_at": 27000000,
@@ -3157,7 +3249,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-kompresor.webp"
+   "/assets/img/products/kompresor/06er029-carlyle-semi-hermetic-06er029-10hp-01-utama.webp",
+   "/assets/img/products/kompresor/06er029-carlyle-semi-hermetic-06er029-10hp-02-detail.webp",
+   "/assets/img/products/kompresor/06er029-carlyle-semi-hermetic-06er029-10hp-03-samping.webp"
   ],
   "price": 38000000,
   "compare_at": 42000000,
@@ -3224,7 +3318,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-kompresor.webp"
+   "/assets/img/products/kompresor/06cc229-carlyle-semi-hermetic-06cc229-15hp-01-utama.webp",
+   "/assets/img/products/kompresor/06cc229-carlyle-semi-hermetic-06cc229-15hp-02-detail.webp",
+   "/assets/img/products/kompresor/06cc229-carlyle-semi-hermetic-06cc229-15hp-03-samping.webp"
   ],
   "price": 52000000,
   "compare_at": 58000000,
@@ -3291,7 +3387,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-kompresor.webp"
+   "/assets/img/products/kompresor/05k229-carlyle-reciprocating-05k229-5hp-01-utama.webp",
+   "/assets/img/products/kompresor/05k229-carlyle-reciprocating-05k229-5hp-02-detail.webp",
+   "/assets/img/products/kompresor/05k229-carlyle-reciprocating-05k229-5hp-03-samping.webp"
   ],
   "price": 19500000,
   "compare_at": 22000000,
@@ -3358,7 +3456,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-kompresor.webp"
+   "/assets/img/products/kompresor/csha040-trane-centrifugal-csha040-40hp-01-utama.webp",
+   "/assets/img/products/kompresor/csha040-trane-centrifugal-csha040-40hp-02-detail.webp",
+   "/assets/img/products/kompresor/csha040-trane-centrifugal-csha040-40hp-03-samping.webp"
   ],
   "price": 95000000,
   "compare_at": 105000000,
@@ -3425,7 +3525,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-kompresor.webp"
+   "/assets/img/products/kompresor/chhb020-trane-semi-hermetic-chhb020-10hp-01-utama.webp",
+   "/assets/img/products/kompresor/chhb020-trane-semi-hermetic-chhb020-10hp-02-detail.webp",
+   "/assets/img/products/kompresor/chhb020-trane-semi-hermetic-chhb020-10hp-03-samping.webp"
   ],
   "price": 36000000,
   "compare_at": 40000000,
@@ -3492,7 +3594,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-kompresor.webp"
+   "/assets/img/products/kompresor/chhc030-trane-semi-hermetic-chhc030-15hp-01-utama.webp",
+   "/assets/img/products/kompresor/chhc030-trane-semi-hermetic-chhc030-15hp-02-detail.webp",
+   "/assets/img/products/kompresor/chhc030-trane-semi-hermetic-chhc030-15hp-03-samping.webp"
   ],
   "price": 50000000,
   "compare_at": 56000000,
@@ -3559,7 +3663,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-kompresor.webp"
+   "/assets/img/products/kompresor/chas070-trane-scroll-chas070-5hp-01-utama.webp",
+   "/assets/img/products/kompresor/chas070-trane-scroll-chas070-5hp-02-detail.webp",
+   "/assets/img/products/kompresor/chas070-trane-scroll-chas070-5hp-03-samping.webp"
   ],
   "price": 20000000,
   "compare_at": 23000000,
@@ -3626,7 +3732,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-kompresor.webp"
+   "/assets/img/products/kompresor/06nt229-carrier-semi-hermetic-06nt229-8hp-01-utama.webp",
+   "/assets/img/products/kompresor/06nt229-carrier-semi-hermetic-06nt229-8hp-02-detail.webp",
+   "/assets/img/products/kompresor/06nt229-carrier-semi-hermetic-06nt229-8hp-03-samping.webp"
   ],
   "price": 31000000,
   "compare_at": 35000000,
@@ -3693,7 +3801,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-kompresor.webp"
+   "/assets/img/products/kompresor/06nt329-carrier-semi-hermetic-06nt329-12hp-01-utama.webp",
+   "/assets/img/products/kompresor/06nt329-carrier-semi-hermetic-06nt329-12hp-02-detail.webp",
+   "/assets/img/products/kompresor/06nt329-carrier-semi-hermetic-06nt329-12hp-03-samping.webp"
   ],
   "price": 43000000,
   "compare_at": 48000000,
@@ -3760,7 +3870,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-kompresor.webp"
+   "/assets/img/products/kompresor/19xr050-carrier-centrifugal-19xr050-50hp-01-utama.webp",
+   "/assets/img/products/kompresor/19xr050-carrier-centrifugal-19xr050-50hp-02-detail.webp",
+   "/assets/img/products/kompresor/19xr050-carrier-centrifugal-19xr050-50hp-03-samping.webp"
   ],
   "price": 95000000,
   "compare_at": 108000000,
@@ -3827,7 +3939,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-kompresor.webp"
+   "/assets/img/products/kompresor/30xa-252-carrier-screw-30xa-252-30hp-01-utama.webp",
+   "/assets/img/products/kompresor/30xa-252-carrier-screw-30xa-252-30hp-02-detail.webp",
+   "/assets/img/products/kompresor/30xa-252-carrier-screw-30xa-252-30hp-03-samping.webp"
   ],
   "price": 88000000,
   "compare_at": 96000000,
@@ -3894,7 +4008,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-kompresor.webp"
+   "/assets/img/products/kompresor/j5255y-daikin-semi-hermetic-j5255y-6hp-01-utama.webp",
+   "/assets/img/products/kompresor/j5255y-daikin-semi-hermetic-j5255y-6hp-02-detail.webp",
+   "/assets/img/products/kompresor/j5255y-daikin-semi-hermetic-j5255y-6hp-03-samping.webp"
   ],
   "price": 21000000,
   "compare_at": 24000000,
@@ -3961,7 +4077,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-kompresor.webp"
+   "/assets/img/products/kompresor/j6155y-daikin-semi-hermetic-j6155y-10hp-01-utama.webp",
+   "/assets/img/products/kompresor/j6155y-daikin-semi-hermetic-j6155y-10hp-02-detail.webp",
+   "/assets/img/products/kompresor/j6155y-daikin-semi-hermetic-j6155y-10hp-03-samping.webp"
   ],
   "price": 37000000,
   "compare_at": 41000000,
@@ -4028,7 +4146,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-kompresor.webp"
+   "/assets/img/products/kompresor/ewad250j-xr-daikin-screw-ewad250j-xr-25hp-01-utama.webp",
+   "/assets/img/products/kompresor/ewad250j-xr-daikin-screw-ewad250j-xr-25hp-02-detail.webp",
+   "/assets/img/products/kompresor/ewad250j-xr-daikin-screw-ewad250j-xr-25hp-03-samping.webp"
   ],
   "price": 85000000,
   "compare_at": 92000000,
@@ -4095,7 +4215,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-kompresor.webp"
+   "/assets/img/products/kompresor/zi285kce-tfd-daikin-scroll-zi285kce-tfd-8hp-01-utama.webp",
+   "/assets/img/products/kompresor/zi285kce-tfd-daikin-scroll-zi285kce-tfd-8hp-02-detail.webp",
+   "/assets/img/products/kompresor/zi285kce-tfd-daikin-scroll-zi285kce-tfd-8hp-03-samping.webp"
   ],
   "price": 28000000,
   "compare_at": 31000000,
@@ -4162,7 +4284,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-kompresor.webp"
+   "/assets/img/products/kompresor/19xr-c1250-daikin-centrifugal-19xr-c1250-35hp-01-utama.webp",
+   "/assets/img/products/kompresor/19xr-c1250-daikin-centrifugal-19xr-c1250-35hp-02-detail.webp",
+   "/assets/img/products/kompresor/19xr-c1250-daikin-centrifugal-19xr-c1250-35hp-03-samping.webp"
   ],
   "price": 92000000,
   "compare_at": 100000000,
@@ -4229,7 +4353,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-kompresor.webp"
+   "/assets/img/products/kompresor/4pcs-10-2-bitzer-reciprocating-4pcs-10-2-7hp-01-utama.webp",
+   "/assets/img/products/kompresor/4pcs-10-2-bitzer-reciprocating-4pcs-10-2-7hp-02-detail.webp",
+   "/assets/img/products/kompresor/4pcs-10-2-bitzer-reciprocating-4pcs-10-2-7hp-03-samping.webp"
   ],
   "price": 26000000,
   "compare_at": 29000000,
@@ -4296,7 +4422,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-kompresor.webp"
+   "/assets/img/products/kompresor/rsa-1200-refcomp-semi-hermetic-rsa-1200-8hp-01-utama.webp",
+   "/assets/img/products/kompresor/rsa-1200-refcomp-semi-hermetic-rsa-1200-8hp-02-detail.webp",
+   "/assets/img/products/kompresor/rsa-1200-refcomp-semi-hermetic-rsa-1200-8hp-03-samping.webp"
   ],
   "price": 29000000,
   "compare_at": 33000000,
@@ -4363,7 +4491,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-kompresor.webp"
+   "/assets/img/products/kompresor/f3650y-frascold-reciprocating-f3650y-6hp-01-utama.webp",
+   "/assets/img/products/kompresor/f3650y-frascold-reciprocating-f3650y-6hp-02-detail.webp",
+   "/assets/img/products/kompresor/f3650y-frascold-reciprocating-f3650y-6hp-03-samping.webp"
   ],
   "price": 21000000,
   "compare_at": 24000000,
@@ -4430,7 +4560,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-kompresor.webp"
+   "/assets/img/products/kompresor/mbe12018z-embraco-semi-hermetic-mbe12018z-12hp-01-utama.webp",
+   "/assets/img/products/kompresor/mbe12018z-embraco-semi-hermetic-mbe12018z-12hp-02-detail.webp",
+   "/assets/img/products/kompresor/mbe12018z-embraco-semi-hermetic-mbe12018z-12hp-03-samping.webp"
   ],
   "price": 46000000,
   "compare_at": 51000000,
@@ -4498,7 +4630,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-refrigerant.webp"
+   "/assets/img/products/refrigerant/r32-1kg-freon-r32-daikin-1kg-01-utama.webp",
+   "/assets/img/products/refrigerant/r32-1kg-freon-r32-daikin-1kg-02-detail.webp",
+   "/assets/img/products/refrigerant/r32-1kg-freon-r32-daikin-1kg-03-samping.webp"
   ],
   "price": 185000,
   "compare_at": 220000,
@@ -4566,7 +4700,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-refrigerant.webp"
+   "/assets/img/products/refrigerant/r410a-10kg-freon-r410a-10kg-01-utama.webp",
+   "/assets/img/products/refrigerant/r410a-10kg-freon-r410a-10kg-02-detail.webp",
+   "/assets/img/products/refrigerant/r410a-10kg-freon-r410a-10kg-03-samping.webp"
   ],
   "price": 1650000,
   "compare_at": 1800000,
@@ -4634,7 +4770,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-refrigerant.webp"
+   "/assets/img/products/refrigerant/r22-1kg-freon-r22-1kg-01-utama.webp",
+   "/assets/img/products/refrigerant/r22-1kg-freon-r22-1kg-02-detail.webp",
+   "/assets/img/products/refrigerant/r22-1kg-freon-r22-1kg-03-samping.webp"
   ],
   "price": 125000,
   "compare_at": 150000,
@@ -4702,7 +4840,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-refrigerant.webp"
+   "/assets/img/products/refrigerant/r134a-12kg-freon-r134a-12kg-01-utama.webp",
+   "/assets/img/products/refrigerant/r134a-12kg-freon-r134a-12kg-02-detail.webp",
+   "/assets/img/products/refrigerant/r134a-12kg-freon-r134a-12kg-03-samping.webp"
   ],
   "price": 1400000,
   "compare_at": 1600000,
@@ -4770,7 +4910,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-refrigerant.webp"
+   "/assets/img/products/refrigerant/r404a-10kg-freon-r404a-10kg-01-utama.webp",
+   "/assets/img/products/refrigerant/r404a-10kg-freon-r404a-10kg-02-detail.webp",
+   "/assets/img/products/refrigerant/r404a-10kg-freon-r404a-10kg-03-samping.webp"
   ],
   "price": 2200000,
   "compare_at": 2500000,
@@ -4838,7 +4980,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-refrigerant.webp"
+   "/assets/img/products/refrigerant/r32-10kg-freon-r32-10kg-01-utama.webp",
+   "/assets/img/products/refrigerant/r32-10kg-freon-r32-10kg-02-detail.webp",
+   "/assets/img/products/refrigerant/r32-10kg-freon-r32-10kg-03-samping.webp"
   ],
   "price": 1550000,
   "compare_at": 1700000,
@@ -4906,7 +5050,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-refrigerant.webp"
+   "/assets/img/products/refrigerant/r290-5kg-freon-r290-propan-5kg-01-utama.webp",
+   "/assets/img/products/refrigerant/r290-5kg-freon-r290-propan-5kg-02-detail.webp",
+   "/assets/img/products/refrigerant/r290-5kg-freon-r290-propan-5kg-03-samping.webp"
   ],
   "price": 950000,
   "compare_at": null,
@@ -4974,7 +5120,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-refrigerant.webp"
+   "/assets/img/products/refrigerant/r410a-1kg-freon-r410a-1kg-01-utama.webp",
+   "/assets/img/products/refrigerant/r410a-1kg-freon-r410a-1kg-02-detail.webp",
+   "/assets/img/products/refrigerant/r410a-1kg-freon-r410a-1kg-03-samping.webp"
   ],
   "price": 195000,
   "compare_at": 230000,
@@ -5040,7 +5188,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-sparepart.webp"
+   "/assets/img/products/spare-part-ac/knd-dk-1pk-kondensor-ac-split-daikin-1pk-01-utama.webp",
+   "/assets/img/products/spare-part-ac/knd-dk-1pk-kondensor-ac-split-daikin-1pk-02-detail.webp",
+   "/assets/img/products/spare-part-ac/knd-dk-1pk-kondensor-ac-split-daikin-1pk-03-samping.webp"
   ],
   "price": 1450000,
   "compare_at": 1700000,
@@ -5106,7 +5256,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-sparepart.webp"
+   "/assets/img/products/spare-part-ac/fm-ind-15-fan-motor-indoor-ac-universal-1-1.5pk-01-utama.webp",
+   "/assets/img/products/spare-part-ac/fm-ind-15-fan-motor-indoor-ac-universal-1-1.5pk-02-detail.webp",
+   "/assets/img/products/spare-part-ac/fm-ind-15-fan-motor-indoor-ac-universal-1-1.5pk-03-samping.webp"
   ],
   "price": 285000,
   "compare_at": 320000,
@@ -5171,7 +5323,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-sparepart.webp"
+   "/assets/img/products/spare-part-ac/a2193-0262-pcb-board-ac-daikin-1pk-inverter-01-utama.webp",
+   "/assets/img/products/spare-part-ac/a2193-0262-pcb-board-ac-daikin-1pk-inverter-02-detail.webp",
+   "/assets/img/products/spare-part-ac/a2193-0262-pcb-board-ac-daikin-1pk-inverter-03-samping.webp"
   ],
   "price": 1250000,
   "compare_at": 1500000,
@@ -5236,7 +5390,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-sparepart.webp"
+   "/assets/img/products/spare-part-ac/rm-uni-001-remote-ac-universal-all-brand-01-utama.webp",
+   "/assets/img/products/spare-part-ac/rm-uni-001-remote-ac-universal-all-brand-02-detail.webp",
+   "/assets/img/products/spare-part-ac/rm-uni-001-remote-ac-universal-all-brand-03-samping.webp"
   ],
   "price": 85000,
   "compare_at": 120000,
@@ -5303,7 +5459,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-sparepart.webp"
+   "/assets/img/products/spare-part-ac/cap-35-450-kapasitor-ac-35uf-450vac-01-utama.webp",
+   "/assets/img/products/spare-part-ac/cap-35-450-kapasitor-ac-35uf-450vac-02-detail.webp",
+   "/assets/img/products/spare-part-ac/cap-35-450-kapasitor-ac-35uf-450vac-03-samping.webp"
   ],
   "price": 75000,
   "compare_at": 95000,
@@ -5368,7 +5526,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-sparepart.webp"
+   "/assets/img/products/spare-part-ac/flt-uni-set-filter-udara-ac-split-universal-set-01-utama.webp",
+   "/assets/img/products/spare-part-ac/flt-uni-set-filter-udara-ac-split-universal-set-02-detail.webp",
+   "/assets/img/products/spare-part-ac/flt-uni-set-filter-udara-ac-split-universal-set-03-samping.webp"
   ],
   "price": 45000,
   "compare_at": 65000,
@@ -5434,7 +5594,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-sparepart.webp"
+   "/assets/img/products/spare-part-ac/evp-uni-15pk-evaporator-ac-split-1.5pk-universal-01-utama.webp",
+   "/assets/img/products/spare-part-ac/evp-uni-15pk-evaporator-ac-split-1.5pk-universal-02-detail.webp",
+   "/assets/img/products/spare-part-ac/evp-uni-15pk-evaporator-ac-split-1.5pk-universal-03-samping.webp"
   ],
   "price": 1350000,
   "compare_at": 1600000,
@@ -5501,7 +5663,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-sparepart.webp"
+   "/assets/img/products/spare-part-ac/iso-ac-15m-isolasi-pipa-ac-3-4-1-4-roll-15m-01-utama.webp",
+   "/assets/img/products/spare-part-ac/iso-ac-15m-isolasi-pipa-ac-3-4-1-4-roll-15m-02-detail.webp",
+   "/assets/img/products/spare-part-ac/iso-ac-15m-isolasi-pipa-ac-3-4-1-4-roll-15m-03-samping.webp"
   ],
   "price": 125000,
   "compare_at": 150000,
@@ -5570,7 +5734,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-chiller.webp"
+   "/assets/img/products/chiller-vrv-vrf/rxyq5tayj-daikin-vrv-iv-plus-5pk-01-utama.webp",
+   "/assets/img/products/chiller-vrv-vrf/rxyq5tayj-daikin-vrv-iv-plus-5pk-02-detail.webp",
+   "/assets/img/products/chiller-vrv-vrf/rxyq5tayj-daikin-vrv-iv-plus-5pk-03-samping.webp"
   ],
   "price": 85000000,
   "compare_at": 95000000,
@@ -5639,7 +5805,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-chiller.webp"
+   "/assets/img/products/chiller-vrv-vrf/puhy-p168yka-mitsubishi-vrf-city-multi-8pk-01-utama.webp",
+   "/assets/img/products/chiller-vrv-vrf/puhy-p168yka-mitsubishi-vrf-city-multi-8pk-02-detail.webp",
+   "/assets/img/products/chiller-vrv-vrf/puhy-p168yka-mitsubishi-vrf-city-multi-8pk-03-samping.webp"
   ],
   "price": 145000000,
   "compare_at": 160000000,
@@ -5708,7 +5876,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-chiller.webp"
+   "/assets/img/products/chiller-vrv-vrf/ewad200j-xr-chiller-air-cooled-daikin-20pk-01-utama.webp",
+   "/assets/img/products/chiller-vrv-vrf/ewad200j-xr-chiller-air-cooled-daikin-20pk-02-detail.webp",
+   "/assets/img/products/chiller-vrv-vrf/ewad200j-xr-chiller-air-cooled-daikin-20pk-03-samping.webp"
   ],
   "price": 285000000,
   "compare_at": 320000000,
@@ -5777,7 +5947,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-chiller.webp"
+   "/assets/img/products/chiller-vrv-vrf/puh-p240yka-panasonic-vrf-ecoi-10pk-01-utama.webp",
+   "/assets/img/products/chiller-vrv-vrf/puh-p240yka-panasonic-vrf-ecoi-10pk-02-detail.webp",
+   "/assets/img/products/chiller-vrv-vrf/puh-p240yka-panasonic-vrf-ecoi-10pk-03-samping.webp"
   ],
   "price": 175000000,
   "compare_at": 195000000,
@@ -5846,7 +6018,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-chiller.webp"
+   "/assets/img/products/chiller-vrv-vrf/agz-030-chiller-water-cooled-mcquay-30pk-01-utama.webp",
+   "/assets/img/products/chiller-vrv-vrf/agz-030-chiller-water-cooled-mcquay-30pk-02-detail.webp",
+   "/assets/img/products/chiller-vrv-vrf/agz-030-chiller-water-cooled-mcquay-30pk-03-samping.webp"
   ],
   "price": 450000000,
   "compare_at": 500000000,
@@ -5915,7 +6089,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-chiller.webp"
+   "/assets/img/products/chiller-vrv-vrf/rxyq10tayj-daikin-vrv-iv-plus-10pk-01-utama.webp",
+   "/assets/img/products/chiller-vrv-vrf/rxyq10tayj-daikin-vrv-iv-plus-10pk-02-detail.webp",
+   "/assets/img/products/chiller-vrv-vrf/rxyq10tayj-daikin-vrv-iv-plus-10pk-03-samping.webp"
   ],
   "price": 165000000,
   "compare_at": 185000000,
@@ -5984,7 +6160,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-chiller.webp"
+   "/assets/img/products/chiller-vrv-vrf/am060kn4dgh-samsung-dvm-s-5pk-01-utama.webp",
+   "/assets/img/products/chiller-vrv-vrf/am060kn4dgh-samsung-dvm-s-5pk-02-detail.webp",
+   "/assets/img/products/chiller-vrv-vrf/am060kn4dgh-samsung-dvm-s-5pk-03-samping.webp"
   ],
   "price": 78000000,
   "compare_at": 88000000,
@@ -6053,7 +6231,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-chiller.webp"
+   "/assets/img/products/chiller-vrv-vrf/ct-20t-frp-cooling-tower-20-ton-industrial-01-utama.webp",
+   "/assets/img/products/chiller-vrv-vrf/ct-20t-frp-cooling-tower-20-ton-industrial-02-detail.webp",
+   "/assets/img/products/chiller-vrv-vrf/ct-20t-frp-cooling-tower-20-ton-industrial-03-samping.webp"
   ],
   "price": 65000000,
   "compare_at": 72000000,
@@ -6120,7 +6300,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-mesin-pendingin.webp"
+   "/assets/img/products/mesin-pendingin/crp-100-3x3x2-5-cold-room-panel-100mm-3x3x2.5m-01-utama.webp",
+   "/assets/img/products/mesin-pendingin/crp-100-3x3x2-5-cold-room-panel-100mm-3x3x2.5m-02-detail.webp",
+   "/assets/img/products/mesin-pendingin/crp-100-3x3x2-5-cold-room-panel-100mm-3x3x2.5m-03-samping.webp"
   ],
   "price": 35000000,
   "compare_at": 40000000,
@@ -6189,7 +6371,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-mesin-pendingin.webp"
+   "/assets/img/products/mesin-pendingin/cu-2hp-mono-cooling-unit-cold-room-2hp-01-utama.webp",
+   "/assets/img/products/mesin-pendingin/cu-2hp-mono-cooling-unit-cold-room-2hp-02-detail.webp",
+   "/assets/img/products/mesin-pendingin/cu-2hp-mono-cooling-unit-cold-room-2hp-03-samping.webp"
   ],
   "price": 22000000,
   "compare_at": 25000000,
@@ -6258,7 +6442,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-mesin-pendingin.webp"
+   "/assets/img/products/mesin-pendingin/fr-5hp-split-freezer-room-unit-5hp-01-utama.webp",
+   "/assets/img/products/mesin-pendingin/fr-5hp-split-freezer-room-unit-5hp-02-detail.webp",
+   "/assets/img/products/mesin-pendingin/fr-5hp-split-freezer-room-unit-5hp-03-samping.webp"
   ],
   "price": 55000000,
   "compare_at": 62000000,
@@ -6328,7 +6514,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-mesin-pendingin.webp"
+   "/assets/img/products/mesin-pendingin/dc-600l-display-chiller-600l-minuman-01-utama.webp",
+   "/assets/img/products/mesin-pendingin/dc-600l-display-chiller-600l-minuman-02-detail.webp",
+   "/assets/img/products/mesin-pendingin/dc-600l-display-chiller-600l-minuman-03-samping.webp"
   ],
   "price": 18500000,
   "compare_at": 21000000,
@@ -6398,7 +6586,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-mesin-pendingin.webp"
+   "/assets/img/products/mesin-pendingin/icm-50-ice-cube-machine-50kg-hari-01-utama.webp",
+   "/assets/img/products/mesin-pendingin/icm-50-ice-cube-machine-50kg-hari-02-detail.webp",
+   "/assets/img/products/mesin-pendingin/icm-50-ice-cube-machine-50kg-hari-03-samping.webp"
   ],
   "price": 28000000,
   "compare_at": 32000000,
@@ -6468,7 +6658,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-mesin-pendingin.webp"
+   "/assets/img/products/mesin-pendingin/bc-30-blast-chiller-30kg-01-utama.webp",
+   "/assets/img/products/mesin-pendingin/bc-30-blast-chiller-30kg-02-detail.webp",
+   "/assets/img/products/mesin-pendingin/bc-30-blast-chiller-30kg-03-samping.webp"
   ],
   "price": 45000000,
   "compare_at": 50000000,
@@ -6539,7 +6731,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-mesin-pendingin.webp"
+   "/assets/img/products/mesin-pendingin/wc-3hp-water-chiller-3hp-process-cooling-01-utama.webp",
+   "/assets/img/products/mesin-pendingin/wc-3hp-water-chiller-3hp-process-cooling-02-detail.webp",
+   "/assets/img/products/mesin-pendingin/wc-3hp-water-chiller-3hp-process-cooling-03-samping.webp"
   ],
   "price": 38000000,
   "compare_at": 42000000,
@@ -6606,7 +6800,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-mesin-pendingin.webp"
+   "/assets/img/products/mesin-pendingin/wfp-150-4x3x2-5-walk-in-freezer-panel-150mm-4x3x2.5m-01-utama.webp",
+   "/assets/img/products/mesin-pendingin/wfp-150-4x3x2-5-walk-in-freezer-panel-150mm-4x3x2.5m-02-detail.webp",
+   "/assets/img/products/mesin-pendingin/wfp-150-4x3x2-5-walk-in-freezer-panel-150mm-4x3x2.5m-03-samping.webp"
   ],
   "price": 52000000,
   "compare_at": 58000000,
@@ -6664,7 +6860,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-pipa-fitting.webp"
+   "/assets/img/products/pipa-fitting/mc-1-4-15-pipa-tembaga-1-4-mueller-15m-01-utama.webp",
+   "/assets/img/products/pipa-fitting/mc-1-4-15-pipa-tembaga-1-4-mueller-15m-02-detail.webp",
+   "/assets/img/products/pipa-fitting/mc-1-4-15-pipa-tembaga-1-4-mueller-15m-03-samping.webp"
   ],
   "price": 185000,
   "compare_at": 210000,
@@ -6722,7 +6920,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-pipa-fitting.webp"
+   "/assets/img/products/pipa-fitting/hd-3-8-15-pipa-tembaga-3-8-hoda-15m-01-utama.webp",
+   "/assets/img/products/pipa-fitting/hd-3-8-15-pipa-tembaga-3-8-hoda-15m-02-detail.webp",
+   "/assets/img/products/pipa-fitting/hd-3-8-15-pipa-tembaga-3-8-hoda-15m-03-samping.webp"
   ],
   "price": 285000,
   "compare_at": 320000,
@@ -6780,7 +6980,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-pipa-fitting.webp"
+   "/assets/img/products/pipa-fitting/mc-1-2-15-pipa-tembaga-1-2-mueller-15m-01-utama.webp",
+   "/assets/img/products/pipa-fitting/mc-1-2-15-pipa-tembaga-1-2-mueller-15m-02-detail.webp",
+   "/assets/img/products/pipa-fitting/mc-1-2-15-pipa-tembaga-1-2-mueller-15m-03-samping.webp"
   ],
   "price": 450000,
   "compare_at": null,
@@ -6838,7 +7040,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-pipa-fitting.webp"
+   "/assets/img/products/pipa-fitting/if-1-4-10-insulasi-pipa-1-4-insulflex-10m-01-utama.webp",
+   "/assets/img/products/pipa-fitting/if-1-4-10-insulasi-pipa-1-4-insulflex-10m-02-detail.webp",
+   "/assets/img/products/pipa-fitting/if-1-4-10-insulasi-pipa-1-4-insulflex-10m-03-samping.webp"
   ],
   "price": 45000,
   "compare_at": null,
@@ -6896,7 +7100,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-pipa-fitting.webp"
+   "/assets/img/products/pipa-fitting/mf-3-8-10-insulasi-pipa-3-8-mflex-10m-01-utama.webp",
+   "/assets/img/products/pipa-fitting/mf-3-8-10-insulasi-pipa-3-8-mflex-10m-02-detail.webp",
+   "/assets/img/products/pipa-fitting/mf-3-8-10-insulasi-pipa-3-8-mflex-10m-03-samping.webp"
   ],
   "price": 65000,
   "compare_at": null,
@@ -6954,7 +7160,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-pipa-fitting.webp"
+   "/assets/img/products/pipa-fitting/fitting-elbow-90-1-4-tem-fitting-elbow-90-1-4-tembaga-01-utama.webp",
+   "/assets/img/products/pipa-fitting/fitting-elbow-90-1-4-tem-fitting-elbow-90-1-4-tembaga-02-detail.webp",
+   "/assets/img/products/pipa-fitting/fitting-elbow-90-1-4-tem-fitting-elbow-90-1-4-tembaga-03-samping.webp"
   ],
   "price": 12000,
   "compare_at": null,
@@ -7012,7 +7220,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-oli-cairan.webp"
+   "/assets/img/products/oli-cairan/rl68h-1l-oli-kompresor-emkarate-rl68h-1l-01-utama.webp",
+   "/assets/img/products/oli-cairan/rl68h-1l-oli-kompresor-emkarate-rl68h-1l-02-detail.webp",
+   "/assets/img/products/oli-cairan/rl68h-1l-oli-kompresor-emkarate-rl68h-1l-03-samping.webp"
   ],
   "price": 285000,
   "compare_at": 320000,
@@ -7070,7 +7280,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-oli-cairan.webp"
+   "/assets/img/products/oli-cairan/4gs-1l-oli-kompresor-suniso-4gs-1l-01-utama.webp",
+   "/assets/img/products/oli-cairan/4gs-1l-oli-kompresor-suniso-4gs-1l-02-detail.webp",
+   "/assets/img/products/oli-cairan/4gs-1l-oli-kompresor-suniso-4gs-1l-03-samping.webp"
   ],
   "price": 195000,
   "compare_at": null,
@@ -7128,7 +7340,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-oli-cairan.webp"
+   "/assets/img/products/oli-cairan/cairan-pembersih-evapora-cairan-pembersih-evaporator-500ml-01-utama.webp",
+   "/assets/img/products/oli-cairan/cairan-pembersih-evapora-cairan-pembersih-evaporator-500ml-02-detail.webp",
+   "/assets/img/products/oli-cairan/cairan-pembersih-evapora-cairan-pembersih-evaporator-500ml-03-samping.webp"
   ],
   "price": 75000,
   "compare_at": null,
@@ -7186,7 +7400,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-oli-cairan.webp"
+   "/assets/img/products/oli-cairan/anti-bakteri-ac-1-liter-anti-bakteri-ac-1l-01-utama.webp",
+   "/assets/img/products/oli-cairan/anti-bakteri-ac-1-liter-anti-bakteri-ac-1l-02-detail.webp",
+   "/assets/img/products/oli-cairan/anti-bakteri-ac-1-liter-anti-bakteri-ac-1l-03-samping.webp"
   ],
   "price": 125000,
   "compare_at": null,
@@ -7244,7 +7460,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-oli-cairan.webp"
+   "/assets/img/products/oli-cairan/zerol-5l-oli-kompresor-copeland-zerol-5l-01-utama.webp",
+   "/assets/img/products/oli-cairan/zerol-5l-oli-kompresor-copeland-zerol-5l-02-detail.webp",
+   "/assets/img/products/oli-cairan/zerol-5l-oli-kompresor-copeland-zerol-5l-03-samping.webp"
   ],
   "price": 1450000,
   "compare_at": 1650000,
@@ -7302,7 +7520,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-aksesoris.webp"
+   "/assets/img/products/aksesoris-ac/remote-ac-daikin-univers-remote-ac-daikin-wireless-01-utama.webp",
+   "/assets/img/products/aksesoris-ac/remote-ac-daikin-univers-remote-ac-daikin-wireless-02-detail.webp",
+   "/assets/img/products/aksesoris-ac/remote-ac-daikin-univers-remote-ac-daikin-wireless-03-samping.webp"
   ],
   "price": 85000,
   "compare_at": null,
@@ -7360,7 +7580,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-aksesoris.webp"
+   "/assets/img/products/aksesoris-ac/kapasitor-ac-35-f-450vac-kapasitor-ac-45uf-400vac-sharp-01-utama.webp",
+   "/assets/img/products/aksesoris-ac/kapasitor-ac-35-f-450vac-kapasitor-ac-45uf-400vac-sharp-02-detail.webp",
+   "/assets/img/products/aksesoris-ac/kapasitor-ac-35-f-450vac-kapasitor-ac-45uf-400vac-sharp-03-samping.webp"
   ],
   "price": 75000,
   "compare_at": null,
@@ -7418,7 +7640,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-aksesoris.webp"
+   "/assets/img/products/aksesoris-ac/thermostat-digital-ac-un-thermostat-wifi-smart-ac-01-utama.webp",
+   "/assets/img/products/aksesoris-ac/thermostat-digital-ac-un-thermostat-wifi-smart-ac-02-detail.webp",
+   "/assets/img/products/aksesoris-ac/thermostat-digital-ac-un-thermostat-wifi-smart-ac-03-samping.webp"
   ],
   "price": 185000,
   "compare_at": null,
@@ -7476,7 +7700,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-aksesoris.webp"
+   "/assets/img/products/aksesoris-ac/bracket-ac-outdoor-1-2-p-bracket-ac-outdoor-stainless-1-2pk-01-utama.webp",
+   "/assets/img/products/aksesoris-ac/bracket-ac-outdoor-1-2-p-bracket-ac-outdoor-stainless-1-2pk-02-detail.webp",
+   "/assets/img/products/aksesoris-ac/bracket-ac-outdoor-1-2-p-bracket-ac-outdoor-stainless-1-2pk-03-samping.webp"
   ],
   "price": 145000,
   "compare_at": null,
@@ -7534,7 +7760,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-aksesoris.webp"
+   "/assets/img/products/aksesoris-ac/fan-motor-indoor-ac-0-5-fan-motor-indoor-panasonic-0-5-1pk-01-utama.webp",
+   "/assets/img/products/aksesoris-ac/fan-motor-indoor-ac-0-5-fan-motor-indoor-panasonic-0-5-1pk-02-detail.webp",
+   "/assets/img/products/aksesoris-ac/fan-motor-indoor-ac-0-5-fan-motor-indoor-panasonic-0-5-1pk-03-samping.webp"
   ],
   "price": 165000,
   "compare_at": null,
@@ -7592,7 +7820,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-aksesoris.webp"
+   "/assets/img/products/aksesoris-ac/pcb-board-ac-split-unive-pcb-board-ac-split-lg-original-01-utama.webp",
+   "/assets/img/products/aksesoris-ac/pcb-board-ac-split-unive-pcb-board-ac-split-lg-original-02-detail.webp",
+   "/assets/img/products/aksesoris-ac/pcb-board-ac-split-unive-pcb-board-ac-split-lg-original-03-samping.webp"
   ],
   "price": 275000,
   "compare_at": 320000,
@@ -7650,7 +7880,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-evaporator.webp"
+   "/assets/img/products/evaporator-kondensor/evaporator-ac-split-1-5-evaporator-ac-split-1-5pk-daikin-01-utama.webp",
+   "/assets/img/products/evaporator-kondensor/evaporator-ac-split-1-5-evaporator-ac-split-1-5pk-daikin-02-detail.webp",
+   "/assets/img/products/evaporator-kondensor/evaporator-ac-split-1-5-evaporator-ac-split-1-5pk-daikin-03-samping.webp"
   ],
   "price": 850000,
   "compare_at": 950000,
@@ -7708,7 +7940,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-evaporator.webp"
+   "/assets/img/products/evaporator-kondensor/kondensor-ac-split-2-pk-kondensor-ac-split-2pk-panasonic-01-utama.webp",
+   "/assets/img/products/evaporator-kondensor/kondensor-ac-split-2-pk-kondensor-ac-split-2pk-panasonic-02-detail.webp",
+   "/assets/img/products/evaporator-kondensor/kondensor-ac-split-2-pk-kondensor-ac-split-2pk-panasonic-03-samping.webp"
   ],
   "price": 1250000,
   "compare_at": 1400000,
@@ -7766,7 +8000,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-evaporator.webp"
+   "/assets/img/products/evaporator-kondensor/evaporator-ac-cassette-4-evaporator-ac-cassette-4way-daikin-01-utama.webp",
+   "/assets/img/products/evaporator-kondensor/evaporator-ac-cassette-4-evaporator-ac-cassette-4way-daikin-02-detail.webp",
+   "/assets/img/products/evaporator-kondensor/evaporator-ac-cassette-4-evaporator-ac-cassette-4way-daikin-03-samping.webp"
   ],
   "price": 3200000,
   "compare_at": null,
@@ -7824,7 +8060,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-evaporator.webp"
+   "/assets/img/products/evaporator-kondensor/kondensor-ac-split-1-pk-kondensor-ac-split-1pk-lg-01-utama.webp",
+   "/assets/img/products/evaporator-kondensor/kondensor-ac-split-1-pk-kondensor-ac-split-1pk-lg-02-detail.webp",
+   "/assets/img/products/evaporator-kondensor/kondensor-ac-split-1-pk-kondensor-ac-split-1pk-lg-03-samping.webp"
   ],
   "price": 750000,
   "compare_at": null,
@@ -7882,7 +8120,9 @@
   },
   "compatible": null,
   "images": [
-   "/assets/img/products/product-evaporator.webp"
+   "/assets/img/products/evaporator-kondensor/evaporator-floor-standin-evaporator-floor-standing-5pk-samsung-01-utama.webp",
+   "/assets/img/products/evaporator-kondensor/evaporator-floor-standin-evaporator-floor-standing-5pk-samsung-02-detail.webp",
+   "/assets/img/products/evaporator-kondensor/evaporator-floor-standin-evaporator-floor-standing-5pk-samsung-03-samping.webp"
   ],
   "price": 4500000,
   "compare_at": 5000000,
@@ -7950,7 +8190,9 @@
    "Daikin FTKQ15UVM4"
   ],
   "images": [
-   "/assets/img/hero/product-rotary.webp"
+   "/assets/img/products/kompresor/jt90bcby1l-daikin-jt90bcbby1l-1pk-r32-01-utama.webp",
+   "/assets/img/products/kompresor/jt90bcby1l-daikin-jt90bcbby1l-1pk-r32-02-detail.webp",
+   "/assets/img/products/kompresor/jt90bcby1l-daikin-jt90bcbby1l-1pk-r32-03-samping.webp"
   ],
   "price": 1185000,
   "compare_at": 1450000,
@@ -8017,7 +8259,9 @@
    "Daikin SMV50AXV14"
   ],
   "images": [
-   "/assets/img/hero/product-rotary.webp"
+   "/assets/img/products/kompresor/jt125bcby1l-daikin-jt125bcbby1l-15pk-r32-01-utama.webp",
+   "/assets/img/products/kompresor/jt125bcby1l-daikin-jt125bcbby1l-15pk-r32-02-detail.webp",
+   "/assets/img/products/kompresor/jt125bcby1l-daikin-jt125bcbby1l-15pk-r32-03-samping.webp"
   ],
   "price": 1525000,
   "compare_at": 1790000,
@@ -8084,7 +8328,9 @@
    "Daikin SMV71AXV14"
   ],
   "images": [
-   "/assets/img/hero/product-rotary.webp"
+   "/assets/img/products/kompresor/jt212gauy1l-daikin-jt212-2pk-r32-01-utama.webp",
+   "/assets/img/products/kompresor/jt212gauy1l-daikin-jt212-2pk-r32-02-detail.webp",
+   "/assets/img/products/kompresor/jt212gauy1l-daikin-jt212-2pk-r32-03-samping.webp"
   ],
   "price": 2150000,
   "compare_at": 2490000,
@@ -8151,7 +8397,9 @@
    "Panasonic CS-C9PKH"
   ],
   "images": [
-   "/assets/img/hero/product-rotary.webp"
+   "/assets/img/products/kompresor/2v47w23101-panasonic-2v47w23101-1pk-r32-01-utama.webp",
+   "/assets/img/products/kompresor/2v47w23101-panasonic-2v47w23101-1pk-r32-02-detail.webp",
+   "/assets/img/products/kompresor/2v47w23101-panasonic-2v47w23101-1pk-r32-03-samping.webp"
   ],
   "price": 1095000,
   "compare_at": 1320000,
@@ -8218,7 +8466,9 @@
    "Panasonic CS-C12PKH"
   ],
   "images": [
-   "/assets/img/hero/product-rotary.webp"
+   "/assets/img/products/kompresor/2ps104daa01-panasonic-2ps104daa01-15pk-r32-01-utama.webp",
+   "/assets/img/products/kompresor/2ps104daa01-panasonic-2ps104daa01-15pk-r32-02-detail.webp",
+   "/assets/img/products/kompresor/2ps104daa01-panasonic-2ps104daa01-15pk-r32-03-samping.webp"
   ],
   "price": 1420000,
   "compare_at": 1650000,
@@ -8285,7 +8535,9 @@
    "LG T09IV4 Dual Inverter"
   ],
   "images": [
-   "/assets/img/hero/product-rotary.webp"
+   "/assets/img/products/kompresor/qk163hag-lg-qk163hag-1pk-r32-01-utama.webp",
+   "/assets/img/products/kompresor/qk163hag-lg-qk163hag-1pk-r32-02-detail.webp",
+   "/assets/img/products/kompresor/qk163hag-lg-qk163hag-1pk-r32-03-samping.webp"
   ],
   "price": 1050000,
   "compare_at": 1280000,
@@ -8352,7 +8604,9 @@
    "LG T08IV4"
   ],
   "images": [
-   "/assets/img/hero/product-inverter.webp"
+   "/assets/img/products/kompresor/qk093lg-lg-qk093lg-inverter-075pk-r32-01-utama.webp",
+   "/assets/img/products/kompresor/qk093lg-lg-qk093lg-inverter-075pk-r32-02-detail.webp",
+   "/assets/img/products/kompresor/qk093lg-lg-qk093lg-inverter-075pk-r32-03-samping.webp"
   ],
   "price": 1340000,
   "compare_at": 1590000,
@@ -8419,7 +8673,9 @@
    "Gree Pular 09"
   ],
   "images": [
-   "/assets/img/hero/product-rotary.webp"
+   "/assets/img/products/kompresor/qx-b192j030-gree-qx-b192j030-1pk-r32-01-utama.webp",
+   "/assets/img/products/kompresor/qx-b192j030-gree-qx-b192j030-1pk-r32-02-detail.webp",
+   "/assets/img/products/kompresor/qx-b192j030-gree-qx-b192j030-1pk-r32-03-samping.webp"
   ],
   "price": 975000,
   "compare_at": 1190000,
@@ -8487,7 +8743,9 @@
    "Changhong 09SVC"
   ],
   "images": [
-   "/assets/img/hero/product-rotary.webp"
+   "/assets/img/products/kompresor/shy33mc4-u-highly-shy33mc4u-1pk-r32-01-utama.webp",
+   "/assets/img/products/kompresor/shy33mc4-u-highly-shy33mc4u-1pk-r32-02-detail.webp",
+   "/assets/img/products/kompresor/shy33mc4-u-highly-shy33mc4u-1pk-r32-03-samping.webp"
   ],
   "price": 985000,
   "compare_at": 1230000,
@@ -8554,7 +8812,9 @@
    "AC lama R22 1.5 PK"
   ],
   "images": [
-   "/assets/img/hero/product-rotary.webp"
+   "/assets/img/products/kompresor/cb125p313lumc-mitsubishi-cb125p313-15pk-r22-01-utama.webp",
+   "/assets/img/products/kompresor/cb125p313lumc-mitsubishi-cb125p313-15pk-r22-02-detail.webp",
+   "/assets/img/products/kompresor/cb125p313lumc-mitsubishi-cb125p313-15pk-r22-03-samping.webp"
   ],
   "price": 1650000,
   "compare_at": null,
@@ -8621,7 +8881,9 @@
    "AC lama R22 2 PK"
   ],
   "images": [
-   "/assets/img/hero/product-rotary.webp"
+   "/assets/img/products/kompresor/cb205lumc-mitsubishi-cb205-2pk-r22-01-utama.webp",
+   "/assets/img/products/kompresor/cb205lumc-mitsubishi-cb205-2pk-r22-02-detail.webp",
+   "/assets/img/products/kompresor/cb205lumc-mitsubishi-cb205-2pk-r22-03-samping.webp"
   ],
   "price": 2250000,
   "compare_at": null,
@@ -8687,7 +8949,9 @@
    "Toshiba RAS-10J2AVG-IND"
   ],
   "images": [
-   "/assets/img/hero/product-rotary.webp"
+   "/assets/img/products/kompresor/ph240x1cs-toshiba-ph240x1cs-1pk-r410a-01-utama.webp",
+   "/assets/img/products/kompresor/ph240x1cs-toshiba-ph240x1cs-1pk-r410a-02-detail.webp",
+   "/assets/img/products/kompresor/ph240x1cs-toshiba-ph240x1cs-1pk-r410a-03-samping.webp"
   ],
   "price": 1230000,
   "compare_at": 1420000,
@@ -8754,7 +9018,9 @@
    "Sharp 7TC-Y"
   ],
   "images": [
-   "/assets/img/hero/product-rotary.webp"
+   "/assets/img/products/kompresor/ryd90eq-n-sharp-ryd90-075pk-r32-01-utama.webp",
+   "/assets/img/products/kompresor/ryd90eq-n-sharp-ryd90-075pk-r32-02-detail.webp",
+   "/assets/img/products/kompresor/ryd90eq-n-sharp-ryd90-075pk-r32-03-samping.webp"
   ],
   "price": 940000,
   "compare_at": 1150000,
@@ -8820,7 +9086,9 @@
    "Samsung AR12JVFDGWKNTC Wind-Free"
   ],
   "images": [
-   "/assets/img/hero/product-rotary.webp"
+   "/assets/img/products/kompresor/146dhaga1m-samsung-146dhag-15pk-r410a-01-utama.webp",
+   "/assets/img/products/kompresor/146dhaga1m-samsung-146dhag-15pk-r410a-02-detail.webp",
+   "/assets/img/products/kompresor/146dhaga1m-samsung-146dhag-15pk-r410a-03-samping.webp"
   ],
   "price": 1380000,
   "compare_at": 1600000,
@@ -8887,7 +9155,9 @@
    "Hitachi 1 PK R410A"
   ],
   "images": [
-   "/assets/img/hero/product-rotary.webp"
+   "/assets/img/products/kompresor/thu33wc6-u-hitachi-thu33wc6u-1pk-r410a-01-utama.webp",
+   "/assets/img/products/kompresor/thu33wc6-u-hitachi-thu33wc6u-1pk-r410a-02-detail.webp",
+   "/assets/img/products/kompresor/thu33wc6-u-hitachi-thu33wc6u-1pk-r410a-03-samping.webp"
   ],
   "price": 1290000,
   "compare_at": 1510000,
@@ -8954,7 +9224,9 @@
    "Fujitsu 1.5 PK"
   ],
   "images": [
-   "/assets/img/hero/product-rotary.webp"
+   "/assets/img/products/kompresor/kb125fbbht-fujitsu-kb125-15pk-r32-01-utama.webp",
+   "/assets/img/products/kompresor/kb125fbbht-fujitsu-kb125-15pk-r32-02-detail.webp",
+   "/assets/img/products/kompresor/kb125fbbht-fujitsu-kb125-15pk-r32-03-samping.webp"
   ],
   "price": 1475000,
   "compare_at": 1720000,
@@ -9021,7 +9293,9 @@
    "Toshiba TC12J2 (OEM Midea)"
   ],
   "images": [
-   "/assets/img/hero/product-rotary.webp"
+   "/assets/img/products/kompresor/pt154m1c8-midea-pt154m1c8-15pk-r32-01-utama.webp",
+   "/assets/img/products/kompresor/pt154m1c8-midea-pt154m1c8-15pk-r32-02-detail.webp",
+   "/assets/img/products/kompresor/pt154m1c8-midea-pt154m1c8-15pk-r32-03-samping.webp"
   ],
   "price": 1190000,
   "compare_at": 1390000,
@@ -9088,7 +9362,9 @@
    "AC kecil 0.5 PK"
   ],
   "images": [
-   "/assets/img/hero/product-rotary.webp"
+   "/assets/img/products/kompresor/wk0911qzfxf1-changhong-wk0911-05pk-r32-01-utama.webp",
+   "/assets/img/products/kompresor/wk0911qzfxf1-changhong-wk0911-05pk-r32-02-detail.webp",
+   "/assets/img/products/kompresor/wk0911qzfxf1-changhong-wk0911-05pk-r32-03-samping.webp"
   ],
   "price": 820000,
   "compare_at": 990000,
@@ -9155,7 +9431,9 @@
    "AC lama R22 1 PK"
   ],
   "images": [
-   "/assets/img/hero/product-rotary.webp"
+   "/assets/img/products/kompresor/c-spr90c58h-sanyo-c-spr90-1pk-r22-01-utama.webp",
+   "/assets/img/products/kompresor/c-spr90c58h-sanyo-c-spr90-1pk-r22-02-detail.webp",
+   "/assets/img/products/kompresor/c-spr90c58h-sanyo-c-spr90-1pk-r22-03-samping.webp"
   ],
   "price": 1175000,
   "compare_at": null,
@@ -9222,7 +9500,9 @@
    "Daikin SMV50BXV16"
   ],
   "images": [
-   "/assets/img/hero/product-inverter.webp"
+   "/assets/img/products/kompresor/jt125ibvby1l-daikin-jt125ibv-15pk-inverter-r32-01-utama.webp",
+   "/assets/img/products/kompresor/jt125ibvby1l-daikin-jt125ibv-15pk-inverter-r32-02-detail.webp",
+   "/assets/img/products/kompresor/jt125ibvby1l-daikin-jt125ibv-15pk-inverter-r32-03-samping.webp"
   ],
   "price": 1890000,
   "compare_at": 2190000,
@@ -9289,7 +9569,9 @@
    "Panasonic nanoe-X 9"
   ],
   "images": [
-   "/assets/img/hero/product-inverter.webp"
+   "/assets/img/products/kompresor/2ks184nba3f4-panasonic-2ks184nba-1pk-inverter-r32-01-utama.webp",
+   "/assets/img/products/kompresor/2ks184nba3f4-panasonic-2ks184nba-1pk-inverter-r32-02-detail.webp",
+   "/assets/img/products/kompresor/2ks184nba3f4-panasonic-2ks184nba-1pk-inverter-r32-03-samping.webp"
   ],
   "price": 1560000,
   "compare_at": 1820000,
@@ -9356,7 +9638,9 @@
    "AC Standing Floor Commercial"
   ],
   "images": [
-   "/assets/img/hero/product-scroll.webp"
+   "/assets/img/products/kompresor/zp38k5e-tfd-522-copeland-zp38k5e-3pk-scroll-r410a-01-utama.webp",
+   "/assets/img/products/kompresor/zp38k5e-tfd-522-copeland-zp38k5e-3pk-scroll-r410a-02-detail.webp",
+   "/assets/img/products/kompresor/zp38k5e-tfd-522-copeland-zp38k5e-3pk-scroll-r410a-03-samping.webp"
   ],
   "price": 4850000,
   "compare_at": 5490000,
@@ -9423,7 +9707,9 @@
    "Rooftop Commercial"
   ],
   "images": [
-   "/assets/img/hero/product-scroll.webp"
+   "/assets/img/products/kompresor/zp61kce-tfd-933-copeland-zp61kce-5pk-scroll-r410a-01-utama.webp",
+   "/assets/img/products/kompresor/zp61kce-tfd-933-copeland-zp61kce-5pk-scroll-r410a-02-detail.webp",
+   "/assets/img/products/kompresor/zp61kce-tfd-933-copeland-zp61kce-5pk-scroll-r410a-03-samping.webp"
   ],
   "price": 7450000,
   "compare_at": 8290000,
@@ -9490,7 +9776,9 @@
    "AC Ducted Inverter 5 PK"
   ],
   "images": [
-   "/assets/img/hero/product-inverter.webp"
+   "/assets/img/products/kompresor/zw61kwp-tfd-551-copeland-zw61kwp-5pk-inverter-r410a-01-utama.webp",
+   "/assets/img/products/kompresor/zw61kwp-tfd-551-copeland-zw61kwp-5pk-inverter-r410a-02-detail.webp",
+   "/assets/img/products/kompresor/zw61kwp-tfd-551-copeland-zw61kwp-5pk-inverter-r410a-03-samping.webp"
   ],
   "price": 9800000,
   "compare_at": 11250000,
@@ -9557,7 +9845,9 @@
    "Cold Storage Medium"
   ],
   "images": [
-   "/assets/img/hero/product-scroll.webp"
+   "/assets/img/products/kompresor/sh180a4abc-danfoss-sh180a4abc-15pk-scroll-r410a-01-utama.webp",
+   "/assets/img/products/kompresor/sh180a4abc-danfoss-sh180a4abc-15pk-scroll-r410a-02-detail.webp",
+   "/assets/img/products/kompresor/sh180a4abc-danfoss-sh180a4abc-15pk-scroll-r410a-03-samping.webp"
   ],
   "price": 24500000,
   "compare_at": 27900000,
@@ -9624,7 +9914,9 @@
    "Pendingin Ruang Server"
   ],
   "images": [
-   "/assets/img/hero/product-scroll.webp"
+   "/assets/img/products/kompresor/sh140a4abc-danfoss-sh140a4abc-12pk-scroll-r410a-01-utama.webp",
+   "/assets/img/products/kompresor/sh140a4abc-danfoss-sh140a4abc-12pk-scroll-r410a-02-detail.webp",
+   "/assets/img/products/kompresor/sh140a4abc-danfoss-sh140a4abc-12pk-scroll-r410a-03-samping.webp"
   ],
   "price": 19800000,
   "compare_at": null,
@@ -9691,7 +9983,9 @@
    "Packaged Unit 5 PK"
   ],
   "images": [
-   "/assets/img/hero/product-scroll.webp"
+   "/assets/img/products/kompresor/wzb135x1dz3-gmcc-wzb135x1-5pk-scroll-r410a-01-utama.webp",
+   "/assets/img/products/kompresor/wzb135x1dz3-gmcc-wzb135x1-5pk-scroll-r410a-02-detail.webp",
+   "/assets/img/products/kompresor/wzb135x1dz3-gmcc-wzb135x1-5pk-scroll-r410a-03-samping.webp"
   ],
   "price": 5650000,
   "compare_at": 6390000,
@@ -9758,7 +10052,9 @@
    "Kulkas Ruang Industri"
   ],
   "images": [
-   "/assets/img/hero/product-piston.webp"
+   "/assets/img/products/kompresor/4pc-10-2-bitzer-4pc102-10pk-piston-r404a-01-utama.webp",
+   "/assets/img/products/kompresor/4pc-10-2-bitzer-4pc102-10pk-piston-r404a-02-detail.webp",
+   "/assets/img/products/kompresor/4pc-10-2-bitzer-4pc102-10pk-piston-r404a-03-samping.webp"
   ],
   "price": 32750000,
   "compare_at": 35900000,
@@ -9825,7 +10121,9 @@
    "Cold Storage Kecil"
   ],
   "images": [
-   "/assets/img/hero/product-piston.webp"
+   "/assets/img/products/kompresor/2cc-3-2y-40p-bitzer-2cc32-3pk-piston-r134a-01-utama.webp",
+   "/assets/img/products/kompresor/2cc-3-2y-40p-bitzer-2cc32-3pk-piston-r134a-02-detail.webp",
+   "/assets/img/products/kompresor/2cc-3-2y-40p-bitzer-2cc32-3pk-piston-r134a-03-samping.webp"
   ],
   "price": 14950000,
   "compare_at": null,
@@ -9892,7 +10190,9 @@
    "Ice Maker"
   ],
   "images": [
-   "/assets/img/hero/product-piston.webp"
+   "/assets/img/products/kompresor/ae4430y-fz1c-kulthorn-ae4430y-2pk-piston-r134a-01-utama.webp",
+   "/assets/img/products/kompresor/ae4430y-fz1c-kulthorn-ae4430y-2pk-piston-r134a-02-detail.webp",
+   "/assets/img/products/kompresor/ae4430y-fz1c-kulthorn-ae4430y-2pk-piston-r134a-03-samping.webp"
   ],
   "price": 2950000,
   "compare_at": 3350000,
@@ -9959,7 +10259,9 @@
    "Ice Cube Machine"
   ],
   "images": [
-   "/assets/img/hero/product-piston.webp"
+   "/assets/img/products/kompresor/cajt9513yhrh-fz-tecumseh-cajt9513y-35pk-piston-r134a-01-utama.webp",
+   "/assets/img/products/kompresor/cajt9513yhrh-fz-tecumseh-cajt9513y-35pk-piston-r134a-02-detail.webp",
+   "/assets/img/products/kompresor/cajt9513yhrh-fz-tecumseh-cajt9513y-35pk-piston-r134a-03-samping.webp"
   ],
   "price": 4250000,
   "compare_at": 4790000,

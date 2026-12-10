@@ -10,7 +10,7 @@ $stock  = (int)($p['stock'] ?? 0) > 0;
 ?>
 <article class="p-card reveal tilt" itemscope itemtype="https://schema.org/Product">
     <a class="p-media" href="<?= u('/produk/' . $p['slug']) ?>" itemprop="url">
-        <img src="<?= e($img) ?>" alt="<?= e(tf($p, 'name')) ?>" loading="lazy" width="400" height="300" itemprop="image">
+        <img src="<?= e($img) ?>" alt="<?= e(tf($p, 'name')) ?> — ilustrasi produk" loading="lazy" width="400" height="300" itemprop="image">
         <?php if ($disc > 0): ?><span class="p-badge b-disc">-<?= $disc ?>%</span>
         <?php elseif ($disc === 0 && !empty($p['is_new'])): ?><span class="p-badge b-new"><?= e(t('new_label')) ?></span>
         <?php elseif (!empty($p['badge'])): ?><span class="p-badge b-hot"><?= e($p['badge']) ?></span><?php endif; ?>

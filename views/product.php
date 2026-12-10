@@ -28,13 +28,13 @@ $stock   = (int)($p['stock'] ?? 0) > 0;
     <div class="wrap pd-grid">
         <div class="pd-gallery reveal">
             <div class="pd-main-img" id="pdMain">
-                <img src="<?= e($imgs[0]) ?>" alt="<?= e(tf($p, 'name')) ?>" width="600" height="450" id="pdImgMain">
+                <img src="<?= e($imgs[0]) ?>" alt="<?= e(tf($p, 'name')) ?> — ilustrasi produk" width="600" height="450" id="pdImgMain">
             </div>
             <?php if (count($imgs) > 1): ?>
             <div class="pd-thumbs">
                 <?php foreach ($imgs as $i => $im): ?>
                 <button class="pd-thumb <?= $i === 0 ? 'on' : '' ?>" data-src="<?= e($im) ?>" aria-label="Gambar <?= $i + 1 ?>">
-                    <img src="<?= e($im) ?>" alt="" loading="lazy" width="80" height="60">
+                    <img src="<?= e($im) ?>" alt="<?= e(tf($p, 'name')) ?> — gambar <?= $i + 1 ?>" loading="lazy" width="80" height="60">
                 </button>
                 <?php endforeach; ?>
             </div>

@@ -4,10 +4,17 @@ Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer
 
 ## [Unreleased]
 
+### Added
+- **Image Autopilot v1.0.1 — 1 SKU = 3 Ilustrasi Studio**: 453 file WebP baru (151 SKU × utama/detail/samping, 800×800) di `assets/img/products/<kategori>/`, standar nama `<sku>-<slug>-01-utama|02-detail|03-samping.webp`, chip KOMPRESA menggantikan badge lama, banner biru + label "ilustrasi produk" di setiap gambar.
+- Wiring katalog: kolom `images` seed kini berisi 3 gambar per SKU → galeri detail produk langsung menampilkan 3 slot; manifest `data/seed/product-images-manifest.csv`.
+- `docs/PANDUAN-IMAGE-AUTOPILOT.md`: alur GitHub → hosting, standar penamaan §8, cara mengganti ilustrasi dengan foto asli + log hak penggunaan.
+
+### Changed
+- Alt text kartu & galeri produk memuat qualifier "ilustrasi produk" (SEO + kejujuran visual).
+
 ### Planned
 - Modul keranjang + checkout sederhana (order → invoice → WhatsApp)
 - Subbahasa URL opsional (`/en/produk/...`)
-- Regenerasi watermark gambar produk → badge KOMPRESA
 - Grafik dashboard 30 hari + export Excel
 
 ## [1.0.0] — 2026-12-10 · Codename «GARUDA NUSANTARA» 🦅

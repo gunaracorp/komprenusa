@@ -1,0 +1,464 @@
+[
+ {
+  "slug": "armaflex",
+  "name": "Armaflex",
+  "logo": "",
+  "origin": "",
+  "desc": {
+   "id": "Insulasi pipa pendingin kelas dunia dari Armacell.",
+   "en": "Insulasi pipa pendingin kelas dunia from ArmACell",
+   "zh": "Insulasi pipa pendingin kelas dunia 从 Arm空调ell"
+  }
+ },
+ {
+  "slug": "berkat-mandiri",
+  "name": "Berkat Mandiri",
+  "logo": "",
+  "origin": "",
+  "desc": {
+   "id": "Distributor resmi produk KOMPRESA di Indonesia — original, bergaransi, harga bersaing.",
+   "en": "Distributor resmi produk KOMPRESA di Indonesia — original, bergaransi, harga bersaing",
+   "zh": "Distributor resmi produk KOMPRESA di Indonesia — original, bergaransi, harga bersaing"
+  }
+ },
+ {
+  "slug": "bitzer",
+  "name": "Bitzer",
+  "logo": "/assets/logos/bitzer.png",
+  "origin": "",
+  "desc": {
+   "id": "Kompresor semi-hermetic Jerman untuk chiller & industri. Standar kelas dunia sejak 1934.",
+   "en": "Compressor semi-hermetic Jerman for chiller & industri. Styour kelas dunia sejak 1934",
+   "zh": "压缩机 semi-hermetic Jerman 适用于 chiller & industri. St您r kelas dunia sejak 1934"
+  }
+ },
+ {
+  "slug": "carlyle",
+  "name": "Carlyle",
+  "logo": "",
+  "origin": "",
+  "desc": {
+   "id": "Distributor resmi produk Carlyle di Indonesia — original, bergaransi, harga bersaing.",
+   "en": "Distributor resmi produk Carlyle di Indonesia — original, bergaransi, harga bersaing",
+   "zh": "Distributor resmi produk Carlyle di Indonesia — original, bergaransi, harga bersaing"
+  }
+ },
+ {
+  "slug": "carrier",
+  "name": "Carrier",
+  "logo": "/assets/logos/carrier.png",
+  "origin": "",
+  "desc": {
+   "id": "Pionir AC dunia; kompresor scroll & reciprocating teruji.",
+   "en": "Pionir AC dunia; compressor scroll & reciprocating teruji",
+   "zh": "Pionir AC dunia; 压缩机 scroll & reciprocating teruji"
+  }
+ },
+ {
+  "slug": "changhong",
+  "name": "Changhong",
+  "logo": "",
+  "origin": "",
+  "desc": {
+   "id": "Distributor resmi produk Changhong di Indonesia — original, bergaransi, harga bersaing.",
+   "en": "Distributor resmi produk Changhong di Indonesia — original, bergaransi, harga bersaing",
+   "zh": "Distributor resmi produk Changhong di Indonesia — original, bergaransi, harga bersaing"
+  }
+ },
+ {
+  "slug": "chemours",
+  "name": "Chemours",
+  "logo": "",
+  "origin": "",
+  "desc": {
+   "id": "Produsen refrigerant Freon™ (R134a, R404A) resmi.",
+   "en": "Produsen refrigerant Refrigerant™ (R134a, R404A) resmi",
+   "zh": "Produsen refrigerant 制冷剂™ (R134a, R404A) resmi"
+  }
+ },
+ {
+  "slug": "copeland",
+  "name": "Copeland",
+  "logo": "/assets/logos/copeland.png",
+  "origin": "",
+  "desc": {
+   "id": "Seri Scroll ZB/ZS legendaris untuk refrigerasi komersial. Presisi AS.",
+   "en": "Seri Scroll ZB/ZS legenfroms for refrigerasi komersial. Presisi AS",
+   "zh": "Seri 涡旋式 ZB/ZS legen从s 适用于 refrigerasi komersial. Presisi AS"
+  }
+ },
+ {
+  "slug": "daikin",
+  "name": "Daikin",
+  "logo": "/assets/logos/daikin.png",
+  "origin": "",
+  "desc": {
+   "id": "Pelopor inverter & refrigerant R32. Kompresor rotary Daikin terkenal awet dan senyap.",
+   "en": "Pelopor inverter & refrigerant R32. Compressor rotary Daikin terkenal long-lasting and senyap",
+   "zh": "Pelopor inverter & refrigerant R32. 压缩机 rotary Daikin terkenal 耐用 和 senyap"
+  }
+ },
+ {
+  "slug": "danfoss",
+  "name": "Danfoss",
+  "logo": "/assets/logos/danfoss.png",
+  "origin": "",
+  "desc": {
+   "id": "Kompresor dan komponen pendingin Denmark — Performer, Maneurop, dln.",
+   "en": "Compressor and komponen pendingin Denmark — Performer, Maneurop, dln",
+   "zh": "压缩机 和 komponen pendingin Denmark — Performer, Maneurop, dln"
+  }
+ },
+ {
+  "slug": "embraco",
+  "name": "Embraco",
+  "logo": "",
+  "origin": "",
+  "desc": {
+   "id": "Kompresor hermetic Brasil untuk refrigerator & showcase.",
+   "en": "Compressor hermetic Brasil for refrigerator & showcase",
+   "zh": "压缩机 hermetic Brasil 适用于 refrigerator & showcase"
+  }
+ },
+ {
+  "slug": "emkarate",
+  "name": "Emkarate",
+  "logo": "",
+  "origin": "",
+  "desc": {
+   "id": "Oli kompresor POE kualitas tinggi.",
+   "en": "Oil compressor POE kualitas tinggi",
+   "zh": "润滑油 压缩机 POE kualitas tinggi"
+  }
+ },
+ {
+  "slug": "frascold",
+  "name": "Frascold",
+  "logo": "",
+  "origin": "",
+  "desc": {
+   "id": "Reciprocating compressor Italia kelas premium.",
+   "en": "Reciprocating compressor Italia kelas premium",
+   "zh": "活塞式 compressor Italia kelas premium"
+  }
+ },
+ {
+  "slug": "fujitsu-general",
+  "name": "Fujitsu General",
+  "logo": "",
+  "origin": "",
+  "desc": {
+   "id": "Distributor resmi produk Fujitsu General di Indonesia — original, bergaransi, harga bersaing.",
+   "en": "Distributor resmi produk Fujitsu General di Indonesia — original, bergaransi, harga bersaing",
+   "zh": "Distributor resmi produk Fujitsu General di Indonesia — original, bergaransi, harga bersaing"
+  }
+ },
+ {
+  "slug": "gmcc",
+  "name": "GMCC",
+  "logo": "",
+  "origin": "",
+  "desc": {
+   "id": "Kompresor rotary terbesar dari Midea-Toshiba alliance.",
+   "en": "Compressor rotary terbesar from Midea-Toshiba alliance",
+   "zh": "压缩机 rotary terbesar 从 Midea-Toshiba alliance"
+  }
+ },
+ {
+  "slug": "generic",
+  "name": "Generic",
+  "logo": "",
+  "origin": "",
+  "desc": {
+   "id": "Distributor resmi produk Generic di Indonesia — original, bergaransi, harga bersaing.",
+   "en": "Distributor resmi produk Generic di Indonesia — original, bergaransi, harga bersaing",
+   "zh": "Distributor resmi produk Generic di Indonesia — original, bergaransi, harga bersaing"
+  }
+ },
+ {
+  "slug": "gree",
+  "name": "Gree",
+  "logo": "/assets/logos/gree.png",
+  "origin": "",
+  "desc": {
+   "id": "Produsen AC terbesar dunia; kompresor & suku cadang lengkap.",
+   "en": "Produsen AC terbesar dunia; compressor & suku caandg lengkap",
+   "zh": "Produsen AC terbesar dunia; 压缩机 & suku ca和g lengkap"
+  }
+ },
+ {
+  "slug": "highly",
+  "name": "Highly",
+  "logo": "",
+  "origin": "",
+  "desc": {
+   "id": "Kompresor rotary China dengan kualitas ekspor tinggi.",
+   "en": "Compressor rotary China with kualitas ekspor tinggi",
+   "zh": "压缩机 rotary China 带 kualitas ekspor tinggi"
+  }
+ },
+ {
+  "slug": "hitachi",
+  "name": "Hitachi",
+  "logo": "",
+  "origin": "",
+  "desc": {
+   "id": "Kompresor scroll inverter presisi Jepang.",
+   "en": "Compressor scroll inverter presisi Jepang",
+   "zh": "压缩机 scroll inverter presisi Jepang"
+  }
+ },
+ {
+  "slug": "hoda",
+  "name": "Hoda",
+  "logo": "",
+  "origin": "",
+  "desc": {
+   "id": "Distributor resmi produk Hoda di Indonesia — original, bergaransi, harga bersaing.",
+   "en": "Distributor resmi produk Hoda di Indonesia — original, bergaransi, harga bersaing",
+   "zh": "Distributor resmi produk Hoda di Indonesia — original, bergaransi, harga bersaing"
+  }
+ },
+ {
+  "slug": "honeywell",
+  "name": "Honeywell",
+  "logo": "",
+  "origin": "",
+  "desc": {
+   "id": "Distributor resmi produk Honeywell di Indonesia — original, bergaransi, harga bersaing.",
+   "en": "Distributor resmi produk Honeywell di Indonesia — original, bergaransi, harga bersaing",
+   "zh": "Distributor resmi produk Honeywell di Indonesia — original, bergaransi, harga bersaing"
+  }
+ },
+ {
+  "slug": "insulflex",
+  "name": "Insulflex",
+  "logo": "",
+  "origin": "",
+  "desc": {
+   "id": "Distributor resmi produk Insulflex di Indonesia — original, bergaransi, harga bersaing.",
+   "en": "Distributor resmi produk Insulflex di Indonesia — original, bergaransi, harga bersaing",
+   "zh": "Distributor resmi produk Insulflex di Indonesia — original, bergaransi, harga bersaing"
+  }
+ },
+ {
+  "slug": "kulthorn-kirby",
+  "name": "Kulthorn Kirby",
+  "logo": "",
+  "origin": "",
+  "desc": {
+   "id": "Distributor resmi produk Kulthorn Kirby di Indonesia — original, bergaransi, harga bersaing.",
+   "en": "Distributor resmi produk Kulthorn Kirby di Indonesia — original, bergaransi, harga bersaing",
+   "zh": "Distributor resmi produk Kulthorn Kirby di Indonesia — original, bergaransi, harga bersaing"
+  }
+ },
+ {
+  "slug": "lg",
+  "name": "LG",
+  "logo": "/assets/logos/lg.png",
+  "origin": "",
+  "desc": {
+   "id": "Dual Inverter and kompresor rotary efisien dari Korea.",
+   "en": "Dual Inverter and compressor rotary efisien from Korea",
+   "zh": "双变频 and 压缩机 rotary efisien 从 Korea"
+  }
+ },
+ {
+  "slug": "linde",
+  "name": "Linde",
+  "logo": "",
+  "origin": "",
+  "desc": {
+   "id": "Distributor resmi produk Linde di Indonesia — original, bergaransi, harga bersaing.",
+   "en": "Distributor resmi produk Linde di Indonesia — original, bergaransi, harga bersaing",
+   "zh": "Distributor resmi produk Linde di Indonesia — original, bergaransi, harga bersaing"
+  }
+ },
+ {
+  "slug": "m-flex",
+  "name": "M-Flex",
+  "logo": "",
+  "origin": "",
+  "desc": {
+   "id": "Distributor resmi produk M-Flex di Indonesia — original, bergaransi, harga bersaing.",
+   "en": "Distributor resmi produk M-Flex di Indonesia — original, bergaransi, harga bersaing",
+   "zh": "Distributor resmi produk M-Flex di Indonesia — original, bergaransi, harga bersaing"
+  }
+ },
+ {
+  "slug": "mcquay",
+  "name": "McQuay",
+  "logo": "",
+  "origin": "",
+  "desc": {
+   "id": "Distributor resmi produk McQuay di Indonesia — original, bergaransi, harga bersaing.",
+   "en": "Distributor resmi produk McQuay di Indonesia — original, bergaransi, harga bersaing",
+   "zh": "Distributor resmi produk McQuay di Indonesia — original, bergaransi, harga bersaing"
+  }
+ },
+ {
+  "slug": "midea",
+  "name": "Midea",
+  "logo": "/assets/logos/midea.png",
+  "origin": "",
+  "desc": {
+   "id": "Distributor resmi produk Midea di Indonesia — original, bergaransi, harga bersaing.",
+   "en": "Distributor resmi produk Midea di Indonesia — original, bergaransi, harga bersaing",
+   "zh": "Distributor resmi produk Midea di Indonesia — original, bergaransi, harga bersaing"
+  }
+ },
+ {
+  "slug": "mitsubishi",
+  "name": "Mitsubishi",
+  "logo": "",
+  "origin": "",
+  "desc": {
+   "id": "Kualitas Jepang — kompresor rotary untuk split AC dan VRF.",
+   "en": "Quality Jepang — compressor rotary for split AC and VRF",
+   "zh": "品质 Jepang — 压缩机 rotary 适用于 split AC 和 VRF"
+  }
+ },
+ {
+  "slug": "mitsubishi-electric",
+  "name": "Mitsubishi Electric",
+  "logo": "/assets/logos/mitsubishi-electric.png",
+  "origin": "",
+  "desc": {
+   "id": "Distributor resmi produk Mitsubishi Electric di Indonesia — original, bergaransi, harga bersaing.",
+   "en": "Distributor resmi produk Mitsubishi Electric di Indonesia — original, bergaransi, harga bersaing",
+   "zh": "Distributor resmi produk Mitsubishi Electric di Indonesia — original, bergaransi, harga bersaing"
+  }
+ },
+ {
+  "slug": "mueller",
+  "name": "Mueller",
+  "logo": "",
+  "origin": "",
+  "desc": {
+   "id": "Distributor resmi produk Mueller di Indonesia — original, bergaransi, harga bersaing.",
+   "en": "Distributor resmi produk Mueller di Indonesia — original, bergaransi, harga bersaing",
+   "zh": "Distributor resmi produk Mueller di Indonesia — original, bergaransi, harga bersaing"
+  }
+ },
+ {
+  "slug": "panasonic",
+  "name": "Panasonic",
+  "logo": "/assets/logos/panasonic.png",
+  "origin": "",
+  "desc": {
+   "id": "Kompresor rotary andal untuk AC residential dan light commercial.",
+   "en": "Compressor rotary youl for AC residential and light commercial",
+   "zh": "压缩机 rotary 您l 适用于 AC residential 和 light commercial"
+  }
+ },
+ {
+  "slug": "refcomp",
+  "name": "Refcomp",
+  "logo": "/assets/logos/refcomp.png",
+  "origin": "",
+  "desc": {
+   "id": "Distributor resmi produk Refcomp di Indonesia — original, bergaransi, harga bersaing.",
+   "en": "Distributor resmi produk Refcomp di Indonesia — original, bergaransi, harga bersaing",
+   "zh": "Distributor resmi produk Refcomp di Indonesia — original, bergaransi, harga bersaing"
+  }
+ },
+ {
+  "slug": "samsung",
+  "name": "Samsung",
+  "logo": "/assets/logos/samsung.png",
+  "origin": "",
+  "desc": {
+   "id": "Twin Rotary digital inverter untuk AC residential.",
+   "en": "Twin Rotary digital inverter for AC residential",
+   "zh": "双转子 digital inverter 适用于 AC residential"
+  }
+ },
+ {
+  "slug": "sanyo",
+  "name": "Sanyo",
+  "logo": "",
+  "origin": "",
+  "desc": {
+   "id": "Kompresor rotary dan scroll untuk HVAC.",
+   "en": "Compressor rotary and scroll for HVAC",
+   "zh": "压缩机 rotary 和 scroll 适用于 HVAC"
+  }
+ },
+ {
+  "slug": "schneider",
+  "name": "Schneider",
+  "logo": "",
+  "origin": "",
+  "desc": {
+   "id": "Distributor resmi produk Schneider di Indonesia — original, bergaransi, harga bersaing.",
+   "en": "Distributor resmi produk Schneider di Indonesia — original, bergaransi, harga bersaing",
+   "zh": "Distributor resmi produk Schneider di Indonesia — original, bergaransi, harga bersaing"
+  }
+ },
+ {
+  "slug": "sharp",
+  "name": "Sharp",
+  "logo": "",
+  "origin": "",
+  "desc": {
+   "id": "Distributor resmi produk Sharp di Indonesia — original, bergaransi, harga bersaing.",
+   "en": "Distributor resmi produk Sharp di Indonesia — original, bergaransi, harga bersaing",
+   "zh": "Distributor resmi produk Sharp di Indonesia — original, bergaransi, harga bersaing"
+  }
+ },
+ {
+  "slug": "suniso",
+  "name": "Suniso",
+  "logo": "",
+  "origin": "",
+  "desc": {
+   "id": "Distributor resmi produk Suniso di Indonesia — original, bergaransi, harga bersaing.",
+   "en": "Distributor resmi produk Suniso di Indonesia — original, bergaransi, harga bersaing",
+   "zh": "Distributor resmi produk Suniso di Indonesia — original, bergaransi, harga bersaing"
+  }
+ },
+ {
+  "slug": "tecumseh",
+  "name": "Tecumseh",
+  "logo": "",
+  "origin": "",
+  "desc": {
+   "id": "Hermetic reciprocating klasik untuk refrigerasi.",
+   "en": "Hermetic reciprocating klasik for refrigerasi",
+   "zh": "全封闭式 reciprocating klasik 适用于 refrigerasi"
+  }
+ },
+ {
+  "slug": "toshiba",
+  "name": "Toshiba",
+  "logo": "",
+  "origin": "",
+  "desc": {
+   "id": "Teknologi inverter Jepang untuk kompresor AC.",
+   "en": "Technology inverter Jepang for compressor AC",
+   "zh": "技术 inverter Jepang 适用于 压缩机 AC"
+  }
+ },
+ {
+  "slug": "trane",
+  "name": "Trane",
+  "logo": "/assets/logos/trane.png",
+  "origin": "",
+  "desc": {
+   "id": "Amerika — kompresor centrifugal & scroll untuk gedung.",
+   "en": "Amerika — compressor centrifugal & scroll for gedung",
+   "zh": "Amerika — 压缩机 centrifugal & scroll 适用于 gedung"
+  }
+ },
+ {
+  "slug": "universal",
+  "name": "Universal",
+  "logo": "",
+  "origin": "",
+  "desc": {
+   "id": "Distributor resmi produk Universal di Indonesia — original, bergaransi, harga bersaing.",
+   "en": "Distributor resmi produk Universal di Indonesia — original, bergaransi, harga bersaing",
+   "zh": "Distributor resmi produk Universal di Indonesia — original, bergaransi, harga bersaing"
+  }
+ }
+]

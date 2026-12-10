@@ -1,0 +1,259 @@
+<a id="atas"></a>
+<div align="center">
+
+<img src="assets/img/brand/lencana.png" alt="KOMPRESA — Pusat Sparepart AC & Kompresor AC" width="180" />
+
+# KOMPRESA CMS
+
+**PUSAT SPAREPART AC & KOMPRESOR AC**
+*« CMS PHP murni — ringan, futuristik, SEO penuh, 3 bahasa, jalan di shared hosting mana pun »*
+
+[![Versi](https://img.shields.io/badge/versi-v1.0.0_GARUDA_NUSANTARA-0b83d1?style=for-the-badge&labelColor=042f2e)](#-riwayat-rilis)
+[![PHP](https://img.shields.io/badge/PHP-8.0%2B-777bb3?style=for-the-badge&logo=php&logoColor=white)](#persyaratan)
+[![MySQL](https://img.shields.io/badge/DB-MySQL__utf8mb4-4479a1?style=for-the-badge&logo=mysql&logoColor=white)](#-instalasi-5-menit)
+[![Bahasa](https://img.shields.io/badge/i18n-ID_·_EN_·_中文-e4002b?style=for-the-badge)](#-tiga-bahasa)
+[![SEO](https://img.shields.io/badge/SEO-5_Lapis-24a66d?style=for-the-badge)](#-seo-5-lapis)
+[![Hosting](https://img.shields.io/badge/target-Shared_Hosting-f59e0b?style=for-the-badge)](docs/DEPLOY-CPANEL.md)
+
+**🌐 Situs resmi: [kompresornusa.web.id](https://kompresornusa.web.id) · 📍 Harco Glodok Lt.5 Blok F10, Jl. Hayam Wuruk, Jakarta Barat**
+
+`0 dependensi composer` · `0 build step` · `0 biaya bulanan` · `~2,5 MB kode` · `Installer web 4 langkah`
+
+**[🚀 Mulai](#-instalasi-5-menit) · [✨ Fitur](#-fitur) · [🗺️ Peta Kode](#-peta-kode) · [🌍 Tiga Bahasa](#-tiga-bahasa) · [📈 SEO](#-seo-5-lapis) · [🛠️ Admin](#-admin-cms) · [📖 Tutorial](docs/TUTORIAL-LENGKAP.md) · [🚢 Deploy](docs/DEPLOY-CPANEL.md)**
+
+</div>
+
+---
+
+> **KOMPRESA CMS** adalah gabungan & penyempurnaan dari tiga repositori sebelumnya — [gunaracorp/bmp](https://github.com/gunaracorp/bmp), [gunaracorp/komprenusa](https://github.com/gunaracorp/komprenusa), dan [gunaracorp/sentra-sagara-klima](https://github.com/gunaracorp/sentra-sagara-klima) — di-*convert* menjadi **satu sistem CMS PHP + MySQL** yang bisa berjalan di shared hosting standar (cPanel), tanpa Node.js, tanpa Composer, tanpa VPS. CMS-nya "seperti WordPress, tapi bukan WordPress": lebih ringan (satu file CSS + satu file JS), sudah **tiga bahasa** (Indonesia / English / 中文), penuh animasi futuristik yang tetap hormat ke `prefers-reduced-motion`, dan mesin SEO 5 lapis dari pabriknya.
+
+---
+
+## 📑 Daftar Isi
+
+| &nbsp; | &nbsp; | &nbsp; |
+|:---|:---|:---|
+| [🚀 Instalasi 5 Menit](#-instalasi-5-menit) | [✨ Fitur](#-fitur) | [🗂️ Peta Kode](#-peta-kode) |
+| [🌍 Tiga Bahasa](#-tiga-bahasa) | [📈 SEO 5 Lapis](#-seo-5-lapis) | [🎨 Design System](#-design-system-futuristik) |
+| [🛠️ Admin CMS](#-admin-cms) | [🔐 Keamanan](#-keamanan) | [🗄️ Database](#-database) |
+| [🧬 Evolusi Merek](#-evolusi-merek) | [📜 Riwayat Rilis](#-riwayat-rilis) | [🗺️ Roadmap](#-roadmap) |
+
+---
+
+## 🚀 Instalasi 5 Menit
+
+> 📖 **Panduan lengkap dengan screenshot-situasi & troubleshooting: [docs/TUTORIAL-LENGKAP.md](docs/TUTORIAL-LENGKAP.md)** — termasuk langkah cPanel, SubdomainManager, dan push ke GitHub.
+
+```txt
+1. Upload ZIP ke hosting (cPanel → File Manager → Extract)
+2. Buka  https://domainanda.com/install.php
+3. Ikuti 4 langkah: cek server → MySQL → akun admin → selesai
+4. Admin  : https://domainanda.com/admin/
+5. Situs  : https://domainanda.com/   ← 151 produk contoh langsung tampil
+```
+
+**Yang dibuat otomatis oleh installer:** 12 tabel MySQL (utf8mb4, siap 中文) · 151 produk · 42 merek · 47 artikel · 4 halaman CMS · 8 FAQ · 13 testimoni · akun admin · pengaturan kontak resmi · `config.php` terkunci.
+
+**Tanpa MySQL?** Pilih *mode SQLite* di langkah 2 — cocok untuk demo/hosting tanpa database. Ingin URL tanpa `mod_rewrite`? Centang opsi kompatibilitas — link otomatis jadi `/index.php/produk` yang jalan di **semua** hosting.
+
+---
+
+## ✨ Fitur
+
+### 🏪 Storefront (situs publik)
+| Halaman | Isi |
+|---|---|
+| **Beranda** | Hero aurora + partikel canvas + typing rotator, counter statistik animasi, 10 kategori, produk unggulan, promo, marquee 42 merek, keunggulan, artikel, testimoni, FAQ (JSON-LD), CTA WhatsApp 3 kontak |
+| **Katalog** | Filter kategori × merek × rentang harga, pencarian, 5 mode sortir, pagination |
+| **Detail Produk** | Galeri multi-gambar, spesifikasi teknis, harga + hemat badge, tombol WhatsApp dengan pesan per-produk dalam 3 bahasa, produk terkait |
+| **Landing Kategori/Merek** | `/kategori/kompresor`, `/merek/daikin` — landing SEO otomatis |
+| **Artikel** | 47 insight HVAC + markdown renderer aman + tag cloud + terkait |
+| **Halaman CMS** | Tentang Kami, Cara Pembelian, S&K, Privasi — bisa tambah halaman baru dari admin |
+| **Kontak** | Form pesan → tersimpan ke DB + honeypot anti-spam + peta Google Maps + 3 kontak resmi |
+| **Tiga Bahasa** | Switcher `ID · EN · 中文` di header, preferensi tersimpan di cookie 1 tahun |
+
+### 🛠️ Admin CMS (`/admin`) — 14 modul
+Dashboard · Produk · Kategori · Merek · Artikel · Halaman · FAQ · Testimoni · Pesan Masuk · Media · Pengguna · Redirect · Pengaturan · Backup SQL. Semua editor konten punya **tab 3 bahasa** (kosong = fallback otomatis).
+
+### ⚡ Kenapa Ringan?
+| Aspek | KOMPRESA CMS | WordPress |
+|---|---|---|
+| File PHP per request | 8–10 include kecil | 50+ plugin hooks |
+| CSS | 1 file (~25 KB) | tema + plugin (100–500 KB) |
+| JS | 1 file vanilla (~7 KB) | jQuery + dependensi |
+| Database query per halaman | 5–15 prepared statements | 30–100+ |
+| Dependensi eksternal | **0** | banyak |
+
+---
+
+## 🗂️ Peta Kode
+
+```txt
+kompresa-cms/
+├── index.php               ← front controller storefront + router 3 mode
+├── install.php             ← installer web 4 langkah (terkunci setelah install)
+├── router.php              ← untuk dev lokal: php -S localhost:8000 router.php
+├── config-sample.php       ← template konfigurasi (installer menulis config.php)
+├── .htaccess               ← pretty URL + keamanan + cache + kompresi
+├── app/
+│   ├── bootstrap.php       ← config, session, PDO MySQL/SQLite, settings, i18n
+│   ├── schema.php          ← 12 tabel + index + seeding trilingual + migrasi ringan
+│   ├── helpers.php         ← e(), slugify, markdown aman, CSRF, upload WebP, WA
+│   ├── models.php          ← katalog facet, home, artikel, statistik
+│   └── seo.php             ← meta/OG/hreflang/JSON-LD/sitemap/robots/RSS/llms.txt
+├── lang/
+│   ├── id.php · en.php · zh.php    ← 230 kunci UI × 3 bahasa
+│   └── installer.php        ← teks installer × 3 bahasa
+├── views/                  ← layout, home, katalog, produk, artikel, kontak, 404
+│   └── partials/           ← header, footer, product-card
+├── admin/                  ← front controller + layout + 10 view (14 modul)
+├── assets/
+│   ├── css/kompresa.css    ← design system futuristik (dark aurora + glass)
+│   ├── css/admin.css       ← panel admin
+│   ├── css/install.css     ← installer
+│   ├── js/kompresa.js      ← reveal, partikel, counter, tilt, typing (vanilla)
+│   ├── img/brand/          ← logo resmi, lencana, favicon, OG image
+│   ├── img/products/       ← 581 foto produk WebP
+│   └── logos/              ← 42 logo merek dunia (PNG)
+├── data/                   ← writable: uploads, logs, backup, sqlite (diblok .htaccess)
+├── docs/                   ← TUTORIAL-LENGKAP.md · DEPLOY-CPANEL.md · GIT-PUSH.md
+└── data/seed/              ← 7 file JSON sumber kebenaran (bisa di-seed ulang)
+```
+
+---
+
+## 🌍 Tiga Bahasa
+
+```php
+// switcher URL:  ?lang=id | en | zh   → cookie 1 tahun
+// <html lang> + hreflang alternates otomatis di setiap halaman
+
+tf($row, 'name')   // ambil 'name' sesuai bahasa aktif
+                   // rantai fallback: bahasa aktif → id → en → zh → tidak pernah kosong
+```
+
+- **Konten DB**: kolom `*_id / *_en / *_zh` di tabel produk, artikel, halaman, kategori, merek, FAQ, testimoni.
+- **UI**: `t('nav_products')` membaca `lang/{id,en,zh}.php` — 230 kunci × 3 bahasa.
+- **Data contoh**: nama produk & ringkasan sudah diterjemahkan via kamus domain HVAC (`Kompresor Daikin Rotary 1 PK R32` → `Daikin Rotary 1 HP Compressor R32` → `大金转子式1匹压缩机 R32`); 6 artikel unggulan ditulis penuh 3 bahasa.
+- **Admin**: editor dengan tab 🇮🇩/🇬🇧/🇨🇳 — isi kolom bahasa lain untuk menampilkan konten dalam bahasa itu.
+
+---
+
+## 📈 SEO 5 Lapis
+
+| Lapis | Implementasi |
+|---|---|
+| 1️⃣ Metadata | Title/description per halaman + template otomatis + canonical + `noindex` untuk halaman pencarian |
+| 2️⃣ Structured Data | JSON-LD: `Store` (foundingDate 2008, alamat Harco Glodok) · `WebSite`+SearchAction · `Product`+`Offer`+`AggregateRating` · `Article` · `BreadcrumbList` · `FAQPage` · `ItemList` |
+| 3️⃣ Discoverability | `sitemap.xml` dinamis + hreflang xhtml:link × 3 bahasa · `robots.txt` dinamis · `feed.xml` RSS · `llms.txt` untuk mesin jawaban AI |
+| 4️⃣ hreflang | `<link rel="alternate" hreflang="id|en|zh-CN|x-default">` di semua halaman |
+| 5️⃣ Kualitas Data | Angka resmi (2008 · 7.439 proyek · 38 provinsi · 151 produk) konsisten di metadata, JSON-LD, dan pengaturan |
+
+> Submit `https://domainanda.com/sitemap.xml` ke Google Search Console setelah go-live. Verifikasi GSC bisa ditempel di Admin → Pengaturan.
+
+---
+
+## 🎨 Design System Futuristik
+
+| Token | Nilai | Kegunaan |
+|---|---|---|
+| `--bg-0 → --bg-1` | `#040c18 → #071527` | Latar deep space |
+| `--cyan-hi` | `#31D0E8` | Aksen utama (dari logo resmi) |
+| `--blue` | `#0B83D1` | Gradien tombol & judul |
+| `--green` | `#2FD47A` | Aksen sekunder + stok ready |
+| `--gold` | `#FFC233` | Harga & badge hemat |
+
+Animasi: **scroll-reveal** (IntersectionObserver) · **partikel canvas** dengan garis koneksi · **counter** angka statistik · **typing rotator** · **tilt 3D** kartu · **magnetic button** · marquee merek · orb aurora mengapung · scroll progress bar — semuanya vanilla JS (~7 KB) dan **otomatis nonaktif** saat `prefers-reduced-motion`.
+
+---
+
+## 🛠️ Admin CMS
+
+Login di `/admin` — sesi `httponly` + regenerasi ID saat login + *throttle* anti brute-force.
+
+| Modul | Kemampuan |
+|---|---|
+| 📊 **Dashboard** | Statistik konten, pesan belum dibaca, produk terpopuler, grafik produk per kategori, aksi cepat |
+| 📦 **Produk** | CRUD + tab 3 bahasa + spesifikasi `kunci = nilai` + fitur + galeri gambar (upload → WebP otomatis) + harga diskon + badge + meta SEO |
+| 🗂️ **Kategori / 🏷️ Merek** | CRUD trilingual + icon emoji + logo upload |
+| 📰 **Artikel / 📄 Halaman** | Editor markdown trilingual + tag + cover + penjadwalan + `in_nav` |
+| ❓ **FAQ / ⭐ Testimoni** | CRUD trilingual (FAQPage JSON-LD otomatis di beranda) |
+| ✉️ **Pesan Masuk** | Inbox dari form kontak + tombol langsung WhatsApp ke pengirim + baca/hapus |
+| 🖼️ **Media** | Upload JPG/PNG → otomatis WebP max 1600px + galeri |
+| 👥 **Pengguna** | Admin/Editor, `password_hash`, proteksi hapus akun sendiri |
+| ↪️ **Redirect** | 301/302 manager — penting saat migrasi dari situs lama |
+| ⚙️ **Pengaturan** | Identitas trilingual, 3 kontak WhatsApp, sosial/marketplace, GA4/Meta Pixel, statistik resmi, maintenance mode |
+| 💾 **Backup** | Export dump SQL semua tabel, siap import via phpMyAdmin |
+
+---
+
+## 🔐 Keamanan
+
+- PDO **prepared statement** di semua query (anti SQL injection)
+- `htmlspecialchars` di seluruh output (anti XSS)
+- Token **CSRF** di semua form + verifikasi `hash_equals`
+- Session `httponly + samesite=Lax` + `session_regenerate_id` saat login + delay progresif anti brute-force
+- Upload divalidasi via **finfo** (bukan ekstensi file) → dikonversi WebP via GD
+- Honeypot anti-spam di form kontak
+- `config.php`, `data/`, `app/`, `lang/` diblok dari web via `.htaccess`
+- Password disimpan `password_hash` (bcrypt) — tidak pernah plaintext
+- Installer **terkunci otomatis** setelah instalasi (`installed => true`)
+
+---
+
+## 🗄️ Database
+
+12 tabel MySQL InnoDB `utf8mb4_unicode_ci` (kompatibel penuh 中文): `settings`, `users`, `categories`, `brands`, `products`, `articles`, `pages`, `faqs`, `testimonials`, `contact_messages`, `redirects`, `media`, `audit_log`. Kolom konten memakai pasangan `*_id / *_en / *_zh`. Index performa di katalog siap tumbuh 20.000+ produk. **Migrasi ringan** berjalan tiap request — DB lama otomatis dapat kolom baru saat update kode.
+
+---
+
+## 🧬 Evolusi Merek
+
+```mermaid
+timeline
+    title Dari 3 repo → KOMPRESA CMS
+    bmp (Next.js 620 produk) ──┐
+    komprenusa (Next.js 620 produk + 42 logo) ──┤── panen data + aset
+    sentra-sagara-klima (PHP CMS pola arsitektur) ──┘
+    → KOMPRESA CMS v1.0 «GARUDA NUSANTARA» — PHP murni + MySQL, 3 bahasa, shared hosting
+```
+
+Data & aset dipanen: **151 produk** unik, **42 logo merek** terverifikasi (manifest sha256 dari komprenusa), **581 foto WebP**, **47 artikel**, 8 FAQ, 13 testimoni — semua di-rebrand ke KOMPRESA (kompresornusa.web.id). Repo lama **tidak diubah sama sekali**.
+
+---
+
+## 📜 Riwayat Rilis
+
+| Versi | Codename | Tanggal | Ringkasan |
+|---|---|---|---|
+| v1.0.0 | 🦅 **GARUDA NUSANTARA** | 2026-12-10 | Rilis perdana: CMS PHP+MySQL trilingual, installer web, SEO 5 lapis, admin 14 modul, design system futuristik |
+
+Detail: [CHANGELOG.md](CHANGELOG.md) — format Keep a Changelog.
+
+---
+
+## 🗺️ Roadmap
+
+- [ ] 🛒 Modul keranjang + checkout sederhana (order → invoice → WA)
+- [ ] 🌐 Subbahasa URL `/en/produk/...` (opsional, saat ini query `?lang=`)
+- [ ] 🖼️ Regenerasi watermark gambar produk → badge KOMPRESA
+- [ ] 📊 Dashboard grafik 30 hari + export Excel
+- [ ] 🔔 Notifikasi pesan baru via Telegram/WA gateway
+
+---
+
+## 📄 Lisensi
+
+**Proprietary — © 2026 KOMPRESA · kompresornusa.web.id.** Kode & konten untuk penggunaan internal KOMPRESA. Logo merek pihak ketiga milik pemiliknya masing-masing (digunakan untuk identifikasi produk).
+
+---
+
+<div align="center">
+
+<sub><b>KOMPRESA</b> · PUSAT SPAREPART AC & KOMPRESOR AC · Harco Glodok Lt.5 Blok F10, Jl. Hayam Wuruk, Jakarta Barat</sub><br>
+<sub>💬 <b>Gugun Gunara</b> 0813-1651-6524 · <b>Mr. Aceng Kurnia</b> 0821-8211-060 · <b>Mr. Jajang Sutiyana</b> 0811-900-857</sub><br>
+<sub><code>v1.0.0 «GARUDA NUSANTARA»</code> · dibangun dengan ❄️ dinginnya refrigeran & ⚡ hangatnya pelayanan, di Jakarta</sub>
+
+<a href="#atas">⬆ kembali ke atas</a>
+
+</div>

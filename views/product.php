@@ -1,0 +1,136 @@
+<?php
+/** Detail produk — galeri, spesifikasi, WhatsApp order, related
+ * Variabel: $p, $related, $waText
+ */
+$imgs    = json_decode((string)($p['images'] ?? ''), true) ?: [];
+$imgs    = array_map(fn($i) => image_url($i), $imgs);
+if (!$imgs) {
+    $imgs = ['/assets/img/placeholder.webp'];
+}
+$specs   = product_specs($p);
+$feats   = product_features($p);
+$comp    = json_decode((string)($p['compatible'] ?? ''), true) ?: [];
+$disc    = !empty($p['compare_at']) && (int)$p['compare_at'] > (int)$p['price'] ? (int)$p['compare_at'] - (int)$p['price'] : 0;
+$stock   = (int)($p['stock'] ?? 0) > 0;
+?>
+<section class="section page-head">
+    <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+            <a href="<?= u('/') ?>"><?= e(t('home')) ?></a> ›
+            <a href="<?= u('/produk') ?>"><?= e(t('nav_products')) ?></a>
+            <?php if (!empty($p['category_slug'])): ?> › <a href="<?= u('/kategori/' . $p['category_slug']) ?>"><?= e(tf($p, 'category_name')) ?></a><?php endif; ?>
+            › <span><?= e(excerpt_of(tf($p, 'name'), 40)) ?></span>
+        </nav>
+    </div>
+</section>
+
+<section class="section product-detail">
+    <div class="wrap pd-grid">
+        <div class="pd-gallery reveal">
+            <div class="pd-main-img" id="pdMain">
+                <img src="<?= e($imgs[0]) ?>" alt="<?= e(tf($p, 'name')) ?>" width="600" height="450" id="pdImgMain">
+            </div>
+            <?php if (count($imgs) > 1): ?>
+            <div class="pd-thumbs">
+                <?php foreach ($imgs as $i => $im): ?>
+                <button class="pd-thumb <?= $i === 0 ? 'on' : '' ?>" data-src="<?= e($im) ?>" aria-label="Gambar <?= $i + 1 ?>">
+                    <img src="<?= e($im) ?>" alt="" loading="lazy" width="80" height="60">
+                </button>
+                <?php endforeach; ?>
+            </div>
+            <?php endif; ?>
+        </div>
+
+        <div class="pd-info reveal">
+            <div class="pd-topline">
+                <a class="pd-brand-link" href="<?= u('/merek/' . ($p['brand_slug'] ?? '')) ?>">
+                    <?php if (!empty($p['brand_logo'])): ?><img src="<?= e(image_url($p['brand_logo'])) ?>" alt="<?= e($p['brand_name']) ?>" width="60" height="30" loading="lazy"><?php endif; ?>
+                    <span><?= e($p['brand_name'] ?? '') ?></span>
+                </a>
+                <span class="p-stock <?= $stock ? 'ok' : 'no' ?>"><?= $stock ? '● ' . e(t('in_stock')) : '○ ' . e(t('out_stock')) ?></span>
+            </div>
+            <h1 class="pd-title"><?= e(tf($p, 'name')) ?></h1>
+            <p class="pd-short"><?= e(tf($p, 'short')) ?></p>
+
+            <div class="pd-price-box">
+                <span class="pd-price"><?= e(money((int)$p['price'])) ?></span>
+                <?php if ($disc > 0): ?>
+                <span class="pd-compare"><?= e(money((int)$p['compare_at'])) ?></span>
+                <span class="pd-save"><?= e(sprintf(t('save'), money($disc))) ?></span>
+                <?php endif; ?>
+            </div>
+
+            <dl class="pd-meta">
+                <?php if (!empty($p['sku'])): ?><div><dt><?= e(t('sku')) ?></dt><dd><?= e($p['sku']) ?></dd></div><?php endif; ?>
+                <?php if (!empty($p['warranty'])): ?><div><dt><?= e(t('warranty')) ?></dt><dd><?= e($p['warranty']) ?></dd></div><?php endif; ?>
+                <div><dt><?= e(t('min_order')) ?></dt><dd><?= (int)$p['min_order'] ?> <?= e(t('unit_' . ($p['unit'] ?: 'unit'))) ?></dd></div>
+                <?php if (!empty($p['category_name_id'])): ?>
+                <div><dt><?= e(t('category')) ?></dt><dd><a href="<?= u('/kategori/' . $p['category_slug']) ?>"><?= e(tf($p, 'category_name')) ?></a></dd></div>
+                <?php endif; ?>
+            </dl>
+
+            <div class="pd-actions">
+                <a class="btn btn-glow btn-lg magnetic" target="_blank" rel="noopener"
+                   href="<?= e(wa_link(setting('wa_number'), $waText)) ?>">💬 <?= e(t('btn_wa_order')) ?></a>
+                <a class="btn btn-outline btn-lg" href="tel:+<?= e(preg_replace('/\D/', '', setting('phone'))) ?>">📞 <?= e(t('btn_call')) ?></a>
+            </div>
+            <p class="pd-ship-note"><?= e(setting('shipping_note_' . current_lang())) ?></p>
+        </div>
+    </div>
+</section>
+
+<?php if ($feats || $specs || tf($p, 'desc')): ?>
+<section class="section alt">
+    <div class="wrap pd-cols">
+        <div class="pd-desc reveal">
+            <h2><?= e(t('description')) ?></h2>
+            <p><?= nl2br(e(tf($p, 'desc'))) ?></p>
+            <?php if ($feats): ?>
+            <h2><?= e(t('features')) ?></h2>
+            <ul class="feat-list">
+                <?php foreach ($feats as $ft): ?><li><?= e((string)$ft) ?></li><?php endforeach; ?>
+            </ul>
+            <?php endif; ?>
+        </div>
+        <?php if ($specs): ?>
+        <div class="pd-specs reveal">
+            <h2><?= e(t('spec')) ?></h2>
+            <table class="spec-table">
+                <?php foreach ($specs as $k => $v): ?>
+                <tr><th><?= e((string)$k) ?></th><td><?= e((string)$v) ?></td></tr>
+                <?php endforeach; ?>
+            </table>
+            <?php if ($comp): ?>
+            <h2><?= e(t('compatible')) ?></h2>
+            <div class="comp-chips">
+                <?php foreach ($comp as $cm): ?><span class="chip"><?= e((string)$cm) ?></span><?php endforeach; ?>
+            </div>
+            <?php endif; ?>
+        </div>
+        <?php endif; ?>
+    </div>
+</section>
+<?php endif; ?>
+
+<?php if ($related): ?>
+<section class="section">
+    <div class="wrap">
+        <header class="sec-head reveal"><h2><?= e(t('related')) ?></h2></header>
+        <div class="p-grid">
+            <?php foreach ($related as $p) {
+                require KOMPRESA_ROOT . '/views/partials/product-card.php';
+            } ?>
+        </div>
+    </div>
+</section>
+<?php endif; ?>
+
+<script>
+document.querySelectorAll('.pd-thumb').forEach(function (b) {
+    b.addEventListener('click', function () {
+        document.getElementById('pdImgMain').src = b.dataset.src;
+        document.querySelectorAll('.pd-thumb').forEach(function (x) { x.classList.remove('on'); });
+        b.classList.add('on');
+    });
+});
+</script>

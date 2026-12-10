@@ -1,0 +1,336 @@
+<?php
+/**
+ * KOMPRESA CMS — SEO Engine
+ * -------------------------
+ * Lapisan SEO lengkap: meta title/description, canonical, Open Graph,
+ * Twitter Card, hreflang 3 bahasa, JSON-LD (Organization, WebSite,
+ * Product, Article, BreadcrumbList, FAQPage, ItemList),
+ * sitemap.xml + hreflang alternates, robots.txt, RSS feed, llms.txt.
+ */
+
+declare(strict_types=1);
+
+/* ================= State SEO halaman ================= */
+
+function seo_set(array $data): void
+{
+    $GLOBALS['__seo'] = array_merge($GLOBALS['__seo'] ?? [], $data);
+}
+
+function seo_get(): array
+{
+    return $GLOBALS['__seo'] ?? [];
+}
+
+/** Alternatif URL 3 bahasa untuk halaman ini (untuk hreflang + sitemap) */
+function seo_alternates(string $path): array
+{
+    $out = [];
+    foreach (KOMPRESA_LANGS as $lg) {
+        $out[$lg] = base_url() . u($path, $lg === 'id' ? [] : ['lang' => $lg]);
+    }
+    return $out;
+}
+
+function seo_title(): string
+{
+    $s = seo_get();
+    $suffix = setting('seo_suffix', 'KOMPRESA');
+    if (!empty($s['title'])) {
+        return $s['title'] === $suffix ? $suffix : "{$s['title']} | {$suffix}";
+    }
+    return $suffix;
+}
+
+function seo_description(): string
+{
+    $s = seo_get();
+    if (!empty($s['description'])) {
+        return excerpt_of($s['description'], 165);
+    }
+    return excerpt_of(setting('meta_default_' . current_lang(), setting('meta_default_id')), 165);
+}
+
+/* ================= JSON-LD builders ================= */
+
+function jsonld_organization(): array
+{
+    $wa = setting('wa_number');
+    return [
+        '@context'    => 'https://schema.org',
+        '@type'       => 'Store',
+        '@id'         => base_url() . '/#organization',
+        'name'        => setting('site_name'),
+        'alternateName' => 'Kompresa Nusa',
+        'url'         => base_url(),
+        'logo'        => base_url() . '/assets/img/brand/logo.png',
+        'image'       => [base_url() . setting('og_image'), base_url() . '/assets/img/brand/lencana.png'],
+        'description' => setting('meta_default_' . current_lang()),
+        'foundingDate' => setting('stat_year'),
+        'slogan'      => 'Pusat Sparepart AC & Kompresor AC',
+        'telephone'   => setting('phone'),
+        'email'       => setting('email'),
+        'address'     => [
+            '@type'           => 'PostalAddress',
+            'streetAddress'   => 'Harco Glodok Lt.5 Blok F10, Jl. Hayam Wuruk',
+            'addressLocality' => 'Jakarta Barat',
+            'addressRegion'   => 'DKI Jakarta',
+            'addressCountry'  => 'ID',
+        ],
+        'areaServed'  => ['@type' => 'Country', 'name' => 'Indonesia'],
+        'openingHours' => setting('business_hours'),
+        'currenciesAccepted' => 'IDR',
+        'paymentAccepted'    => 'Transfer Bank, QRIS, COD',
+        'sameAs'      => array_values(array_filter([
+            setting('instagram'), setting('facebook'), setting('tiktok'),
+        ], fn($x) => $x !== '')),
+        'contactPoint' => $wa ? [
+            ['@type' => 'ContactPoint', 'telephone' => '+' . $wa, 'contactType' => 'sales', 'availableLanguage' => ['id', 'en', 'zh']],
+        ] : [],
+    ];
+}
+
+function jsonld_website(): array
+{
+    return [
+        '@context'        => 'https://schema.org',
+        '@type'           => 'WebSite',
+        '@id'             => base_url() . '/#website',
+        'url'             => base_url(),
+        'name'            => setting('site_name'),
+        'inLanguage'      => ['id', 'en', 'zh'],
+        'potentialAction' => [
+            '@type'       => 'SearchAction',
+            'target'      => ['@type' => 'EntryPoint', 'urlTemplate' => base_url() . u('/produk', ['q' => '{search_term_string}'])],
+            'query-input' => 'required name=search_term_string',
+        ],
+    ];
+}
+
+function jsonld_product(array $p): array
+{
+    $img = product_first_image($p['images'] ?? null);
+    $out = [
+        '@context'    => 'https://schema.org',
+        '@type'       => 'Product',
+        '@id'         => base_url() . u('/produk/' . $p['slug']) . '#product',
+        'name'        => tf($p, 'name'),
+        'description' => excerpt_of(tf($p, 'short') ?: tf($p, 'desc'), 300),
+        'sku'         => $p['sku'] ?: (string)$p['id'],
+        'image'       => [base_url() . image_url($img)],
+        'brand'       => ['@type' => 'Brand', 'name' => $p['brand_name'] ?: 'KOMPRESA'],
+        'url'         => base_url() . u('/produk/' . $p['slug']),
+        'inLanguage'  => current_lang(),
+        'offers'      => [
+            '@type'         => 'Offer',
+            'price'         => (string)(int)$p['price'],
+            'priceCurrency' => 'IDR',
+            'availability'  => ((int)($p['stock'] ?? 0) > 0) ? 'https://schema.org/InStock' : 'https://schema.org/PreOrder',
+            'itemCondition' => 'https://schema.org/NewCondition',
+            'seller'        => ['@type' => 'Organization', 'name' => setting('site_name')],
+            'url'           => base_url() . u('/produk/' . $p['slug']),
+        ],
+    ];
+    if (!empty($p['rating'])) {
+        $out['aggregateRating'] = [
+            '@type'       => 'AggregateRating',
+            'ratingValue' => round((float)$p['rating'], 1),
+            'reviewCount' => max(1, (int)$p['reviews']),
+        ];
+    }
+    $specs = product_specs($p);
+    if ($specs) {
+        $props = [];
+        foreach (array_slice($specs, 0, 12, true) as $k => $v) {
+            $props[] = ['@type' => 'PropertyValue', 'name' => (string)$k, 'value' => (string)$v];
+        }
+        $out['additionalProperty'] = $props;
+    }
+    return $out;
+}
+
+function jsonld_article(array $a): array
+{
+    $pub = is_numeric($a['published_at']) ? date('c', (int)$a['published_at']) : (string)$a['published_at'];
+    return [
+        '@context'      => 'https://schema.org',
+        '@type'         => 'Article',
+        '@id'           => base_url() . u('/artikel/' . $a['slug']) . '#article',
+        'headline'      => tf($a, 'title'),
+        'description'   => excerpt_of(tf($a, 'excerpt') ?: tf($a, 'content'), 300),
+        'image'         => [base_url() . image_url($a['cover'] ?: setting('og_image'))],
+        'datePublished' => $pub,
+        'dateModified'  => $pub,
+        'inLanguage'    => current_lang(),
+        'author'        => ['@type' => 'Organization', 'name' => $a['author'] ?: 'KOMPRESA'],
+        'publisher'     => ['@type' => 'Organization', 'name' => setting('site_name'), 'logo' => ['@type' => 'ImageObject', 'url' => base_url() . '/assets/img/brand/logo.png']],
+        'mainEntityOfPage' => base_url() . u('/artikel/' . $a['slug']),
+    ];
+}
+
+function jsonld_breadcrumbs(array $items): array
+{
+    $out = [];
+    $pos = 1;
+    foreach ($items as $label => $url) {
+        $out[] = ['@type' => 'ListItem', 'position' => $pos++, 'name' => $label, 'item' => $url !== null ? base_url() . $url : null];
+    }
+    return [
+        '@context'        => 'https://schema.org',
+        '@type'           => 'BreadcrumbList',
+        'itemListElement' => $out,
+    ];
+}
+
+function jsonld_faq(array $faqs): array
+{
+    $out = [];
+    foreach ($faqs as $f) {
+        $out[] = [
+            '@type'          => 'Question',
+            'name'           => tf($f, 'question'),
+            'acceptedAnswer' => ['@type' => 'Answer', 'text' => tf($f, 'answer')],
+        ];
+    }
+    return ['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => $out];
+}
+
+function jsonld_itemlist(string $name, array $products): array
+{
+    $out = [];
+    foreach ($products as $i => $p) {
+        $out[] = ['@type' => 'ListItem', 'position' => $i + 1, 'name' => tf($p, 'name'), 'url' => base_url() . u('/produk/' . $p['slug'])];
+    }
+    return ['@context' => 'https://schema.org', '@type' => 'ItemList', 'name' => $name, 'itemListElement' => $out];
+}
+
+function jsonld_script(array $graphs): string
+{
+    $node = ['@context' => 'https://schema.org', '@graph' => $graphs];
+    return '<script type="application/ld+json">' .
+        json_encode($node, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) .
+        '</script>';
+}
+
+/* ================= Sitemap / robots / RSS / llms ================= */
+
+function sitemap_xml(): string
+{
+    $base = base_url();
+    $urls = [];
+
+    $add = function (string $path, string $changefreq, float $priority, array $alts) use (&$urls, $base) {
+        $loc = $base . u($path);
+        $entry = "  <url>\n    <loc>" . e($loc) . "</loc>\n";
+        $entry .= "    <lastmod>" . date('Y-m-d') . "</lastmod>\n    <changefreq>{$changefreq}</changefreq>\n    <priority>{$priority}</priority>\n";
+        foreach ($alts as $lg => $alt) {
+            $entry .= '    <xhtml:link rel="alternate" hreflang="' . $lg . '" href="' . e($alt) . "\"/>\n";
+        }
+        $entry .= "  </url>\n";
+        $urls[] = $entry;
+    };
+
+    $alts = fn(string $p) => seo_alternates($p);
+    $add('/', 'daily', 1.0, $alts('/'));
+    $add('/produk', 'daily', 0.9, $alts('/produk'));
+    $add('/artikel', 'daily', 0.8, $alts('/artikel'));
+    $add('/kontak', 'monthly', 0.6, $alts('/kontak'));
+
+    foreach (all_categories() as $c) {
+        $add('/kategori/' . $c['slug'], 'weekly', 0.7, $alts('/kategori/' . $c['slug']));
+    }
+    foreach (all_brands() as $b) {
+        $add('/merek/' . $b['slug'], 'weekly', 0.6, $alts('/merek/' . $b['slug']));
+    }
+
+    $st = db()->query('SELECT slug, updated_at FROM products WHERE published = 1');
+    foreach ($st as $r) {
+        $add('/produk/' . $r['slug'], 'weekly', 0.8, $alts('/produk/' . $r['slug']));
+    }
+    $st = db()->query('SELECT slug FROM articles WHERE published = 1');
+    foreach ($st as $r) {
+        $add('/artikel/' . $r['slug'], 'monthly', 0.6, $alts('/artikel/' . $r['slug']));
+    }
+    $st = db()->query('SELECT slug FROM pages WHERE published = 1');
+    foreach ($st as $r) {
+        $add('/halaman/' . $r['slug'], 'monthly', 0.5, $alts('/halaman/' . $r['slug']));
+    }
+
+    return '<?xml version="1.0" encoding="UTF-8"?>' . "\n" .
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">' . "\n" .
+        implode('', $urls) . '</urlset>';
+}
+
+function robots_txt(): string
+{
+    $base = base_url();
+    $lines = [
+        'User-agent: *',
+        'Allow: /',
+        'Disallow: /admin/',
+        'Disallow: /data/',
+        'Disallow: /install.php',
+        'Disallow: /*?lang=',
+        '',
+        'User-agent: GPTBot',
+        'Allow: /',
+        '',
+        'User-agent: ClaudeBot',
+        'Allow: /',
+        '',
+        'Sitemap: ' . $base . '/sitemap.xml',
+        '',
+        '# KOMPRESA CMS ' . KOMPRESA_VERSION . ' — ' . setting('site_url'),
+    ];
+    return implode("\n", $lines);
+}
+
+function feed_xml(): string
+{
+    $base = base_url();
+    $items = '';
+    $st = db()->query('SELECT * FROM articles WHERE published = 1 ORDER BY published_at DESC LIMIT 20');
+    $lang = current_lang();
+    foreach ($st as $a) {
+        $items .= "  <item>\n    <title>" . e(tf($a, 'title')) . "</title>\n" .
+            '    <link>' . e($base . u('/artikel/' . $a['slug'])) . "</link>\n" .
+            "    <guid isPermaLink=\"true\">" . e($base . u('/artikel/' . $a['slug'])) . "</guid>\n" .
+            '    <pubDate>' . date(DATE_RSS, is_numeric($a['published_at']) ? (int)$a['published_at'] : time()) . "</pubDate>\n" .
+            '    <description>' . e(excerpt_of(tf($a, 'excerpt'), 200)) . "</description>\n  </item>\n";
+    }
+    return '<?xml version="1.0" encoding="UTF-8"?>' . "\n" .
+        '<rss version="2.0"><channel>' . "\n" .
+        '  <title>' . e(setting('site_name') . ' — ' . t('nav_articles')) . "</title>\n" .
+        '  <link>' . e($base . u('/artikel')) . "</link>\n" .
+        '  <description>' . e(setting('meta_default_' . $lang)) . "</description>\n" .
+        '  <language>' . e($lang === 'zh' ? 'zh-cn' : $lang) . "</language>\n" .
+        $items . '</channel></rss>';
+}
+
+function llms_txt(): string
+{
+    $base  = base_url();
+    $stats = catalog_counts();
+    $lines = [
+        '# KOMPRESA — Pusat Sparepart AC & Kompresor AC',
+        '',
+        '> Distributor sparepart AC, kompresor AC, refrigerant & sistem pendingin di Harco Glodok, Jakarta Barat. Berdiri sejak ' . setting('stat_year') . ', melayani ' . setting('stat_projects') . '+ proyek di ' . setting('stat_provinces') . ' provinsi Indonesia.',
+        '',
+        "## Data singkat",
+        '- Domain: kompresornusa.web.id',
+        '- Lokasi: ' . setting('address'),
+        '- WhatsApp: +' . setting('wa_number'),
+        "- Produk aktif: {$stats['products']} | Merek: {$stats['brands']} | Kategori: {$stats['categories']}",
+        '- Bahasa situs: Indonesia, English, 中文',
+        '',
+        '## Rute penting',
+        "- {$base}/produk — katalog produk",
+        "- {$base}/artikel — panduan & insight HVAC",
+        "- {$base}/kontak — kontak & permintaan penawaran",
+        "- {$base}/sitemap.xml — peta situs lengkap",
+        '',
+        '## Kebijakan',
+        'Gunakan informasi harga sebagai referensi; konfirmasi stok & harga final via WhatsApp. Tautan produk: ' . $base . '/produk/{slug}',
+    ];
+    return implode("\n", $lines);
+}

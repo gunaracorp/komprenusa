@@ -1,0 +1,227 @@
+<?php
+/** Home — hero futuristik, kategori, unggulan, merek, artikel, testimoni, FAQ, CTA */
+?>
+
+<!-- ═══════════ HERO ═══════════ -->
+<section class="hero" id="heroSec">
+    <canvas id="particleCanvas" class="hero-canvas" aria-hidden="true"></canvas>
+    <div class="wrap hero-grid">
+        <div class="hero-copy">
+            <span class="hero-badge reveal"><?= e(t('hero_badge')) ?></span>
+            <h1 class="hero-title reveal">
+                <?= e(t('hero_title_1')) ?><br>
+                <span class="grad-text"><?= e(t('hero_title_2')) ?></span>
+            </h1>
+            <p class="hero-rotator reveal"><?= e(t('hero_sub')) ?></p>
+            <p class="hero-words reveal" id="wordRotator" data-words="<?= e(t('hero_words')) ?>" aria-live="polite">
+                <span class="word-anim">Kompresor Inverter</span>
+            </p>
+            <div class="hero-cta reveal">
+                <a class="btn btn-glow magnetic" href="<?= u('/produk') ?>">🧊 <?= e(t('hero_cta_catalog')) ?></a>
+                <a class="btn btn-outline magnetic" target="_blank" rel="noopener"
+                   href="<?= e(wa_link(setting('wa_number'))) ?>">💬 <?= e(t('hero_cta_wa')) ?></a>
+            </div>
+            <dl class="hero-stats reveal" id="heroStats">
+                <div><dt class="counter" data-count="<?= e(setting('stat_year')) ?>" data-plain="<?= e(setting('stat_year')) ?>">0</dt><dd><?= e(t('stat_years')) ?></dd></div>
+                <div><dt class="counter" data-count="<?= e(setting('stat_projects')) ?>">0</dt><dd><?= e(t('stat_projects')) ?></dd></div>
+                <div><dt class="counter" data-count="<?= e(setting('stat_provinces')) ?>">0</dt><dd><?= e(t('stat_provinces')) ?></dd></div>
+                <div><dt class="counter" data-count="<?= e(setting('stat_products')) ?>">0</dt><dd><?= e(t('stat_products')) ?></dd></div>
+            </dl>
+        </div>
+        <div class="hero-visual reveal" data-tilt-max="8">
+            <div class="emblem-ring">
+                <img src="/assets/img/brand/lencana.webp" alt="Lencana Korporat KOMPRESA HVAC" width="360" height="360" class="emblem-float">
+                <span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span>
+            </div>
+        </div>
+    </div>
+    <div class="hero-marquee" aria-hidden="true">
+        <div class="marquee-track" id="brandMarquee">
+            <?php $mq = array_merge($brands, $brands); ?>
+            <?php foreach ($mq as $b): ?>
+            <span class="mq-item"><?= e($b['name']) ?></span>
+            <?php endforeach; ?>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════ KATEGORI ═══════════ -->
+<section class="section" id="kategori">
+    <div class="wrap">
+        <header class="sec-head reveal">
+            <h2><?= e(t('sec_categories')) ?></h2>
+            <p><?= e(t('sec_categories_sub')) ?></p>
+        </header>
+        <div class="cat-grid">
+            <?php foreach ($cats as $c): ?>
+            <a class="cat-card reveal tilt" href="<?= u('/kategori/' . $c['slug']) ?>">
+                <span class="cat-icon"><?= e($c['icon'] ?: '🧊') ?></span>
+                <h3><?= e(tf($c, 'name')) ?></h3>
+                <p><?= e(excerpt_of(tf($c, 'desc'), 80)) ?></p>
+                <span class="cat-count"><?= (int)$c['product_count'] ?> <?= e(t('nav_products')) ?> →</span>
+            </a>
+            <?php endforeach; ?>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════ UNGGULAN ═══════════ -->
+<?php if ($featured): ?>
+<section class="section alt" id="featured">
+    <div class="wrap">
+        <header class="sec-head reveal">
+            <h2><?= e(t('sec_featured')) ?></h2>
+            <p><?= e(t('sec_featured_sub')) ?></p>
+        </header>
+        <div class="p-grid">
+            <?php foreach ($featured as $p) {
+                require KOMPRESA_ROOT . '/views/partials/product-card.php';
+            } ?>
+        </div>
+        <div class="sec-more reveal"><a class="btn btn-outline" href="<?= u('/produk') ?>"><?= e(t('view_all')) ?> →</a></div>
+    </div>
+</section>
+<?php endif; ?>
+
+<!-- ═══════════ DEALS ═══════════ -->
+<?php if ($deals): ?>
+<section class="section" id="deals">
+    <div class="wrap">
+        <header class="sec-head reveal">
+            <h2>🔥 <?= e(t('sec_deals')) ?></h2>
+        </header>
+        <div class="p-grid">
+            <?php foreach ($deals as $p) {
+                require KOMPRESA_ROOT . '/views/partials/product-card.php';
+            } ?>
+        </div>
+    </div>
+</section>
+<?php endif; ?>
+
+<!-- ═══════════ MEREK ═══════════ -->
+<section class="section alt" id="brands">
+    <div class="wrap">
+        <header class="sec-head reveal">
+            <h2><?= e(t('sec_brands')) ?></h2>
+            <p><?= e(t('sec_brands_sub')) ?></p>
+        </header>
+        <div class="logo-grid">
+            <?php foreach ($brands as $b): ?>
+            <a class="logo-card reveal tilt" href="<?= u('/merek/' . $b['slug']) ?>" title="<?= e($b['name']) ?>">
+                <img src="<?= e(image_url($b['logo'])) ?>" alt="Logo <?= e($b['name']) ?>" loading="lazy" width="120" height="60">
+                <span class="logo-name"><?= e($b['name']) ?></span>
+            </a>
+            <?php endforeach; ?>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════ WHY US ═══════════ -->
+<section class="section" id="why">
+    <div class="wrap">
+        <header class="sec-head reveal">
+            <h2><?= e(t('sec_why')) ?></h2>
+        </header>
+        <div class="why-grid">
+            <?php for ($i = 1; $i <= 4; $i++): ?>
+            <div class="why-card reveal tilt">
+                <span class="why-icon"><?= ['🛡️', '💰', '🚚', '📦'][$i - 1] ?></span>
+                <h3><?= e(t('why_' . $i . '_t')) ?></h3>
+                <p><?= e(t('why_' . $i . '_d')) ?></p>
+            </div>
+            <?php endfor; ?>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════ ARTIKEL ═══════════ -->
+<?php if ($articles): ?>
+<section class="section alt" id="insight">
+    <div class="wrap">
+        <header class="sec-head reveal">
+            <h2><?= e(t('sec_articles')) ?></h2>
+            <p><?= e(t('sec_articles_sub')) ?></p>
+        </header>
+        <div class="art-grid">
+            <?php foreach ($articles as $a): ?>
+            <a class="art-card reveal tilt" href="<?= u('/artikel/' . $a['slug']) ?>">
+                <div class="art-cover"><img src="<?= e(image_url($a['cover'])) ?>" alt="<?= e(tf($a, 'title')) ?>" loading="lazy" width="400" height="220"></div>
+                <div class="art-body">
+                    <span class="art-meta"><?= e(date('d M Y', is_numeric($a['published_at']) ? (int)$a['published_at'] : time())) ?> · <?= e(sprintf(t('read_time'), (int)$a['read_time'])) ?></span>
+                    <h3><?= e(tf($a, 'title')) ?></h3>
+                    <p><?= e(excerpt_of(tf($a, 'excerpt') ?: tf($a, 'content'), 90)) ?></p>
+                    <span class="art-more"><?= e(t('read_more')) ?> →</span>
+                </div>
+            </a>
+            <?php endforeach; ?>
+        </div>
+        <div class="sec-more reveal"><a class="btn btn-outline" href="<?= u('/artikel') ?>"><?= e(t('view_all')) ?> →</a></div>
+    </div>
+</section>
+<?php endif; ?>
+
+<!-- ═══════════ TESTIMONI ═══════════ -->
+<?php if ($testis): ?>
+<section class="section" id="testimoni">
+    <div class="wrap">
+        <header class="sec-head reveal">
+            <h2><?= e(t('sec_testimonials')) ?></h2>
+        </header>
+        <div class="tst-grid">
+            <?php foreach ($testis as $ts): ?>
+            <figure class="tst-card reveal tilt">
+                <div class="tst-stars"><?= str_repeat('★', (int)$ts['rating']) . str_repeat('☆', 5 - (int)$ts['rating']) ?></div>
+                <blockquote>“<?= e(tf($ts, 'content')) ?>”</blockquote>
+                <figcaption><strong><?= e($ts['name']) ?></strong><span><?= e($ts['role']) ?></span></figcaption>
+            </figure>
+            <?php endforeach; ?>
+        </div>
+    </div>
+</section>
+<?php endif; ?>
+
+<!-- ═══════════ FAQ (+JSON-LD di layout) ═══════════ -->
+<?php if ($faqs): ?>
+<section class="section alt" id="faq">
+    <div class="wrap narrow">
+        <header class="sec-head reveal">
+            <h2><?= e(t('sec_faq')) ?></h2>
+        </header>
+        <div class="faq-list">
+            <?php foreach ($faqs as $i => $fq): ?>
+            <details class="faq-item reveal" <?= $i === 0 ? 'open' : '' ?>>
+                <summary><?= e(tf($fq, 'question')) ?><span class="faq-x">+</span></summary>
+                <div class="faq-a"><p><?= e(tf($fq, 'answer')) ?></p></div>
+            </details>
+            <?php endforeach; ?>
+        </div>
+    </div>
+</section>
+<?php endif; ?>
+
+<!-- ═══════════ CTA KONTAK ═══════════ -->
+<section class="section" id="cta">
+    <div class="wrap">
+        <div class="cta-panel reveal">
+            <div class="cta-copy">
+                <h2><?= e(t('sec_contact')) ?></h2>
+                <p><?= e(t('sec_contact_sub')) ?></p>
+                <div class="cta-contacts">
+                    <?php foreach (array_filter([
+                        setting('wa_name_1') ? ['n' => setting('wa_name_1'), 'v' => setting('wa_number_1')] : null,
+                        setting('wa_name_2') ? ['n' => setting('wa_name_2'), 'v' => setting('wa_number_2')] : null,
+                        setting('wa_name_3') ? ['n' => setting('wa_name_3'), 'v' => setting('wa_number_3')] : null,
+                    ]) as $wc): ?>
+                    <a class="btn btn-glow" target="_blank" rel="noopener" href="<?= e(wa_link($wc['v'])) ?>">
+                        💬 <?= e($wc['n']) ?> · <?= e($wc['v']) ?>
+                    </a>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+            <div class="cta-visual" aria-hidden="true">
+                <img src="/assets/img/brand/lencana.webp" alt="" width="220" height="220" loading="lazy" class="emblem-float">
+            </div>
+        </div>
+    </div>
+</section>

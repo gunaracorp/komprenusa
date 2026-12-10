@@ -1,0 +1,18 @@
+# KOMPRESA CMS — file yang tidak ikut ke git
+# Kredensial & data hidup di server, bukan di repo.
+
+config.php
+data/kompresa.sqlite
+data/kompresa.sqlite-journal
+data/kompresa.sqlite-wal
+data/kompresa.sqlite-shm
+data/uploads/
+data/logs/
+data/backup/
+data/*.log
+
+.DS_Store
+Thumbs.db
+desktop.ini
+*.bak
+dev.log

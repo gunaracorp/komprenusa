@@ -1,0 +1,341 @@
+<?php
+/**
+ * KOMPRESA CMS — Bootstrap
+ * ------------------------
+ * Memuat konfigurasi, membuka koneksi database (MySQL/SQLite),
+ * menyiapkan session, settings, i18n tiga bahasa (ID/EN/ZH),
+ * dan instalasi otomatis bila database masih kosong.
+ *
+ * KOMPRESA — Pusat Sparepart AC & Kompresor AC
+ * https://kompresornusa.web.id
+ */
+
+declare(strict_types=1);
+
+date_default_timezone_set('Asia/Jakarta');
+
+define('KOMPRESA_ROOT', dirname(__DIR__));
+define('KOMPRESA_VERSION', '1.0.0');
+define('KOMPRESA_CODENAME', 'GARUDA NUSANTARA');
+define('KOMPRESA_ASSET_VER', '1.0.0');
+define('KOMPRESA_LANGS', ['id', 'en', 'zh']);
+
+error_reporting(E_ALL);
+ini_set('display_errors', '0');
+ini_set('log_errors', '1');
+if (!is_dir(KOMPRESA_ROOT . '/data/logs')) {
+    @mkdir(KOMPRESA_ROOT . '/data/logs', 0775, true);
+}
+ini_set('error_log', KOMPRESA_ROOT . '/data/logs/php-error.log');
+
+if (!is_file(KOMPRESA_ROOT . '/config.php')) {
+    // Belum terpasang: pakai config-sample agar installer tetap bisa jalan
+    $GLOBALS['__KOMPRESA_CONFIG_MISSING'] = true;
+    $GLOBALS['KOMPRESA_CONFIG'] = require KOMPRESA_ROOT . '/config-sample.php';
+} else {
+    $GLOBALS['KOMPRESA_CONFIG'] = require KOMPRESA_ROOT . '/config.php';
+}
+
+if (!empty($GLOBALS['KOMPRESA_CONFIG']['debug'])) {
+    ini_set('display_errors', '1');
+}
+
+function cfg(): array
+{
+    return $GLOBALS['KOMPRESA_CONFIG'];
+}
+
+/* ================= Session ================= */
+
+if (session_status() === PHP_SESSION_NONE) {
+    $c = cfg();
+    session_name($c['session_name'] ?? 'kompresa_sess');
+    session_set_cookie_params([
+        'lifetime' => (int)($c['session_lifetime'] ?? 604800),
+        'path'     => '/',
+        'httponly' => true,
+        'samesite' => 'Lax',
+        'secure'   => (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'),
+    ]);
+    session_start();
+}
+
+/* ================= Database ================= */
+
+function db(): PDO
+{
+    static $pdo = null;
+    if ($pdo !== null) {
+        return $pdo;
+    }
+    $c = cfg()['db'];
+
+    if (($c['driver'] ?? 'mysql') === 'mysql') {
+        $m = $c['mysql'];
+        $pdo = new PDO(
+            "mysql:host={$m['host']};port=" . ((int)($m['port'] ?? 3306)) .
+            ";dbname={$m['name']};charset={$m['charset']}",
+            $m['user'],
+            $m['pass'],
+            [
+                PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                PDO::ATTR_EMULATE_PREPARES   => false,
+            ]
+        );
+        $pdo->exec("SET SESSION sql_mode='STRICT_TRANS_TABLES,NO_ENGINE_SUBSTITUTION'");
+    } else {
+        $path = $c['sqlite_path'] ?? (KOMPRESA_ROOT . '/data/kompresa.sqlite');
+        if (!is_dir(dirname($path))) {
+            @mkdir(dirname($path), 0775, true);
+        }
+        $pdo = new PDO('sqlite:' . $path, null, null, [
+            PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        ]);
+        $pdo->exec('PRAGMA foreign_keys = ON');
+        $pdo->exec('PRAGMA journal_mode = WAL');
+    }
+    return $pdo;
+}
+
+function db_driver(): string
+{
+    return (cfg()['db']['driver'] ?? 'mysql') === 'mysql' ? 'mysql' : 'sqlite';
+}
+
+/* ================= Settings (key-value) ================= */
+
+function default_settings(): array
+{
+    return [
+        // Identitas
+        'site_name'        => 'KOMPRESA',
+        'tagline_id'       => 'Pusat Sparepart AC & Kompresor AC',
+        'tagline_en'       => 'Air Conditioner & Compressor Parts Center',
+        'tagline_zh'       => '空调配件与压缩机中心',
+        'site_url'         => 'https://kompresornusa.web.id',
+        'seo_suffix'       => 'KOMPRESA — Pusat Sparepart AC & Kompresor AC',
+        'meta_default_id'  => 'KOMPRESA — distributor sparepart AC, kompresor AC, refrigerant, dan sistem pendingin terlengkap di Jakarta. Garansi resmi, harga bersaing, kirim ke seluruh Indonesia. Sejak 2008.',
+        'meta_default_en'  => 'KOMPRESA — complete distributor of AC spare parts, compressors, refrigerants, and cooling systems in Jakarta. Official warranty, competitive prices, nationwide delivery. Since 2008.',
+        'meta_default_zh'  => 'KOMPRESA — 雅加达最齐全的空调配件、压缩机、制冷剂及制冷系统经销商。正品保修，价格优惠，印度尼西亚全境发货。成立于2008年。',
+
+        // Kontak (data resmi Kompresa)
+        'office_name'      => 'KOMPRESA — Harco Glodok',
+        'address'          => 'Harco Glodok Lt.5 Blok F10, Jl. Hayam Wuruk, Jakarta Barat, DKI Jakarta',
+        'phone'            => '+62 813-1651-6524',
+        'wa_number'        => '6281316516524',
+        'wa_name_1'        => 'Gugun Gunara',
+        'wa_number_1'      => '6281316516524',
+        'wa_name_2'        => 'Mr. Aceng Kurnia',
+        'wa_number_2'      => '628218211060',
+        'wa_name_3'        => 'Mr. Jajang Sutiyana',
+        'wa_number_3'      => '62811900857',
+        'email'            => 'sales@kompresornusa.web.id',
+        'business_hours'   => 'Mo-Sa 08:00-17:00',
+        'maps_query'       => 'Harco Glodok, Jl. Hayam Wuruk, Jakarta Barat',
+
+        // Sosial & marketplace
+        'instagram'        => '',
+        'facebook'         => '',
+        'tiktok'           => '',
+        'tokopedia'        => '',
+        'shopee'           => '',
+
+        // SEO & analytics
+        'og_image'         => '/assets/img/brand/og-cover.jpg',
+        'ga4_id'           => '',
+        'meta_pixel_id'    => '',
+        'gsc_verification' => '',
+
+        // Statistik resmi perusahaan (konsisten lintas i18n + JSON-LD)
+        'stat_year'        => '2008',
+        'stat_projects'    => '7439',
+        'stat_provinces'   => '38',
+        'stat_products'    => '151',
+
+        // Perilaku
+        'default_lang'     => 'id',
+        'maintenance'      => '0',
+        'currency'         => 'IDR',
+        'shipping_note_id' => 'Ongkir dihitung tim CS sesuai berat & tujuan. Estimasi cepat: chat WhatsApp kami.',
+        'shipping_note_en' => 'Shipping is calculated by our CS team based on weight & destination. Quick estimate: chat us on WhatsApp.',
+        'shipping_note_zh' => '运费由客服团队根据重量和目的地计算。快速估价请通过 WhatsApp 联系我们。',
+    ];
+}
+
+function settings(): array
+{
+    static $s = null;
+    if ($s !== null) {
+        return $s;
+    }
+    $s = default_settings();
+    try {
+        foreach (db()->query('SELECT `key`, value FROM settings') as $row) {
+            $s[$row['key']] = $row['value'];
+        }
+    } catch (Throwable) {
+        require_once __DIR__ . '/schema.php';
+        install_schema();
+        foreach (db()->query('SELECT `key`, value FROM settings') as $row) {
+            $s[$row['key']] = $row['value'];
+        }
+    }
+    return $s;
+}
+
+function setting(string $key, string $default = ''): string
+{
+    $s = settings();
+    return (string)($s[$key] ?? '') !== '' ? (string)$s[$key] : $default;
+}
+
+function save_setting(string $key, string $value): void
+{
+    // `key` adalah reserved word MySQL → selalu pakai backtick (kompatibel SQLite)
+    try {
+        $st = db()->prepare('INSERT INTO settings (`key`, value) VALUES (?, ?) ON DUPLICATE KEY UPDATE value = VALUES(value)');
+        $st->execute([$key, $value]);
+    } catch (PDOException) {
+        $st = db()->prepare('INSERT INTO settings (`key`, value) VALUES (?, ?) ON CONFLICT(`key`) DO UPDATE SET value = excluded.value');
+        $st->execute([$key, $value]);
+    }
+}
+
+/* ================= i18n — Indonesia / English / 中文 ================= */
+
+function current_lang(): string
+{
+    static $lang = null;
+    if ($lang !== null) {
+        return $lang;
+    }
+    $allowed = KOMPRESA_LANGS;
+    // 1) ?lang=... (URL switcher)
+    $q = $_GET['lang'] ?? '';
+    if (in_array($q, $allowed, true)) {
+        $lang = $q;
+        setcookie('kompresa_lang', $q, [
+            'expires'  => time() + 31536000,
+            'path'     => '/',
+            'httponly' => false,
+            'samesite' => 'Lax',
+            'secure'   => (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'),
+        ]);
+        return $lang;
+    }
+    // 2) cookie
+    $ck = $_COOKIE['kompresa_lang'] ?? '';
+    if (in_array($ck, $allowed, true)) {
+        return $lang = $ck;
+    }
+    // 3) default setting
+    $def = setting('default_lang', 'id');
+    return $lang = in_array($def, $allowed, true) ? $def : 'id';
+}
+
+function lang_data(?string $lang = null): array
+{
+    static $cache = [];
+    $lang = $lang ?? current_lang();
+    if (!isset($cache[$lang])) {
+        $file = KOMPRESA_ROOT . '/lang/' . basename($lang) . '.php';
+        $cache[$lang] = is_file($file) ? (require $file) : [];
+    }
+    return $cache[$lang];
+}
+
+function t(string $key): string
+{
+    $d = lang_data();
+    if (isset($d[$key]) && $d[$key] !== '') {
+        return $d[$key];
+    }
+    // fallback ke bahasa Indonesia lalu EN agar UI tidak pernah kosong
+    $id = lang_data('id');
+    if (isset($id[$key]) && $id[$key] !== '') {
+        return $id[$key];
+    }
+    $en = lang_data('en');
+    return $en[$key] ?? $key;
+}
+
+/**
+ * Ambil field multibahasa dari row DB dengan rantai fallback:
+ * lang aktif → id → en → zh. contoh: tf($row, 'name') → $row['name_zh'] dst.
+ */
+function tf(array $row, string $field): string
+{
+    $suffix = ['id' => '_id', 'en' => '_en', 'zh' => '_zh'];
+    $lang = current_lang();
+    $order = [$field . $suffix[$lang], $field . '_id', $field . '_en', $field . '_zh', $field];
+    foreach ($order as $k) {
+        if (isset($row[$k]) && trim((string)$row[$k]) !== '') {
+            return (string)$row[$k];
+        }
+    }
+    return '';
+}
+
+/* ================= URL helper ================= */
+
+function base_url(): string
+{
+    $c = cfg()['base_url'] ?? '';
+    if ($c !== '') {
+        return rtrim($c, '/');
+    }
+    $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https')
+        || (($_SERVER['SERVER_PORT'] ?? '') == 443);
+    $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
+    return ($https ? 'https' : 'http') . '://' . $host;
+}
+
+function use_rewrite(): bool
+{
+    if (!empty(cfg()['force_no_rewrite'])) {
+        return false;
+    }
+    return !in_array(PHP_SAPI, ['cli-server', 'cli'] , true) || isset($_SERVER['KOMPRESA_REWRITE']);
+}
+
+/**
+ * Bangun URL internal. Contoh: u('/produk/daikin-ftkc25tvm4', ['lang'=>'en'])
+ * mode rewrite  : /produk/daikin-ftkc25tvm4
+ * mode tanpa rewrite: /index.php/produk/daikin-ftkc25tvm4
+ */
+function u(string $path = '/', array $params = []): string
+{
+    $path = '/' . ltrim($path, '/');
+    $url = use_rewrite() ? $path : '/index.php' . $path;
+    if ($params) {
+        $qs = http_build_query($params);
+        $url .= (str_contains($url, '?') ? '&' : '?') . $qs;
+    }
+    return $url;
+}
+
+/* ================= Instalasi otomatis & modul ================= */
+
+// Belum terpasang (config.php belum ada): jangan sentuh database —
+// index.php akan mengarahkan pengunjung ke installer.
+if (!empty($GLOBALS['__KOMPRESA_CONFIG_MISSING'])) {
+    require_once __DIR__ . '/helpers.php';
+    return;
+}
+
+require_once __DIR__ . '/schema.php';
+require_once __DIR__ . '/helpers.php';
+
+try {
+    db()->query('SELECT 1 FROM settings LIMIT 1');
+} catch (Throwable) {
+    install_schema();
+}
+
+migrate_light();
+
+require_once __DIR__ . '/models.php';
+require_once __DIR__ . '/seo.php';

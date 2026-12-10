@@ -1,0 +1,98 @@
+[
+ {
+  "q": {
+   "id": "Apakah semua produk di KOMPRESA original?",
+   "en": "Are all products at KOMPRESA genuine?",
+   "zh": "KOMPRESA的所有产品都是原装正品吗？"
+  },
+  "a": {
+   "id": "Ya, 100% original dari distributor resmi. Kami menyimpan faktur pembelian dan garansi resmi untuk setiap unit. Jika Anda menemukan produk tidak original, kami ganti 2x lipat.",
+   "en": "Yes, 100% genuine from official distributors. We keep purchase invoices and official warranty for every unit. If you find a non-genuine product, we replace it at double the value.",
+   "zh": "是的，全部为官方经销商100%原装正品。每台设备均保留采购发票及官方保修凭证。如发现非原装产品，我们按双倍价值赔付。"
+  }
+ },
+ {
+  "q": {
+   "id": "Bagaimana cara tahu kompresor mana yang cocok untuk AC saya?",
+   "en": "How do I know which compressor fits my AC?",
+   "zh": "如何知道哪款压缩机适合我的空调？"
+  },
+  "a": {
+   "id": "Cek label model di unit lama Anda (contoh: rotary 1 PK R32), lalu chat WhatsApp kami dengan foto label. Tim teknisi kami akan mencocokkan model yang tepat — gratis, tanpa dibebani.",
+   "en": "Check the model label on your old unit (e.g., rotary 1 HP R32), then WhatsApp us a photo of the label. Our technician team will match the exact model — free of charge.",
+   "zh": "请查看旧设备上的型号标签（例如：转子式1匹R32），然后通过WhatsApp发送标签照片给我们。我们的技术团队将免费为您匹配准确型号。"
+  }
+ },
+ {
+  "q": {
+   "id": "Berapa lama pengiriman dan apakah packing aman?",
+   "en": "How long is shipping and is the packing safe?",
+   "zh": "发货需要多长时间？包装是否安全？"
+  },
+  "a": {
+   "id": "Jabodetabek same-day/1 hari. Luar Jawa 2–4 hari, luar pulau 3–7 hari. Kompresor dipacking bubble wrap + kayu palet gratis, sudah teruji ratusan pengiriman tanpa kerusakan.",
+   "en": "Greater Jakarta: same-day/1 day. Outside Java: 2–4 days, other islands: 3–7 days. Compressors are packed with bubble wrap plus free wooden crating — proven across hundreds of damage-free shipments.",
+   "zh": "大雅加达地区当日或次日送达。爪哇岛以外2–4天，其他岛屿3–7天。压缩机采用气泡膜加免费木箱包装，历经数百次运输无一损坏。"
+  }
+ },
+ {
+  "q": {
+   "id": "Bagaimana klaim garansi jika kompresor bermasalah?",
+   "en": "How do I claim warranty if the compressor has issues?",
+   "zh": "压缩机出现问题时如何申请保修？"
+  },
+  "a": {
+   "id": "Hubungi CS kami dengan video kerusakan + nomor invoice. Klaim berlaku 3–12 bulan sesuai tipe. Prosesnya: verifikasi → ganti unit baru atau refund, tanpa biaya.",
+   "en": "Contact our CS with a video of the fault plus your invoice number. Warranty covers 3–12 months depending on type. Process: verification → new unit replacement or refund, at no cost.",
+   "zh": "请将故障视频及发票号码提供给客服。保修期根据型号为3–12个月。流程：核实 → 更换新机或退款，全程免费。"
+  }
+ },
+ {
+  "q": {
+   "id": "Apakah ada harga grosir untuk teknisi dan kontraktor?",
+   "en": "Are there wholesale prices for technicians and contractors?",
+   "zh": "技术人员和承包商有批发价吗？"
+  },
+  "a": {
+   "id": "Ada. Mulai 5 unit sudah dapat harga khusus teknisi, 10+ unit harga kontraktor/project. Chat WhatsApp kami dengan daftar kebutuhan untuk penawaran resmi dalam 1 jam kerja.",
+   "en": "Yes. From 5 units you get special technician pricing; 10+ units get contractor/project rates. WhatsApp us your requirements list for an official quote within one business hour.",
+   "zh": "有。5台起即可享受技术人员专属价，10台以上享受承包商/项目价。请通过WhatsApp发送需求清单，我们将在一个工作小时内提供正式报价。"
+  }
+ },
+ {
+  "q": {
+   "id": "Kompresor inverter bisa dipasang di AC standar (non-inverter)?",
+   "en": "Can an inverter compressor be installed on a standard (non-inverter) AC?",
+   "zh": "变频压缩机可以安装到定频空调上吗？"
+  },
+  "a": {
+   "id": "Tidak bisa langsung. Kompresor inverter butuh modul driver inverter. Pasang di AC standar justru merusak kedua-duanya. Kami bantu cari kompresor standar yang sesuai.",
+   "en": "Not directly. Inverter compressors require an inverter driver module. Installing one on a standard AC damages both. We help you find the right standard compressor instead.",
+   "zh": "不可以直接安装。变频压缩机需要变频驱动模块，直接安装到定频空调会同时损坏两者。我们会帮您找到合适的定频压缩机。"
+  }
+ },
+ {
+  "q": {
+   "id": "Apakah kompresor R22 untuk AC lama masih tersedia?",
+   "en": "Are R22 compressors for older ACs still available?",
+   "zh": "旧空调用的R22压缩机还有货吗？"
+  },
+  "a": {
+   "id": "Stok kami masih ada untuk beberapa tipe populer (stock terbatas, regulasi fase-out). Alternatif terbaik: upgrade ke unit R32 yang lebih hemat — konsultasi gratis di WhatsApp.",
+   "en": "We still stock some popular types (limited stock due to phase-out regulations). Best alternative: upgrade to a more efficient R32 unit — free consultation on WhatsApp.",
+   "zh": "部分热门型号我们仍有现货（因淘汰政策库存有限）。更佳方案是升级为更省电的R32设备 —— 可通过WhatsApp免费咨询。"
+  }
+ },
+ {
+  "q": {
+   "id": "Metode pembayaran apa saja yang diterima?",
+   "en": "What payment methods are accepted?",
+   "zh": "支持哪些付款方式？"
+  },
+  "a": {
+   "id": "Transfer bank (BCA/Mandiri/BRI), QRIS, dan COD untuk area Jabodetabek. Untuk perusahaan/project tersedia termin pembayaran dengan PO resmi.",
+   "en": "Bank transfer (BCA/Mandiri/BRI), QRIS, and COD for Greater Jakarta. Companies/projects can use payment terms with an official PO.",
+   "zh": "支持银行转账（BCA/Mandiri/BRI）、QRIS及大雅加达地区货到付款。企业/项目可通过正式采购订单（PO）使用账期付款。"
+  }
+ }
+]

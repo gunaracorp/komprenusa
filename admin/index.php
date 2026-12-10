@@ -1,0 +1,567 @@
+<?php
+/**
+ * KOMPRESA CMS — Admin Front Controller
+ * --------------------------------------
+ * Panel CMS lengkap: dashboard, produk, artikel, halaman, kategori,
+ * merek, FAQ, testimoni, pesan, media, pengaturan, users, backup,
+ * redirects. Semua form dilindungi CSRF, semua query prepared.
+ */
+
+declare(strict_types=1);
+
+require_once dirname(__DIR__) . '/app/bootstrap.php';
+
+/* ---------- Route admin ---------- */
+
+function admin_route_path(): string
+{
+    $uri  = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+    $base = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '')), '/');
+    if ($base !== '' && str_starts_with($uri, $base)) {
+        $uri = substr($uri, strlen($base));
+    }
+    $uri = preg_replace('~^/index\.php(?=/|$)~', '', $uri) ?? $uri;
+    return '/' . trim($uri, '/');
+}
+
+$aroute = admin_route_path();
+$GLOBALS['__aroute'] = $aroute;
+
+function aview(string $template, array $vars = []): void
+{
+    extract($vars, EXTR_SKIP);
+    ob_start();
+    require KOMPRESA_ROOT . '/admin/views/' . $template . '.php';
+    $content = ob_get_clean();
+    require KOMPRESA_ROOT . '/admin/layout.php';
+}
+
+function aflash(?string $msg = null, bool $ok = true): ?array
+{
+    if ($msg !== null) {
+        $_SESSION['aflash'] = ['msg' => $msg, 'ok' => $ok];
+        return null;
+    }
+    $f = $_SESSION['aflash'] ?? null;
+    unset($_SESSION['aflash']);
+    return $f;
+}
+
+function aback(string $to): never
+{
+    header('Location: ' . $to);
+    exit;
+}
+
+/* ---------- Login / Logout ---------- */
+
+if ($aroute === '/login') {
+    if (admin_logged_in()) {
+        aback(u('/admin'));
+    }
+    $err = null;
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        csrf_guard();
+        login_throttle();
+        $email = trim((string)($_POST['email'] ?? ''));
+        $pass  = (string)($_POST['password'] ?? '');
+        $st = db()->prepare('SELECT * FROM users WHERE email = ? LIMIT 1');
+        $st->execute([$email]);
+        $user = $st->fetch();
+        if ($user && password_verify($pass, $user['password_hash'])) {
+            session_regenerate_id(true);
+            $_SESSION['admin_id']   = (int)$user['id'];
+            $_SESSION['admin_name'] = $user['name'];
+            $_SESSION['login_fails'] = 0;
+            db()->prepare('UPDATE users SET last_login = ? WHERE id = ?')->execute([date('c'), $user['id']]);
+            audit('login', 'user', (int)$user['id']);
+            aback(u('/admin'));
+        }
+        $_SESSION['login_fails'] = ($_SESSION['login_fails'] ?? 0) + 1;
+        $err = 'Email atau kata sandi salah.';
+        usleep(400000);
+    }
+    // login = halaman standalone (tanpa layout admin)
+    extract(['err' => $err], EXTR_SKIP);
+    require KOMPRESA_ROOT . '/admin/views/login.php';
+    exit;
+}
+
+if ($aroute === '/logout') {
+    audit('logout', 'user', $_SESSION['admin_id'] ?? null);
+    session_destroy();
+    aback(u('/admin/login'));
+}
+
+/* ---------- Semua rute lain wajib login ---------- */
+admin_require();
+
+$pdo = db();
+$table = fn(string $t) => $pdo; // helper kecil biar rapi
+
+/* ═════════════════ DASHBOARD ═════════════════ */
+
+if ($aroute === '/' || $aroute === '') {
+    $stats = admin_stats();
+    $byCat = $pdo->query('SELECT c.name_id AS name, COUNT(p.id) AS n FROM categories c
+        LEFT JOIN products p ON p.category_id = c.id AND p.published = 1
+        GROUP BY c.id ORDER BY c.sort LIMIT 10')->fetchAll();
+    aview('dashboard', ['stats' => $stats, 'byCat' => $byCat]);
+    exit;
+}
+
+/* ═════════════════ PRODUK ═════════════════ */
+
+if ($aroute === '/produk') {
+    $q    = trim((string)($_GET['q'] ?? ''));
+    $page = max(1, (int)($_GET['p'] ?? 1));
+    $per  = 15;
+    $where = '1=1';
+    $params = [];
+    if ($q !== '') {
+        $where = '(name_id LIKE ? OR sku LIKE ?)';
+        $like = "%{$q}%";
+        $params = [$like, $like];
+    }
+    $st = $pdo->prepare("SELECT COUNT(*) n FROM products WHERE {$where}");
+    $st->execute($params);
+    $total = (int)$st->fetch()['n'];
+    $pages = max(1, (int)ceil($total / $per));
+    $page = min($page, $pages);
+    $st = $pdo->prepare("SELECT p.*, b.name AS brand_name, c.name_id AS cat_name FROM products p
+        LEFT JOIN brands b ON b.id = p.brand_id LEFT JOIN categories c ON c.id = p.category_id
+        WHERE {$where} ORDER BY p.id DESC LIMIT {$per} OFFSET " . (($page - 1) * $per));
+    $st->execute($params);
+    $items = $st->fetchAll();
+    aview('list', [
+        'entity' => 'produk', 'title' => t('a_products'),
+        'items'  => $items, 'total' => $total, 'page' => $page, 'pages' => $pages,
+        'cols'   => [
+            ['name_id', 'Nama'],
+            ['sku', 'SKU'],
+            ['brand_name', 'Merek'],
+            ['cat_name', 'Kategori'],
+            ['price', 'Harga', 'money'],
+            ['published', 'Status', 'bool'],
+        ],
+        'search' => $q,
+    ]);
+    exit;
+}
+
+if ($aroute === '/produk/baru' || preg_match('~^/produk/edit/(\d+)$~', $aroute, $mEdit)) {
+    $id = (int)($mEdit[1] ?? 0);
+    $row = [];
+    if ($id) {
+        $st = $pdo->prepare('SELECT * FROM products WHERE id = ?');
+        $st->execute([$id]);
+        $row = $st->fetch() ?: [];
+        if (!$row) {
+            aback(u('/admin/produk'));
+        }
+    }
+    $cats   = $pdo->query('SELECT id, slug, name_id, name_en, name_zh FROM categories ORDER BY sort')->fetchAll();
+    $brands = $pdo->query('SELECT id, name FROM brands ORDER BY sort')->fetchAll();
+    aview('form-product', ['row' => $row, 'id' => $id, 'cats' => $cats, 'brands' => $brands]);
+    exit;
+}
+
+if ($aroute === '/produk/simpan' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_guard();
+    $id = (int)($_POST['id'] ?? 0);
+    $nameId = trim((string)$_POST['name_id']);
+    $slug = slugify((string)($_POST['slug'] ?: $nameId));
+    // pastikan slug unik
+    $try = $slug;
+    $n = 1;
+    while (true) {
+        $st = $pdo->prepare('SELECT COUNT(*) n FROM products WHERE slug = ? AND id != ?');
+        $st->execute([$try, $id]);
+        if ((int)$st->fetch()['n'] === 0) {
+            break;
+        }
+        $try = $slug . '-' . (++$n);
+    }
+    $slug = $try;
+    // specs: baris "kunci = nilai" → JSON object
+    $specs = [];
+    foreach (explode("\n", (string)$_POST['specs']) as $line) {
+        if (str_contains($line, '=')) {
+            [$k, $v] = array_map('trim', explode('=', $line, 2));
+            if ($k !== '') {
+                $specs[$k] = $v;
+            }
+        }
+    }
+    $feats = fn(string $fld) => array_values(array_filter(array_map('trim', explode("\n", (string)$_POST[$fld])), fn($x) => $x !== ''));
+    $images = [];
+    foreach (array_filter(array_map('trim', explode("\n", (string)$_POST['images'])), fn($x) => $x !== '') as $im) {
+        $images[] = $im;
+    }
+    $upload = handle_image_upload('image_upload', 'products');
+    if ($upload) {
+        array_unshift($images, $upload);
+    }
+    $now = date('c');
+    $vals = [
+        'sku' => trim((string)$_POST['sku']), 'slug' => $slug,
+        'brand_id' => ($_POST['brand_id'] ?? '') !== '' ? (int)$_POST['brand_id'] : null,
+        'category_id' => ($_POST['category_id'] ?? '') !== '' ? (int)$_POST['category_id'] : null,
+        'name_id' => $nameId, 'name_en' => trim((string)$_POST['name_en']), 'name_zh' => trim((string)$_POST['name_zh']),
+        'short_id' => trim((string)$_POST['short_id']), 'short_en' => trim((string)$_POST['short_en']), 'short_zh' => trim((string)$_POST['short_zh']),
+        'desc_id' => trim((string)$_POST['desc_id']), 'desc_en' => trim((string)$_POST['desc_en']), 'desc_zh' => trim((string)$_POST['desc_zh']),
+        'specs' => json_encode($specs, JSON_UNESCAPED_UNICODE),
+        'features_id' => json_encode($feats('features_id'), JSON_UNESCAPED_UNICODE),
+        'features_en' => json_encode($feats('features_en'), JSON_UNESCAPED_UNICODE),
+        'features_zh' => json_encode($feats('features_zh'), JSON_UNESCAPED_UNICODE),
+        'compatible' => json_encode($feats('compatible'), JSON_UNESCAPED_UNICODE),
+        'images' => json_encode($images, JSON_UNESCAPED_SLASHES),
+        'price' => (int)str_replace(['.', ',', ' '], '', (string)$_POST['price']),
+        'compare_at' => ($_POST['compare_at'] ?? '') !== '' ? (int)str_replace(['.', ',', ' '], '', (string)$_POST['compare_at']) : null,
+        'stock' => ($_POST['stock'] ?? '') !== '' ? (int)$_POST['stock'] : null,
+        'unit' => trim((string)$_POST['unit']) ?: 'unit',
+        'min_order' => max(1, (int)$_POST['min_order']),
+        'badge' => trim((string)$_POST['badge']) ?: null,
+        'warranty' => trim((string)$_POST['warranty']) ?: null,
+        'featured' => isset($_POST['featured']) ? 1 : 0,
+        'is_new' => isset($_POST['is_new']) ? 1 : 0,
+        'published' => isset($_POST['published']) ? 1 : 0,
+        'meta_title' => trim((string)$_POST['meta_title']) ?: null,
+        'meta_description' => trim((string)$_POST['meta_description']) ?: null,
+    ];
+    if ($id) {
+        $sets = implode(', ', array_map(fn($k) => "`$k` = ?", array_keys($vals)));
+        $st = $pdo->prepare("UPDATE products SET {$sets}, updated_at = ? WHERE id = ?");
+        $st->execute([...array_values($vals), $now, $id]);
+        audit('update', 'product', $id, $vals['name_id']);
+    } else {
+        $cols = implode(', ', array_map(fn($k) => "`$k`", array_keys($vals)));
+        $ph   = implode(', ', array_fill(0, count($vals), '?'));
+        $st = $pdo->prepare("INSERT INTO products ({$cols}, created_at, updated_at) VALUES ({$ph}, ?, ?)");
+        $st->execute([...array_values($vals), $now, $now]);
+        $id = (int)$pdo->lastInsertId();
+        audit('create', 'product', $id, $vals['name_id']);
+    }
+    aflash(t('a_saved_ok'));
+    aback(u('/admin/produk/edit/' . $id));
+}
+
+if (preg_match('~^/produk/hapus/(\d+)$~', $aroute, $m) && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_guard();
+    $st = $pdo->prepare('DELETE FROM products WHERE id = ?');
+    $st->execute([(int)$m[1]]);
+    audit('delete', 'product', (int)$m[1]);
+    aflash(t('a_deleted_ok'));
+    aback(u('/admin/produk'));
+}
+
+/* ═════════════════ ENTITY GENERIK (kategori, merek, artikel, halaman, faq, testimoni, redirects) ═════════════════ */
+
+$entities = [
+    'kategori' => ['table' => 'categories', 'cols' => ['name_id', 'name_en', 'name_zh', 'desc_id', 'desc_en', 'desc_zh'], 'title' => t('a_categories')],
+    'merek' => ['table' => 'brands', 'cols' => ['name', 'origin', 'desc_id', 'desc_en', 'desc_zh'], 'title' => t('a_brands')],
+    'artikel' => ['table' => 'articles', 'cols' => ['title_id', 'title_en', 'title_zh', 'excerpt_id', 'excerpt_en', 'excerpt_zh', 'content_id', 'content_en', 'content_zh'], 'title' => t('a_articles')],
+    'halaman' => ['table' => 'pages', 'cols' => ['title_id', 'title_en', 'title_zh', 'content_id', 'content_en', 'content_zh'], 'title' => t('a_pages')],
+    'faq' => ['table' => 'faqs', 'cols' => ['question_id', 'question_en', 'question_zh', 'answer_id', 'answer_en', 'answer_zh'], 'title' => t('a_faqs')],
+    'testimoni' => ['table' => 'testimonials', 'cols' => ['content_id', 'content_en', 'content_zh'], 'title' => t('a_testimonials')],
+    'redirect' => ['table' => 'redirects', 'cols' => ['from_path', 'to_path'], 'title' => t('a_redirects')],
+];
+
+if (isset($entities[trim($aroute, '/')])) {
+    $e = $entities[trim($aroute, '/')];
+    $key = trim($aroute, '/');
+    $listCols = match ($key) {
+        'kategori' => [['name_id', 'Nama'], ['name_en', 'English'], ['name_zh', '中文'], ['slug', 'Slug']],
+        'merek' => [['name', 'Nama'], ['origin', 'Asal'], ['slug', 'Slug']],
+        'artikel' => [['title_id', 'Judul'], ['published_at', 'Tanggal', 'date'], ['views', 'Views']],
+        'halaman' => [['title_id', 'Judul'], ['slug', 'Slug'], ['in_nav', 'Di Navigasi', 'bool']],
+        'faq' => [['question_id', 'Pertanyaan']],
+        'testimoni' => [['name', 'Nama'], ['role', 'Peran'], ['rating', 'Rating']],
+        'redirect' => [['from_path', 'Dari'], ['to_path', 'Ke'], ['type', 'Tipe']],
+    };
+    $st = $pdo->query("SELECT * FROM {$e['table']} ORDER BY id DESC LIMIT 200");
+    aview('list', [
+        'entity' => $key, 'title' => $e['title'],
+        'items'  => $st->fetchAll(), 'total' => 0, 'page' => 1, 'pages' => 1,
+        'cols'   => $listCols, 'search' => '',
+    ]);
+    exit;
+}
+
+if (preg_match('~^/(kategori|merek|artikel|halaman|faq|testimoni|redirect)/(baru|edit/(\d+))$~', $aroute, $mE)) {
+    $key = $mE[1];
+    $e = $entities[$key];
+    $id = (int)($mE[3] ?? 0);
+    $row = [];
+    if ($id) {
+        $st = $pdo->prepare("SELECT * FROM {$e['table']} WHERE id = ?");
+        $st->execute([$id]);
+        $row = $st->fetch() ?: [];
+    }
+    aview('form-generic', ['key' => $key, 'e' => $e, 'row' => $row, 'id' => $id]);
+    exit;
+}
+
+if (preg_match('~^/(kategori|merek|artikel|halaman|faq|testimoni|redirect)/simpan$~', $aroute, $mS) && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_guard();
+    $key = $mS[1];
+    $e = $entities[$key];
+    $id = (int)($_POST['id'] ?? 0);
+    $slug = trim((string)($_POST['slug'] ?? ''));
+    if (in_array($key, ['kategori', 'merek', 'artikel', 'halaman'], true)) {
+        $base = $slug ?: (string)($_POST['name_id'] ?? $_POST['title_id'] ?? $_POST['name'] ?? '');
+        $slug = slugify($base);
+        $try = $slug;
+        $n = 1;
+        while (true) {
+            $st = $pdo->prepare("SELECT COUNT(*) n FROM {$e['table']} WHERE slug = ? AND id != ?");
+            $st->execute([$try, $id]);
+            if ((int)$st->fetch()['n'] === 0) {
+                break;
+            }
+            $try = $slug . '-' . (++$n);
+        }
+        $slug = $try;
+    }
+    $vals = [];
+    foreach ($e['cols'] as $c) {
+        $vals[$c] = trim((string)($_POST[$c] ?? ''));
+    }
+    if ($slug !== '') {
+        $vals['slug'] = $slug;
+    }
+    // kolom tambahan per entity
+    if ($key === 'merek') {
+        $up = handle_image_upload('logo_upload', 'brands');
+        if ($up) {
+            $vals['logo'] = $up;
+        } elseif (!empty($_POST['logo'])) {
+            $vals['logo'] = trim((string)$_POST['logo']);
+        }
+    }
+    if ($key === 'kategori') {
+        $up = handle_image_upload('image_upload', 'categories');
+        if ($up) {
+            $vals['image'] = $up;
+        }
+        $vals['icon'] = trim((string)($_POST['icon'] ?? '🧊'));
+        $vals['sort'] = (int)($_POST['sort'] ?? 0);
+    }
+    if ($key === 'artikel') {
+        $up = handle_image_upload('cover_upload', 'articles');
+        if ($up) {
+            $vals['cover'] = $up;
+        } elseif (!empty($_POST['cover'])) {
+            $vals['cover'] = trim((string)$_POST['cover']);
+        }
+        $vals['author'] = trim((string)($_POST['author'] ?? '')) ?: ($_SESSION['admin_name'] ?? 'Tim KOMPRESA');
+        $vals['tags'] = trim((string)($_POST['tags'] ?? ''));
+        $vals['published_at'] = trim((string)($_POST['published_at'] ?? '')) ?: date('c');
+        $vals['read_time'] = max(1, (int)($_POST['read_time'] ?? 5));
+    }
+    if ($key === 'halaman') {
+        $vals['in_nav'] = isset($_POST['in_nav']) ? 1 : 0;
+        $vals['sort'] = (int)($_POST['sort'] ?? 0);
+    }
+    if ($key === 'testimoni') {
+        $vals['name'] = trim((string)($_POST['name'] ?? ''));
+        $vals['role'] = trim((string)($_POST['role'] ?? ''));
+        $vals['rating'] = min(5, max(1, (int)($_POST['rating'] ?? 5)));
+    }
+    if ($key === 'redirect') {
+        $vals['from_path'] = '/' . ltrim(trim((string)($_POST['from_path'] ?? '')), '/');
+        $vals['to_path'] = '/' . ltrim(trim((string)($_POST['to_path'] ?? '')), '/');
+        $vals['type'] = (int)($_POST['type'] ?? 301);
+        $vals['active'] = 1;
+    }
+    $now = date('c');
+    if ($id) {
+        $sets = implode(', ', array_map(fn($k) => "`$k` = ?", array_keys($vals)));
+        $st = $pdo->prepare("UPDATE {$e['table']} SET {$sets}, updated_at = ? WHERE id = ?");
+        $st->execute([...array_values($vals), $now, $id]);
+    } else {
+        $cols = implode(', ', array_map(fn($k) => "`$k`", array_keys($vals)));
+        $ph = implode(', ', array_fill(0, count($vals) + 1, '?'));
+        $st = $pdo->prepare("INSERT INTO {$e['table']} ({$cols}, created_at) VALUES ({$ph})");
+        $st->execute([...array_values($vals), $now]);
+    }
+    audit($id ? 'update' : 'create', $e['table'], $id ?: null);
+    aflash(t('a_saved_ok'));
+    aback(u('/admin/' . $key));
+}
+
+if (preg_match('~^/(kategori|merek|artikel|halaman|faq|testimoni|redirect)/hapus/(\d+)$~', $aroute, $mD) && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_guard();
+    $pdo->prepare("DELETE FROM {$entities[$mD[1]]['table']} WHERE id = ?")->execute([(int)$mD[2]]);
+    audit('delete', $entities[$mD[1]]['table'], (int)$mD[2]);
+    aflash(t('a_deleted_ok'));
+    aback(u('/admin/' . $mD[1]));
+}
+
+/* ═════════════════ PESAN MASUK ═════════════════ */
+
+if ($aroute === '/pesan') {
+    $items = $pdo->query('SELECT * FROM contact_messages ORDER BY id DESC LIMIT 200')->fetchAll();
+    aview('messages', ['items' => $items]);
+    exit;
+}
+if (preg_match('~^/pesan/baca/(\d+)$~', $aroute, $m)) {
+    $pdo->prepare('UPDATE contact_messages SET is_read = 1 WHERE id = ?')->execute([(int)$m[1]]);
+    aback(u('/admin/pesan'));
+}
+if (preg_match('~^/pesan/hapus/(\d+)$~', $aroute, $m) && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_guard();
+    $pdo->prepare('DELETE FROM contact_messages WHERE id = ?')->execute([(int)$m[1]]);
+    aback(u('/admin/pesan'));
+}
+
+/* ═════════════════ MEDIA ═════════════════ */
+
+if ($aroute === '/media') {
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        csrf_guard();
+        $rel = handle_image_upload('file', 'media');
+        if ($rel) {
+            $st = $pdo->prepare('INSERT IGNORE INTO media (path, title, size, mime, created_at) VALUES (?,?,?,?,?)');
+            try {
+                $st->execute([$rel, pathinfo($rel, PATHINFO_FILENAME), (int)(@filesize(KOMPRESA_ROOT . $rel) ?: 0), 'image/webp', date('c')]);
+            } catch (PDOException) {
+                try {
+                    $st = $pdo->prepare('INSERT OR IGNORE INTO media (path, title, size, mime, created_at) VALUES (?,?,?,?,?)');
+                    $st->execute([$rel, pathinfo($rel, PATHINFO_FILENAME), (int)(@filesize(KOMPRESA_ROOT . $rel) ?: 0), 'image/webp', date('c')]);
+                } catch (Throwable) {
+                }
+            }
+            aflash(t('a_saved_ok'));
+        } else {
+            aflash('Upload gagal — format harus JPG/PNG/WebP.', false);
+        }
+        aback(u('/admin/media'));
+    }
+    $items = $pdo->query('SELECT * FROM media ORDER BY id DESC LIMIT 100')->fetchAll();
+    aview('media', ['items' => $items]);
+    exit;
+}
+if (preg_match('~^/media/hapus/(\d+)$~', $aroute, $m) && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_guard();
+    $st = $pdo->prepare('SELECT * FROM media WHERE id = ?');
+    $st->execute([(int)$m[1]]);
+    if ($row = $st->fetch()) {
+        @unlink(KOMPRESA_ROOT . $row['path']);
+        $pdo->prepare('DELETE FROM media WHERE id = ?')->execute([(int)$m[1]]);
+    }
+    aflash(t('a_deleted_ok'));
+    aback(u('/admin/media'));
+}
+
+/* ═════════════════ PENGATURAN ═════════════════ */
+
+if ($aroute === '/pengaturan') {
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        csrf_guard();
+        foreach ($_POST as $k => $v) {
+            if ($k === '_csrf') {
+                continue;
+            }
+            save_setting((string)$k, is_string($v) ? trim($v) : '');
+        }
+        audit('update', 'settings');
+        aflash(t('a_saved_ok'));
+        aback(u('/admin/pengaturan'));
+    }
+    aview('settings');
+    exit;
+}
+
+/* ═════════════════ USERS ═════════════════ */
+
+if ($aroute === '/users') {
+    $items = $pdo->query('SELECT id, name, email, role, last_login, created_at FROM users ORDER BY id')->fetchAll();
+    aview('users', ['items' => $items]);
+    exit;
+}
+if ($aroute === '/users/baru' || preg_match('~^/users/edit/(\d+)$~', $aroute, $mU)) {
+    $id = (int)($mU[1] ?? 0);
+    $row = [];
+    if ($id) {
+        $st = $pdo->prepare('SELECT id, name, email, role FROM users WHERE id = ?');
+        $st->execute([$id]);
+        $row = $st->fetch() ?: [];
+    }
+    aview('form-user', ['row' => $row, 'id' => $id]);
+    exit;
+}
+if ($aroute === '/users/simpan' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_guard();
+    $id = (int)($_POST['id'] ?? 0);
+    $name = trim((string)$_POST['name']);
+    $email = trim((string)$_POST['email']);
+    $role = in_array($_POST['role'] ?? '', ['admin', 'editor'], true) ? $_POST['role'] : 'editor';
+    if (strlen((string)($_POST['password'] ?? '')) >= 8) {
+        $hash = password_hash((string)$_POST['password'], PASSWORD_DEFAULT);
+    } elseif ($id) {
+        $st = $pdo->prepare('SELECT password_hash FROM users WHERE id = ?');
+        $st->execute([$id]);
+        $hash = $st->fetch()['password_hash'] ?? '';
+    } else {
+        aflash('Password minimal 8 karakter.', false);
+        aback(u('/admin/users/baru'));
+    }
+    if ($id) {
+        $st = $pdo->prepare('UPDATE users SET name = ?, email = ?, role = ?, password_hash = ? WHERE id = ?');
+        $st->execute([$name, $email, $role, $hash, $id]);
+    } else {
+        try {
+            $st = $pdo->prepare('INSERT INTO users (name, email, role, password_hash, created_at) VALUES (?,?,?,?,?)');
+            $st->execute([$name, $email, $role, $hash, date('c')]);
+        } catch (PDOException) {
+            try {
+                $st = $pdo->prepare('INSERT OR IGNORE INTO users (name, email, role, password_hash, created_at) VALUES (?,?,?,?,?)');
+                $st->execute([$name, $email, $role, $hash, date('c')]);
+            } catch (Throwable) {
+            }
+        }
+    }
+    audit('save', 'user', $id ?: null, $email);
+    aflash(t('a_saved_ok'));
+    aback(u('/admin/users'));
+}
+if (preg_match('~^/users/hapus/(\d+)$~', $aroute, $m) && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_guard();
+    if ((int)$m[1] !== (int)($_SESSION['admin_id'] ?? 0)) {
+        $pdo->prepare('DELETE FROM users WHERE id = ?')->execute([(int)$m[1]]);
+        audit('delete', 'user', (int)$m[1]);
+        aflash(t('a_deleted_ok'));
+    }
+    aback(u('/admin/users'));
+}
+
+/* ═════════════════ BACKUP (SQL dump PHP murni) ═════════════════ */
+
+if ($aroute === '/backup') {
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        csrf_guard();
+        header('Content-Type: application/sql; charset=UTF-8');
+        header('Content-Disposition: attachment; filename="kompresa-backup-' . date('Ymd-His') . '.sql"');
+        echo "-- KOMPRESA CMS backup " . date('c') . "\n";
+        echo "-- Driver: " . db_driver() . "\n\n";
+        foreach (['settings', 'users', 'categories', 'brands', 'products', 'articles', 'pages', 'faqs', 'testimonials', 'contact_messages', 'redirects', 'media', 'audit_log'] as $tbl) {
+            echo "\n-- === {$tbl} ===\n";
+            try {
+                foreach ($pdo->query("SELECT * FROM {$tbl}") as $r) {
+                    $cols = implode(', ', array_map(fn($c) => "`$c`", array_keys($r)));
+                    $vals = implode(', ', array_map(fn($v) => $v === null ? 'NULL' : $pdo->quote((string)$v), array_values($r)));
+                    echo "INSERT INTO `{$tbl}` ({$cols}) VALUES ({$vals});\n";
+                }
+            } catch (Throwable) {
+            }
+        }
+        exit;
+    }
+    aview('backup');
+    exit;
+}
+
+/* ---------- 404 admin ---------- */
+http_response_code(404);
+echo '<h1 style="font-family:sans-serif;padding:40px">404 — halaman admin tidak ditemukan. <a href="' . e(u('/admin')) . '">Dashboard</a></h1>';

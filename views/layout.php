@@ -1,0 +1,77 @@
+<?php
+/**
+ * KOMPRESA CMS — Layout utama storefront
+ * $content berisi hasil render view; SEO state dari seo_get().
+ */
+$seo       = seo_get();
+$lang      = current_lang();
+$alt       = $seo['alternates'] ?? [];
+$siteName  = setting('site_name');
+$ogImg     = !empty($seo['og_image']) ? base_url() . image_url($seo['og_image']) : base_url() . setting('og_image');
+$canonical = base_url() . u($GLOBALS['__route_path'] ?? '/');
+$navPages  = nav_pages();
+?>
+<!DOCTYPE html>
+<html lang="<?= e($lang === 'zh' ? 'zh-CN' : $lang) ?>">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><?= e(seo_title()) ?></title>
+<meta name="description" content="<?= e(seo_description()) ?>">
+<?php if (!empty($seo['noindex'])): ?>
+<meta name="robots" content="noindex, follow">
+<?php endif; ?>
+<link rel="canonical" href="<?= e($canonical) ?>">
+<?php foreach ($alt as $lg => $altUrl): ?>
+<link rel="alternate" hreflang="<?= e($lg === 'zh' ? 'zh-CN' : $lg) ?>" href="<?= e($altUrl) ?>">
+<?php endforeach; ?>
+<link rel="alternate" hreflang="x-default" href="<?= e(base_url() . u($GLOBALS['__route_path'] ?? '/')) ?>">
+
+<!-- Open Graph -->
+<meta property="og:type" content="<?= e($seo['og_type'] ?? 'website') ?>">
+<meta property="og:site_name" content="<?= e($siteName) ?>">
+<meta property="og:title" content="<?= e(seo_title()) ?>">
+<meta property="og:description" content="<?= e(seo_description()) ?>">
+<meta property="og:url" content="<?= e($canonical) ?>">
+<meta property="og:image" content="<?= e($ogImg) ?>">
+<meta property="og:locale" content="<?= e($lang === 'id' ? 'id_ID' : ($lang === 'zh' ? 'zh_CN' : 'en_US')) ?>">
+<!-- Twitter -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="<?= e(seo_title()) ?>">
+<meta name="twitter:description" content="<?= e(seo_description()) ?>">
+<meta name="twitter:image" content="<?= e($ogImg) ?>">
+
+<link rel="icon" type="image/png" href="/assets/img/brand/favicon-64.png">
+<link rel="apple-touch-icon" href="/assets/img/brand/apple-touch-icon.png">
+<link rel="alternate" type="application/rss+xml" title="<?= e($siteName) ?> RSS" href="/feed.xml">
+<link rel="stylesheet" href="/assets/css/kompresa.css?v=<?= KOMPRESA_ASSET_VER ?>">
+<?php if (!empty(setting('ga4_id'))): ?>
+<script async src="https://www.googletagmanager.com/gtag/js?id=<?= e(setting('ga4_id')) ?>"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config',<?= json_encode(setting('ga4_id')) ?>);</script>
+<?php endif; ?>
+<?php foreach (($seo['jsonld'] ?? []) as $graph): ?>
+<?= jsonld_script([$graph]) ?>
+<?php endforeach; ?>
+</head>
+<body>
+<div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+<a class="skip-link" href="#main"><?= e(t('skip_to_content')) ?></a>
+
+<div class="aurora" aria-hidden="true">
+    <span class="orb orb-1"></span><span class="orb orb-2"></span><span class="orb orb-3"></span>
+    <span class="grid-overlay"></span>
+</div>
+
+<?php require KOMPRESA_ROOT . '/views/partials/header.php'; ?>
+
+<main id="main">
+<?= $content ?>
+</main>
+
+<?php require KOMPRESA_ROOT . '/views/partials/footer.php'; ?>
+
+<button class="to-top" id="toTop" aria-label="<?= e(t('scroll_top')) ?>">↑</button>
+
+<script src="/assets/js/kompresa.js?v=<?= KOMPRESA_ASSET_VER ?>" defer></script>
+</body>
+</html>

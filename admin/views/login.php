@@ -1,0 +1,29 @@
+<?php /** Login admin */
+?>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title><?= e(t('a_login')) ?> — KOMPRESA</title>
+<link rel="icon" type="image/png" href="/assets/img/brand/favicon-64.png">
+<link rel="stylesheet" href="/assets/css/admin.css?v=<?= KOMPRESA_ASSET_VER ?>">
+</head>
+<body class="admin-body login-body">
+<div class="aurora" aria-hidden="true"><span class="orb orb-1"></span><span class="orb orb-2"></span><span class="grid-overlay"></span></div>
+<div class="login-panel">
+    <img src="/assets/img/brand/logo.png" alt="KOMPRESA" width="84" height="84" class="login-logo">
+    <h1><?= e(t('a_login')) ?></h1>
+    <p class="login-sub">KOMPRESA CMS — <?= e(setting('site_name')) ?></p>
+    <?php if (!empty($err)): ?><div class="flash flash-err"><?= e($err) ?></div><?php endif; ?>
+    <form method="post" action="<?= u('/admin/login') ?>">
+        <?= csrf_field() ?>
+        <label><?= e(t('a_email')) ?><input type="email" name="email" required autofocus autocomplete="username"></label>
+        <label><?= e(t('a_password')) ?><input type="password" name="password" required autocomplete="current-password"></label>
+        <button class="btn btn-glow btn-block" type="submit"><?= e(t('a_signin')) ?> →</button>
+    </form>
+    <p class="login-foot"><a href="<?= u('/') ?>">← <?= e(t('a_view_site')) ?></a></p>
+</div>
+</body>
+</html>

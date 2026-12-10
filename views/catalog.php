@@ -1,0 +1,117 @@
+<?php
+/** Katalog produk — filter facet + grid + pagination
+ * Variabel: $f (filter), $items, $total, $pages, $page, $cats, $brands, $cat?, $brand?
+ */
+$title = !empty($cat) ? tf($cat, 'name') : (!empty($brand) ? $brand['name'] : t('catalog_title'));
+$buildUrl = function (array $extra = []) use ($f, $cat, $brand): string {
+    $q = array_filter([
+        'q'        => $f['q'] ?? '',
+        'kategori' => $f['kategori'] ?? ($cat['slug'] ?? ''),
+        'merek'    => $f['merek'] ?? ($brand['slug'] ?? ''),
+        'sort'     => $f['sort'] ?? 'terbaru',
+        'min'      => $f['min'] ?? '',
+        'max'      => $f['max'] ?? '',
+        'p'        => $extra['p'] ?? '',
+        'lang'     => current_lang() !== 'id' ? current_lang() : '',
+    ], fn($v) => $v !== '' && $v !== null);
+    if (!empty($extra['unset'])) {
+        foreach ($extra['unset'] as $un) {
+            unset($q[$un]);
+        }
+    }
+    return u('/produk', $q);
+};
+?>
+<section class="section page-head">
+    <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+            <a href="<?= u('/') ?>"><?= e(t('home')) ?></a> ›
+            <a href="<?= u('/produk') ?>"><?= e(t('nav_products')) ?></a>
+            <?php if (!empty($cat) || !empty($brand)): ?> › <span><?= e($title) ?></span><?php endif; ?>
+        </nav>
+        <h1 class="page-title reveal"><?= e($title) ?></h1>
+        <?php if (!empty($cat) && tf($cat, 'desc')): ?><p class="page-sub reveal"><?= e(tf($cat, 'desc')) ?></p><?php endif; ?>
+        <?php if (!empty($brand) && tf($brand, 'desc')): ?><p class="page-sub reveal"><?= e(tf($brand, 'desc')) ?></p><?php endif; ?>
+        <p class="show-count"><?= e(sprintf(t('showing'), count($items), $total)) ?></p>
+    </div>
+</section>
+
+<section class="section catalog">
+    <div class="wrap catalog-grid">
+        <!-- Filter sidebar -->
+        <aside class="filter-box reveal" id="filterBox">
+            <form method="get" action="<?= u('/produk') ?>" id="filterForm">
+                <?php if (current_lang() !== 'id'): ?><input type="hidden" name="lang" value="<?= e(current_lang()) ?>"><?php endif; ?>
+                <div class="f-group">
+                    <label for="fq"><?= e(t('nav_search')) ?></label>
+                    <input id="fq" type="search" name="q" value="<?= e($f['q'] ?? '') ?>" placeholder="<?= e(t('search_placeholder')) ?>">
+                </div>
+
+                <div class="f-group">
+                    <label><?= e(t('filter_category')) ?></label>
+                    <div class="f-chips">
+                        <a class="chip <?= empty($cat) && empty($f['kategori']) ? 'on' : '' ?>" href="<?= $buildUrl(['unset' => ['kategori', 'p']]) ?>"><?= e(t('filter_all')) ?></a>
+                        <?php foreach ($cats as $c): ?>
+                        <a class="chip <?= ($f['kategori'] ?? '') === $c['slug'] ? 'on' : '' ?>" href="<?= u('/kategori/' . $c['slug']) ?>"><?= e(tf($c, 'name')) ?></a>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+
+                <div class="f-group">
+                    <label><?= e(t('filter_brand')) ?></label>
+                    <select name="merek" id="fmerek" onchange="this.form.submit()">
+                        <option value=""><?= e(t('filter_all')) ?></option>
+                        <?php foreach ($brands as $b): ?>
+                        <option value="<?= e($b['slug']) ?>" <?= ($f['merek'] ?? '') === $b['slug'] ? 'selected' : '' ?>><?= e($b['name']) ?> (<?= (int)$b['product_count'] ?>)</option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+
+                <div class="f-group">
+                    <label><?= e(t('filter_price')) ?> (Rp)</label>
+                    <div class="f-price">
+                        <input type="number" name="min" min="0" placeholder="Min" value="<?= e($f['min'] ?? '') ?>">
+                        <span>—</span>
+                        <input type="number" name="max" min="0" placeholder="Max" value="<?= e($f['max'] ?? '') ?>">
+                    </div>
+                </div>
+
+                <div class="f-group">
+                    <label><?= e(t('filter_sort')) ?></label>
+                    <select name="sort" onchange="this.form.submit()">
+                        <?php foreach (sort_options() as $k => $label): ?>
+                        <option value="<?= e($k) ?>" <?= ($f['sort'] ?? '') === $k ? 'selected' : '' ?>><?= e($label) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+
+                <button class="btn btn-glow btn-block" type="submit"><?= e(t('filter_apply')) ?></button>
+                <a class="btn btn-ghost btn-block" href="<?= u('/produk') ?>"><?= e(t('filter_reset')) ?></a>
+            </form>
+        </aside>
+
+        <!-- Grid produk -->
+        <div class="catalog-main">
+            <?php if ($items): ?>
+            <div class="p-grid">
+                <?php foreach ($items as $p) {
+                    require KOMPRESA_ROOT . '/views/partials/product-card.php';
+                } ?>
+            </div>
+            <?php if ($pages > 1): ?>
+            <nav class="pagination" aria-label="Pagination">
+                <?php for ($i = 1; $i <= $pages; $i++): ?>
+                <a class="pg <?= $i === $page ? 'on' : '' ?>" href="<?= $buildUrl(['p' => $i]) ?>"><?= $i ?></a>
+                <?php endfor; ?>
+            </nav>
+            <?php endif; ?>
+            <?php else: ?>
+            <div class="empty-state reveal">
+                <span class="empty-icon">🔍</span>
+                <p><?= e(t('no_results')) ?></p>
+                <a class="btn btn-outline" href="<?= u('/produk') ?>"><?= e(t('filter_reset')) ?></a>
+            </div>
+            <?php endif; ?>
+        </div>
+    </div>
+</section>

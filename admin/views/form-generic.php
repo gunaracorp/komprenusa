@@ -1,0 +1,136 @@
+<?php
+/** Form generik trilingual: kategori, merek, artikel, halaman, faq, testimoni, redirect
+ * Variabel: key, e (entity config), row, id
+ */
+$key = $key ?? '';
+$row = $row ?? [];
+$v   = fn(string $f, string $d = '') => e((string)($row[$f] ?? $d));
+$isTr = in_array($key, ['kategori', 'artikel', 'halaman', 'faq', 'testimoni'], true);
+?>
+<form method="post" action="<?= u('/admin/' . $key . '/simpan') ?>" enctype="multipart/form-data" class="a-form">
+    <?= csrf_field() ?>
+    <input type="hidden" name="id" value="<?= (int)$id ?>">
+
+    <?php if ($isTr): ?>
+    <div class="panel">
+        <div class="tabs">
+            <button class="tab on" type="button" data-tab="id"><?= e(t('a_tab_id')) ?></button>
+            <button class="tab" type="button" data-tab="en"><?= e(t('a_tab_en')) ?></button>
+            <button class="tab" type="button" data-tab="zh"><?= e(t('a_tab_zh')) ?></button>
+        </div>
+        <p class="muted tab-tip"><?= e(t('a_tab_tip')) ?></p>
+        <?php
+        /* label kolom per entity */
+        $L = match ($key) {
+            'kategori'  => ['name' => t('a_categories'), 'desc' => 'Deskripsi'],
+            'artikel'   => ['name' => t('a_articles'), 'desc' => 'Konten (Markdown)'],
+            'halaman'   => ['name' => t('a_pages'), 'desc' => 'Konten (Markdown)'],
+            'faq'       => ['name' => 'Pertanyaan', 'desc' => 'Jawaban'],
+            'testimoni' => ['name' => 'Testimoni', 'desc' => 'Isi'],
+        };
+        $fName = match ($key) {
+            'faq' => 'question',
+            default => $key === 'testimoni' ? 'content' : ($key === 'kategori' ? 'name' : 'title'),
+        };
+        $fDesc = $key === 'faq' ? 'answer' : ($key === 'testimoni' ? null : ($key === 'kategori' ? 'desc' : 'content'));
+        foreach (['id', 'en', 'zh'] as $lg):
+            $on = $lg === 'id' ? ' on' : ''; ?>
+        <div class="tab-pane<?= $on ?>" data-pane="<?= $lg ?>">
+            <?php if ($fDesc || $key === 'testimoni'): ?>
+            <label><?= e($L['name']) ?> (<?= strtoupper($lg) ?>)<?= $lg === 'id' ? ' *' : '' ?>
+                <?php if ($key === 'testimoni'): ?>
+                <textarea name="content_<?= $lg ?>" rows="4"><?= $v('content_' . $lg) ?></textarea>
+                <?php else: ?>
+                <input type="text" name="<?= $fName ?>_<?= $lg ?>" value="<?= $v($fName . '_' . $lg) ?>"<?= $lg === 'id' ? ' required' : '' ?>>
+                <?php endif; ?>
+            </label>
+            <?php endif; ?>
+            <?php if ($fDesc): ?>
+            <label><?= e($L['desc']) ?> (<?= strtoupper($lg) ?>)
+                <?php if ($key === 'faq'): ?>
+                <textarea name="answer_<?= $lg ?>" rows="4"><?= $v('answer_' . $lg) ?></textarea>
+                <?php else: ?>
+                <textarea name="<?= $fDesc ?>_<?= $lg ?>" rows="<?= $key === 'kategori' ? 3 : 12 ?>"><?= $v($fDesc . '_' . $lg) ?></textarea>
+                <?php endif; ?>
+            </label>
+            <?php endif; ?>
+        </div>
+        <?php endforeach; ?>
+    </div>
+    <?php endif; ?>
+
+    <div class="form-grid">
+        <?php if ($key === 'merek'): ?>
+        <div class="panel">
+            <h2>🏷️ Identitas Merek</h2>
+            <label>Nama Merek *<input type="text" name="name" value="<?= $v('name') ?>" required></label>
+            <label><?= e(t('a_slug')) ?><input type="text" name="slug" value="<?= $v('slug') ?>"></label>
+            <label>Negara Asal<input type="text" name="origin" value="<?= $v('origin') ?>" placeholder="Jerman / Jepang / USA"></label>
+            <label>Logo (upload)<input type="file" name="logo_upload" accept="image/*"></label>
+            <label>Logo (URL)<input type="text" name="logo" value="<?= $v('logo') ?>"></label>
+        </div>
+        <div class="panel">
+            <h2>📝 Deskripsi</h2>
+            <label>Deskripsi (ID)<textarea name="desc_id" rows="5"><?= $v('desc_id') ?></textarea></label>
+            <label>Description (EN)<textarea name="desc_en" rows="5"><?= $v('desc_en') ?></textarea></label>
+            <label>描述（中文）<textarea name="desc_zh" rows="5"><?= $v('desc_zh') ?></textarea></label>
+        </div>
+        <?php elseif ($key === 'redirect'): ?>
+        <div class="panel">
+            <h2>↪️ Redirect</h2>
+            <label>Dari (path)<input type="text" name="from_path" value="<?= $v('from_path') ?>" placeholder="/produk-lama" required></label>
+            <label>Ke (path / URL)<input type="text" name="to_path" value="<?= $v('to_path') ?>" placeholder="/produk-baru" required></label>
+            <label>Tipe
+                <select name="type">
+                    <option value="301" <?= ($row['type'] ?? '') === '301' ? 'selected' : '' ?>>301 Permanen (SEO)</option>
+                    <option value="302" <?= ($row['type'] ?? '') === '302' ? 'selected' : '' ?>>302 Sementara</option>
+                </select>
+            </label>
+        </div>
+        <?php elseif ($key === 'testimoni'): ?>
+        <div class="panel">
+            <h2>⭐ Identitas</h2>
+            <label>Nama *<input type="text" name="name" value="<?= $v('name') ?>" required></label>
+            <label>Peran / Usaha<input type="text" name="role" value="<?= $v('role') ?>" placeholder="Teknisi AC, Bogor"></label>
+            <label>Rating
+                <select name="rating">
+                    <?php for ($i = 5; $i >= 1; $i--): ?>
+                    <option value="<?= $i ?>" <?= (int)($row['rating'] ?? 5) === $i ? 'selected' : '' ?>><?= str_repeat('★', $i) ?></option>
+                    <?php endfor; ?>
+                </select>
+            </label>
+        </div>
+        <?php else: ?>
+        <div class="panel">
+            <h2>⚙️ Opsi</h2>
+            <label><?= e(t('a_slug')) ?><input type="text" name="slug" value="<?= $v('slug') ?>"></label>
+            <?php if ($key === 'kategori'): ?>
+            <label>Icon (emoji)<input type="text" name="icon" value="<?= $v('icon', '🧊') ?>"></label>
+            <label>Urutan<input type="number" name="sort" value="<?= (int)($row['sort'] ?? 0) ?>"></label>
+            <label>Gambar<input type="file" name="image_upload" accept="image/*"></label>
+            <?php endif; ?>
+            <?php if ($key === 'artikel'): ?>
+            <label>Penulis<input type="text" name="author" value="<?= $v('author') ?>"></label>
+            <label>Tag (pisah koma)<input type="text" name="tags" value="<?= $v('tags') ?>"></label>
+            <label>Cover (upload)<input type="file" name="cover_upload" accept="image/*"></label>
+            <label>Cover (URL)<input type="text" name="cover" value="<?= $v('cover') ?>"></label>
+            <label>Tanggal Publikasi<input type="datetime-local" name="published_at" value="<?= $v('published_at') ?>"></label>
+            <label>Menit Baca<input type="number" name="read_time" min="1" value="<?= (int)($row['read_time'] ?? 5) ?>"></label>
+            <?php endif; ?>
+            <?php if ($key === 'halaman'): ?>
+            <label class="check"><input type="checkbox" name="in_nav" <?= (int)($row['in_nav'] ?? 0) ? 'checked' : '' ?>> Tampilkan di navigasi utama</label>
+            <label>Urutan<input type="number" name="sort" value="<?= (int)($row['sort'] ?? 0) ?>"></label>
+            <?php endif; ?>
+            <?php if (in_array($key, ['artikel', 'halaman'], true)): ?>
+            <label><?= e(t('a_meta_title')) ?><input type="text" name="meta_title" value="<?= $v('meta_title') ?>"></label>
+            <label><?= e(t('a_meta_desc')) ?><textarea name="meta_description" rows="2"><?= $v('meta_description') ?></textarea></label>
+            <?php endif; ?>
+        </div>
+        <?php endif; ?>
+    </div>
+
+    <div class="form-actions">
+        <button class="btn btn-glow btn-lg" type="submit">💾 <?= e(t('a_save')) ?></button>
+        <a class="btn btn-ghost" href="<?= u('/admin/' . $key) ?>"><?= e(t('a_cancel')) ?></a>
+    </div>
+</form>

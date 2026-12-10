@@ -1,0 +1,46 @@
+<?php
+/**
+ * KOMPRESA CMS — Contoh Konfigurasi
+ * ----------------------------------
+ * Installer web (install.php) akan otomatis membuat file `config.php`
+ * berdasarkan template ini. Jika ingin konfigurasi manual:
+ *   1. Salin file ini menjadi `config.php`
+ *   2. Isi kredensial database MySQL di bawah
+ *   3. Ubah 'installed' menjadi true
+ */
+
+return [
+    // true setelah instalasi selesai (menonaktifkan installer)
+    'installed' => false,
+
+    // Mode debug: true hanya untuk pengembangan, WAJIB false di production
+    'debug' => false,
+
+    // Paksa URL tanpa mod_rewrite (set true jika pretty URL 404 di hosting:
+    // link akan memakai format /index.php/produk — kompatibel semua shared hosting)
+    'force_no_rewrite' => false,
+
+    // Basis URL tanpa slash di akhir, mis. 'https://kompresornusa.web.id'
+    // Kosongkan '' untuk deteksi otomatis dari request.
+    'base_url' => '',
+
+    'db' => [
+        // 'mysql' = production (wajib), 'sqlite' = mode demo/offline tanpa MySQL
+        'driver' => 'mysql',
+
+        'mysql' => [
+            'host'    => 'localhost',
+            'port'    => 3306,
+            'name'    => 'kompresa',      // nama database dari cPanel
+            'user'    => '',              // user database dari cPanel
+            'pass'    => '',              // password database dari cPanel
+            'charset' => 'utf8mb4',       // WAJIB utf8mb4 untuk teks 中文
+        ],
+
+        // Dipakai hanya bila driver = 'sqlite' (mode demo lokal)
+        'sqlite_path' => __DIR__ . '/data/kompresa.sqlite',
+    ],
+
+    'session_name'     => 'kompresa_sess',
+    'session_lifetime' => 604800, // 7 hari
+];

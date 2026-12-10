@@ -1,0 +1,115 @@
+<?php
+/** Form produk — tab trilingual + SEO + spesifikasi */
+$specsJson = json_decode((string)($row['specs'] ?? ''), true) ?: [];
+$specsText = implode("\n", array_map(fn($k, $v) => "{$k} = {$v}", array_keys($specsJson), $specsJson));
+$featuresText = fn(string $suffix) => implode("\n", json_decode((string)($row['features_' . $suffix] ?? ''), true) ?: []);
+$imagesText = implode("\n", json_decode((string)($row['images'] ?? ''), true) ?: []);
+$compText = implode("\n", json_decode((string)($row['compatible'] ?? ''), true) ?: []);
+?>
+<form method="post" action="<?= u('/admin/produk/simpan') ?>" enctype="multipart/form-data" class="a-form">
+    <?= csrf_field() ?>
+    <input type="hidden" name="id" value="<?= (int)$id ?>">
+
+    <div class="panel">
+        <div class="tabs" id="langTabs">
+            <button class="tab on" type="button" data-tab="id"><?= e(t('a_tab_id')) ?></button>
+            <button class="tab" type="button" data-tab="en"><?= e(t('a_tab_en')) ?></button>
+            <button class="tab" type="button" data-tab="zh"><?= e(t('a_tab_zh')) ?></button>
+        </div>
+        <p class="muted tab-tip"><?= e(t('a_tab_tip')) ?></p>
+
+        <div class="tab-pane on" data-pane="id">
+            <label><?= e(t('a_products')) ?> (ID) *<input type="text" name="name_id" value="<?= e($row['name_id'] ?? '') ?>" required></label>
+            <label>Ringkasan (ID)<textarea name="short_id" rows="2"><?= e($row['short_id'] ?? '') ?></textarea></label>
+            <label>Deskripsi (ID)<textarea name="desc_id" rows="5"><?= e($row['desc_id'] ?? '') ?></textarea></label>
+            <label><?= e(t('a_features')) ?> (ID)<textarea name="features_id" rows="4" placeholder="Garansi resmi distributor&#10;Harga grosir untuk teknisi"><?= e($featuresText('id')) ?></textarea></label>
+        </div>
+        <div class="tab-pane" data-pane="en">
+            <label>Name (EN)<input type="text" name="name_en" value="<?= e($row['name_en'] ?? '') ?>"></label>
+            <label>Summary (EN)<textarea name="short_en" rows="2"><?= e($row['short_en'] ?? '') ?></textarea></label>
+            <label>Description (EN)<textarea name="desc_en" rows="5"><?= e($row['desc_en'] ?? '') ?></textarea></label>
+            <label>Highlights (EN)<textarea name="features_en" rows="4"><?= e($featuresText('en')) ?></textarea></label>
+        </div>
+        <div class="tab-pane" data-pane="zh">
+            <label>名称（中文）<input type="text" name="name_zh" value="<?= e($row['name_zh'] ?? '') ?>"></label>
+            <label>摘要（中文）<textarea name="short_zh" rows="2"><?= e($row['short_zh'] ?? '') ?></textarea></label>
+            <label>描述（中文）<textarea name="desc_zh" rows="5"><?= e($row['desc_zh'] ?? '') ?></textarea></label>
+            <label>亮点（中文）<textarea name="features_zh" rows="4"><?= e($featuresText('zh')) ?></textarea></label>
+        </div>
+    </div>
+
+    <div class="form-grid">
+        <div class="panel">
+            <h2>💰 Harga & Stok</h2>
+            <label><?= e(t('a_price')) ?> *<input type="text" name="price" value="<?= e((string)($row['price'] ?? '0')) ?>" required></label>
+            <label><?= e(t('a_compare_at')) ?><input type="text" name="compare_at" value="<?= e((string)($row['compare_at'] ?? '')) ?>"></label>
+            <label><?= e(t('a_stock')) ?><input type="number" name="stock" value="<?= e((string)($row['stock'] ?? '')) ?>"></label>
+            <div class="row2">
+                <label>Unit<input type="text" name="unit" value="<?= e((string)($row['unit'] ?? 'unit')) ?>"></label>
+                <label>Min. Order<input type="number" name="min_order" min="1" value="<?= (int)($row['min_order'] ?? 1) ?>"></label>
+            </div>
+        </div>
+        <div class="panel">
+            <h2>🗂️ Klasifikasi</h2>
+            <label>SKU<input type="text" name="sku" value="<?= e((string)($row['sku'] ?? '')) ?>"></label>
+            <label><?= e(t('a_slug')) ?><input type="text" name="slug" value="<?= e((string)($row['slug'] ?? '')) ?>"></label>
+            <label><?= e(t('a_brands')) ?>
+                <select name="brand_id">
+                    <option value="">—</option>
+                    <?php foreach ($brands as $b): ?>
+                    <option value="<?= (int)$b['id'] ?>" <?= (int)($row['brand_id'] ?? 0) === (int)$b['id'] ? 'selected' : '' ?>><?= e($b['name']) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </label>
+            <label><?= e(t('a_categories')) ?>
+                <select name="category_id">
+                    <option value="">—</option>
+                    <?php foreach ($cats as $c): ?>
+                    <option value="<?= (int)$c['id'] ?>" <?= (int)($row['category_id'] ?? 0) === (int)$c['id'] ? 'selected' : '' ?>><?= e($c['name_id']) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </label>
+        </div>
+        <div class="panel">
+            <h2>📌 Badge & Status</h2>
+            <label>Badge<input type="text" name="badge" value="<?= e((string)($row['badge'] ?? '')) ?>" placeholder="TERLARIS / PROMO"></label>
+            <label><?= e(t('warranty')) ?><input type="text" name="warranty" value="<?= e((string)($row['warranty'] ?? '')) ?>"></label>
+            <div class="check-row">
+                <label class="check"><input type="checkbox" name="published" <?= (int)($row['published'] ?? 1) ? 'checked' : '' ?>> <?= e(t('a_published')) ?></label>
+                <label class="check"><input type="checkbox" name="featured" <?= (int)($row['featured'] ?? 0) ? 'checked' : '' ?>> <?= e(t('a_featured')) ?></label>
+                <label class="check"><input type="checkbox" name="is_new" <?= (int)($row['is_new'] ?? 0) ? 'checked' : '' ?>> <?= e(t('new_label')) ?></label>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-grid">
+        <div class="panel">
+            <h2>🔧 <?= e(t('spec')) ?></h2>
+            <label><?= e(t('a_specs')) ?><textarea name="specs" rows="8" placeholder="Kapasitas = 1 PK (9.500 BTU/h)&#10;Refrigerant = R32"><?= e($specsText) ?></textarea></label>
+            <label>Kompatibel Dengan (satu per baris)<textarea name="compatible" rows="4"><?= e($compText) ?></textarea></label>
+        </div>
+        <div class="panel">
+            <h2>🖼️ <?= e(t('a_images')) ?></h2>
+            <?php if (!empty($row['images'])): ?>
+            <div class="thumb-row">
+                <?php foreach (json_decode((string)$row['images'], true) ?: [] as $im): ?>
+                <img src="<?= e(image_url((string)$im)) ?>" alt="" loading="lazy">
+                <?php endforeach; ?>
+            </div>
+            <?php endif; ?>
+            <label><?= e(t('a_upload')) ?><input type="file" name="image_upload" accept="image/*"></label>
+            <label>URL gambar (satu per baris, gambar pertama = cover)<textarea name="images" rows="4"><?= e($imagesText) ?></textarea></label>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>📈 <?= e(t('a_seo_tab')) ?></h2>
+        <label><?= e(t('a_meta_title')) ?><input type="text" name="meta_title" value="<?= e((string)($row['meta_title'] ?? '')) ?>"></label>
+        <label><?= e(t('a_meta_desc')) ?><textarea name="meta_description" rows="2" maxlength="300"><?= e((string)($row['meta_description'] ?? '')) ?></textarea></label>
+    </div>
+
+    <div class="form-actions">
+        <button class="btn btn-glow btn-lg" type="submit">💾 <?= e(t('a_save')) ?></button>
+        <a class="btn btn-ghost" href="<?= u('/admin/produk') ?>"><?= e(t('a_cancel')) ?></a>
+    </div>
+</form>

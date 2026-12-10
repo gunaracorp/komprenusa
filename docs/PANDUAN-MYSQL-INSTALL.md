@@ -18,7 +18,9 @@
 
 ## Langkah 1 — Upload CMS ke hosting
 
-1. Unduh [kompresa-cms-v1.0.1.zip](https://github.com/gunaracorp/komprenusa/releases/tag/v1.0.1) (aset rilis).
+1. Unduh paket — pilih salah satu:
+   - **Paket lengkap** `kompresa-cms-v1.0.1.zip` (51,6 MB): [unduh dari Pages](https://gunaracorp.github.io/komprenusa/unduh/kompresa-cms-v1.0.1.zip) · [Release v1.0.1](https://github.com/gunaracorp/komprenusa/releases/tag/v1.0.1)
+   - **Paket kecil** (bila koneksi putus / upload cPanel menolak file besar): `kompresa-kode` (1,8 MB) + `kompresa-gambar-1/2/3` (22,1 + 22,0 + 5,7 MB) dari folder [/unduh/](https://gunaracorp.github.io/komprenusa/unduh/) — extract **kode dulu, lalu ketiga gambar, ke folder yang sama** → hasil identik byte-per-byte dengan paket lengkap (terverifikasi).
 2. cPanel → **File Manager** → masuk ke `public_html/` (atau subdomain).
 3. Upload ZIP → klik kanan → **Extract**.
 4. Pastikan `index.php` berada tepat di root domain (`kompresornusa.web.id/index.php`).

@@ -1,0 +1,71 @@
+# 🗄️ PANDUAN MYSQL & INSTALASI — KOMPRESA CMS
+
+**Jawaban singkat untuk 3 pertanyaan Anda:**
+1. **User ID & Password admin darimana?** → *Anda sendiri yang membuatnya* di Langkah 3 web installer (`install.php`). Tidak ada username/password rahasia di ZIP — password Anda disimpan ter-hash (`password_hash`) di tabel `users`, tidak pernah tertulis di file.
+2. **Setting darimana?** → Setelah login ke `/admin/`, modul **Pengaturan** (nomor WhatsApp, alamat, logo, OG image, dsb.) tersimpan di tabel `settings` MySQL.
+3. **Dari buat database MySQL ya?** → Benar. Database + user MySQL dibuat di **cPanel hosting** (Panduan langkah 2 di bawah), lalu kredensialnya diisi di Langkah 2 installer.
+
+---
+
+## Prasyarat hosting
+
+| Butuh | Nilai |
+|---|---|
+| PHP | ≥ 8.0 (ekstensi `pdo_mysql`, `gd`, `mbstring`) |
+| MySQL | 5.7+ / MariaDB 10.3+, charset `utf8mb4` (wajib untuk 中文) |
+| Ruang | ± 60 MB (termasuk 1.000+ gambar WebP) |
+| Hosting | cPanel / direct admin / Apache shared hosting biasa |
+
+## Langkah 1 — Upload CMS ke hosting
+
+1. Unduh [kompresa-cms-v1.0.1.zip](https://github.com/gunaracorp/komprenusa/releases/tag/v1.0.1) (aset rilis).
+2. cPanel → **File Manager** → masuk ke `public_html/` (atau subdomain).
+3. Upload ZIP → klik kanan → **Extract**.
+4. Pastikan `index.php` berada tepat di root domain (`kompresornusa.web.id/index.php`).
+
+> Alternatif: `git clone https://github.com/gunaracorp/komprenusa.git` di terminal hosting, lalu arahkan document root ke folder itu.
+
+## Langkah 2 — Buat database MySQL di cPanel
+
+1. cPanel → **MySQL® Databases**.
+2. Kolom *Create New Database*: isi nama mis. `kompresa` → **Create Database** → nama jadi `cpaneluser_kompresa`.
+3. Bagian *MySQL Users → Add New User*: buat user mis. `kompresa` + **password kuat** (simpan!) → **Create User**.
+4. *Add User To Database*: pilih user & database → **Add** → centang **ALL PRIVILEGES** → **Make Changes**.
+5. Catat 3 nilai ini untuk installer:
+   - **Nama database**: `cpaneluser_kompresa`
+   - **User database**: `cpaneluser_kompresa`
+   - **Password database**: (yang barusan Anda buat)
+   - **Host**: `localhost` (standar cPanel)
+
+> Tanpa MySQL? Installer menyediakan **Mode SQLite** (satu klik) — cocok untuk demo/offline, tanpa setup database sama sekali.
+
+## Langkah 3 — Jalankan installer web (4 langkah)
+
+Buka `https://kompresornusa.web.id/install.php`:
+
+1. **Langkah 1** — cek persyaratan (semua harus hijau) → pilih bahasa → lanjut.
+2. **Langkah 2** — pilih driver **MySQL**, isi host `localhost`, nama DB, user DB, password DB (dari Langkah 2) → **Uji koneksi**.
+3. **Langkah 3** — info situs + kontak resmi (terisi otomatis: Harco Glodok Lt.5 Blok F10, WA, dsb.) → **di sini Anda membuat USER ID & PASSWORD admin** — simpan aman, ini kunci masuk `/admin/`.
+4. **Langkah 4** — klik **Instalasi** → tabel dibuat otomatis + seed 151 produk, 42 merek, 47 artikel, 8 FAQ, 13 testimoni + 1.000+ gambar ter-seed → installer **terkunci otomatis** (config.php `installed => true`).
+
+## Langkah 4 — Setelah live
+
+- Login admin: `https://kompresornusa.web.id/admin/` (pakai akun Langkah 3).
+- Modul **Pengaturan**: ganti nomor WhatsApp penjualan, cek alamat & jam operasional.
+- Modul **Produk**: harga/stok/gambar bisa diedit; gambar mengikuti standar `<sku>-<slug>-01-utama|02-detail|03-samping.webp` (lihat `docs/PANDUAN-IMAGE-AUTOPILOT.md`).
+- **Backup**: cPanel → phpMyAdmin → Export database (periodik).
+
+## Troubleshooting
+
+| Gejala | Solusi |
+|---|---|
+| Link `/produk/...` 404 | config.php → `'force_no_rewrite' => true` (URL jadi `/index.php/produk/...`) |
+| Halaman kosong / error 500 | config.php → `'debug' => true` sementara, catat error, kembalikan `false` |
+| Teks 中文 rusak | pastikan DB & tabel `utf8mb4` (installer sudah otomatis) |
+| Upload gambar gagal | cPanel → Select PHP Version → aktifkan `gd`; cek `upload_max_filesize` ≥ 8M |
+| Lupa password admin | phpMyAdmin → tabel `users` → reset kolom `password` via tombol "lupa password" di halaman login admin |
+
+## Demo tanpa hosting
+
+Lihat tampilan CMS sekarang juga (snapshot statis dari CMS asli, 254 halaman):
+**https://gunaracorp.github.io/komprenusa/** — katalog, detail produk (galeri 3 foto), kategori, merek, artikel. Fitur dinamis (admin, search, WhatsApp order) hanya jalan di hosting.

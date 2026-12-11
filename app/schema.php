@@ -19,6 +19,8 @@ function install_schema(): void
     $tables = [
         "settings (`key` VARCHAR(80) PRIMARY KEY, value $text)",
 
+        "seo_404s (id $auto, path VARCHAR(500) NOT NULL, referrer VARCHAR(500), ua VARCHAR(300), hits INT DEFAULT 1, last_at VARCHAR(30))",
+
         "users (id $auto, name VARCHAR(120) NOT NULL, email VARCHAR(190) UNIQUE NOT NULL,
             password_hash VARCHAR(255) NOT NULL, role VARCHAR(30) DEFAULT 'admin',
             last_login VARCHAR(30), created_at VARCHAR(30))",
@@ -148,6 +150,14 @@ function migrate_light(): void
             db()->exec("ALTER TABLE $tbl ADD COLUMN $col $type");
         } catch (Throwable) {
         }
+    }
+
+    /* Tabel SEO Center untuk DB lama — monitor 404 */
+    $autoM = db_driver() === 'mysql' ? 'INT UNSIGNED AUTO_INCREMENT PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT';
+    try {
+        db()->exec("CREATE TABLE IF NOT EXISTS seo_404s (id $autoM, path VARCHAR(500) NOT NULL,
+            referrer VARCHAR(500), ua VARCHAR(300), hits INT DEFAULT 1, last_at VARCHAR(30))");
+    } catch (Throwable) {
     }
 }
 

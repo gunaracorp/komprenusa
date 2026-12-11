@@ -186,13 +186,23 @@ if ($step === 3 && $_SERVER['REQUEST_METHOD'] === 'POST') {
                         save_setting(substr((string)$k, 2), trim($v));
                     }
                 }
-                // buat akun admin
+                // buat 3 akun: 1 super admin + 2 editor produk (info & cs)
                 $st = db()->prepare('INSERT INTO users (name, email, password_hash, role, created_at) VALUES (?,?,?,?,?)');
-                $st->execute([
-                    $adminName, $adminEmail,
-                    password_hash($adminPass, PASSWORD_DEFAULT),
-                    'admin', date('c'),
-                ]);
+                $st->execute([$adminName, $adminEmail, password_hash($adminPass, PASSWORD_DEFAULT), 'admin', date('c')]);
+                $hashEditor = password_hash($adminPass, PASSWORD_DEFAULT);
+                foreach ([
+                    [(string)($_POST['info_email'] ?? ''), 'Tim Info KOMPRESA'],
+                    [(string)($_POST['cs_email'] ?? ''), 'Tim CS KOMPRESA'],
+                ] as [$em, $nm]) {
+                    $em = trim($em);
+                    if ($em !== '' && filter_var($em, FILTER_VALIDATE_EMAIL) && strcasecmp($em, $adminEmail) !== 0) {
+                        try {
+                            $st->execute([$nm, $em, $hashEditor, 'editor', date('c')]);
+                        } catch (Throwable) {
+                            // email dobel/tidak valid → lewati, instalasi tetap sukses
+                        }
+                    }
+                }
                 audit('install', 'system', null, 'KOMPRESA CMS v1.0.0 installed');
                 unset($_SESSION['inst_db']);
                 header('Location: ?step=4');
@@ -301,10 +311,14 @@ if ($step === 3 && $_SERVER['REQUEST_METHOD'] === 'POST') {
         <input type="hidden" name="ilang" value="<?= e($ilang) ?>">
         <div class="row2">
             <label><?= e($L['ad_name']) ?><input type="text" name="admin_name" value="Admin KOMPRESA"></label>
-            <label><?= e($L['ad_email']) ?> *<input type="email" name="admin_email" placeholder="admin@kompresornusa.web.id" required></label>
+            <label><?= e($L['ad_email']) ?> * (super admin — akses penuh)<input type="email" name="admin_email" value="admin@kompresornusa.web.id" required></label>
         </div>
-        <label><?= e($L['ad_pass']) ?> *<input type="password" name="admin_password" minlength="8" required></label>
-        <p class="muted"><?= e($L['ad_pass_note']) ?></p>
+        <div class="row2">
+            <label>Editor Info — khusus tambah/edit produk<input type="email" name="info_email" value="info@kompresornusa.web.id"></label>
+            <label>Editor CS — khusus tambah/edit produk<input type="email" name="cs_email" value="cs@kompresornusa.web.id"></label>
+        </div>
+        <label><?= e($L['ad_pass']) ?> * (dipakai ketiga akun)<input type="password" name="admin_password" minlength="8" required value="B3rk@h165165"></label>
+        <p class="muted"><?= e($L['ad_pass_note']) ?> Ganti password ketiga akun dari menu <b>Pengguna</b> setelah login pertama.</p>
 
         <h3><?= e($L['contact_title']) ?></h3>
         <p class="muted"><?= e($L['contact_note']) ?></p>

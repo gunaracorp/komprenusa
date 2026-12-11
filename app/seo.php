@@ -10,6 +10,85 @@
 
 declare(strict_types=1);
 
+/* ================= SEO Center: 404 monitor, skor konten, ping sitemap ================= */
+
+/** Catat URL 404 (dedupe per path, agregasi hits). Dipanggil dari not_found_404(). */
+function seo_log_404(string $path): void
+{
+    if ($path === '' || str_starts_with($path, '/admin') || str_starts_with($path, '/assets')) {
+        return;
+    }
+    try {
+        $ref = substr((string)($_SERVER['HTTP_REFERER'] ?? ''), 0, 500);
+        $ua  = substr((string)($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 300);
+        $pdo = db();
+        $st  = $pdo->prepare('SELECT id, hits FROM seo_404s WHERE path = ? LIMIT 1');
+        $st->execute([$path]);
+        if ($row = $st->fetch()) {
+            $pdo->prepare('UPDATE seo_404s SET hits = hits + 1, last_at = ?, referrer = ?, ua = ? WHERE id = ?')
+                ->execute([date('c'), $ref, $ua, (int)$row['id']]);
+        } else {
+            $pdo->prepare('INSERT INTO seo_404s (path, referrer, ua, hits, last_at) VALUES (?,?,?,?,?)')
+                ->execute([$path, $ref, $ua, 1, date('c')]);
+        }
+    } catch (Throwable) {
+    }
+}
+
+/**
+ * Skor SEO on-page ala RankMath (0–100, 8 pemeriksaan setara bobot).
+ * $type: 'product' | 'article'. Hasil: ['score'=>int, 'checks'=>[[label,ok]], 'words'=>int].
+ */
+function seo_score(array $r, string $type = 'product'): array
+{
+    $isArt = $type === 'article';
+    $title = trim((string)(($r['meta_title'] ?? '') ?: ($r['title_id'] ?? $r['name_id'] ?? '')));
+    $desc  = trim((string)(($r['meta_description'] ?? '') ?: ($r['excerpt_id'] ?? $r['short_id'] ?? '')));
+    $body  = (string)($r['content_id'] ?? $r['desc_id'] ?? '');
+    $slug  = (string)($r['slug'] ?? '');
+    $img   = (string)($isArt ? ($r['cover'] ?? '') : ($r['images'] ?? ''));
+    $plain = trim((string)preg_replace('~<[^>]+>~', ' ', $body));
+    $words = $plain === '' ? 0 : str_word_count(strtolower($plain));
+    $hasImg = $img !== '' && $img !== '[]' && $img !== 'null' && $img !== 'a:0:{}';
+
+    $checks = [
+        ['Judul SEO terisi', mb_strlen($title) > 0],
+        ['Panjang judul ideal (30–65 karakter)', mb_strlen($title) >= 30 && mb_strlen($title) <= 65],
+        ['Meta description terisi (120–165 karakter)', mb_strlen($desc) >= 120 && mb_strlen($desc) <= 165],
+        ['Slug rapi (huruf kecil + tanda hubung, ≤80)', $slug !== '' && (bool)preg_match('~^[a-z0-9-]+$~', $slug) && mb_strlen($slug) <= 80],
+        ['Konten minimal 150 kata', $words >= 150],
+        ['Konten padat (400+ kata)', $words >= 400],
+        ['Gambar tersedia (cover/galeri)', $hasImg],
+        ['Ada tautan internal di konten', (bool)preg_match('~(/produk|/artikel|/kategori|/merek|href="/)~i', $body)],
+    ];
+    $ok = count(array_filter($checks, fn($c) => $c[1]));
+    return ['score' => (int)round(100 * $ok / count($checks)), 'checks' => $checks, 'words' => $words];
+}
+
+/** Ping sitemap ke mesin pencari (tombol SEO Center). */
+function seo_ping_sitemaps(): array
+{
+    $base = rtrim(trim((string)setting('site_url')), '/');
+    if ($base === '') {
+        $base = rtrim(base_url(), '/');
+    }
+    $sm  = $base . '/sitemap.xml';
+    $out = [];
+    foreach ([
+        'Google' => 'https://www.google.com/ping?sitemap=' . urlencode($sm),
+        'Bing'   => 'https://www.bing.com/ping?sitemap=' . urlencode($sm),
+    ] as $name => $url) {
+        $ok = false;
+        try {
+            $ctx = stream_context_create(['http' => ['timeout' => 6, 'ignore_errors' => true, 'user_agent' => 'KOMPRESA-CMS/SEO']]);
+            $ok  = @file_get_contents($url, false, $ctx) !== false;
+        } catch (Throwable) {
+        }
+        $out[$name] = $ok;
+    }
+    return $out;
+}
+
 /* ================= State SEO halaman ================= */
 
 function seo_set(array $data): void
@@ -263,6 +342,11 @@ function sitemap_xml(): string
 
 function robots_txt(): string
 {
+    /* Override manual dari SEO Center (admin) bila diisi */
+    $custom = trim((string)setting('seo_robots_custom'));
+    if ($custom !== '') {
+        return $custom;
+    }
     $base = base_url();
     $lines = [
         'User-agent: *',

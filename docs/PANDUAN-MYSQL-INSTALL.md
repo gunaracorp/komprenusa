@@ -30,12 +30,12 @@
 ## Langkah 2 — Buat database MySQL di cPanel
 
 1. cPanel → **MySQL® Databases**.
-2. Kolom *Create New Database*: isi nama mis. `kompresa` → **Create Database** → nama jadi `cpaneluser_kompresa`.
-3. Bagian *MySQL Users → Add New User*: buat user mis. `kompresa` + **password kuat** (simpan!) → **Create User**.
+2. Kolom *Create New Database*: isi **`kompresa_cms`** → **Create Database** → nama lengkap otomatis jadi `cpaneluser_kompresa_cms` (prefix username cPanel) — **catat nama lengkapnya**.
+3. Bagian *MySQL Users → Add New User*: user **`kompresa_admin`** + **password kuat** (simpan!) → **Create User**.
 4. *Add User To Database*: pilih user & database → **Add** → centang **ALL PRIVILEGES** → **Make Changes**.
-5. Catat 3 nilai ini untuk installer:
-   - **Nama database**: `cpaneluser_kompresa`
-   - **User database**: `cpaneluser_kompresa`
+5. Catat 3 nilai ini untuk installer Langkah 2:
+   - **Nama database**: `cpaneluser_kompresa_cms`
+   - **User database**: `cpaneluser_kompresa_admin`
    - **Password database**: (yang barusan Anda buat)
    - **Host**: `localhost` (standar cPanel)
 
@@ -47,12 +47,21 @@ Buka `https://kompresornusa.web.id/install.php`:
 
 1. **Langkah 1** — cek persyaratan (semua harus hijau) → pilih bahasa → lanjut.
 2. **Langkah 2** — pilih driver **MySQL**, isi host `localhost`, nama DB, user DB, password DB (dari Langkah 2) → **Uji koneksi**.
-3. **Langkah 3** — info situs + kontak resmi (terisi otomatis: Harco Glodok Lt.5 Blok F10, WA, dsb.) → **di sini Anda membuat USER ID & PASSWORD admin** — simpan aman, ini kunci masuk `/admin/`.
+3. **Langkah 3** — info situs + kontak resmi (terisi otomatis: Harco Glodok Lt.5 Blok F10, WA, dsb.) → **di sini installer membuat 3 akun admin sekaligus** (satu password untuk ketiganya, sudah terisi otomatis di form):
+
+   | Akun | Peran | Akses |
+   |---|---|---|
+   | `admin@kompresornusa.web.id` | **Super Admin** | Semua modul: Pengaturan, Pengguna, Backup, **SEO Center**, Redirect, dll. |
+   | `info@kompresornusa.web.id` | **Editor** | Khusus tambah/edit **Produk** + Media (pola peran Editor WordPress) |
+   | `cs@kompresornusa.web.id` | **Editor** | Khusus tambah/edit **Produk** + Media |
+
+   > 🔒 **Catatan keamanan**: karena password ketiga akun terlihat di halaman installer, **wajib ganti password ketiganya** dari menu **Pengguna** setelah login pertama. Editor tidak bisa melihat modul apa pun di luar Produk & Media (menu + halaman langsung sama-sama dipagari).
 4. **Langkah 4** — klik **Instalasi** → tabel dibuat otomatis + seed 151 produk, 42 merek, 47 artikel, 8 FAQ, 13 testimoni + 1.000+ gambar ter-seed → installer **terkunci otomatis** (config.php `installed => true`).
 
 ## Langkah 4 — Setelah live
 
 - Login admin: `https://kompresornusa.web.id/admin/` (pakai akun Langkah 3).
+- **SEO Center** (menu 🚀, khusus Super Admin): pantau skor SEO semua produk/artikel, pasang kode verifikasi Google Search Console/Bing/Yandex, sunting robots.txt, ping sitemap, dan pantau log 404 — setara fitur inti RankMath.
 - Modul **Pengaturan**: ganti nomor WhatsApp penjualan, cek alamat & jam operasional.
 - Modul **Produk**: harga/stok/gambar bisa diedit; gambar mengikuti standar `<sku>-<slug>-01-utama|02-detail|03-samping.webp` (lihat `docs/PANDUAN-IMAGE-AUTOPILOT.md`).
 - **Backup**: cPanel → phpMyAdmin → Export database (periodik).

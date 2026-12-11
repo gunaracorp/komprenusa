@@ -97,6 +97,27 @@ if ($aroute === '/logout') {
 admin_require();
 
 $pdo = db();
+
+/* ---------- Kontrol akses berbasis peran ----------
+   admin  : seluruh modul.
+   editor : dashboard + produk + media saja (pola peran Editor WordPress —
+            fokus input barang, tanpa sentuh pengaturan/users/backup). */
+$__me = null;
+try {
+    $__st = $pdo->prepare('SELECT id, name, email, role FROM users WHERE id = ? LIMIT 1');
+    $__st->execute([(int)($_SESSION['admin_id'] ?? 0)]);
+    $__me = $__st->fetch() ?: null;
+} catch (Throwable) {
+}
+$GLOBALS['__admin_role'] = $__me['role'] ?? 'admin';
+if ($GLOBALS['__admin_role'] !== 'admin'
+    && $aroute !== '/'
+    && !preg_match('~^/(produk|media)(/|$)~', $aroute)) {
+    http_response_code(403);
+    aview('403', ['title' => 'Akses Terbatas']);
+    exit;
+}
+
 $table = fn(string $t) => $pdo; // helper kecil biar rapi
 
 /* ═════════════════ DASHBOARD ═════════════════ */
@@ -253,6 +274,52 @@ if (preg_match('~^/produk/hapus/(\d+)$~', $aroute, $m) && $_SERVER['REQUEST_METH
     audit('delete', 'product', (int)$m[1]);
     aflash(t('a_deleted_ok'));
     aback(u('/admin/produk'));
+}
+
+/* ═════════════════ SEO CENTER (khusus super admin) ═════════════════ */
+
+if ($aroute === '/seo') {
+    $prodRows = $pdo->query('SELECT id, name_id, slug, meta_title, meta_description, short_id, desc_id, images FROM products ORDER BY id DESC LIMIT 300')->fetchAll();
+    $artRows  = $pdo->query('SELECT id, title_id, slug, meta_title, meta_description, excerpt_id, content_id, cover FROM articles ORDER BY id DESC LIMIT 300')->fetchAll();
+    $prodScores = [];
+    foreach ($prodRows as $r) {
+        $prodScores[] = seo_score($r, 'product') + ['id' => (int)$r['id'], 'name' => (string)$r['name_id'], 'slug' => (string)$r['slug']];
+    }
+    $artScores = [];
+    foreach ($artRows as $r) {
+        $artScores[] = seo_score($r, 'article') + ['id' => (int)$r['id'], 'name' => (string)$r['title_id'], 'slug' => (string)$r['slug']];
+    }
+    usort($prodScores, fn($a, $b) => $a['score'] <=> $b['score']);
+    usort($artScores, fn($a, $b) => $a['score'] <=> $b['score']);
+    try {
+        $notfound = $pdo->query('SELECT * FROM seo_404s ORDER BY hits DESC, last_at DESC LIMIT 40')->fetchAll();
+    } catch (Throwable) {
+        $notfound = [];
+    }
+    aview('seo', ['prodScores' => $prodScores, 'artScores' => $artScores, 'notfound' => $notfound]);
+    exit;
+}
+if ($aroute === '/seo/simpan' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_guard();
+    foreach (['seo_gsc_verify', 'seo_bing_verify', 'seo_yandex_verify', 'seo_robots_custom'] as $k) {
+        save_setting($k, trim((string)($_POST[$k] ?? '')));
+    }
+    audit('update', 'settings', null, 'seo-center');
+    aflash('Pengaturan SEO Center tersimpan.');
+    aback(u('/admin/seo'));
+}
+if ($aroute === '/seo/ping' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_guard();
+    $res = seo_ping_sitemaps();
+    $msg = 'Ping sitemap → ' . implode(', ', array_map(fn($n, $s) => $n . ': ' . ($s ? 'OK' : 'gagal'), array_keys($res), $res));
+    aflash($msg, in_array(true, $res, true));
+    aback(u('/admin/seo'));
+}
+if ($aroute === '/seo/404-bersih' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_guard();
+    $pdo->exec('DELETE FROM seo_404s');
+    aflash('Log 404 dibersihkan.');
+    aback(u('/admin/seo'));
 }
 
 /* ═════════════════ ENTITY GENERIK (kategori, merek, artikel, halaman, faq, testimoni, redirects) ═════════════════ */

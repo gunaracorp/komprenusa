@@ -22,6 +22,10 @@ $navPages  = nav_pages();
 <meta name="robots" content="noindex, follow">
 <?php endif; ?>
 <link rel="canonical" href="<?= e($canonical) ?>">
+<?php foreach ([['google-site-verification', 'seo_gsc_verify'], ['msvalidate.01', 'seo_bing_verify'], ['yandex-verification', 'seo_yandex_verify']] as [$mv, $mk]):
+    if (trim((string)setting($mk)) !== ''): ?>
+<meta name="<?= e($mv) ?>" content="<?= e(setting($mk)) ?>">
+<?php endif; endforeach; ?>
 <?php foreach ($alt as $lg => $altUrl): ?>
 <link rel="alternate" hreflang="<?= e($lg === 'zh' ? 'zh-CN' : $lg) ?>" href="<?= e($altUrl) ?>">
 <?php endforeach; ?>

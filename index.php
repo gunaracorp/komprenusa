@@ -322,5 +322,6 @@ function not_found_404(): void
     http_response_code(404);
     $GLOBALS['__seo'] = ['title' => t('not_found_title'), 'noindex' => true, 'alternates' => []];
     $GLOBALS['__aroute'] = $GLOBALS['__route_path'] ?? '';
+    seo_log_404(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/');
     view('404');
 }

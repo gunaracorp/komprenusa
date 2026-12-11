@@ -12,12 +12,17 @@ $navItems = [
     ['/faq', '❓', t('a_faqs')],
     ['/testimoni', '⭐', t('a_testimonials')],
     ['/pesan', '✉️', t('a_messages')],
+    ['/seo', '🚀', 'SEO Center'],
     ['/media', '🖼️', t('a_media')],
     ['/users', '👥', t('a_users')],
     ['/redirect', '↪️', t('a_redirects')],
     ['/pengaturan', '⚙️', t('a_settings')],
     ['/backup', '💾', t('a_backup')],
 ];
+/* Editor (info & cs) hanya melihat: Dashboard, Produk, Media */
+if (($GLOBALS['__admin_role'] ?? 'admin') !== 'admin') {
+    $navItems = array_values(array_filter($navItems, fn($it) => in_array($it[0], ['/', '/produk', '/media'], true)));
+}
 $unread = 0;
 try {
     $unread = (int)db()->query('SELECT COUNT(*) n FROM contact_messages WHERE is_read = 0')->fetch()['n'];
@@ -90,5 +95,8 @@ document.querySelectorAll('.a-confirm').forEach(function (f) {
     });
 });
 </script>
+<?php if (preg_match('~^/(produk|artikel|halaman)/(baru|edit)~', $ar)): ?>
+<script src="/assets/js/seo-analyzer.js?v=<?= KOMPRESA_ASSET_VER ?>"></script>
+<?php endif; ?>
 </body>
 </html>

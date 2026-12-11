@@ -1,0 +1,11 @@
+---
+# ═══════════════════════════════════════════════════════════════
+# KOMPRESA CMS — Deploy cPanel Git Version Control
+# ═══════════════════════════════════════════════════════════════
+# File ini WAJIB di direktori teratas repo (docs.cpanel.net).
+# Tanpa wildcard * di tasks — wildcard bisa ikut men-deploy .git
+# dan merusak repositori (peringatan resmi cPanel).
+# Semua logika penyalinan ada di .cpanel/deploy.sh.
+deployment:
+  tasks:
+    - /bin/bash .cpanel/deploy.sh

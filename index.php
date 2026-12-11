@@ -38,6 +38,17 @@ function route_path(): string
 $path = route_path();
 $GLOBALS['__route_path'] = $path;
 
+/* ---------- Bridge panel admin ----------
+   Apache: .htaccess mengarahkan /admin/* ke admin/index.php.
+   Bridge ini menjamin /admin tetap hidup di nginx, PHP built-in server,
+   dan mode force_no_rewrite (/index.php/admin/...). */
+if ($path === '/admin' || str_starts_with($path, '/admin/')) {
+    $_SERVER['SCRIPT_NAME'] = '/admin/index.php';
+    $_SERVER['REQUEST_URI'] = $path . (($_SERVER['QUERY_STRING'] ?? '') !== '' ? '?' . $_SERVER['QUERY_STRING'] : '');
+    require __DIR__ . '/admin/index.php';
+    exit;
+}
+
 /* ---------- Endpoint file SEO (tanpa layout) ---------- */
 
 if ($path === '/sitemap.xml') {

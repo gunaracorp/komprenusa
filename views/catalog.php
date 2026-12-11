@@ -2,6 +2,11 @@
 /** Katalog produk — filter facet + grid + pagination
  * Variabel: $f (filter), $items, $total, $pages, $page, $cats, $brands, $cat?, $brand?
  */
+/* $cat & $brand opsional — hanya diisi route /kategori/<slug> dan /merek/<slug>.
+   Tanpa default ini, closure use() di bawah memicu "Undefined variable"
+   di semua halaman /produk (audit runtime 2026-12-11). */
+$cat   = $cat ?? null;
+$brand = $brand ?? null;
 $title = !empty($cat) ? tf($cat, 'name') : (!empty($brand) ? $brand['name'] : t('catalog_title'));
 $buildUrl = function (array $extra = []) use ($f, $cat, $brand): string {
     $q = array_filter([

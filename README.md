@@ -232,13 +232,24 @@ Detail: [CHANGELOG.md](CHANGELOG.md) — format Keep a Changelog.
 
 ---
 
-## 🗺️ Roadmap
+## 🗺️ Roadmap — 99 Langkah Menuju Website Terlengkap
 
-- [ ] 🛒 Modul keranjang + checkout sederhana (order → invoice → WA)
-- [ ] 🌐 Subbahasa URL `/en/produk/...` (opsional, saat ini query `?lang=`)
-- [ ] 🖼️ Regenerasi watermark gambar produk → badge KOMPRESA
-- [ ] 📊 Dashboard grafik 30 hari + export Excel
-- [ ] 🔔 Notifikasi pesan baru via Telegram/WA gateway
+Rencana lengkap ada di **[docs/ROADMAP-99.md](docs/ROADMAP-99.md)** — 10 fase × 99 langkah konkret (dengan status ✅/⬜ yang selalu diperbarui setiap rilis):
+
+| Fase | Fokus | Langkah |
+|---|---|---|
+| 1 | Fondasi & Keamanan (headers, rate-limit, backup cron, audit) | 1–10 |
+| 2 | Performa (lazy loading, gzip/cache, sitemap index 20k, CLS) | 11–20 |
+| 3 | SEO Lanjutan (redirect manager, LocalBusiness, image sitemap, GSC API) | 21–30 |
+| 4 | Katalog & Produk (CSV bulk, compare, riwayat harga, QR code) | 31–40 |
+| 5 | Konversi & UX (keranjang→WA, invoice PDF, wishlist, autocomplete) | 41–50 |
+| 6 | Konten & Bahasa (URL /en/ /zh/, media library, AI alt-text) | 51–60 |
+| 7 | Analitik & Growth (grafik 30 hari, GA4 events, banner promo) | 61–70 |
+| 8 | DevOps (smoke test, staging, rollback, CI lint) | 71–80 |
+| 9 | Mobile & PWA lanjutan (bottom nav, offline, push, share) | 81–88 |
+| 10 | Ekosistem (API publik, Merchant Center, Telegram bot, AI Copilot) | 89–99 |
+
+**✅ Selesai (v1.0.1):** langkah 1, 10, 11, 15, 16, 19, 20, 45 — security headers, health check `/status.json`, lazy loading + CLS, gzip, cache aset, index DB, PWA lite (manifest + service worker + icon install).
 
 ---
 

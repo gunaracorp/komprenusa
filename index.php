@@ -61,6 +61,25 @@ if ($path === '/robots.txt') {
     echo robots_txt();
     exit;
 }
+if ($path === '/status.json') {
+    /* Health check untuk monitoring uptime (Roadmap #10) — tidak diindeks */
+    header('Content-Type: application/json; charset=UTF-8');
+    header('X-Robots-Tag: noindex');
+    try {
+        db()->query('SELECT 1');
+        $dbOk = true;
+    } catch (Throwable) {
+        $dbOk = false;
+    }
+    echo json_encode([
+        'service'  => 'KOMPRESA CMS',
+        'version'  => KOMPRESA_VERSION,
+        'database' => $dbOk ? 'ok' : 'error',
+        'php'      => PHP_VERSION,
+        'time'     => date('c'),
+    ]);
+    exit;
+}
 if ($path === '/feed.xml' || $path === '/rss.xml') {
     header('Content-Type: application/rss+xml; charset=UTF-8');
     echo feed_xml();

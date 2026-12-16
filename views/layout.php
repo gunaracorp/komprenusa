@@ -47,6 +47,8 @@ $navPages  = nav_pages();
 
 <link rel="icon" type="image/png" href="/assets/img/brand/favicon-64.png">
 <link rel="apple-touch-icon" href="/assets/img/brand/apple-touch-icon.png">
+<link rel="manifest" href="/assets/manifest.webmanifest">
+<meta name="theme-color" content="#0b1120">
 <link rel="alternate" type="application/rss+xml" title="<?= e($siteName) ?> RSS" href="/feed.xml">
 <link rel="stylesheet" href="/assets/css/kompresa.css?v=<?= KOMPRESA_ASSET_VER ?>">
 <?php if (!empty(setting('ga4_id'))): ?>
@@ -77,5 +79,11 @@ $navPages  = nav_pages();
 <button class="to-top" id="toTop" aria-label="<?= e(t('scroll_top')) ?>">↑</button>
 
 <script src="/assets/js/kompresa.js?v=<?= KOMPRESA_ASSET_VER ?>" defer></script>
+<script>
+/* PWA: registrasi service worker (hanya HTTPS — Roadmap #45) */
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    navigator.serviceWorker.register('/assets/sw.js').catch(() => {});
+}
+</script>
 </body>
 </html>

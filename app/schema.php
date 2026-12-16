@@ -159,6 +159,19 @@ function migrate_light(): void
             referrer VARCHAR(500), ua VARCHAR(300), hits INT DEFAULT 1, last_at VARCHAR(30))");
     } catch (Throwable) {
     }
+
+    /* Index tambahan (Roadmap #16) — pesan, urutan produk, dedupe 404 */
+    foreach ([
+        ['contact_messages', 'created_at'],
+        ['products', 'updated_at'],
+        ['seo_404s', 'path'],
+    ] as [$tbl, $col]) {
+        try {
+            $pdo2 = db();
+            $pdo2->exec("CREATE INDEX idx_{$tbl}_{$col} ON {$tbl} ({$col})");
+        } catch (Throwable) {
+        }
+    }
 }
 
 function seed_data(): void

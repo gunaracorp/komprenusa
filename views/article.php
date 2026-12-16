@@ -15,7 +15,7 @@
     <div class="wrap narrow">
         <article class="art-full reveal">
             <?php if (!empty($a['cover'])): ?>
-            <img class="art-hero" src="<?= e(image_url($a['cover'])) ?>" alt="<?= e(tf($a, 'title')) ?>" width="900" height="420">
+            <img class="art-hero" src="<?= e(image_url($a['cover'])) ?>" alt="<?= e(tf($a, 'title')) ?>" width="900" height="420" loading="lazy" decoding="async">
             <?php endif; ?>
             <h1 class="page-title"><?= e(tf($a, 'title')) ?></h1>
             <div class="art-info">

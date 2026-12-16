@@ -22,7 +22,7 @@
         <div class="art-grid">
             <?php foreach ($list['items'] as $a): ?>
             <a class="art-card reveal tilt" href="<?= u('/artikel/' . $a['slug']) ?>">
-                <div class="art-cover"><img src="<?= e(image_url($a['cover'])) ?>" alt="<?= e(tf($a, 'title')) ?>" loading="lazy" width="400" height="220"></div>
+                <div class="art-cover"><img src="<?= e(image_url($a['cover'])) ?>" alt="<?= e(tf($a, 'title')) ?>" loading="lazy" decoding="async" width="400" height="220"></div>
                 <div class="art-body">
                     <span class="art-meta"><?= e(date('d M Y', is_numeric($a['published_at']) ? (int)$a['published_at'] : time())) ?> · <?= e(sprintf(t('read_time'), (int)$a['read_time'])) ?></span>
                     <h2><?= e(tf($a, 'title')) ?></h2>

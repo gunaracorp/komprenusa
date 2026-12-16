@@ -109,7 +109,7 @@ function markdown(string $raw): string
         $s = preg_replace('/`([^`]+)`/', '<code>$1</code>', $s) ?? $s;
         $s = preg_replace('/\*\*([^*]+)\*\*/', '<strong>$1</strong>', $s) ?? $s;
         $s = preg_replace('/\*([^*]+)\*/', '<em>$1</em>', $s) ?? $s;
-        $s = preg_replace('/!\[([^\]]*)\]\(([^)\s]+)\)/', '<img src="$2" alt="$1" loading="lazy">', $s) ?? $s;
+        $s = preg_replace('/!\[([^\]]*)\]\(([^)\s]+)\)/', '<img src="$2" alt="$1" loading="lazy" decoding="async">', $s) ?? $s;
         $s = preg_replace('/\[([^\]]+)\]\(([^)\s]+)\)/', '<a href="$2" rel="noopener">$1</a>', $s) ?? $s;
         return $s;
     };

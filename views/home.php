@@ -30,7 +30,7 @@
         </div>
         <div class="hero-visual reveal" data-tilt-max="8">
             <div class="emblem-ring">
-                <img src="/assets/img/brand/lencana.webp" alt="Lencana Korporat KOMPRESA HVAC" width="360" height="360" class="emblem-float">
+                <img src="/assets/img/brand/lencana.webp" alt="Lencana Korporat KOMPRESA HVAC" width="360" height="360" decoding="async" class="emblem-float">
                 <span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span>
             </div>
         </div>
@@ -109,7 +109,7 @@
         <div class="logo-grid">
             <?php foreach ($brands as $b): ?>
             <a class="logo-card reveal tilt" href="<?= u('/merek/' . $b['slug']) ?>" title="<?= e($b['name']) ?>">
-                <img src="<?= e(image_url($b['logo'])) ?>" alt="Logo <?= e($b['name']) ?>" loading="lazy" width="120" height="60">
+                <img src="<?= e(image_url($b['logo'])) ?>" alt="Logo <?= e($b['name']) ?>" loading="lazy" decoding="async" width="120" height="60">
                 <span class="logo-name"><?= e($b['name']) ?></span>
             </a>
             <?php endforeach; ?>
@@ -146,7 +146,7 @@
         <div class="art-grid">
             <?php foreach ($articles as $a): ?>
             <a class="art-card reveal tilt" href="<?= u('/artikel/' . $a['slug']) ?>">
-                <div class="art-cover"><img src="<?= e(image_url($a['cover'])) ?>" alt="<?= e(tf($a, 'title')) ?>" loading="lazy" width="400" height="220"></div>
+                <div class="art-cover"><img src="<?= e(image_url($a['cover'])) ?>" alt="<?= e(tf($a, 'title')) ?>" loading="lazy" decoding="async" width="400" height="220"></div>
                 <div class="art-body">
                     <span class="art-meta"><?= e(date('d M Y', is_numeric($a['published_at']) ? (int)$a['published_at'] : time())) ?> · <?= e(sprintf(t('read_time'), (int)$a['read_time'])) ?></span>
                     <h3><?= e(tf($a, 'title')) ?></h3>

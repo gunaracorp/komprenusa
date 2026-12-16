@@ -1,0 +1,149 @@
+# 🗺️ ROADMAP-99 — Menuju Website Terlengkap
+
+> **Visi:** menjadikan **kompresornusa.web.id** website sparepart AC & kompresor paling lengkap, tercepat, paling aman, dan paling mudah dipesan di Indonesia.
+>
+> **Cara pakai:** setiap langkah punya nomor, target file, dan status. ✅ = sudah live · ⬜ = belum. Status diperbarui di setiap rilis + CHANGELOG. Eksekusi per batch di setiap sesi kerja, diuji runtime sebelum push.
+>
+> **Baseline (v1.0.1 «GARUDA NUSANTARA»):** CMS PHP+MySQL trilingual, 151 produk × 3 gambar WebP, 42 merek, 47 artikel, SEO Center ala RankMath, 3 peran admin, autodeploy cPanel 3-tier, snapshot demo 276 halaman.
+
+---
+
+## FASE 1 — Fondasi & Keamanan (1–10)
+
+- [x] **1. Security headers penuh** — X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy, XSS-Protection via `.htaccess`. *(live sejak v1.0.0)*
+- [ ] **2. Rate-limit form kontak** — maks 3 kirim/jam per sesi+IP, tabel `contact_rate`; pesan khusus saat kena limit. *(admin/index.php blok pesan)*
+- [ ] **3. Honey-pot anti-spam** — field tersembunyi `website_hp` + cek waktu-submit < 3 detik → buang diam-diam. *(form kontak + handler)*
+- [ ] **4. Backup database terjadwal** — cron cPanel harian 02:00 → `mysqldump | gzip` ke `backups/` (di luar webroot), retensi 7 hari, script `scripts/backup_db.sh`. *(+ panduan cron di docs)*
+- [ ] **5. Session hardening** — cookie `Secure`, `HttpOnly`, `SameSite=Lax`, `session.cookie_lifetime` admin 1 jam idle logout. *(app/bootstrap.php session_init)*
+- [ ] **6. Viewer Log Aktivitas** — halaman admin `/audit`: filter per pengguna/aksi/tanggal, tabel `audit` yang sudah ada. *(admin/views/audit.php baru)*
+- [ ] **7. OTP email opsional super admin** — kode 6 digit via `mail()` saat login dari perangkat baru, simpan hash sementara. *(login.php + helpers)*
+- [ ] **8. Hardening upload media** — validasi MIME nyata `finfo_file`, batas ukuran, nama file slug-hex, blokir PHP di folder media. *(admin media handler + .htaccess uploads)*
+- [ ] **9. robots.txt anti-bot jahat** — disallow AI scraper agresif + opsi crawl-delay dari SEO Center. *(app/seo.php robots_txt)*
+- [x] **10. Health check `/status.json`** — JSON versi CMS, status MySQL, PHP, timestamp; `X-Robots-Tag: noindex`. *(index.php)*
+
+## FASE 2 — Performa (11–20)
+
+- [x] **11. Lazy loading semua gambar** — `loading="lazy"` di galeri, grid, marquee merek, cover artikel; hero/LCP tetap eager. *(views/* + app/helpers.php)*
+- [ ] **12. Preload aset kritis** — `preload` logo + CSS utama + font, `fetchpriority="high"` gambar LCP beranda. *(views/layout.php head)*
+- [ ] **13. Minify pipeline CSS/JS** — build script → `assets/dist/*.min.css|js` + hash versi, fallback ke sumber bila dist tak ada. *(scripts/minify.py + layout)*
+- [ ] **14. WebP otomatis saat upload** — konversi GD ke WebP kualitas 82 + thumbnail 400px untuk grid. *(admin media handler)*
+- [x] **15. Cache header aset statis** — gambar/WebP 6 bulan, CSS/JS 1 minggu via `mod_expires`. *(.htaccess)*
+- [x] **16. Index performa tambahan** — `contact_messages.created_at`, `products.updated_at`, `seo_404s.path` (migrate otomatis DB lama). *(app/schema.php)*
+- [ ] **17. Query cache beranda** — counter statistik & produk unggulan di-cache 10 menit ke tabel `settings` (cache_key, TTL). *(app/models.php)*
+- [ ] **18. Sitemap index siap 20.000 produk** — pecah `sitemap-produk-1..N.xml` (5.000 URL/berkas) + `sitemap-index.xml`; SEO Center tampilkan jumlah berkas. *(app/seo.php)*
+- [x] **19. Kompresi gzip** — `mod_deflate` untuk HTML/CSS/JS/JSON/XML/SVG. *(.htaccess)*
+- [x] **20. CLS nol** — semua `<img>` berdimensi `width`/`height` eksplisit + `decoding="async"`, gambar utama produk `fetchpriority="high"`. *(views + helpers)*
+
+## FASE 3 — SEO Lanjutan (21–30)
+
+- [ ] **21. Redirect manager upgrade** — tabel redirect → uji URL langsung, import CSV 500 baris, sumber: log 404 SEO Center 1-klik buat redirect. *(admin redirect + app seo)*
+- [ ] **22. Validator hreflang otomatis** — SEO Center cek canonical/hreflang 3 bahasa per halaman utama, laporan table. *(app/seo.php + views/seo.php)*
+- [ ] **23. Schema LocalBusiness penuh** — geo koordinat, openingHoursSpecification, priceRange, sameAs sosial. *(app/seo.php jsonld_organization)*
+- [ ] **24. Schema VideoObject** — field URL video per produk (opsional) → JSON-LD + badge di galeri. *(schema + product.php + seo.php)*
+- [ ] **25. Image sitemap** — `sitemap-gambar.xml` (image:loc + title + caption) untuk Google Images. *(app/seo.php)*
+- [ ] **26. Breadcrumb UI terlihat** — nav breadcrumb visual di detail produk/artikel/kategori + schema sudah ada. *(views/partials/breadcrumb.php baru)*
+- [ ] **27. Integrasi Search Console API** — import klik/impresi/CTR 30 hari → widget dashboard admin. *(service account JSON di config luar repo)*
+- [ ] **28. Broken-link checker internal** — crawler sederhana menelusuri sitemap, laporkan 4xx/5xx ke SEO Center mingguan. *(scripts/check_links.php via cron)*
+- [ ] **29. Template title per kategori** — pola `%kata_kunci% | %kategori% KOMPRESA` diatur per kategori di admin. *(settings + seo_title)*
+- [ ] **30. Auto-post artikel baru ke kanal** — webhook Telegram/FeedBurner saat artikel dipublikasikan. *(hook di simpan artikel)*
+
+## FASE 4 — Katalog & Produk (31–40)
+
+- [ ] **31. Filter spesifikasi (facets)** — filter kapasitas PK, tipe (piston/scroll/screw), voltase dari kolom `specs` JSON. *(katalog.php + models)*
+- [ ] **32. Perbandingan produk** — pilih 2–3 produk → tabel spesifikasi berdampingan. *(views/compare.php baru)*
+- [ ] **33. Status ketersediaan** — In Stock / Tersedia Kirim / Pre-Order / Habis per SKU + badge warna. *(schema + views)*
+- [ ] **34. Import/Export CSV produk** — format 20.000 SKU: validasi per baris, preview, rollback transaksi. *(admin/tools.php baru)*
+- [ ] **35. Bulk edit harga & stok** — centang banyak produk → ubah harga/kategori/published sekali aksi. *(admin/produk list)*
+- [ ] **36. Duplikasi produk 1-klik** — copy SKU+ "-copy", tanpa gambar, langsung ke form edit. *(admin/produk/duplikat)*
+- [ ] **37. Riwayat harga** — setiap perubahan harga tercatat `price_history` → grafik kecil di detail admin + "harga terakhir naik/turun". *(schema + admin)*
+- [ ] **38. Tag produk bebas** — many-to-many `product_tags`, filter di katalog, cluster di sitemap. *(schema + views)*
+- [ ] **39. Produk bundling** — paket 2+ SKU harga khusus, tampil sebagai kartu sendiri + SKU komponen. *(schema bundles + views)*
+- [ ] **40. QR code per produk** — PNG QR (pure PHP) → PDF katalog cetak / label rak gudang. *(admin/produk/qr)*
+
+## FASE 5 — Konversi & UX (41–50)
+
+- [ ] **41. Keranjang + checkout ke WhatsApp** — tambah produk → draft order rapi (tabel item, total) → kirim via WA 3 kontak. *(views/cart.php + localStorage)*
+- [ ] **42. Invoice PDF otomatis** — nomor invoice KN-YYYYMMDD-XXX per draft order, unduh PDF (PHP murni). *(helpers/invoice.php)*
+- [ ] **43. Wishlist tanpa login** — ikon hati per produk, tersimpan localStorage, halaman `/favorit`. *(js + views/favorit.php)*
+- [ ] **44. "Baru dilihat"** — carousel 6 produk terakhir dilihat di detail produk. *(js + partial)*
+- [x] **45. PWA lite** — manifest + service worker (cache-first aset, network-first HTML, admin bebas cache) + 4 icon installable + shortcuts. *(assets/manifest.webmanifest, assets/sw.js)*
+- [ ] **46. Dark mode storefront** — toggle `data-theme` + prefers-color-scheme, persist localStorage. *(css vars + kompresa.js)*
+- [ ] **47. Widget WA sadar jam** — jam operasional dari Pengaturan; di luar jam → tampilkan form/callback. *(partials + js)*
+- [ ] **48. Autocomplete pencarian** — debounce 250ms → JSON 8 produk + 3 kategori, keyboard navigasi. *(api endpoint kecil + kompresa.js)*
+- [ ] **49. Share filter katalog** — tombol salin URL filter + tombol share native per produk. *(katalog + product.php)*
+- [ ] **50. Skeleton loading grid** — placeholder shimmer saat pindah halaman/filter. *(css + js kecil)*
+
+## FASE 6 — Konten & Bahasa (51–60)
+
+- [ ] **51. URL subbahasa `/en/` `/zh/`** — routing path-lang opsional (default tetap `?lang=`), canonical & hreflang mengikuti. *(index.php router + seo.php)*
+- [ ] **52. Media library upgrade** — folder album, alt-text per bahasa, pencarian, regenerasi watermark chip KOMPRESA. *(admin/media v2)*
+- [ ] **53. Kategori artikel + TOC otomatis** — kategori artikel, daftar isi dari heading `##` artikel panjang. *(schema + article.php)*
+- [ ] **54. Jadwal publikasi** — `published_at` masa depan tampil hanya setelah waktunya (cek saat render + cron). *(models + seo)*
+- [ ] **55. Workflow editor → reviewer** — editor (info@/cs@) simpan = draft, hanya super admin yang bisa Publish. *(kolom status + guard admin/index.php)*
+- [ ] **56. Revisi konten** — snapshot 5 terakhir per artikel/halaman, restore 1-klik. *(schema revisions + admin)*
+- [ ] **57. AI alt-text generator** — deskripsi produk → alt-text 3 bahasa via SDK AI (opsional API key), tombol di form produk. *(admin + z-ai sdk)*
+- [ ] **58. Auto-translate draf** — terjemahan mesin ID→EN/ZH sebagai draf untuk editor sunting. *(admin tombol + API)*
+- [ ] **59. Testimoni foto & rating agregat** — upload foto pelanggan, rating rata-rata tampil di schema Product (aggregateRating). *(schema + views)*
+- [ ] **60. FAQ per kategori** — FAQ terikat kategori → JSON-LD FAQPage di landing kategori. *(schema faqs.category_id)*
+
+## FASE 7 — Analitik & Growth (61–70)
+
+- [ ] **61. Dashboard grafik 30 hari** — grafik SVG tanpa library: pesan masuk, produk dilihat, 404; export CSV/Excel. *(admin/views/dashboard v2)*
+- [ ] **62. GA4 ecommerce events** — `view_item`, `add_to_cart`, `contact_click` per produk. *(js + gtag)*
+- [ ] **63. UTM builder WA** — tiap tombol WA membawa `utm_source=wa&utm_campaign=produk-<sku>`. *(helpers wa_link)*
+- [ ] **64. Pageview agregat harian** — tabel `view_stats(date, path, hits)` ringan, tanpa PII. *(schema + hook render)*
+- [ ] **65. Widget konten top** — 10 produk/artikel terpopuler 7 hari di dashboard. *(models)*
+- [ ] **66. Funnel internal** — katalog → detail → klik WA dihitung dari view_stats. *(sql di dashboard)*
+- [ ] **67. Heatmap-lite** — scroll depth & klik area dari event GA4 → laporan halaman terpanas. *(js + GA4 report manual)*
+- [ ] **68. Laporan mingguan email** — cron Senin 08:00: ringkasan pesan, produk baru, skor SEO rata-rata ke email admin. *(scripts/weekly_report.php)*
+- [ ] **69. Banner promo manager** — banner home/katalog: gambar, periode, halaman target, urutan. *(schema banners + admin + home)*
+- [ ] **70. Countdown promo** — `compare_at` + deadline → timer di kartu produk & detail. *(js kecil + schema promo_until)*
+
+## FASE 8 — DevOps & Infrastruktur (71–80)
+
+- [ ] **71. Post-deploy smoke test otomatis** — deploy.sh menjalankan curl 5 URL kunci (home, katalog, 1 produk, /status.json, admin login) → rollback pesan bila gagal. *(scripts/smoke_test.sh)*
+- [ ] **72. Staging environment** — subdomain staging + deploy branch `staging`, DB terpisah, noindex otomatis. *(deploy.sh --branch + .htaccess noindex)*
+- [ ] **73. Rollback 1-klik** — arsip release sebelumnya di hosting `releases/`, symlink switch, restore perintah tunggal. *(scripts/deploy.sh v2)*
+- [ ] **74. Secrets management** — kredensial DB di file di luar webroot (env-style), config.php hanya loader. *(bootstrap baca env file)*
+- [ ] **75. Installer menolak PHP < 8.0** — halaman persyaratan keluar awal dengan petunjuk upgrade Select PHP Version. *(install.php step 1)*
+- [ ] **76. Docker dev environment** — docker-compose PHP 8.3 + MySQL + phpMyAdmin, volume repo. *(docker/ baru)*
+- [ ] **77. CI GitHub Actions lint** — `php -l` seluruh repo + node --check JS + JSON validasi di setiap push. *(.github/workflows/lint.yml)*
+- [ ] **78. Monitoring uptime** — cron ping `/status.json` tiap 15 menit → email/Telegram alert saat down. *(scripts/uptime_monitor.py)*
+- [ ] **79. Error log terpusat** — handler Throwable → `data/logs/app.log` berisi JSON per event + viewer admin (khusus super admin). *(bootstrap shutdown + admin)*
+- [ ] **80. Migration system formal** — tabel `migrations` versi, jalankan berurutan, `php migrate.php` CLI. *(app/migrations.php)*
+
+## FASE 9 — Mobile & PWA Lanjutan (81–88)
+
+- [ ] **81. Bottom nav mobile** — bar bawah: Home · Katalog · WA · Favorit · Admin, aktif saat scroll. *(partials/bottom-nav.php + css)*
+- [ ] **82. Halaman offline** — fallback cache service worker: "Kamu offline — katalog terakhir tetap bisa dilihat". *(assets/offline.html + sw.js)*
+- [ ] **83. Web push notification** — promo/stok masuk (opsional, butuh VAPID key + consent). *(sw push + admin kirim)*
+- [ ] **84. Adaptive icon + splash** — icon maskable sudah ada → tambah splash iOS `apple-touch-startup-image` per ukuran. *(layout head)*
+- [ ] **85. PWA shortcuts dinamis** — shortcuts manifest mengikuti 3 kategori terpopuler. *(script build manifest)*
+- [ ] **86. Native share per produk** — `navigator.share()` dengan fallback copy-link. *(product.php + js)*
+- [ ] **87. Zoom galeri produk** — lightbox pinch-zoom murni CSS/JS tanpa library. *(product.php + css)*
+- [ ] **88. Pull-to-refresh** — indikator halus di mobile untuk katalog. *(js kecil)*
+
+## FASE 10 — Ekosistem & Integrasi (89–99)
+
+- [ ] **89. API publik read-only** — `/api/produk.json`, `/api/kategori.json`, `/api/merek.json` + rate limit 60/menit + kunci opsional. *(index.php router + json endpoint)*
+- [ ] **90. Webhook order** — POST draft order ke Google Sheets/Zapier endpoint kustom. *(hook cart)*
+- [ ] **91. Feed marketplace** — CSV produk siap Tokopedia/Shopee (nama, harga, stok, berat, gambar). *(admin/tools export)*
+- [ ] **92. Google Merchant Center feed** — XML produk dengan harga, ketersediaan, kategori Google, gtin bila ada. *(app/feed_merchant.php)*
+- [ ] **93. Telegram bot notifikasi** — pesan baru masuk → chat admin via Bot API (token di Pengaturan). *(helpers + settings)*
+- [ ] **94. WhatsApp Business gateway** — integrasi click-to-chat tracking + template pesan per bahasa di Pengaturan. *(opsional berbayar)*
+- [ ] **95. Multi-gudang stok** — stok per lokasi (Glodok, gudang timur) → tampil di detail produk. *(schema stock_branches)*
+- [ ] **96. Harga grosir bertingkat** — min qty 5/10/50 → harga khusus otomatis di kartu & WA draft. *(schema price_tiers)*
+- [ ] **97. Portal reseller** — login customer level harga khusus + riwayat order. *(schema customers + auth ringan)*
+- [ ] **98. Dokumentasi API OpenAPI** — spec YAML endpoint publik + halaman `/api-docs` statis. *(docs/openapi.yaml)*
+- [ ] **99. KOMPRESA Copilot (AI admin)** — asisten di dashboard: tanya stok, buat draf deskripsi 3 bahasa, ide promo, ringkas pesan pelanggan. *(admin widget + z-ai sdk)*
+
+---
+
+## 📌 Prioritas Batch Berikutnya (rekomendasi)
+
+1. **Batch 2 — Trust & Konversi (cepat, dampak besar):** #2 + #3 (anti-spam kontak), #41 (keranjang WA), #48 (autocomplete), #26 (breadcrumb UI).
+2. **Batch 3 — SEO dominan:** #21 (redirect dari log 404), #23 (LocalBusiness), #25 (image sitemap), #18 (sitemap index).
+3. **Batch 4 — Ops kencang:** #71 (smoke test deploy), #77 (CI lint), #4 (backup cron), #79 (error log).
+4. **Batch 5 — Konten skala:** #34 (CSV import), #35 (bulk edit), #55 (workflow editor), #54 (jadwal publikasi).
+
+> Setiap batch: implement → `php -l` semua → test runtime login/role → snapshot → commit+push → autodeploy god mode menangani hosting. 🚀

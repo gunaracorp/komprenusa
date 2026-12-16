@@ -5,6 +5,10 @@ Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer
 ## [Unreleased]
 
 ### Added
+- **ROADMAP-99** (`docs/ROADMAP-99.md`): 99 langkah konkret (10 fase) menuju website terlengkap — batch 1 terealisasi: security headers, `/status.json`, lazy loading + CLS, gzip/cache, index DB tambahan, **PWA lite** (manifest + service worker cache-first + 4 icon installable).
+- **PWA lite**: `assets/manifest.webmanifest` (name, theme #0b1120, shortcuts katalog/kontak), `assets/sw.js` (cache-first aset, network-first HTML, admin tak pernah di-cache), icon 192/512 + maskable dari logo, registrasi SW otomatis di layout (HTTPS only).
+- **Health check** `/status.json`: versi CMS, status MySQL, PHP, timestamp — untuk monitoring uptime.
+- **Index performa** (migrate otomatis DB lama): `contact_messages.created_at`, `products.updated_at`, `seo_404s.path`.
 - **Image Autopilot v1.0.1 — 1 SKU = 3 Ilustrasi Studio**: 453 file WebP baru (151 SKU × utama/detail/samping, 800×800) di `assets/img/products/<kategori>/`, standar nama `<sku>-<slug>-01-utama|02-detail|03-samping.webp`, chip KOMPRESA menggantikan badge lama, banner biru + label "ilustrasi produk" di setiap gambar.
 - Wiring katalog: kolom `images` seed kini berisi 3 gambar per SKU → galeri detail produk langsung menampilkan 3 slot; manifest `data/seed/product-images-manifest.csv`.
 - `docs/PANDUAN-IMAGE-AUTOPILOT.md`: alur GitHub → hosting, standar penamaan §8, cara mengganti ilustrasi dengan foto asli + log hak penggunaan.

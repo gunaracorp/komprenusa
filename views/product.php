@@ -2,15 +2,14 @@
 /** Detail produk — galeri, spesifikasi, WhatsApp order, related
  * Variabel: $p, $related, $waText
  */
-$imgs    = json_decode((string)($p['images'] ?? ''), true) ?: [];
-$imgs    = array_map(fn($i) => image_url($i), $imgs);
+$imgs   = json_decode((string)($p['images'] ?? ''), true) ?: [];
+$imgs   = array_map(fn($i) => image_url($i), $imgs);
 if (!$imgs) {
     $imgs = ['/assets/img/placeholder.webp'];
 }
 $specs   = product_specs($p);
 $feats   = product_features($p);
 $comp    = json_decode((string)($p['compatible'] ?? ''), true) ?: [];
-$disc    = !empty($p['compare_at']) && (int)$p['compare_at'] > (int)$p['price'] ? (int)$p['compare_at'] - (int)$p['price'] : 0;
 $stock   = (int)($p['stock'] ?? 0) > 0;
 ?>
 <section class="section page-head">
@@ -52,12 +51,19 @@ $stock   = (int)($p['stock'] ?? 0) > 0;
             <h1 class="pd-title"><?= e(tf($p, 'name')) ?></h1>
             <p class="pd-short"><?= e(tf($p, 'short')) ?></p>
 
-            <div class="pd-price-box">
-                <span class="pd-price"><?= e(money((int)$p['price'])) ?></span>
-                <?php if ($disc > 0): ?>
-                <span class="pd-compare"><?= e(money((int)$p['compare_at'])) ?></span>
-                <span class="pd-save"><?= e(sprintf(t('save'), money($disc))) ?></span>
-                <?php endif; ?>
+            <div class="pd-quote-box">
+                <span class="pd-quote-label">💰 <?= e(t('quote_note')) ?></span>
+                <p class="pd-quote-sub"><?= e(t('quote_sub')) ?></p>
+                <div class="pd-quote-wa">
+                    <a class="btn btn-glow btn-lg magnetic" target="_blank" rel="noopener"
+                       href="<?= e(wa_link(setting('wa_number'), $waText)) ?>">💬 <?= e(t('btn_wa_order')) ?></a>
+                    <a class="btn btn-outline btn-lg" href="tel:+<?= e(preg_replace('/\D/', '', setting('phone'))) ?>">📞 <?= e(t('btn_call')) ?></a>
+                </div>
+                <ul class="pd-quote-list">
+                    <li><?= e(t('quote_b1')) ?></li>
+                    <li><?= e(t('quote_b2')) ?></li>
+                    <li><?= e(t('quote_b3')) ?></li>
+                </ul>
             </div>
 
             <dl class="pd-meta">
@@ -68,12 +74,6 @@ $stock   = (int)($p['stock'] ?? 0) > 0;
                 <div><dt><?= e(t('category')) ?></dt><dd><a href="<?= u('/kategori/' . $p['category_slug']) ?>"><?= e(tf($p, 'category_name')) ?></a></dd></div>
                 <?php endif; ?>
             </dl>
-
-            <div class="pd-actions">
-                <a class="btn btn-glow btn-lg magnetic" target="_blank" rel="noopener"
-                   href="<?= e(wa_link(setting('wa_number'), $waText)) ?>">💬 <?= e(t('btn_wa_order')) ?></a>
-                <a class="btn btn-outline btn-lg" href="tel:+<?= e(preg_replace('/\D/', '', setting('phone'))) ?>">📞 <?= e(t('btn_call')) ?></a>
-            </div>
             <p class="pd-ship-note"><?= e(setting('shipping_note_' . current_lang())) ?></p>
         </div>
     </div>

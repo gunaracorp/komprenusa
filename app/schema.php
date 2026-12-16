@@ -152,6 +152,47 @@ function migrate_light(): void
         }
     }
 
+    /* Deskripsi produk lengkap otomatis (3 bahasa) — mengisi DB lama yang desc-nya masih pendek */
+    try {
+        $pendek = db()->query("SELECT id, name_id, name_en, name_zh, specs, features_id, features_en, features_zh,
+            warranty, min_order, unit FROM products WHERE LENGTH(desc_id) < 500")->fetchAll();
+        foreach ($pendek as $r) {
+            $sp   = json_decode((string)$r['specs'], true) ?: [];
+            $fid  = json_decode((string)$r['features_id'], true) ?: [];
+            $fen  = json_decode((string)$r['features_en'], true) ?: [];
+            $fzh  = json_decode((string)$r['features_zh'], true) ?: [];
+            $top  = [];
+            foreach (array_slice($sp, 0, 3, true) as $k => $v) {
+                $top[] = str_replace('-', ' ', (string)$k) . ' ' . (string)$v;
+            }
+            $mo   = (int)$r['min_order'];
+            $unit = $r['unit'] ?: 'unit';
+            $stU  = db()->prepare('UPDATE products SET desc_id=?, desc_en=?, desc_zh=? WHERE id=?');
+            $stU->execute([
+                implode('. ', array_merge(
+                    [$r['name_id'] . ' tersedia ready stok di KOMPRESA — pusat sparepart AC & kompresor di Harco Glodok, Jakarta Barat, dengan dukungan teknis resmi.'],
+                    $top ? ['Spesifikasi utama: ' . implode(', ', $top) . '.'] : [],
+                    $fid ? ['Keunggulan: ' . implode(', ', array_slice($fid, 0, 3)) . '.'] : [],
+                    ['Stok riil, kirim ke seluruh Indonesia, garansi ' . ($r['warranty'] ?: 'resmi distributor') . '. Minimal pemesanan ' . $mo . ' ' . $unit . '. Harga menyesuaikan spesifikasi & volume — minta penawaran terbaik via WhatsApp KOMPRESA.']
+                )),
+                implode('. ', array_merge(
+                    [$r['name_en'] . ' is ready in stock at KOMPRESA — the AC & compressor sparepart center at Harco Glodok, Jakarta, with official technical support.'],
+                    $top ? ['Key specs: ' . implode(', ', $top) . '.'] : [],
+                    $fen ? ['Highlights: ' . implode(', ', array_slice($fen, 0, 3)) . '.'] : [],
+                    ['Real stock, nationwide delivery, ' . ($r['warranty'] ?: 'official distributor') . ' warranty. Minimum order ' . $mo . ' ' . $unit . '. Pricing depends on specification & volume — request your best quotation via KOMPRESA WhatsApp.']
+                )),
+                implode('。 ', array_merge(
+                    [$r['name_zh'] . ' 在 KOMPRESA 现货供应——雅加达 Harco Glodok 空调与压缩机配件中心，官方技术支持。'],
+                    $top ? ['主要规格：' . implode('，', $top) . '。'] : [],
+                    $fzh ? ['产品优势：' . implode('，', array_slice($fzh, 0, 3)) . '。'] : [],
+                    ['实体库存，全国配送，' . ($r['warranty'] ?: '官方经销') . '保修。起订量 ' . $mo . ' ' . $unit . '。价格依规格与数量而定——通过 KOMPRESA WhatsApp 获取最优惠报价。']
+                )),
+                $r['id'],
+            ]);
+        }
+    } catch (Throwable) {
+    }
+
     /* Tabel SEO Center untuk DB lama — monitor 404 */
     $autoM = db_driver() === 'mysql' ? 'INT UNSIGNED AUTO_INCREMENT PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT';
     try {

@@ -20,7 +20,12 @@ $navPages  = nav_pages();
 <meta name="description" content="<?= e(seo_description()) ?>">
 <?php if (!empty($seo['noindex'])): ?>
 <meta name="robots" content="noindex, follow">
+<?php else: ?>
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
 <?php endif; ?>
+<meta name="geo.region" content="ID-JK">
+<meta name="geo.placename" content="Jakarta Barat, Indonesia">
+<meta name="ICBM" content="-6.15513, 106.81059">
 <link rel="canonical" href="<?= e($canonical) ?>">
 <?php foreach ([['google-site-verification', 'seo_gsc_verify'], ['msvalidate.01', 'seo_bing_verify'], ['yandex-verification', 'seo_yandex_verify']] as [$mv, $mk]):
     if (trim((string)setting($mk)) !== ''): ?>
@@ -75,6 +80,8 @@ $navPages  = nav_pages();
 </main>
 
 <?php require KOMPRESA_ROOT . '/views/partials/footer.php'; ?>
+
+<?php require KOMPRESA_ROOT . '/views/partials/wa-widget.php'; ?>
 
 <button class="to-top" id="toTop" aria-label="<?= e(t('scroll_top')) ?>">↑</button>
 

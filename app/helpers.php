@@ -234,12 +234,27 @@ function wa_order_text(array $product): string
     $lang = current_lang();
     $name = tf($product, 'name');
     if ($lang === 'en') {
-        return "Hello KOMPRESA, I want to ask about: {$name} (SKU " . ($product['sku'] ?? '-') . "). Is it in stock and what is the best price?";
+        return "Hello KOMPRESA, I want to ask about: {$name} (SKU " . ($product['sku'] ?? '-') . "). Is it in stock? Please send me your best quotation.";
     }
     if ($lang === 'zh') {
-        return "您好 KOMPRESA，我想咨询产品：{$name}（SKU " . ($product['sku'] ?? '-') . "）。请问有现货吗？最优惠价格是多少？";
+        return "您好 KOMPRESA，我想咨询产品：{$name}（SKU " . ($product['sku'] ?? '-') . "）。请问有现货吗？请给我最优惠的报价。";
     }
-    return "Halo KOMPRESA, saya mau tanya produk: {$name} (SKU " . ($product['sku'] ?? '-') . "). Apakah ready stok dan berapa harga terbaiknya?";
+    return "Halo KOMPRESA, saya tertarik produk: {$name} (SKU " . ($product['sku'] ?? '-') . "). Apakah ready stok? Mohon penawaran terbaiknya.";
+}
+
+/** Pesan WA kontekstual untuk widget mengambang (per halaman, per bahasa) */
+function wa_context_text(): string
+{
+    $lang  = current_lang();
+    $page  = $GLOBALS['__route_path'] ?? '/';
+    $title = html_entity_decode(seo_title(), ENT_QUOTES, 'UTF-8');
+    if ($lang === 'en') {
+        return "Hello KOMPRESA, I need help with: {$title} ({$page}). Please advise availability & quotation.";
+    }
+    if ($lang === 'zh') {
+        return "您好 KOMPRESA，我想咨询：{$title}（{$page}）。请告知库存与报价。";
+    }
+    return "Halo KOMPRESA, saya butuh bantuan untuk: {$title} ({$page}). Mohon info stok & penawarannya.";
 }
 
 /* ---------- Audit log ---------- */
@@ -323,10 +338,9 @@ function product_features(array $p): array
 
 function sort_options(): array
 {
+    /* Harga disembunyikan (kebijakan penawaran via WhatsApp) — opsi harga dihapus */
     return [
         'terbaru'  => t('sort_newest'),
-        'termurah' => t('sort_cheapest'),
-        'termahal' => t('sort_priciest'),
         'terlaris' => t('sort_bestseller'),
         'nama'     => t('sort_name'),
     ];

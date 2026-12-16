@@ -84,7 +84,7 @@ return [
     'brand'             => 'Merek',
     'category'          => 'Kategori',
     'related'           => 'Produk Terkait',
-    'ask_price'         => 'Tanya Harga',
+    'ask_price'         => 'Minta Penawaran',
     'min_order'         => 'Minimal order',
     'unit'              => 'Satuan',
     'btn_wa_order'      => 'Pesan via WhatsApp',
@@ -203,4 +203,14 @@ return [
     'a_upload'          => 'Upload Gambar',
     'a_export'          => 'Export SQL',
     'a_view_site'       => 'Lihat Situs',
+
+    /* Kutipan harga via WhatsApp (harga tidak ditampilkan di situs) */
+    'quote_note'        => 'Penawaran via WhatsApp',
+    'quote_sub'         => 'Harga menyesuaikan spesifikasi & volume. Konsultasi gratis — respon cepat di jam kerja.',
+    'quote_b1'          => '✅ Stok LTC Glodok real-time, kirim ke seluruh Indonesia',
+    'quote_b2'          => '✅ Garansi resmi & didukung teknisi berpengalaman',
+    'quote_b3'          => '✅ Harga khusus proyek, kontraktor & reseller',
+    'wa_widget_title'   => 'Butuh bantuan cepat?',
+    'wa_widget_sub'     => 'Chat WhatsApp — respon cepat di jam operasional',
+    'wa_widget_open'    => 'Mulai Chat',
 ];

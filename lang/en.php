@@ -84,7 +84,7 @@ return [
     'brand'             => 'Brand',
     'category'          => 'Category',
     'related'           => 'Related Products',
-    'ask_price'         => 'Ask Price',
+    'ask_price'         => 'Request Quote',
     'min_order'         => 'Minimum order',
     'unit'              => 'Unit',
     'btn_wa_order'      => 'Order via WhatsApp',
@@ -203,4 +203,14 @@ return [
     'a_upload'          => 'Upload Image',
     'a_export'          => 'Export SQL',
     'a_view_site'       => 'View Site',
+
+    /* Quote via WhatsApp (prices hidden on site) */
+    'quote_note'        => 'Quote via WhatsApp',
+    'quote_sub'         => 'Pricing depends on specification & volume. Free consultation — fast response during business hours.',
+    'quote_b1'          => '✅ Real-time LTC Glodok stock, nationwide delivery',
+    'quote_b2'          => '✅ Official warranty & experienced technicians',
+    'quote_b3'          => '✅ Special pricing for projects, contractors & resellers',
+    'wa_widget_title'   => 'Need quick help?',
+    'wa_widget_sub'     => 'WhatsApp us — fast response during business hours',
+    'wa_widget_open'    => 'Start Chat',
 ];

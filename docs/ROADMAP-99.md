@@ -41,7 +41,7 @@
 - [ ] **23. Schema LocalBusiness penuh** — geo koordinat, openingHoursSpecification, priceRange, sameAs sosial. *(app/seo.php jsonld_organization)*
 - [ ] **24. Schema VideoObject** — field URL video per produk (opsional) → JSON-LD + badge di galeri. *(schema + product.php + seo.php)*
 - [ ] **25. Image sitemap** — `sitemap-gambar.xml` (image:loc + title + caption) untuk Google Images. *(app/seo.php)*
-- [ ] **26. Breadcrumb UI terlihat** — nav breadcrumb visual di detail produk/artikel/kategori + schema sudah ada. *(views/partials/breadcrumb.php baru)*
+- [x] **26. Breadcrumb UI terlihat** — nav breadcrumb visual di detail produk/artikel/kategori + schema sudah ada. *(views/partials/breadcrumb.php baru)*
 - [ ] **27. Integrasi Search Console API** — import klik/impresi/CTR 30 hari → widget dashboard admin. *(service account JSON di config luar repo)*
 - [ ] **28. Broken-link checker internal** — crawler sederhana menelusuri sitemap, laporkan 4xx/5xx ke SEO Center mingguan. *(scripts/check_links.php via cron)*
 - [ ] **29. Template title per kategori** — pola `%kata_kunci% | %kategori% KOMPRESA` diatur per kategori di admin. *(settings + seo_title)*
@@ -68,7 +68,7 @@
 - [ ] **44. "Baru dilihat"** — carousel 6 produk terakhir dilihat di detail produk. *(js + partial)*
 - [x] **45. PWA lite** — manifest + service worker (cache-first aset, network-first HTML, admin bebas cache) + 4 icon installable + shortcuts. *(assets/manifest.webmanifest, assets/sw.js)*
 - [ ] **46. Dark mode storefront** — toggle `data-theme` + prefers-color-scheme, persist localStorage. *(css vars + kompresa.js)*
-- [ ] **47. Widget WA sadar jam** — jam operasional dari Pengaturan; di luar jam → tampilkan form/callback. *(partials + js)*
+- [x] **47. Widget WA sadar jam** — widget mengambang 3 kontak (role berbeda), pesan kontekstual per halaman & per bahasa, jam operasional tampil; form callback menyusul di v2. *(views/partials/wa-widget.php)*
 - [ ] **48. Autocomplete pencarian** — debounce 250ms → JSON 8 produk + 3 kategori, keyboard navigasi. *(api endpoint kecil + kompresa.js)*
 - [ ] **49. Share filter katalog** — tombol salin URL filter + tombol share native per produk. *(katalog + product.php)*
 - [ ] **50. Skeleton loading grid** — placeholder shimmer saat pindah halaman/filter. *(css + js kecil)*

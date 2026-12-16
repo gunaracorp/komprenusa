@@ -73,15 +73,6 @@ $buildUrl = function (array $extra = []) use ($f, $cat, $brand): string {
                 </div>
 
                 <div class="f-group">
-                    <label><?= e(t('filter_price')) ?> (Rp)</label>
-                    <div class="f-price">
-                        <input type="number" name="min" min="0" placeholder="Min" value="<?= e($f['min'] ?? '') ?>">
-                        <span>—</span>
-                        <input type="number" name="max" min="0" placeholder="Max" value="<?= e($f['max'] ?? '') ?>">
-                    </div>
-                </div>
-
-                <div class="f-group">
                     <label><?= e(t('filter_sort')) ?></label>
                     <select name="sort" onchange="this.form.submit()">
                         <?php foreach (sort_options() as $k => $label): ?>

@@ -84,8 +84,7 @@ return [
     'brand'             => '品牌',
     'category'          => '分类',
     'related'           => '相关产品',
-    'ask_price'         => '询价',
-    'min_order'         => '起订量',
+    'ask_price'         => '询价',    'min_order'         => '起订量',
     'unit'              => '单位',
     'btn_wa_order'      => '通过 WhatsApp 订购',
     'btn_call'          => '电话咨询',
@@ -203,4 +202,14 @@ return [
     'a_upload'          => '上传图片',
     'a_export'          => '导出 SQL',
     'a_view_site'       => '查看网站',
+
+    /* WhatsApp 报价（网站不显示价格） */
+    'quote_note'        => 'WhatsApp 报价',
+    'quote_sub'         => '价格依规格与数量而定。免费咨询——工作时间快速回复。',
+    'quote_b1'          => '✅ LTC Glodok 实时库存，全印尼发货',
+    'quote_b2'          => '✅ 正品保修，资深技师支持',
+    'quote_b3'          => '✅ 工程、承包商与经销商专享价格',
+    'wa_widget_title'   => '需要快速帮助？',
+    'wa_widget_sub'     => 'WhatsApp 联系我们——工作时间快速回复',
+    'wa_widget_open'    => '开始聊天',
 ];

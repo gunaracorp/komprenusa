@@ -34,14 +34,6 @@ function catalog_query(array $f = [], int $perPage = 12): array
         $where[]  = 'b.slug = ?';
         $params[] = (string)$f['merek'];
     }
-    if (isset($f['min']) && $f['min'] !== '' && $f['min'] !== null) {
-        $where[]  = 'p.price >= ?';
-        $params[] = (int)$f['min'];
-    }
-    if (isset($f['max']) && $f['max'] !== '' && $f['max'] !== null) {
-        $where[]  = 'p.price <= ?';
-        $params[] = (int)$f['max'];
-    }
     if (!empty($f['badge'])) {
         $where[]  = 'p.badge = ?';
         $params[] = (string)$f['badge'];
@@ -62,8 +54,6 @@ function catalog_query(array $f = [], int $perPage = 12): array
     $off   = ($page - 1) * $perPage;
 
     $order = match ($f['sort'] ?? 'terbaru') {
-        'termurah'  => 'p.price ASC, p.id DESC',
-        'termahal'  => 'p.price DESC, p.id DESC',
         'terlaris'  => 'p.sold DESC, p.views DESC, p.id DESC',
         'nama'      => 'p.name_id ASC',
         default     => 'p.featured DESC, p.id DESC',

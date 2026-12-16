@@ -280,6 +280,54 @@ switch (true) {
         view('article', ['a' => $a, 'related' => $related]);
         break;
 
+    /* Tentang Kami — company profile anak usaha PT Sentra Indoklima */
+    case $path === '/halaman/tentang-kami':
+        header('Location: ' . u('/tentang-kami'), true, 301);
+        exit;
+    case $path === '/tentang-kami':
+        $brands = db()->query('SELECT name FROM brands ORDER BY name')->fetchAll();
+        $faq    = [];
+        if ($lang === 'en') {
+            $faq = [['Is KOMPRESA part of PT Sentra Indoklima?', 'Yes — a subsidiary, legally backed by SK Kemenkumham AHU-028664.AH.01.30.Year 2023 and NIB 1804230062249.'],
+                    ['Why are prices not displayed?', 'Pricing depends on specification, volume and project scale — we quote precisely via WhatsApp, usually within minutes.'],
+                    ['Do you ship outside Jakarta?', 'Yes — nationwide across Indonesia with packing designed for fragile parts.'],
+                    ['Can I buy in bulk for projects?', 'Yes — contractors, building management and resellers get tiered pricing.']];
+        } elseif ($lang === 'zh') {
+            $faq = [['KOMPRESA 是 PT Sentra Indoklima 的一部分吗？', '是的——是其子公司，法律与人权部批文 AHU-028664.AH.01.30.Tahun 2023，NIB 1804230062249。'],
+                    ['为什么网站不显示价格？', '价格随规格、数量与项目规模而异——通过 WhatsApp 按需求精确报价，通常几分钟内回复。'],
+                    ['雅加达以外可以发货吗？', '可以——全国配送，易碎件专门包装。'],
+                    ['可以项目批量采购吗？', '可以——承包商、物业管理与经销商享阶梯价格。']];
+        } else {
+            $faq = [['Apakah KOMPRESA bagian dari PT Sentra Indoklima?', 'Ya — anak usaha PT Sentra Indoklima, didukung SK Kemenkumham AHU-028664.AH.01.30.Tahun 2023 dan NIB 1804230062249.'],
+                    ['Mengapa harga tidak ditampilkan?', 'Harga menyesuaikan spesifikasi, volume, dan skala proyek — penawaran tepat lewat WhatsApp, umumnya dalam hitungan menit.'],
+                    ['Apakah mengirim ke luar Jakarta?', 'Ya — seluruh Indonesia dengan pengemasan khusus untuk part rentan.'],
+                    ['Bisakah beli grosir untuk proyek?', 'Bisa — kontraktor, building management, dan reseller mendapat harga bertingkat.']];
+        }
+        seo_set([
+            'title'       => $lang === 'en' ? 'About KOMPRESA — Subsidiary of PT Sentra Indoklima | HVAC Sparepart Center Jakarta'
+                          : ($lang === 'zh' ? '关于 KOMPRESA — PT Sentra Indoklima 旗下企业 | 雅加达暖通配件中心'
+                          : 'Tentang KOMPRESA — Anak Usaha PT Sentra Indoklima | Pusat Sparepart AC Jakarta'),
+            'description' => $lang === 'en' ? 'KOMPRESA, subsidiary of PT Sentra Indoklima (SK AHU-028664.AH.01.30.Year 2023, NIB 1804230062249): complete HVAC & compressor spareparts, real stock at Glodok Jakarta, nationwide delivery.'
+                          : ($lang === 'zh' ? 'KOMPRESA，PT Sentra Indoklima 旗下企业（批文 AHU-028664.AH.01.30.Tahun 2023，NIB 1804230062249）：空调与压缩机配件齐全，Glodok 雅加达实体现货，全国配送。'
+                          : 'KOMPRESA, anak usaha PT Sentra Indoklima (SK AHU-028664.AH.01.30.Tahun 2023, NIB 1804230062249): sparepart AC & kompresor terlengkap, stok riil di Glodok Jakarta, kirim seluruh Indonesia.'),
+            'jsonld'      => [
+                jsonld_organization(),
+                jsonld_breadcrumbs([t('home') => '/']),
+                jsonld_faq($faq),
+                [
+                    '@type'   => 'AboutPage',
+                    '@id'     => base_url() . u('/tentang-kami') . '#aboutpage',
+                    'name'    => 'Tentang KOMPRESA',
+                    'url'     => base_url() . u('/tentang-kami'),
+                    'about'   => ['@type' => 'Organization', 'name' => 'KOMPRESA', 'parentOrganization' => ['@type' => 'Corporation', 'name' => 'PT Sentra Indoklima', 'taxID' => 'NIB 1804230062249']],
+                    'subjectOf' => ['@type' => 'FAQPage'],
+                    'inLanguage' => current_lang(),
+                ],
+            ],
+        ]);
+        view('tentang', ['brands' => $brands]);
+        break;
+
     /* Halaman CMS */
     case count($seg) === 2 && $seg[0] === 'halaman' && $seg[1] !== '':
         $pg = page_by_slug(urldecode($seg[1]));

@@ -14,9 +14,13 @@ declare(strict_types=1);
 
 $root = dirname(__DIR__);
 $cliBase = '';
+$noAdmin = false;
 for ($i = 1; $i < $argc; $i++) {
     if (preg_match('~^--base=(.+)$~', $argv[$i], $m)) {
         $cliBase = rtrim($m[1], '/');
+    }
+    if ($argv[$i] === '--no-admin') {
+        $noAdmin = true;   // hosting statis/demo tanpa CMS dinamis
     }
 }
 require $root . '/app/bootstrap.php';
@@ -63,15 +67,19 @@ $checks = [
     ['robots.txt', '/robots.txt', 200, ['Sitemap:']],
     ['feed.xml', '/feed.xml', 200, ['<rss']],
     ['status.json', '/status.json', 200, ['"ok"']],
-    ['Admin login', '/admin/login', 200, ['password']],
+    ['Admin login', '/admin/login', 200, ['password']],   // dilewati bila --no-admin
     ['404 handler', '/__smoke-tidak-ada-' . random_int(1000, 9999), 404, []],
-    ['PWA manifest', '/manifest.webmanifest', 200, ['name']],
+    ['PWA manifest', '/assets/manifest.webmanifest', 200, ['name']],
     ['Service worker', '/assets/sw.js', 200, []],
 ];
 
 $fail = 0;
 echo "Smoke test → {$base}\n";
 foreach ($checks as [$nama, $path, $want, $markers]) {
+    if ($noAdmin && str_starts_with($nama, 'Admin')) {
+        echo "  ⏭ " . str_pad($nama, 16) . " — dilewati (--no-admin: hosting statis)\n";
+        continue;
+    }
     [$code, $body] = $fetch($path);
     $ok = $code === $want;
     if ($ok) {

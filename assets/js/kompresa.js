@@ -352,6 +352,154 @@
             }).catch(function () {});
     }
 
+    /* ---------- Wishlist favorit tanpa login (Roadmap #43) ---------- */
+    var FKEY = 'kompresa_fav_v1', RKEY = 'kompresa_recent_v1';
+    function favGet() { try { return JSON.parse(localStorage.getItem(FKEY)) || []; } catch (e) { return []; } }
+    function favSet(v) { try { localStorage.setItem(FKEY, JSON.stringify(v.slice(0, 80))); } catch (e) { } favBadges(); }
+    function favHas(sku) { return favGet().some(function (i) { return i.sku === sku; }); }
+    function favBadges() {
+        var n = favGet().length;
+        $$('.fav-badge').forEach(function (b) { b.textContent = n > 99 ? '99+' : n; b.style.display = n ? 'inline-flex' : 'none'; });
+        $$('[data-fav]').forEach(function (b) {
+            var on = favHas(b.getAttribute('data-sku'));
+            b.classList.toggle('on', on);
+            var lbl = $('.fav-lbl', b);
+            if (lbl && b.hasAttribute('data-toggle')) lbl.textContent = on ? (b.getAttribute('data-on') || '') : (b.getAttribute('data-off') || '');
+        });
+    }
+    document.addEventListener('click', function (ev) {
+        var b = ev.target.closest ? ev.target.closest('[data-fav]') : null;
+        if (!b) return;
+        var sku = b.getAttribute('data-sku'), list = favGet(), hit = false;
+        for (var i = 0; i < list.length; i++) if (list[i].sku === sku) { list.splice(i, 1); hit = true; break; }
+        if (!hit) {
+            list.unshift({ sku: sku, slug: b.getAttribute('data-slug'), name: b.getAttribute('data-name'), img: b.getAttribute('data-img'), brand: b.getAttribute('data-brand') || '' });
+            toast('♥ ' + (b.getAttribute('data-off') || 'OK'));
+        } else {
+            toast('✓ ' + (b.getAttribute('data-on') || 'OK'));
+        }
+        favSet(list);
+    });
+    favBadges();
+
+    /* ---------- Kartu mini klien utk favorit & baru dilihat ---------- */
+    var TL = {
+        id: { ask: '💬 Tanya Harga', ok: 'Ditambahkan ke keranjang' },
+        en: { ask: '💬 Ask Price', ok: 'Added to cart' },
+        zh: { ask: '💬 询价', ok: '已加入清单' }
+    };
+    var TT = TL[KB.lang || 'id'] || TL.id;
+    function prodUrl(slug) { return (KB.base || '') + '/produk/' + encodeURIComponent(slug) + (KB.staticSite ? '.html' : ''); }
+    function waTextFor(it) {
+        var lg = KB.lang || 'id', nm = it.name || '', sk = it.sku || '-';
+        if (lg === 'en') return "Hello KOMPRESA, I want to ask about: " + nm + " (SKU " + sk + "). Is it in stock? Please send me your best quotation.";
+        if (lg === 'zh') return "您好 KOMPRESA，我想咨询产品：" + nm + "（SKU " + sk + "）。请问有现货吗？请给我最优惠的报价。";
+        return "Halo KOMPRESA, saya tertarik produk: " + nm + " (SKU " + sk + "). Apakah ready stok? Mohon penawaran terbaiknya.";
+    }
+    function miniCard(it) {
+        var u1 = prodUrl(it.slug);
+        var img = it.img || ((KB.base || '') + '/assets/img/placeholder.webp');
+        return '<article class="p-card in">' +
+            '<a class="p-media" href="' + esc(u1) + '">' +
+            '<img src="' + esc(img) + '" alt="' + esc(it.name) + ' — ilustrasi produk" loading="lazy" decoding="async" width="400" height="300">' +
+            (it.brand ? '<span class="p-brand">' + esc(it.brand) + '</span>' : '') + '</a>' +
+            '<div class="p-body"><h3><a href="' + esc(u1) + '">' + esc(it.name) + '</a></h3>' +
+            '<div class="p-meta"><span class="mono">SKU: ' + esc(it.sku || '-') + '</span></div>' +
+            '<div class="p-actions">' +
+            '<a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="https://wa.me/' + esc(KB.waNumber || '') + '?text=' + encodeURIComponent(waTextFor(it)) + '">' + TT.ask + '</a>' +
+            '<button class="btn btn-cart btn-sm" type="button" data-add data-sku="' + esc(it.sku || '') + '" data-slug="' + esc(it.slug) + '" data-name="' + esc(it.name) + '" data-img="' + esc(img) + '" data-ok="' + esc(TT.ok) + '" aria-label="🧺">🧺</button>' +
+            '<button class="btn btn-ghost btn-sm fav-mini on" type="button" data-fav data-sku="' + esc(it.sku || '') + '" data-slug="' + esc(it.slug) + '" data-name="' + esc(it.name) + '" data-img="' + esc(img) + '" aria-label="♥">♥</button>' +
+            '</div></div></article>';
+    }
+
+    /* ---------- Halaman /favorit (Roadmap #43) ---------- */
+    function favIndex(slugs, cb) {
+        if (KB.staticSite) {
+            fetch((KB.base || '') + '/assets/search-index.json')
+                .then(function (r) { return r.json(); })
+                .then(function (ix) {
+                    var map = {};
+                    (ix.products || []).forEach(function (p) {
+                        if (slugs.indexOf(p.slug) >= 0) map[p.slug] = { slug: p.slug, name: p['n_' + (KB.lang || 'id')] || p.n_id, sku: p.sku, brand: p.brand || '', img: p.img };
+                    });
+                    cb(map);
+                }).catch(function () { cb({}); });
+        } else {
+            fetch((KB.base || '') + '/api/produk?slugs=' + encodeURIComponent(slugs.join(',')))
+                .then(function (r) { return r.json(); })
+                .then(function (d) {
+                    var map = {};
+                    (d.products || []).forEach(function (p) { map[p.slug] = p; });
+                    cb(map);
+                }).catch(function () { cb({}); });
+        }
+    }
+    var favGrid = $('#favGrid');
+    if (favGrid) {
+        var favList = favGet();
+        if (!favList.length) {
+            var fe0 = $('#favEmpty');
+            if (fe0) fe0.hidden = false;
+        } else {
+            favIndex(favList.map(function (i) { return i.slug; }), function (map) {
+                var html = '', n = 0;
+                favList.forEach(function (it) { html += miniCard(map[it.slug] || it); n++; });
+                favGrid.innerHTML = html;
+                if (!n) { favGrid.hidden = true; var fe = $('#favEmpty'); if (fe) fe.hidden = false; }
+                favBadges();
+            });
+        }
+    }
+
+    /* ---------- Baru dilihat (Roadmap #44) ---------- */
+    var rw = $('#recentWrap');
+    if (rw) {
+        var curIt = { sku: rw.getAttribute('data-sku'), slug: rw.getAttribute('data-slug'), name: rw.getAttribute('data-name'), img: rw.getAttribute('data-img'), brand: rw.getAttribute('data-brand') || '' };
+        var recLs = [];
+        try { recLs = JSON.parse(localStorage.getItem(RKEY)) || []; } catch (e) { }
+        var others = recLs.filter(function (i) { return i.sku !== curIt.sku; }).slice(0, 6);
+        recLs = [curIt].concat(recLs.filter(function (i) { return i.sku !== curIt.sku; })).slice(0, 12);
+        try { localStorage.setItem(RKEY, JSON.stringify(recLs)); } catch (e) { }
+        if (others.length) {
+            var rsec = $('#recentSec');
+            if (rsec) rsec.hidden = false;
+            var rhtml = '';
+            others.forEach(function (it) { rhtml += miniCard(it); });
+            rw.innerHTML = rhtml;
+        }
+    }
+
+    /* ---------- Share: produk & filter katalog (Roadmap #86 & #49) ---------- */
+    $$('[data-share]').forEach(function (b) {
+        b.addEventListener('click', function () {
+            var url = b.getAttribute('data-url') || location.href;
+            var title = b.getAttribute('data-title') || document.title;
+            if (navigator.share) {
+                navigator.share({ title: title, url: url }).catch(function () { });
+            } else if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(url).then(function () { toast(b.getAttribute('data-ok') || '✓'); }).catch(function () { window.prompt('', url); });
+            } else {
+                window.prompt('', url);
+            }
+        });
+    });
+
+    /* ---------- Skeleton loading grid (Roadmap #50) ---------- */
+    var skel = $('#gridSkeleton');
+    if (skel) {
+        var showSkel = function () {
+            var grid = $('.catalog-main .p-grid:not(.grid-skeleton)');
+            if (grid) grid.style.visibility = 'hidden';
+            var pag = $('.pagination');
+            if (pag) pag.style.visibility = 'hidden';
+            skel.hidden = false;
+        };
+        var fform = $('#filterForm');
+        if (fform) fform.addEventListener('submit', showSkel);
+        $$('.filter-box select').forEach(function (el) { el.addEventListener('change', showSkel); });
+        $$('.pagination a').forEach(function (a) { a.addEventListener('click', showSkel); });
+    }
+
     initSuggest($('#dq'), $('#suggest'));
     $$('.m-search').forEach(function (f) {
         var inp = f.querySelector('input[name="q"]');

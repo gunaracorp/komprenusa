@@ -11,6 +11,15 @@ return [
     'nav_brands'        => '品牌',
     'nav_articles'      => '文章',
     'nav_contact'       => '联系我们',
+    'nav_area'          => '配送区域',
+    'area_title'        => '配送覆盖 — 38 个省',
+    'area_desc'         => 'KOMPRESA 将空调配件与压缩机发往印度尼西亚全部 38 个省、514 个县市——从亚齐到巴布亚。',
+    'area_search'       => '搜索省份或城市…',
+    'area_prov'         => '省',
+    'area_kab'          => '县市',
+    'area_respon'       => '报价响应',
+    'area_note'         => '通过快递、货运与集装箱发往全印尼。雅加达都市区支持货到付款，机构与企业项目提供正式发票。',
+    'area_notfound'     => '没有匹配的区域。',
     'nav_search'        => '搜索产品、品牌或 SKU…',
 
     /* 主视觉 */

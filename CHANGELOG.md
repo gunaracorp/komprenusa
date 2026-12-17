@@ -5,6 +5,9 @@ Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer
 ## [Unreleased]
 
 ### Added
+- **Logo 42 merek lengkap** — unduh resmi (clearbit/Google/Commons/image-search), seragam (trim+resize, alpha), tile galeri putih; merek internal/niche pakai monogram premium seragam.
+- **Area layanan pengiriman** (`/area-layanan`): 38 provinsi & 514 kabupaten/kota (pemetaan resmi 4 provinsi baru Papua), pencarian instan client-side, JSON-LD Breadcrumb, i18n penuh, masuk sitemap & footer.
+- **Desain "Luxury Light"**: gradasi emas pada judul, tile logo putih premium, stagger reveal, shimmer tombol, garis nav emas, aurora hero transform-only — semua GPU-friendly dan hormati `prefers-reduced-motion`.
 - **Demo static GitHub Pages**: snapshot 3 bahasa penuh (id root / en/ /zh/), canonical bersih tanpa `index.php`, FAQ kategori + JSON-LD, keranjang→WA, kontak→WA (mode static), autocomplete via `assets/search-index.json`.
 - **Harga disembunyikan storefront — model penawaran WhatsApp (kebijakan PT Sentra Indoklima)**: semua tampilan harga, badge diskon, filter rentang harga, dan sortir termurah/termahal dihapus dari katalog/kartu/detail; JSON-LD Offer price turut dihapus; kolom harga tetap tersimpan untuk internal admin.
 - **Widget WhatsApp mengambang** (`views/partials/wa-widget.php`): FAB pulse + panel 3 kontak resmi (Sales/Teknisi/Management), pesan kontekstual per halaman & per bahasa (`wa_context_text()`), jam operasional; tampil di semua halaman storefront, dikecualikan saat print & tidak pernah di-cache service worker.

@@ -23,6 +23,7 @@ $wa3 = setting('wa_name_3') ? ['n' => setting('wa_name_3'), 'v' => setting('wa_n
         <nav class="f-col reveal" aria-label="<?= e(t('footer_links')) ?>">
             <h4><?= e(t('footer_links')) ?></h4>
             <a href="<?= u('/produk') ?>"><?= e(t('nav_products')) ?></a>
+            <a href="<?= u('/area-layanan') ?>"><?= e(t('nav_area')) ?></a>
             <a href="<?= u('/artikel') ?>"><?= e(t('nav_articles')) ?></a>
             <a href="<?= u('/kontak') ?>"><?= e(t('nav_contact')) ?></a>
             <?php foreach (array_slice(all_categories(), 0, 4) as $c): ?>

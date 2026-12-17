@@ -11,6 +11,15 @@ return [
     'nav_brands'        => 'Brands',
     'nav_articles'      => 'Articles',
     'nav_contact'       => 'Contact',
+    'nav_area'          => 'Shipping Area',
+    'area_title'        => 'Shipping Coverage — 38 Provinces',
+    'area_desc'         => 'KOMPRESA ships AC spare parts and compressors to 38 provinces and 514 regencies/cities across Indonesia — from Aceh to Papua.',
+    'area_search'       => 'Search a province or city…',
+    'area_prov'         => 'Provinces',
+    'area_kab'          => 'Regencies/Cities',
+    'area_respon'       => 'Quote response',
+    'area_note'         => 'Delivery by courier, cargo, and container across Indonesia. COD for Greater Jakarta, official invoice for institutional and corporate projects.',
+    'area_notfound'     => 'No region matches your search.',
     'nav_search'        => 'Search products, brands, or SKU…',
 
     /* Hero */

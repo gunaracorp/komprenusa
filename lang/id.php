@@ -11,6 +11,15 @@ return [
     'nav_brands'        => 'Merek',
     'nav_articles'      => 'Artikel',
     'nav_contact'       => 'Kontak',
+    'nav_area'          => 'Area Kirim',
+    'area_title'        => 'Area Layanan Pengiriman — 38 Provinsi',
+    'area_desc'         => 'KOMPRESA melayani pengiriman sparepart AC dan kompresor ke 38 provinsi dan 514 kabupaten/kota di seluruh Indonesia — dari Aceh sampai Papua.',
+    'area_search'       => 'Cari provinsi atau kota…',
+    'area_prov'         => 'Provinsi',
+    'area_kab'          => 'Kabupaten/Kota',
+    'area_respon'       => 'Respon penawaran',
+    'area_note'         => 'Pengiriman via ekspedisi, kargo, dan kontainer ke seluruh Indonesia. COD area Jabodetabek, invoice & faktur resmi untuk proyek instansi dan korporasi.',
+    'area_notfound'     => 'Tidak ada wilayah yang cocok dengan pencarian.',
     'nav_search'        => 'Cari produk, merek, atau SKU…',
 
     /* Hero */

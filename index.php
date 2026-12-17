@@ -390,6 +390,17 @@ switch (true) {
         view('cart');
         break;
 
+    /* Area layanan pengiriman — 38 provinsi + 514 kab/kota (data wilayah resmi) */
+    case $path === '/area-layanan':
+        seo_set([
+            'title'       => t('area_title') . ' — KOMPRESA',
+            'description' => t('area_desc'),
+            'alternates'  => seo_alternates($path),
+        ]);
+        $GLOBALS['__route_path'] = $path;
+        view('area');
+        break;
+
     case $path === '/kontak':
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $ts   = (string)($_POST['form_ts'] ?? '');

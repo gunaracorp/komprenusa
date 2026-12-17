@@ -345,6 +345,7 @@ function sitemap_xml(): string
     $add('/produk', 'daily', 0.9, $alts('/produk'));
     $add('/artikel', 'daily', 0.8, $alts('/artikel'));
     $add('/kontak', 'monthly', 0.6, $alts('/kontak'));
+    $add('/area-layanan', 'monthly', 0.6, $alts('/area-layanan'));
 
     foreach (all_categories() as $c) {
         $add('/kategori/' . $c['slug'], 'weekly', 0.7, $alts('/kategori/' . $c['slug']));

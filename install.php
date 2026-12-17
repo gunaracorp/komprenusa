@@ -38,6 +38,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST['ilang'])) {
 $installLang = require $ROOT . '/lang/installer.php';
 $L = $installLang[$ilang];
 
+/* ---------- Roadmap #75: tolak PHP < 8.0 secara keras ----------
+   Halaman mandiri dengan petunjuk upgrade (cPanel: Select PHP Version). */
+if (version_compare(PHP_VERSION, '8.0.0', '<')) {
+    $t = [
+        'id' => ['PHP Terlalu Lama', 'KOMPRESA CMS membutuhkan PHP 8.0 atau lebih baru. Server ini menjalankan PHP ' . PHP_VERSION . '.', 'Upgrade via cPanel → "Select PHP Version" (pilih 8.1/8.2/8.3) → Save → muat ulang halaman ini.'],
+        'en' => ['PHP Too Old', 'KOMPRESA CMS requires PHP 8.0 or newer. This server runs PHP ' . PHP_VERSION . '.', 'Upgrade via cPanel → "Select PHP Version" (choose 8.1/8.2/8.3) → Save → reload this page.'],
+        'zh' => ['PHP 版本过低', 'KOMPRESA CMS 需要 PHP 8.0 或更高版本。当前服务器 PHP 版本：' . PHP_VERSION . '。', '请在 cPanel → "Select PHP Version" 选择 8.1/8.2/8.3 → 保存 → 刷新本页。'],
+    ][$ilang] ?? ['id' => ''];
+    http_response_code(503);
+    header('Content-Type: text/html; charset=UTF-8');
+    echo '<!DOCTYPE html><html lang="' . e($ilang) . '"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+        . '<title>KOMPRESA CMS — PHP ' . e(PHP_VERSION) . '</title><link rel="stylesheet" href="/assets/css/install.css"></head>'
+        . '<body><div class="inst-box"><img src="/assets/img/brand/logo.png" alt="" width="84"><h1>' . e($t[0]) . '</h1>'
+        . '<p>' . e($t[1]) . '</p><p class="muted">' . e($t[2]) . '</p>'
+        . '<p><code style="display:inline-block;padding:6px 14px;background:#0d223e;color:#31d0e8;border-radius:8px">PHP ' . e(PHP_VERSION) . ' · MySQL 5.7+ / MariaDB 10.3+ · MySQL或SQLite</code></p></div></body></html>';
+    exit;
+}
+
 /* Sudah terpasang? tolak. */
 if (is_file($lockFile)) {
     $cfg = require $lockFile;

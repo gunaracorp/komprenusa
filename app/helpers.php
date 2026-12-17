@@ -179,6 +179,11 @@ function handle_image_upload(string $field, string $subdir = 'media'): ?string
     if (($f['error'] ?? 1) !== UPLOAD_ERR_OK) {
         return null;
     }
+    /* Hardening upload (Roadmap #8): batas ukuran 5 MB — anti upload raksasa
+       yang menghabiskan disk/kuota hosting */
+    if ((int)($f['size'] ?? 0) > 5 * 1024 * 1024) {
+        return null;
+    }
     // Validasi tipe via finfo (bukan ekstensi) — anti file jahat berkedok gambar
     $mime = (new finfo(FILEINFO_MIME_TYPE))->file($f['tmp_name']) ?: '';
     if (!in_array($mime, ['image/jpeg', 'image/png', 'image/webp', 'image/gif'], true)) {
@@ -188,6 +193,7 @@ function handle_image_upload(string $field, string $subdir = 'media'): ?string
     if (!is_dir($dirAbs)) {
         @mkdir($dirAbs, 0775, true);
     }
+    /* Nama file slug-hex tanpa input pengguna (Roadmap #8) — tanggal + random hex */
     $name = date('Ymd-His') . '-' . bin2hex(random_bytes(4));
 
     $img = @imagecreatefromstring((string)file_get_contents($f['tmp_name']));
@@ -227,14 +233,26 @@ function handle_image_upload(string $field, string $subdir = 'media'): ?string
 
 /* ---------- WhatsApp ---------- */
 
-function wa_link(string $number, string $text = ''): string
+/**
+ * Link WhatsApp. $utm = true menambah parameter UTM agar sumber lead
+ * terbaca di GA4/link tracker (Roadmap #63): utm_source=wa,
+ * utm_medium=web, utm_campaign=halaman aktif.
+ */
+function wa_link(string $number, string $text = '', bool $utm = false): string
 {
     $digits = preg_replace('/\D+/', '', $number) ?? '';
     if (str_starts_with($digits, '0')) {
         $digits = '62' . substr($digits, 1);
     }
     $url = 'https://wa.me/' . $digits;
-    return $text !== '' ? $url . '?text=' . rawurlencode($text) : $url;
+    if ($text !== '') {
+        $url .= '?text=' . rawurlencode($text);
+    }
+    if ($utm) {
+        $camp = ltrim($GLOBALS['__route_path'] ?? '/', '/') ?: 'home';
+        $url .= ($text !== '' ? '&' : '?') . 'utm_source=wa&utm_medium=web&utm_campaign=' . rawurlencode($camp);
+    }
+    return $url;
 }
 
 function wa_order_text(array $product): string
@@ -417,6 +435,18 @@ function admin_require(): void
         header('Location: ' . u('/admin/login'));
         exit;
     }
+    /* Session hardening (Roadmap #5): idle timeout panel admin — default 60 menit.
+       Lewat batas → sesi dimusnahkan, admin diminta login ulang. */
+    $idleMin = max(5, (int)(cfg()['admin_idle_minutes'] ?? 60));
+    $last    = (int)($_SESSION['admin_last_active'] ?? 0);
+    if ($last > 0 && (time() - $last) > $idleMin * 60) {
+        audit('logout-idle', 'user', (int)$_SESSION['admin_id']);
+        session_unset();
+        session_destroy();
+        header('Location: ' . u('/admin/login?idle=1'));
+        exit;
+    }
+    $_SESSION['admin_last_active'] = time();
 }
 
 /** Delay anti brute-force: tidur progresif setelah beberapa gagal */

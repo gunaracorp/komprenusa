@@ -5,7 +5,9 @@
  * Harga TIDAK ditampilkan (kebijakan PT Sentra Indoklima) — CTA WhatsApp.
  */
 $img    = image_url(product_thumb($p)); /* thumb 400px bila tersedia (#14) */
-$stock  = (int)($p['stock'] ?? 0) > 0;
+/* Status ketersediaan (Roadmap #33) — ready|preorder|habis; baris lama = ready */
+$avail  = (string)($p['availability'] ?? '') ?: 'ready';
+$availL = ['ready' => t('avail_ready'), 'preorder' => t('avail_preorder'), 'habis' => t('avail_out')][$avail] ?? t('avail_ready');
 ?>
 <article class="p-card reveal tilt" itemscope itemtype="https://schema.org/Product">
     <a class="p-media" href="<?= u('/produk/' . $p['slug']) ?>" itemprop="url">
@@ -23,12 +25,12 @@ $stock  = (int)($p['stock'] ?? 0) > 0;
         <h3 itemprop="name"><a href="<?= u('/produk/' . $p['slug']) ?>"><?= e(tf($p, 'name')) ?></a></h3>
         <p class="p-short"><?= e(excerpt_of(tf($p, 'short'), 70)) ?></p>
         <div class="p-meta">
-            <span class="p-stock <?= $stock ? 'ok' : 'no' ?>"><?= $stock ? '● ' . e(t('in_stock')) : '○ ' . e(t('out_stock')) ?></span>
+            <span class="p-stock <?= $avail === 'ready' ? 'ok' : ($avail === 'habis' ? 'no' : 'pre') ?>"><?= e($availL) ?></span>
             <span class="p-quote">🏷️ <?= e(t('quote_note')) ?></span>
         </div>
         <div class="p-actions">
             <a class="btn btn-wa btn-sm" target="_blank" rel="noopener"
-               href="<?= e(wa_link(setting('wa_number'), wa_order_text($p))) ?>">💬 <?= e(t('ask_price')) ?></a>
+               href="<?= e(wa_link(setting('wa_number'), wa_order_text($p), true)) ?>">💬 <?= e(t('ask_price')) ?></a>
             <a class="btn btn-ghost btn-sm" href="<?= u('/produk/' . $p['slug']) ?>"><?= e(t('read_more')) ?></a>
             <button class="btn btn-cart btn-sm" type="button" data-add
                     data-sku="<?= e($p['sku']) ?>" data-slug="<?= e($p['slug']) ?>"

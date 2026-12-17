@@ -44,6 +44,13 @@ $compText = implode("\n", json_decode((string)($row['compatible'] ?? ''), true) 
             <label><?= e(t('a_price')) ?> *<input type="text" name="price" value="<?= e((string)($row['price'] ?? '0')) ?>" required></label>
             <label><?= e(t('a_compare_at')) ?><input type="text" name="compare_at" value="<?= e((string)($row['compare_at'] ?? '')) ?>"></label>
             <label><?= e(t('a_stock')) ?><input type="number" name="stock" value="<?= e((string)($row['stock'] ?? '')) ?>"></label>
+            <label><?= e(t('availability')) ?>
+                <select name="availability">
+                    <?php $avNow = (string)($row['availability'] ?? 'ready') ?: 'ready'; ?>
+                    <option value="ready" <?= $avNow === 'ready' ? 'selected' : '' ?>><?= e(t('avail_ready')) ?></option>
+                    <option value="preorder" <?= $avNow === 'preorder' ? 'selected' : '' ?>><?= e(t('avail_preorder')) ?></option>
+                    <option value="habis" <?= $avNow === 'habis' ? 'selected' : '' ?>><?= e(t('avail_out')) ?></option>
+                </select></label>
             <div class="row2">
                 <label>Unit<input type="text" name="unit" value="<?= e((string)($row['unit'] ?? 'unit')) ?>"></label>
                 <label>Min. Order<input type="number" name="min_order" min="1" value="<?= (int)($row['min_order'] ?? 1) ?>"></label>

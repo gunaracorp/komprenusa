@@ -73,6 +73,7 @@ if ($aroute === '/login') {
             $_SESSION['admin_id']   = (int)$user['id'];
             $_SESSION['admin_name'] = $user['name'];
             $_SESSION['login_fails'] = 0;
+            $_SESSION['admin_last_active'] = time();   /* Roadmap #5 — idle timeout */
             db()->prepare('UPDATE users SET last_login = ? WHERE id = ?')->execute([date('c'), $user['id']]);
             audit('login', 'user', (int)$user['id']);
             aback(u('/admin'));
@@ -252,6 +253,8 @@ if ($aroute === '/produk/simpan' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         'meta_title' => trim((string)$_POST['meta_title']) ?: null,
         'meta_description' => trim((string)$_POST['meta_description']) ?: null,
         'video_url' => trim((string)($_POST['video_url'] ?? '')) ?: null,   /* Roadmap #24 */
+        /* Status ketersediaan (Roadmap #33) */
+        'availability' => in_array(($_POST['availability'] ?? 'ready'), ['ready', 'preorder', 'habis'], true) ? $_POST['availability'] : 'ready',
     ];
     if ($id) {
         $sets = implode(', ', array_map(fn($k) => "`$k` = ?", array_keys($vals)));
@@ -276,6 +279,48 @@ if (preg_match('~^/produk/hapus/(\d+)$~', $aroute, $m) && $_SERVER['REQUEST_METH
     $st->execute([(int)$m[1]]);
     audit('delete', 'product', (int)$m[1]);
     aflash(t('a_deleted_ok'));
+    aback(u('/admin/produk'));
+}
+
+/* Duplikasi produk 1-klik (Roadmap #36): salin baris → draft, sku+slug diberi akhiran -copy */
+if (preg_match('~^/produk/duplikat/(\d+)$~', $aroute, $mDup) && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_guard();
+    $st = $pdo->prepare('SELECT * FROM products WHERE id = ?');
+    $st->execute([(int)$mDup[1]]);
+    if ($src = $st->fetch()) {
+        $slugCopy = $src['slug'] . '-copy';
+        $try = $slugCopy;
+        $n = 1;
+        while (true) {
+            $stc = $pdo->prepare('SELECT COUNT(*) n FROM products WHERE slug = ?');
+            $stc->execute([$try]);
+            if ((int)$stc->fetch()['n'] === 0) {
+                break;
+            }
+            $try = $slugCopy . '-' . (++$n);
+        }
+        $now = date('c');
+        $cols = array_diff(array_keys($src), ['id']);
+        $vals = [];
+        foreach ($cols as $c) {
+            $vals[$c] = $src[$c];
+        }
+        $vals['sku']       = trim((string)$src['sku']) !== '' ? mb_substr($src['sku'] . '-COPY', 0, 80) : '';
+        $vals['slug']      = $try;
+        $vals['published'] = 0;
+        $vals['views']     = 0;
+        $vals['sold']      = 0;
+        $vals['featured']  = 0;
+        $vals['created_at'] = $now;
+        $vals['updated_at'] = $now;
+        $colsSql = implode(', ', array_map(fn($k) => "`$k`", array_keys($vals)));
+        $ph      = implode(', ', array_fill(0, count($vals), '?'));
+        $pdo->prepare("INSERT INTO products ({$colsSql}) VALUES ({$ph})")->execute(array_values($vals));
+        $newId = (int)$pdo->lastInsertId();
+        audit('duplicate', 'product', $newId, 'dari #' . (int)$mDup[1]);
+        aflash('Produk diduplikasi → draft #' . $newId . ' (SKU ' . $vals['sku'] . ').');
+        aback(u('/admin/produk/edit/' . $newId));
+    }
     aback(u('/admin/produk'));
 }
 
@@ -307,7 +352,7 @@ if ($aroute === '/seo') {
 }
 if ($aroute === '/seo/simpan' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_guard();
-    foreach (['seo_gsc_verify', 'seo_bing_verify', 'seo_yandex_verify', 'seo_robots_custom'] as $k) {
+    foreach (['seo_gsc_verify', 'seo_bing_verify', 'seo_yandex_verify', 'seo_robots_custom', 'seo_robots_delay', 'seo_robots_block_scrapers'] as $k) {
         save_setting($k, trim((string)($_POST[$k] ?? '')));
     }
     audit('update', 'settings', null, 'seo-center');
@@ -718,6 +763,47 @@ if (preg_match('~^/(kategori|merek|artikel|halaman|faq|testimoni|redirect)/hapus
     aback(u('/admin/' . $mD[1]));
 }
 
+/* ═════════════════ AUDIT LOG VIEWER (Roadmap #6) ═════════════════ */
+
+if ($aroute === '/audit') {
+    $fAudit = [
+        'q'       => trim((string)($_GET['q'] ?? '')),
+        'aksi'    => trim((string)($_GET['aksi'] ?? '')),
+        'entitas' => trim((string)($_GET['entitas'] ?? '')),
+        'dari'    => trim((string)($_GET['dari'] ?? '')),
+        'sampai'  => trim((string)($_GET['sampai'] ?? '')),
+    ];
+    $page = max(1, (int)($_GET['p'] ?? 1));
+    $list = admin_audit_list($page, 25, $fAudit);
+    $aksiList    = $pdo->query('SELECT DISTINCT action FROM audit_log ORDER BY action')->fetchAll(PDO::FETCH_COLUMN) ?: [];
+    $entitasList = $pdo->query('SELECT DISTINCT entity FROM audit_log ORDER BY entity')->fetchAll(PDO::FETCH_COLUMN) ?: [];
+    aview('audit', ['list' => $list, 'f' => $fAudit, 'aksiList' => $aksiList, 'entitasList' => $entitasList]);
+    exit;
+}
+
+/* ═════════════════ ANALITIK (Roadmap #61 #64 #65 #66) ═════════════════ */
+
+if ($aroute === '/analitik') {
+    if (($_GET['export'] ?? '') === 'csv') {
+        /* Export CSV grafik 30 hari (Roadmap #61) — read-only, dibungkus sesi admin */
+        $days = admin_trend_30();
+        header('Content-Type: text/csv; charset=UTF-8');
+        header('Content-Disposition: attachment; filename="kompresa-analitik-30hari-' . date('Ymd-His') . '.csv"');
+        $out = fopen('php://output', 'w');
+        fputcsv($out, ['tanggal', 'pageview', 'pesan_masuk', '404']);
+        foreach ($days as $d => $r) {
+            fputcsv($out, [$d, $r['pv'], $r['msg'], $r['e404']]);
+        }
+        fclose($out);
+        exit;
+    }
+    $trend = admin_trend_30();
+    $top   = admin_top_content(7);
+    $funnel = admin_funnel_7();
+    aview('analitik', ['trend' => $trend, 'top' => $top, 'funnel' => $funnel]);
+    exit;
+}
+
 /* ═════════════════ PESAN MASUK ═════════════════ */
 
 if ($aroute === '/pesan') {
@@ -779,12 +865,27 @@ if (preg_match('~^/media/hapus/(\d+)$~', $aroute, $m) && $_SERVER['REQUEST_METHO
 if ($aroute === '/pengaturan') {
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         csrf_guard();
-        foreach ($_POST as $k => $v) {
-            if ($k === '_csrf') {
+        /* Whitelist (v1.4.0 — hardening): hanya kunci di form Pengaturan yang disimpan,
+           anti injeksi settings liar via POST. Checkbox yang TIDAK dicentang tidak
+           dikirim browser → disimpan eksplisit '0' (bug fix: maintenance mode
+           sebelumnya tidak bisa dimatikan dari UI). */
+        $allowed = [
+            'site_name', 'tagline_id', 'tagline_en', 'tagline_zh', 'site_url', 'default_lang', 'sublang_urls',
+            'office_name', 'address', 'phone', 'email', 'business_hours', 'maps_query',
+            'wa_name_1', 'wa_number_1', 'wa_name_2', 'wa_number_2', 'wa_name_3', 'wa_number_3', 'wa_number',
+            'bank_name', 'bank_account', 'bank_holder',
+            'instagram', 'facebook', 'tiktok', 'price_range', 'tg_bot_token', 'tg_chat_id', 'tokopedia', 'shopee',
+            'seo_suffix', 'meta_default_id', 'meta_default_en', 'meta_default_zh', 'og_image', 'ga4_id', 'meta_pixel_id',
+            'stat_year', 'stat_projects', 'stat_provinces', 'stat_products',
+            'shipping_note_id', 'shipping_note_en', 'shipping_note_zh',
+        ];
+        foreach ($allowed as $k) {
+            if (!isset($_POST[$k])) {
                 continue;
             }
-            save_setting((string)$k, is_string($v) ? trim($v) : '');
+            save_setting($k, is_string($_POST[$k]) ? trim($_POST[$k]) : '');
         }
+        save_setting('maintenance', isset($_POST['maintenance']) ? '1' : '0');
         audit('update', 'settings');
         aflash(t('a_saved_ok'));
         aback(u('/admin/pengaturan'));

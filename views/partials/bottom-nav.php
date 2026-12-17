@@ -15,5 +15,5 @@ $prodOn = (str_starts_with($pathNow, '/produk') || str_starts_with($pathNow, '/k
     <a href="<?= u('/produk') ?>" class="<?= $prodOn ?>">📦<span><?= e(t('nav_products')) ?></span></a>
     <a href="<?= u('/keranjang') ?>" class="<?= $on('/keranjang') ?>">🧺<span><?= e(t('cart_title')) ?></span><b class="cart-badge bn-badge" style="display:none">0</b></a>
     <a href="<?= u('/favorit') ?>" class="<?= $on('/favorit') ?>">♥<span><?= e(t('fav_label')) ?></span><b class="fav-badge bn-badge" style="display:none">0</b></a>
-    <a class="bn-wa" target="_blank" rel="noopener" href="<?= e(wa_link(setting('wa_number'), t('hero_sub'))) ?>">💬<span>WA</span></a>
+    <a class="bn-wa" target="_blank" rel="noopener" href="<?= e(wa_link(setting('wa_number'), t('hero_sub'), true)) ?>">💬<span>WA</span></a>
 </nav>

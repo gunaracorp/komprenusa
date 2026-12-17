@@ -16,6 +16,7 @@ $buildUrl = function (array $extra = []) use ($f, $cat, $brand): string {
         'sort'     => $f['sort'] ?? 'terbaru',
         'min'      => $f['min'] ?? '',
         'max'      => $f['max'] ?? '',
+        'avail'    => $f['avail'] ?? '',
         'p'        => $extra['p'] ?? '',
         'lang'     => current_lang() !== 'id' ? current_lang() : '',
     ], fn($v) => $v !== '' && $v !== null);
@@ -69,6 +70,16 @@ $buildUrl = function (array $extra = []) use ($f, $cat, $brand): string {
                         <?php foreach ($brands as $b): ?>
                         <option value="<?= e($b['slug']) ?>" <?= ($f['merek'] ?? '') === $b['slug'] ? 'selected' : '' ?>><?= e($b['name']) ?> (<?= (int)$b['product_count'] ?>)</option>
                         <?php endforeach; ?>
+                    </select>
+                </div>
+
+                <div class="f-group">
+                    <label><?= e(t('filter_availability')) ?></label>
+                    <select name="avail" onchange="this.form.submit()">
+                        <option value=""><?= e(t('filter_all')) ?></option>
+                        <option value="ready" <?= ($f['avail'] ?? '') === 'ready' ? 'selected' : '' ?>><?= e(t('avail_ready')) ?></option>
+                        <option value="preorder" <?= ($f['avail'] ?? '') === 'preorder' ? 'selected' : '' ?>><?= e(t('avail_preorder')) ?></option>
+                        <option value="habis" <?= ($f['avail'] ?? '') === 'habis' ? 'selected' : '' ?>><?= e(t('avail_out')) ?></option>
                     </select>
                 </div>
 

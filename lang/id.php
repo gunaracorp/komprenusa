@@ -248,4 +248,15 @@ return [
     'share_copy'        => 'Salin Tautan',
     'share_copied'      => '✓ Tautan disalin',
     'share_filter'      => 'Bagikan Filter Ini',
+
+    /* v1.4.0 (JALAK BALI) — Roadmap #5 #6 #9 #33 #36 #46 #61 #63 #64 #66 #75 #82 #87 #88 */
+    'theme_toggle'      => 'Mode Terang / Gelap',
+    'availability'      => 'Ketersediaan',
+    'avail_ready'       => '● Ready Stok',
+    'avail_preorder'    => '◐ Pre-Order',
+    'avail_out'         => '○ Habis — tanya stok',
+    'filter_availability' => 'Ketersediaan',
+    'zoom_open'         => 'Perbesar gambar',
+    'zoom_hint'         => 'Scroll / cubit untuk zoom · seret untuk geser · klik dua kali untuk reset · Esc untuk tutup',
+    'a_duplicate'       => 'Duplikat produk',
 ];

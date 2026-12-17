@@ -29,13 +29,14 @@ $pathNow = $GLOBALS['__route_path'] ?? '/';
             </form>
             <a class="header-cart" href="<?= u('/keranjang') ?>" aria-label="<?= e(t('cart_title')) ?>">🧺<span class="cart-badge" id="cartBadge" style="display:none">0</span></a>
             <a class="header-fav" href="<?= u('/favorit') ?>" aria-label="<?= e(t('fav_label')) ?>">♥<span class="fav-badge" style="display:none">0</span></a>
+            <button class="theme-toggle" id="themeToggle" type="button" aria-label="<?= e(t('theme_toggle')) ?>" title="<?= e(t('theme_toggle')) ?>">🌙</button>
             <div class="lang-switch" role="group" aria-label="Language">
                 <?php foreach (['id', 'en', 'zh'] as $lg): ?>
                 <a href="<?= e(lang_switch_url($lg)) ?>" class="<?= $lg === $lang ? 'on' : '' ?>" hreflang="<?= $lg ?>"><?= e(t('lang_' . $lg)) ?></a>
                 <?php endforeach; ?>
             </div>
             <a class="btn btn-glow btn-sm header-wa" target="_blank" rel="noopener"
-               href="<?= e(wa_link(setting('wa_number'), t('hero_sub'))) ?>">WA</a>
+               href="<?= e(wa_link(setting('wa_number'), t('hero_sub'), true)) ?>">WA</a>
             <button class="burger" id="burger" aria-label="Menu" aria-expanded="false">
                 <span></span><span></span><span></span>
             </button>

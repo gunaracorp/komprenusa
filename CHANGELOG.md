@@ -2,6 +2,38 @@
 
 Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer 2.0.0 · zona waktu Asia/Jakarta.
 
+## [1.4.0] — 2026-12-18 (JALAK BALI)
+
+> Batch keamanan & fondasi: Fase 1 Roadmap hampir tuntas, plus bugfix runtime yang ditemukan lewat pengujian nyata (server PHP + SQLite + smoke test 15 poin).
+
+### Added
+- **Viewer Log Aktivitas /audit (Roadmap #6)**: halaman admin dengan filter pencarian, aksi, entitas, rentang tanggal + pagination; aksi kini juga mencatat `duplicate` dan `logout-idle`. Khusus super admin (editor otomatis 403).
+- **Session hardening admin (Roadmap #5)**: idle timeout 60 menit (atur via `admin_idle_minutes` di config) — sesi kedaluwarga dimusnahkan + catat `logout-idle` di audit; halaman login menampilkan pesan `?idle=1`. Cookie sesi kini juga `Secure` otomatis saat HTTPS (sudah) + regenerasi ID saat login (sudah) — kini lengkap.
+- **Analitik internal (Roadmap #61 #64 #65 #66)**: tabel `view_stats (d, path, kind, hits)` + unique index — pageview & 404 agregat harian tanpa PII (UA internal KOMPRESA-CMS dikecualikan); halaman **/admin/analitik** dengan grafik SVG murni 30 hari (pageview/pesan/404), export CSV, konten terpopuler 7 hari, dan funnel internal katalog → detail → kontak; dashboard admin dapat panel tren 7 hari. URL 404 otomatis tidak dihitung pageview.
+- **Status ketersediaan produk (Roadmap #33)**: kolom `products.availability` (`ready|preorder|habis`) + migrasi otomatis DB lama; badge 3 warna di kartu & detail produk, field di form admin, filter `?avail=` di katalog.
+- **Duplikasi produk 1-klik (Roadmap #36)**: tombol ⧉ di daftar produk → salinan draft (`-COPY`) langsung ke form edit.
+- **Dark mode storefront (Roadmap #46)**: toggle 🌙/☀️ di header + preferensi `prefers-color-scheme`, persist localStorage, tema terang penuh via token CSS `html[data-theme="light"]`, `theme-color` meta ikut berubah.
+- **Halaman offline PWA (Roadmap #82)**: `assets/offline.html` trilingual + service worker kini fallback HTML network-first → cache → offline.
+- **Zoom galeri produk (Roadmap #87)**: lightbox pinch-zoom murni JS/CSS (wheel, drag-pan, dblclick, dua-jari pinch, Esc).
+- **Pull-to-refresh (Roadmap #88)**: indikator halus di mobile saat scroll di puncak halaman → refresh >70px.
+- **UTM pada semua tombol WA (Roadmap #63)**: `wa_link($nomor, $teks, true)` menambah `utm_source=wa&utm_medium=web&utm_campaign=<route>` — kartu produk, detail, widget WA, bottom-nav, header.
+- **robots.txt anti-bot (Roadmap #9)**: blokir 9 scraper SEO agresif (Semrush/Ahrefs/MJ12/DotBot/BlexBot/SerpstatBot/PetalBot/BUbiNG/SemrushBot-SA) — mesin pencari AI tetap dibuka penuh sesuai kebijakan; opsi `Crawl-delay` 0–30 detik dan toggle blokir dari SEO Center.
+- **Hardening upload media (Roadmap #8)**: batas ukuran 5 MB; `data/uploads/.htaccess` mematikan PHP engine + menolak semua berkas skrip di folder upload.
+- **Secrets management (Roadmap #74)**: `config.php` dapat menunjuk `env_file` di luar webroot (`KOMPRESA_DB_HOST/_PORT/_NAME/_USER/_PASS`, `KOMPRESA_DEBUG`) — kredensial tak pernah masuk repo.
+- **Installer menolak PHP < 8.0 (Roadmap #75)**: halaman 503 mandiri 3 bahasa dengan petunjuk upgrade cPanel sebelum persyaratan ditampilkan.
+- `/status.json` kini ikut memuat codename rilis.
+
+### Fixed
+- **`/en/` dan `/zh/` 404 (bug v1.1.0)**: routing subbahasa hanya aktif saat setting `sublang_urls = 1` — smoke test 15 poin pun gagal 2 poin. Kini prefix selalu diterima (setting hanya mengatur bentuk URL yang dihasilkan).
+- **Maintenance mode tak bisa dimatikan dari UI (bug v1.0.x)**: checkbox tidak dicentang tidak dikirim browser dan handler hanya menyimpan kunci yang hadir di POST — nilai `1` menetap. Kini checkbox disimpan eksplisit `0` saat tidak dicentang, DAN handler Pengaturan memakai **whitelist** kunci (sebelumnya menyimpan *semua* kunci POST apa pun — risiko injeksi settings).
+- **Smoke test berhenti prematur (bug v1.3.0)**: `break 2` di loop marker menghentikan seluruh pemeriksaan berikutnya begitu satu marker hilang — kini hanya pemeriksaan itu yang ditandai gagal.
+- **Handler `/status.json` duplikat** di `index.php` (blok kedua tak pernah terjangkau — dead code) dihapus.
+- **Service worker cache name usang** `kompresa-v1.0.1` tidak pernah di-naikkan sejak v1.0.1 — kini mengikuti versi rilis (v1.4.0) agar aset baru ter-refresh.
+- **404 terhitung sebagai pageview** di v1.4.0-dev: hook pageview pre-router mencatat URL mati — kini dikompensasi saat `not_found_404()`.
+
+### Notes
+- Roadmap: 26/99 selesai + 4 paket penjualan. Fase 1 tersisa #7 (OTP email — menunggu SMTP aktif di hosting), #27 menunggu service-account GSC, #70/#90–#92/#96 tetap ⏸ TUNDA kebijakan tanpa harga publik.
+
 ## [1.3.0] — 2026-12-17 (MURAI BATU)
 
 ### Added

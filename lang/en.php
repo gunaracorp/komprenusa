@@ -248,4 +248,15 @@ return [
     'share_copy'        => 'Copy Link',
     'share_copied'      => '✓ Link copied',
     'share_filter'      => 'Share This Filter',
+
+    /* v1.4.0 (JALAK BALI) — new UI keys */
+    'theme_toggle'      => 'Light / Dark mode',
+    'availability'      => 'Availability',
+    'avail_ready'       => '● In Stock',
+    'avail_preorder'    => '◐ Pre-Order',
+    'avail_out'         => '○ Sold out — ask stock',
+    'filter_availability' => 'Availability',
+    'zoom_open'         => 'Zoom image',
+    'zoom_hint'         => 'Scroll / pinch to zoom · drag to pan · double-click to reset · Esc to close',
+    'a_duplicate'       => 'Duplicate product',
 ];

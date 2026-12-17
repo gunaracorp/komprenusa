@@ -24,6 +24,20 @@ return [
     // Kosongkan '' untuk deteksi otomatis dari request.
     'base_url' => '',
 
+    // Secrets management (Roadmap #74): arahkan ke file KEY=VALUE DI LUAR webroot
+    // agar kredensial DB tidak pernah tersimpan di repo/hosting root.
+    // Contoh: '/home/user/.kompresa.env' berisi:
+    //   KOMPRESA_DB_HOST=localhost
+    //   KOMPRESA_DB_NAME=kompresa
+    //   KOMPRESA_DB_USER=user_cp
+    //   KOMPRESA_DB_PASS=rahasia
+    //   KOMPRESA_DEBUG=false
+    // Kosongkan '' bila kredensial langsung di bawah ini.
+    'env_file' => '',
+
+    // Timeout sesi panel admin menit idle (Roadmap #5) — default 60
+    'admin_idle_minutes' => 60,
+
     'db' => [
         // 'mysql' = production (wajib), 'sqlite' = mode demo/offline tanpa MySQL
         'driver' => 'mysql',

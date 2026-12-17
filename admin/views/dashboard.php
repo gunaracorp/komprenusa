@@ -56,6 +56,23 @@
     </div>
 
     <div class="panel">
+        <h2>📈 Tren 7 Hari <a class="btn btn-ghost btn-sm" style="float:right" href="<?= u('/admin/analitik') ?>">Analitik lengkap →</a></h2>
+        <?php $trend = admin_trend_30();
+             $last7 = array_slice($trend, -7, 7, true);
+             $maxPv = max(1, ...array_map(fn($r) => (int)$r['pv'], $last7)); ?>
+        <div class="bar-chart" aria-label="Pageview 7 hari terakhir">
+            <?php foreach ($last7 as $d => $r): ?>
+            <div class="bar-row">
+                <span class="bar-label"><?= e(date('d M', strtotime((string)$d))) ?></span>
+                <div class="bar-track"><div class="bar-fill" style="width: <?= round((int)$r['pv'] / $maxPv * 100) ?>%"></div></div>
+                <span class="bar-num"><?= (int)$r['pv'] ?></span>
+            </div>
+            <?php endforeach; ?>
+        </div>
+        <p class="muted small">👁️ <?= array_sum(array_map(fn($r) => (int)$r['pv'], $last7)) ?> pageview · ✉️ <?= array_sum(array_map(fn($r) => (int)$r['msg'], $last7)) ?> pesan · 🧭 <?= array_sum(array_map(fn($r) => (int)$r['e404'], $last7)) ?> 404 — minggu ini</p>
+    </div>
+
+    <div class="panel">
         <h2>⚡ Aksi Cepat</h2>
         <div class="quick-actions">
             <a class="btn btn-glow" href="<?= u('/admin/produk/baru') ?>">+ <?= e(t('a_products')) ?></a>

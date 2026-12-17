@@ -247,4 +247,15 @@ return [
     'share_copy'        => '复制链接',
     'share_copied'      => '✓ 链接已复制',
     'share_filter'      => '分享当前筛选',
+
+    /* v1.4.0 (JALAK BALI) — 新界面文案 */
+    'theme_toggle'      => '亮色 / 暗色模式',
+    'availability'      => '库存状态',
+    'avail_ready'       => '● 现货',
+    'avail_preorder'    => '◐ 预订',
+    'avail_out'         => '○ 售罄 — 询问库存',
+    'filter_availability' => '库存状态',
+    'zoom_open'         => '放大图片',
+    'zoom_hint'         => '滚轮 / 双指缩放 · 拖动平移 · 双击复位 · Esc 关闭',
+    'a_duplicate'       => '复制产品',
 ];

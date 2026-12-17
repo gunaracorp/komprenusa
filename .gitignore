@@ -2,11 +2,15 @@
 # Kredensial & data hidup di server, bukan di repo.
 
 config.php
+config.php.bak*
+*.env
+.env*
 data/kompresa.sqlite
 data/kompresa.sqlite-journal
 data/kompresa.sqlite-wal
 data/kompresa.sqlite-shm
-data/uploads/
+data/uploads/*
+!data/uploads/.htaccess
 data/logs/
 data/backup/
 data/*.log

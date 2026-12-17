@@ -1,11 +1,12 @@
-/* KOMPRESA CMS — Service Worker (PWA lite, Roadmap #45)
-   Cache-first untuk aset statis & gambar; halaman HTML tetap network-first
-   agar konten katalog selalu segar. Panel /admin TIDAK pernah di-cache. */
-const CACHE   = 'kompresa-v1.0.1';
+/* KOMPRESA CMS — Service Worker (PWA lite, Roadmap #45 + #82)
+   Cache-first untuk aset statis & gambar; halaman HTML network-first
+   dengan fallback cache → halaman offline. Panel /admin & /api tak pernah di-cache. */
+const CACHE   = 'kompresa-v1.4.0';
 const STATIC  = [
   '/assets/manifest.webmanifest',
   '/assets/img/brand/icon-192.png',
-  '/assets/img/brand/icon-512.png'
+  '/assets/img/brand/icon-512.png',
+  '/assets/offline.html'
 ];
 
 self.addEventListener('install', (ev) => {
@@ -39,13 +40,17 @@ self.addEventListener('fetch', (ev) => {
     return;
   }
 
-  // halaman HTML: network-first, gagal → cache terakhir
+  // halaman HTML: network-first → cache terakhir → halaman offline (Roadmap #82)
   if (ev.request.headers.get('accept')?.includes('text/html')) {
     ev.respondWith(
       fetch(ev.request).then((res) => {
         if (res.ok) caches.open(CACHE).then((c) => c.put(ev.request, res.clone()));
         return res;
-      }).catch(() => caches.match(ev.request))
+      }).catch(async () =>
+        (await caches.match(ev.request)) ||
+        (await caches.match('/assets/offline.html')) ||
+        new Response('<h1>Offline</h1>', { headers: { 'Content-Type': 'text/html; charset=UTF-8' }, status: 503 })
+      )
     );
   }
 });

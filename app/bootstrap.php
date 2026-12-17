@@ -15,9 +15,9 @@ declare(strict_types=1);
 date_default_timezone_set('Asia/Jakarta');
 
 define('KOMPRESA_ROOT', dirname(__DIR__));
-define('KOMPRESA_VERSION', '1.3.0');
-define('KOMPRESA_CODENAME', 'MURAI BATU');
-define('KOMPRESA_ASSET_VER', '1.3.0');
+define('KOMPRESA_VERSION', '1.4.0');
+define('KOMPRESA_CODENAME', 'JALAK BALI');
+define('KOMPRESA_ASSET_VER', '1.4.0');
 define('KOMPRESA_LANGS', ['id', 'en', 'zh']);
 
 error_reporting(E_ALL);
@@ -82,6 +82,32 @@ if (!is_file(KOMPRESA_ROOT . '/config.php')) {
 
 if (!empty($GLOBALS['KOMPRESA_CONFIG']['debug'])) {
     ini_set('display_errors', '1');
+}
+
+/* Secrets management (Roadmap #74): bila 'env_file' di config menunjuk file
+   di luar webroot, override kredensial dari file KEY=VALUE tersebut.
+   Kunci yang dikenal: KOMPRESA_DB_HOST / _PORT / _NAME / _USER / _PASS.
+   config.php bisa lalu di-commit sebagai template — rahasia tak pernah di repo. */
+$__envFile = (string)($GLOBALS['KOMPRESA_CONFIG']['env_file'] ?? '');
+if ($__envFile !== '' && is_file($__envFile)) {
+    foreach (file($__envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $__ln) {
+        $__ln = trim($__ln);
+        if ($__ln === '' || str_starts_with($__ln, '#') || !str_contains($__ln, '=')) {
+            continue;
+        }
+        [$__k, $__v] = array_map('trim', explode('=', $__ln, 2));
+        $__v = trim($__v, "\"'");
+        $__map = [
+            'KOMPRESA_DB_HOST' => 'host', 'KOMPRESA_DB_PORT' => 'port',
+            'KOMPRESA_DB_NAME' => 'name', 'KOMPRESA_DB_USER' => 'user',
+            'KOMPRESA_DB_PASS' => 'pass',
+        ];
+        if (isset($__map[$__k])) {
+            $GLOBALS['KOMPRESA_CONFIG']['db']['mysql'][$__map[$__k]] = $__v;
+        } elseif ($__k === 'KOMPRESA_DEBUG') {
+            $GLOBALS['KOMPRESA_CONFIG']['debug'] = in_array(strtolower($__v), ['1', 'true', 'yes'], true);
+        }
+    }
 }
 
 function cfg(): array

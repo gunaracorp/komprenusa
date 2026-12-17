@@ -4,6 +4,8 @@
 >
 > **Cara pakai:** setiap langkah punya nomor, target file, dan status. ✅ = sudah live · ⬜ = belum. Status diperbarui di setiap rilis + CHANGELOG. Eksekusi per batch di setiap sesi kerja, diuji runtime sebelum push.
 >
+> **Batch terakhir — v1.4.0 «JALAK BALI» (2026-12-18):** #5 #6 #8 #9 (Fase 1 tinggal #7-OTP), #33 #36, #46, #61 #63 #64 #65 #66, #74 #75, #82 #87 #88 → **26/99 selesai**. Bugfix: `/en//zh/` 404, maintenance tak bisa dimatikan, whitelist Pengaturan, smoke test `break 2`, SW cache usang, dead code `/status.json`.
+>
 > **Baseline (v1.0.1 «GARUDA NUSANTARA»):** CMS PHP+MySQL trilingual, 151 produk × 3 gambar WebP, 42 merek, 47 artikel, SEO Center ala RankMath, 3 peran admin, autodeploy cPanel 3-tier, snapshot demo 276 halaman.
 
 > **🔒 KEBIJAKAN PRODUK (dicatat 2026-12-17 — PT Sentra Indoklima):** website **TANPA harga publik & TANPA fitur checkout/pembayaran** — fokus jualan kompresor AC & sparepart; semua penawaran langsung via **WhatsApp**. Kolom harga di DB hanya untuk internal admin. Item roadmap yang membutuhkan harga publik ditandai **⏸ TUNDA** dan baru diaktifkan bila kebijakan berubah. Dokumen penjualan (penawaran/invoice/faktur jalan) dibuat per-pelanggan oleh sales — harga hanya di dalam dokumen, tidak pernah tampil di website.
@@ -16,11 +18,11 @@
 - [x] **2. Rate-limit form kontak** — maks 3 kirim/jam per sesi+IP, tabel `contact_rate`; pesan khusus saat kena limit. *(admin/index.php blok pesan)*
 - [x] **3. Honey-pot anti-spam** — field tersembunyi `website_hp` + cek waktu-submit < 3 detik → buang diam-diam. *(form kontak + handler)*
 - [x] **4. Backup database terjadwal** — cron cPanel harian 02:00 → `mysqldump | gzip` ke `backups/` (di luar webroot), retensi 7 hari, script `scripts/backup_db.sh`. *(+ panduan cron di docs)* *(live sejak v1.3.0 — tools/backup_cron.php + docs/PANDUAN-OPS.md, retensi 7 hari)*
-- [ ] **5. Session hardening** — cookie `Secure`, `HttpOnly`, `SameSite=Lax`, `session.cookie_lifetime` admin 1 jam idle logout. *(app/bootstrap.php session_init)*
-- [ ] **6. Viewer Log Aktivitas** — halaman admin `/audit`: filter per pengguna/aksi/tanggal, tabel `audit` yang sudah ada. *(admin/views/audit.php baru)*
-- [ ] **7. OTP email opsional super admin** — kode 6 digit via `mail()` saat login dari perangkat baru, simpan hash sementara. *(login.php + helpers)*
-- [ ] **8. Hardening upload media** — validasi MIME nyata `finfo_file`, batas ukuran, nama file slug-hex, blokir PHP di folder media. *(admin media handler + .htaccess uploads)*
-- [ ] **9. robots.txt anti-bot jahat** — disallow AI scraper agresif + opsi crawl-delay dari SEO Center. *(app/seo.php robots_txt)*
+- [x] **5. Session hardening** — cookie `Secure`, `HttpOnly`, `SameSite=Lax`, `session.cookie_lifetime` admin 1 jam idle logout. *(app/bootstrap.php session_init)* *(live sejak v1.4.0 — idle timeout 60 menit via `admin_idle_minutes`, `logout-idle` tercatat di audit, cookie Secure otomatis saat HTTPS)*
+- [x] **6. Viewer Log Aktivitas** — halaman admin `/audit`: filter per pengguna/aksi/tanggal, tabel `audit` yang sudah ada. *(admin/views/audit.php baru)* *(live sejak v1.4.0 — filter aksi/entitas/tanggal + pagination, super admin)*
+- [ ] **7. OTP email opsional super admin** — kode 6 digit via `mail()` saat login dari perangkat baru, simpan hash sementara. *(login.php + helpers)* *(menunggu SMTP/mail() aktif di hosting)*
+- [x] **8. Hardening upload media** — validasi MIME nyata `finfo_file`, batas ukuran, nama file slug-hex, blokir PHP di folder media. *(admin media handler + .htaccess uploads)* *(live sejak v1.4.0 — maks 5 MB + data/uploads/.htaccess engine off)*
+- [x] **9. robots.txt anti-bot jahat** — disallow AI scraper agresif + opsi crawl-delay dari SEO Center. *(app/seo.php robots_txt)* *(live sejak v1.4.0 — 9 scraper SEO diblokir, mesin AI tetap dibuka sesuai kebijakan, Crawl-delay 0–30 dtk dari SEO Center)*
 - [x] **10. Health check `/status.json`** — JSON versi CMS, status MySQL, PHP, timestamp; `X-Robots-Tag: noindex`. *(index.php)*
 
 ## FASE 2 — Performa (11–20)
@@ -53,10 +55,10 @@
 
 - [ ] **31. Filter spesifikasi (facets)** — filter kapasitas PK, tipe (piston/scroll/screw), voltase dari kolom `specs` JSON. *(katalog.php + models)*
 - [ ] **32. Perbandingan produk** — pilih 2–3 produk → tabel spesifikasi berdampingan. *(views/compare.php baru)*
-- [ ] **33. Status ketersediaan** — In Stock / Tersedia Kirim / Pre-Order / Habis per SKU + badge warna. *(schema + views)*
+- [x] **33. Status ketersediaan** — In Stock / Tersedia Kirim / Pre-Order / Habis per SKU + badge warna. *(schema + views)* *(live sejak v1.4.0 — kolom availability: ready|preorder|habis + filter katalog ?avail=)*
 - [ ] **34. Import/Export CSV produk** — format 20.000 SKU: validasi per baris, preview, rollback transaksi. *(admin/tools.php baru)*
 - [ ] **35. Bulk edit harga & stok** — centang banyak produk → ubah harga/kategori/published sekali aksi. *(admin/produk list)*
-- [ ] **36. Duplikasi produk 1-klik** — copy SKU+ "-copy", tanpa gambar, langsung ke form edit. *(admin/produk/duplikat)*
+- [x] **36. Duplikasi produk 1-klik** — copy SKU+ "-copy", tanpa gambar, langsung ke form edit. *(admin/produk/duplikat)* *(live sejak v1.4.0 — tombol ⧉ di daftar produk, salinan langsung draft)*
 - [ ] **37. Riwayat harga** — setiap perubahan harga tercatat `price_history` → grafik kecil di detail admin + "harga terakhir naik/turun". *(schema + admin)*
 - [ ] **38. Tag produk bebas** — many-to-many `product_tags`, filter di katalog, cluster di sitemap. *(schema + views)*
 - [ ] **39. Produk bundling** — paket 2+ SKU harga khusus, tampil sebagai kartu sendiri + SKU komponen. *(schema bundles + views)*
@@ -69,7 +71,7 @@
 - [x] **43. Wishlist tanpa login** — ikon hati per produk, tersimpan localStorage, halaman `/favorit`. *(js + views/favorit.php)* *(live sejak v1.1.0)*
 - [x] **44. "Baru dilihat"** — carousel 6 produk terakhir dilihat di detail produk. *(js + partial)* *(live sejak v1.1.0)*
 - [x] **45. PWA lite** — manifest + service worker (cache-first aset, network-first HTML, admin bebas cache) + 4 icon installable + shortcuts. *(assets/manifest.webmanifest, assets/sw.js)*
-- [ ] **46. Dark mode storefront** — toggle `data-theme` + prefers-color-scheme, persist localStorage. *(css vars + kompresa.js)*
+- [x] **46. Dark mode storefront** — toggle `data-theme` + prefers-color-scheme, persist localStorage. *(css vars + kompresa.js)* *(live sejak v1.4.0 — tema terang penuh via token CSS, theme-color meta ikut berubah)*
 - [x] **47. Widget WA sadar jam** — widget mengambang 3 kontak (role berbeda), pesan kontekstual per halaman & per bahasa, jam operasional tampil; form callback menyusul di v2. *(views/partials/wa-widget.php)*
 - [x] **48. Autocomplete pencarian** — debounce 250ms → JSON 8 produk + 3 kategori, keyboard navigasi. *(api endpoint kecil + kompresa.js)*
 - [x] **49. Share filter katalog** — tombol salin URL filter + tombol share native per produk. *(katalog + product.php)* *(live sejak v1.1.0)*
@@ -90,12 +92,12 @@
 
 ## FASE 7 — Analitik & Growth (61–70)
 
-- [ ] **61. Dashboard grafik 30 hari** — grafik SVG tanpa library: pesan masuk, produk dilihat, 404; export CSV/Excel. *(admin/views/dashboard v2)*
+- [x] **61. Dashboard grafik 30 hari** — grafik SVG tanpa library: pesan masuk, produk dilihat, 404; export CSV/Excel. *(admin/views/dashboard v2)* *(live sejak v1.4.0 — /admin/analitik: SVG 30 hari 3 seri + export CSV + funnel)*
 - [ ] **62. GA4 ecommerce events** — `view_item`, `add_to_cart`, `contact_click` per produk. *(js + gtag)*
-- [ ] **63. UTM builder WA** — tiap tombol WA membawa `utm_source=wa&utm_campaign=produk-<sku>`. *(helpers wa_link)*
-- [ ] **64. Pageview agregat harian** — tabel `view_stats(date, path, hits)` ringan, tanpa PII. *(schema + hook render)*
-- [ ] **65. Widget konten top** — 10 produk/artikel terpopuler 7 hari di dashboard. *(models)*
-- [ ] **66. Funnel internal** — katalog → detail → klik WA dihitung dari view_stats. *(sql di dashboard)*
+- [x] **63. UTM builder WA** — tiap tombol WA membawa `utm_source=wa&utm_campaign=produk-<sku>`. *(helpers wa_link)* *(live sejak v1.4.0 — utm_source=wa&utm_medium=web&utm_campaign=<route> di semua tombol WA)*
+- [x] **64. Pageview agregat harian** — tabel `view_stats(date, path, hits)` ringan, tanpa PII. *(schema + hook render)* *(live sejak v1.4.0 — d/path/kind/hits + unique index, UA internal dikecualikan, 404 tak dihitung pageview)*
+- [x] **65. Widget konten top** — 10 produk/artikel terpopuler 7 hari di dashboard. *(models)* *(live sejak v1.4.0 — panel konten terpopuler di /admin/analitik)*
+- [x] **66. Funnel internal** — katalog → detail → klik WA dihitung dari view_stats. *(sql di dashboard)* *(live sejak v1.4.0 — funnel katalog → detail → kontak + rasio konversi, perkiraan dari pageview)*
 - [ ] **67. Heatmap-lite** — scroll depth & klik area dari event GA4 → laporan halaman terpanas. *(js + GA4 report manual)*
 - [ ] **68. Laporan mingguan email** — cron Senin 08:00: ringkasan pesan, produk baru, skor SEO rata-rata ke email admin. *(scripts/weekly_report.php)*
 - [ ] **69. Banner promo manager** — banner home/katalog: gambar, periode, halaman target, urutan. *(schema banners + admin + home)*
@@ -106,8 +108,8 @@
 - [x] **71. Post-deploy smoke test otomatis** — deploy.sh menjalankan curl 5 URL kunci (home, katalog, 1 produk, /status.json, admin login) → rollback pesan bila gagal. *(scripts/smoke_test.sh)* *(live sejak v1.3.0 — tools/smoke_test.php 15 pemeriksaan + /status.json)*
 - [ ] **72. Staging environment** — subdomain staging + deploy branch `staging`, DB terpisah, noindex otomatis. *(deploy.sh --branch + .htaccess noindex)*
 - [ ] **73. Rollback 1-klik** — arsip release sebelumnya di hosting `releases/`, symlink switch, restore perintah tunggal. *(scripts/deploy.sh v2)*
-- [ ] **74. Secrets management** — kredensial DB di file di luar webroot (env-style), config.php hanya loader. *(bootstrap baca env file)*
-- [ ] **75. Installer menolak PHP < 8.0** — halaman persyaratan keluar awal dengan petunjuk upgrade Select PHP Version. *(install.php step 1)*
+- [x] **74. Secrets management** — kredensial DB di file di luar webroot (env-style), config.php hanya loader. *(bootstrap baca env file)* *(live sejak v1.4.0 — opsi `env_file` di config: KOMPRESA_DB_HOST/_PORT/_NAME/_USER/_PASS + KOMPRESA_DEBUG)*
+- [x] **75. Installer menolak PHP < 8.0** — halaman persyaratan keluar awal dengan petunjuk upgrade Select PHP Version. *(install.php step 1)* *(live sejak v1.4.0 — 503 mandiri 3 bahasa sebelum step 1)*
 - [ ] **76. Docker dev environment** — docker-compose PHP 8.3 + MySQL + phpMyAdmin, volume repo. *(docker/ baru)*
 - [x] **77. CI GitHub Actions lint** — `php -l` seluruh repo + node --check JS + JSON validasi di setiap push. *(.github/workflows/lint.yml)* *(live sejak v1.3.0 — php -l + node --check + JSON)*
 - [x] **78. Monitoring uptime** — cron ping `/status.json` tiap 15 menit → email/Telegram alert saat down. *(scripts/uptime_monitor.py)* *(live sejak v1.3.0 — scripts/uptime_monitor.py + alert Telegram; aktif setelah cron dipasang di hosting)*
@@ -117,13 +119,13 @@
 ## FASE 9 — Mobile & PWA Lanjutan (81–88)
 
 - [x] **81. Bottom nav mobile** — bar bawah: Home · Katalog · WA · Favorit · Admin, aktif saat scroll. *(partials/bottom-nav.php + css)* *(live sejak v1.1.0)*
-- [ ] **82. Halaman offline** — fallback cache service worker: "Kamu offline — katalog terakhir tetap bisa dilihat". *(assets/offline.html + sw.js)*
+- [x] **82. Halaman offline** — fallback cache service worker: "Kamu offline — katalog terakhir tetap bisa dilihat". *(assets/offline.html + sw.js)* *(live sejak v1.4.0 — offline.html trilingual + SW fallback HTML→cache→offline)*
 - [ ] **83. Web push notification** — promo/stok masuk (opsional, butuh VAPID key + consent). *(sw push + admin kirim)*
 - [ ] **84. Adaptive icon + splash** — icon maskable sudah ada → tambah splash iOS `apple-touch-startup-image` per ukuran. *(layout head)*
 - [ ] **85. PWA shortcuts dinamis** — shortcuts manifest mengikuti 3 kategori terpopuler. *(script build manifest)*
 - [x] **86. Native share per produk** — `navigator.share()` dengan fallback copy-link. *(product.php + js)* *(live sejak v1.1.0)*
-- [ ] **87. Zoom galeri produk** — lightbox pinch-zoom murni CSS/JS tanpa library. *(product.php + css)*
-- [ ] **88. Pull-to-refresh** — indikator halus di mobile untuk katalog. *(js kecil)*
+- [x] **87. Zoom galeri produk** — lightbox pinch-zoom murni CSS/JS tanpa library. *(product.php + css)* *(live sejak v1.4.0 — wheel/drag/dblclick/pinch-dua-jari + Esc)*
+- [x] **88. Pull-to-refresh** — indikator halus di mobile untuk katalog. *(js kecil)* *(live sejak v1.4.0 — indikator di puncak halaman, refresh >70px, hormat reduced-motion)*
 
 ## FASE 10 — Ekosistem & Integrasi (89–99)
 

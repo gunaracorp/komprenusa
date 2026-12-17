@@ -8,7 +8,7 @@
 **PUSAT SPAREPART AC & KOMPRESOR AC**
 *« CMS PHP murni — ringan, futuristik, SEO penuh, 3 bahasa, jalan di shared hosting mana pun »*
 
-[![Versi](https://img.shields.io/badge/versi-v1.0.0_GARUDA_NUSANTARA-0b83d1?style=for-the-badge&labelColor=042f2e)](#-riwayat-rilis)
+[![Versi](https://img.shields.io/badge/versi-v1.4.0_JALAK_BALI-0b83d1?style=for-the-badge&labelColor=042f2e)](#-riwayat-rilis)
 [![PHP](https://img.shields.io/badge/PHP-8.0%2B-777bb3?style=for-the-badge&logo=php&logoColor=white)](#persyaratan)
 [![MySQL](https://img.shields.io/badge/DB-MySQL__utf8mb4-4479a1?style=for-the-badge&logo=mysql&logoColor=white)](#-instalasi-5-menit)
 [![Bahasa](https://img.shields.io/badge/i18n-ID_·_EN_·_中文-e4002b?style=for-the-badge)](#-tiga-bahasa)
@@ -71,9 +71,11 @@
 | **Halaman CMS** | Tentang Kami, Cara Pembelian, S&K, Privasi — bisa tambah halaman baru dari admin |
 | **Kontak** | Form pesan → tersimpan ke DB + honeypot anti-spam + peta Google Maps + 3 kontak resmi |
 | **Tiga Bahasa** | Switcher `ID · EN · 中文` di header, preferensi tersimpan di cookie 1 tahun |
+| **Dark / Light Mode** | Toggle 🌙/☀️ mengikuti `prefers-color-scheme`, persist localStorage (#46) |
+| **Zoom & Offline** | Lightbox pinch-zoom di galeri produk (#87) + halaman offline PWA trilingual (#82) |
 
-### 🛠️ Admin CMS (`/admin`) — 14 modul
-Dashboard · Produk · Kategori · Merek · Artikel · Halaman · FAQ · Testimoni · Pesan Masuk · Media · Pengguna · Redirect · Pengaturan · Backup SQL. Semua editor konten punya **tab 3 bahasa** (kosong = fallback otomatis).
+### 🛠️ Admin CMS (`/admin`) — 19 modul
+Dashboard (+grafik tren 30 hari) · Produk (duplikasi 1-klik, status ketersediaan) · Kategori · Merek · Artikel · Halaman · FAQ · Testimoni · Pesan Masuk · Penjualan (penawaran/invoice/faktur PDF) · Analitik (SVG + CSV + funnel) · SEO Center · Log Aktivitas · Log Error · Media · Pengguna · Redirect · Pengaturan · Backup SQL. Semua editor konten punya **tab 3 bahasa** (kosong = fallback otomatis).
 
 ### ⚡ Kenapa Ringan?
 | Aspek | KOMPRESA CMS | WordPress |
@@ -174,15 +176,19 @@ Login di `/admin` — sesi `httponly` + regenerasi ID saat login + *throttle* an
 | Modul | Kemampuan |
 |---|---|
 | 📊 **Dashboard** | Statistik konten, pesan belum dibaca, produk terpopuler, grafik produk per kategori, aksi cepat |
-| 📦 **Produk** | CRUD + tab 3 bahasa + spesifikasi `kunci = nilai` + fitur + galeri gambar (upload → WebP otomatis) + harga diskon + badge + meta SEO |
+| 📦 **Produk** | CRUD + tab 3 bahasa + spesifikasi `kunci = nilai` + fitur + galeri gambar (upload → WebP otomatis) + harga diskon + badge + meta SEO + **status ketersediaan** (ready/pre-order/habis) + **duplikasi 1-klik** ⧉ |
 | 🗂️ **Kategori / 🏷️ Merek** | CRUD trilingual + icon emoji + logo upload |
 | 📰 **Artikel / 📄 Halaman** | Editor markdown trilingual + tag + cover + penjadwalan + `in_nav` |
 | ❓ **FAQ / ⭐ Testimoni** | CRUD trilingual (FAQPage JSON-LD otomatis di beranda) |
 | ✉️ **Pesan Masuk** | Inbox dari form kontak + tombol langsung WhatsApp ke pengirim + baca/hapus |
+| 💰 **Penjualan** | Surat Penawaran / Invoice / Faktur Jalan PDF (nomor KN-PEN/INV/SJ otomatis) |
+| 📈 **Analitik** | Grafik SVG 30 hari (pageview/pesan/404), export CSV, konten terpopuler 7 hari, funnel internal |
 | 🖼️ **Media** | Upload JPG/PNG → otomatis WebP max 1600px + galeri |
 | 👥 **Pengguna** | Admin/Editor, `password_hash`, proteksi hapus akun sendiri |
 | ↪️ **Redirect** | 301/302 manager — penting saat migrasi dari situs lama |
 | ⚙️ **Pengaturan** | Identitas trilingual, 3 kontak WhatsApp, sosial/marketplace, GA4/Meta Pixel, statistik resmi, maintenance mode |
+| 🧭 **Log Aktivitas** | Audit trail semua aksi admin/editor + filter aksi/entitas/tanggal (Roadmap #6) |
+| 🚀 **SEO Center** | Skor on-page ala RankMath, verifikasi GSC/Bing/Yandex, robots.txt anti-bot + crawl-delay, ping sitemap, monitor 404, validator hreflang |
 | 💾 **Backup** | Export dump SQL semua tabel, siap import via phpMyAdmin |
 
 ---
@@ -193,8 +199,12 @@ Login di `/admin` — sesi `httponly` + regenerasi ID saat login + *throttle* an
 - `htmlspecialchars` di seluruh output (anti XSS)
 - Token **CSRF** di semua form + verifikasi `hash_equals`
 - Session `httponly + samesite=Lax` + `session_regenerate_id` saat login + delay progresif anti brute-force
-- Upload divalidasi via **finfo** (bukan ekstensi file) → dikonversi WebP via GD
+- **Idle timeout panel admin 60 menit** (config `admin_idle_minutes`) + audit `logout-idle` (Roadmap #5)
+- Upload divalidasi via **finfo** (bukan ekstensi file) → dikonversi WebP via GD, **maks 5 MB**, PHP engine mati di folder uploads (Roadmap #8)
+- Handler Pengaturan memakai **whitelist kunci** — POST liar tidak bisa menyuntik setting
+- **Secrets env-file**: kredensial DB bisa dipindah ke file di luar webroot (Roadmap #74)
 - Honeypot anti-spam di form kontak
+- robots.txt memblokir 9 scraper SEO agresif + crawl-delay opsional (Roadmap #9)
 - `config.php`, `data/`, `app/`, `lang/` diblok dari web via `.htaccess`
 - Password disimpan `password_hash` (bcrypt) — tidak pernah plaintext
 - Installer **terkunci otomatis** setelah instalasi (`installed => true`)
@@ -226,9 +236,15 @@ Data & aset dipanen: **151 produk** unik, **42 logo merek** terverifikasi (manif
 
 | Versi | Codename | Tanggal | Ringkasan |
 |---|---|---|---|
-| v1.0.0 | 🦅 **GARUDA NUSANTARA** | 2026-12-10 | Rilis perdana: CMS PHP+MySQL trilingual, installer web, SEO 5 lapis, admin 14 modul, design system futuristik |
+| v1.4.0 | 🦜 **JALAK BALI** | 2026-12-18 | Keamanan & fondasi: viewer audit, session hardening, analitik internal SVG+CSV, status ketersediaan, duplikasi 1-klik, dark mode, offline PWA, zoom galeri, pull-to-refresh, UTM WA, robots anti-bot, secrets env, installer PHP 8 gate + 6 bugfix |
+| v1.3.0 | 🐦 **MURAI BATU** | 2026-12-17 | Paket Penjualan (penawaran/invoice/faktur jalan PDF murni-PHP), backup cron, smoke test, CI lint, uptime monitor, error log terpusat |
+| v1.2.0 | 🐦 **CENDERAWASIH** | 2026-12-17 | Batch 7 SEO dominan: sitemap index 20k, image sitemap, LocalBusiness, VideoObject, validator hreflang, redirect manager, title pattern, Telegram, check-links, minify, thumb WebP, cache beranda |
+| v1.1.0 | 🦅 **ELANG** | 2026-12-17 | Batch 6 UX: wishlist, baru dilihat, share, skeleton, bottom-nav mobile, preload + build-demo statis |
+| v1.0.3 | 🕊️ **RAJAWAL** | 2026-12-17 | Seeding anti-gagal resumable + self-heal bootstrap + installer jujur |
+| v1.0.2 | 🐊 **BUAYA LAUT** | 2026-12-17 | Fix cPanel Permission denied + PHP 8.2 hardening |
+| v1.0.0 | 🦅 **GARUDA NUSANTARA** | 2026-12-10 | Rilis perdana: CMS PHP+MySQL trilingual, installer web, SEO 5 lapis, admin 14 modul |
 
-Detail: [CHANGELOG.md](CHANGELOG.md) — format Keep a Changelog.
+Detail: [CHANGELOG.md](CHANGELOG.md) — format Keep a Changelog. Catatan kerja per sesi: [docs/WORKLOG.md](docs/WORKLOG.md).
 
 ---
 
@@ -249,7 +265,7 @@ Rencana lengkap ada di **[docs/ROADMAP-99.md](docs/ROADMAP-99.md)** — 10 fase 
 | 9 | Mobile & PWA lanjutan (bottom nav, offline, push, share) | 81–88 |
 | 10 | Ekosistem (API publik, Merchant Center, Telegram bot, AI Copilot) | 89–99 |
 
-**✅ Selesai (v1.0.1):** langkah 1, 10, 11, 15, 16, 19, 20, 45 — security headers, health check `/status.json`, lazy loading + CLS, gzip, cache aset, index DB, PWA lite (manifest + service worker + icon install).
+**✅ Selesai: 26/99 langkah + 4 paket penjualan** — terakhir **v1.4.0 «JALAK BALI»**: #5 #6 #8 #9 (Fase 1 tinggal #7-OTP), #33 #36, #46, #61 #63 #64 #65 #66, #74 #75, #82 #87 #88. Sebelumnya v1.0.1: security headers, health check, lazy loading + CLS, gzip, cache aset, index DB, PWA lite.
 
 ---
 
@@ -263,7 +279,7 @@ Rencana lengkap ada di **[docs/ROADMAP-99.md](docs/ROADMAP-99.md)** — 10 fase 
 
 <sub><b>KOMPRESA</b> · PUSAT SPAREPART AC & KOMPRESOR AC · Harco Glodok Lt.5 Blok F10, Jl. Hayam Wuruk, Jakarta Barat</sub><br>
 <sub>💬 <b>Gugun Gunara</b> 0813-1651-6524 · <b>Mr. Aceng Kurnia</b> 0821-8211-060 · <b>Mr. Jajang Sutiyana</b> 0811-900-857</sub><br>
-<sub><code>v1.0.0 «GARUDA NUSANTARA»</code> · dibangun dengan ❄️ dinginnya refrigeran & ⚡ hangatnya pelayanan, di Jakarta</sub>
+<sub><code>v1.4.0 «JALAK BALI»</code> · dibangun dengan ❄️ dinginnya refrigeran & ⚡ hangatnya pelayanan, di Jakarta</sub>
 
 <a href="#atas">⬆ kembali ke atas</a>
 

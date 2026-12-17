@@ -49,6 +49,10 @@ $editUrl = fn(int $id) => u('/admin/' . $entity . '/edit/' . $id);
                     <a class="btn btn-ghost btn-sm" href="<?= $editUrl((int)$it['id']) ?>"><?= e(t('a_edit')) ?></a>
                     <?php if ($entity === 'produk'): ?>
                     <a class="btn btn-ghost btn-sm" target="_blank" href="<?= u('/produk/' . $it['slug']) ?>">↗</a>
+                    <form method="post" class="inline" action="<?= u('/admin/produk/duplikat/' . $it['id']) ?>" title="<?= e(t('a_duplicate')) ?>">
+                        <?= csrf_field() ?>
+                        <button class="btn btn-ghost btn-sm" type="submit">⧉</button>
+                    </form>
                     <?php endif; ?>
                     <form method="post" class="inline a-confirm" action="<?= u('/admin/' . $entity . '/hapus/' . $it['id']) ?>">
                         <?= csrf_field() ?>

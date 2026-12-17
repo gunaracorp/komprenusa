@@ -38,6 +38,11 @@ function catalog_query(array $f = [], int $perPage = 12): array
         $where[]  = 'p.badge = ?';
         $params[] = (string)$f['badge'];
     }
+    if (!empty($f['avail']) && in_array($f['avail'], ['ready', 'preorder', 'habis'], true)) {
+        /* Status ketersediaan (Roadmap #33) — fallback baris lama: NULL/'' = ready */
+        $where[]  = "(COALESCE(NULLIF(p.availability, ''), 'ready') = ?)";
+        $params[] = (string)$f['avail'];
+    }
 
     $whereSql = implode(' AND ', $where);
     $base = 'FROM products p
@@ -332,6 +337,51 @@ function search_suggest(string $q): array
     return ['products' => $products, 'categories' => $cats];
 }
 
+/* ================= Pageview agregat harian (Roadmap #64) ================= */
+
+/**
+ * Hitung 1 pageview per path per hari (tanpa PII). kind: 'page' | '404'.
+ * Ringan: 1 upsert per request; UA internal (smoke test/validator) dilewati.
+ * Guard static per kind: satu request maksimal 1 hit 'page' + 1 hit '404'.
+ * Saat halaman ternyata 404, hit 'page' yang tercatat lebih awal (hook pre-router)
+ * dikompensasi (dihapus) agar pageview tidak terpolusi URL mati.
+ */
+function view_stats_hit(string $path, string $kind = 'page'): void
+{
+    static $hit = [];
+    if (!empty($hit[$kind])) {
+        return;
+    }
+    $hit[$kind] = true;
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {
+        return;
+    }
+    $ua = $_SERVER['HTTP_USER_AGENT'] ?? '';
+    if ($ua === '' || str_contains($ua, 'KOMPRESA-CMS/')) {
+        return;
+    }
+    $path = '/' . trim(parse_url($path, PHP_URL_PATH) ?: '/', '/');
+    $path = mb_substr($path, 0, 190) ?: '/';
+    try {
+        $d = date('Y-m-d');
+        if ($kind === '404') {
+            /* kompensasi: jangan hitung URL mati sebagai pageview */
+            db()->prepare("DELETE FROM view_stats WHERE d = ? AND path = ? AND kind = 'page'")
+                ->execute([$d, $path]);
+        }
+        if (db_driver() === 'mysql') {
+            db()->prepare('INSERT INTO view_stats (d, path, kind, hits) VALUES (?,?,?,1)
+                ON DUPLICATE KEY UPDATE hits = hits + 1')
+                ->execute([$d, $path, $kind]);
+        } else {
+            db()->prepare('INSERT INTO view_stats (d, path, kind, hits) VALUES (?,?,?,1)
+                ON CONFLICT(d, path, kind) DO UPDATE SET hits = hits + 1')
+                ->execute([$d, $path, $kind]);
+        }
+    } catch (Throwable) {
+    }
+}
+
 /* ================= FAQ per kategori (Roadmap #60) ================= */
 
 /** FAQ untuk landing kategori: FAQ terikat kategori itu + FAQ global */
@@ -344,4 +394,125 @@ function faqs_for_category(int $categoryId): array
     } catch (Throwable) {
         return [];
     }
+}
+
+/* ================= Analitik admin (Roadmap #61 #65 #66) ================= */
+
+/** Tren 30 hari: pageview, 404 (view_stats) + pesan (contact_messages) per tanggal */
+function admin_trend_30(): array
+{
+    $start = date('Y-m-d', time() - 29 * 86400);
+    $days  = [];
+    for ($i = 29; $i >= 0; $i--) {
+        $days[date('Y-m-d', time() - $i * 86400)] = ['pv' => 0, 'e404' => 0, 'msg' => 0];
+    }
+    try {
+        $st = db()->prepare("SELECT d, kind, SUM(hits) n FROM view_stats WHERE d >= ? GROUP BY d, kind");
+        $st->execute([$start]);
+        foreach ($st->fetchAll() as $r) {
+            if (isset($days[$r['d']])) {
+                $days[$r['d']][$r['kind'] === '404' ? 'e404' : 'pv'] = (int)$r['n'];
+            }
+        }
+        $st = db()->prepare("SELECT substr(created_at,1,10) d, COUNT(*) n FROM contact_messages
+            WHERE substr(created_at,1,10) >= ? GROUP BY d");
+        $st->execute([$start]);
+        foreach ($st->fetchAll() as $r) {
+            if (isset($days[$r['d']])) {
+                $days[$r['d']]['msg'] = (int)$r['n'];
+            }
+        }
+    } catch (Throwable) {
+    }
+    return $days;
+}
+
+/** Konten terpopuler 7 hari dari view_stats (Roadmap #65) — tanpa path internal */
+function admin_top_content(int $days = 7): array
+{
+    $start = date('Y-m-d', time() - ($days - 1) * 86400);
+    try {
+        $st = db()->prepare("SELECT path, SUM(hits) n FROM view_stats
+            WHERE d >= ? AND kind = 'page' AND path NOT IN ('/status.json','/robots.txt','/feed.xml','/llms.txt','/sitemap.xml','/sitemap-index.xml','/sitemap-gambar.xml')
+            AND path NOT LIKE '/sitemap-produk-%'
+            GROUP BY path ORDER BY n DESC LIMIT 10");
+        $st->execute([$start]);
+        return $st->fetchAll();
+    } catch (Throwable) {
+        return [];
+    }
+}
+
+/** Funnel internal 7 hari: katalog → detail produk → kontak (Roadmap #66) */
+function admin_funnel_7(): array
+{
+    $start = date('Y-m-d', time() - 6 * 86400);
+    $sum = function (string $like, string $notLike = '') use ($start): int {
+        try {
+            $sql = "SELECT COALESCE(SUM(hits),0) n FROM view_stats WHERE d >= ? AND kind = 'page' AND path LIKE ?";
+            $p = [$start, $like];
+            if ($notLike !== '') {
+                $sql .= ' AND path NOT LIKE ?';
+                $p[] = $notLike;
+            }
+            $st = db()->prepare($sql);
+            $st->execute($p);
+            return (int)($st->fetch()['n'] ?? 0);
+        } catch (Throwable) {
+            return 0;
+        }
+    };
+    return [
+        'katalog' => $sum('/produk', '/produk/%'),
+        'produk'  => $sum('/produk/%'),
+        'kontak'  => $sum('/kontak%'),
+    ];
+}
+
+/* ================= Audit log viewer (Roadmap #6) ================= */
+
+/** Daftar audit_log dengan filter sederhana + pagination */
+function admin_audit_list(int $page = 1, int $perPage = 25, array $f = []): array
+{
+    $where  = ['1=1'];
+    $params = [];
+    if (!empty($f['q'])) {
+        $where[] = '(user_name LIKE ? OR detail LIKE ?)';
+        $like = '%' . $f['q'] . '%';
+        array_push($params, $like, $like);
+    }
+    if (!empty($f['aksi'])) {
+        $where[]  = 'action = ?';
+        $params[] = (string)$f['aksi'];
+    }
+    if (!empty($f['entitas'])) {
+        $where[]  = 'entity = ?';
+        $params[] = (string)$f['entitas'];
+    }
+    if (!empty($f['dari'])) {
+        $where[]  = 'substr(created_at,1,10) >= ?';
+        $params[] = (string)$f['dari'];
+    }
+    if (!empty($f['sampai'])) {
+        $where[]  = 'substr(created_at,1,10) <= ?';
+        $params[] = (string)$f['sampai'];
+    }
+    $whereSql = implode(' AND ', $where);
+    $total = 0;
+    try {
+        $st = db()->prepare("SELECT COUNT(*) n FROM audit_log WHERE {$whereSql}");
+        $st->execute($params);
+        $total = (int)($st->fetch()['n'] ?? 0);
+    } catch (Throwable) {
+    }
+    $pages = max(1, (int)ceil($total / $perPage));
+    $page  = min(max(1, $page), $pages);
+    $items = [];
+    try {
+        $st = db()->prepare("SELECT * FROM audit_log WHERE {$whereSql} ORDER BY id DESC LIMIT {$perPage} OFFSET " . (($page - 1) * $perPage));
+        $st->execute($params);
+        $items = $st->fetchAll();
+    } catch (Throwable) {
+    }
+    return ['items' => $items, 'total' => $total, 'pages' => $pages, 'page' => $page];
 }

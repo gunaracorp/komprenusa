@@ -29,7 +29,7 @@ $hours = setting('business_hours');
         <div class="wa-list">
             <?php $ci = 0; foreach ($contacts as $c): $ci++; ?>
             <a class="wa-contact" target="_blank" rel="noopener"
-               href="<?= e(wa_link($c['v'], wa_context_text())) ?>">
+               href="<?= e(wa_link($c['v'], wa_context_text(), true)) ?>">
                 <span class="wa-dot">●</span>
                 <span class="wa-info">
                     <strong><?= e($c['n']) ?></strong>

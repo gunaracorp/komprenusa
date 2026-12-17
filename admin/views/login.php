@@ -17,6 +17,7 @@
     <h1><?= e(t('a_login')) ?></h1>
     <p class="login-sub">KOMPRESA CMS — <?= e(setting('site_name')) ?></p>
     <?php if (!empty($err)): ?><div class="flash flash-err"><?= e($err) ?></div><?php endif; ?>
+    <?php if (($_GET['idle'] ?? '') === '1'): ?><div class="flash flash-err">⏳ Sesi berakhir otomatis setelah <?= (int)max(5, (int)(cfg()['admin_idle_minutes'] ?? 60)) ?> menit tidak aktif — silakan login ulang.</div><?php endif; ?>
     <form method="post" action="<?= u('/admin/login') ?>">
         <?= csrf_field() ?>
         <label><?= e(t('a_email')) ?><input type="email" name="email" required autofocus autocomplete="username"></label>

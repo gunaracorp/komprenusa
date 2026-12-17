@@ -74,10 +74,11 @@ if ($path === '/status.json') {
     echo json_encode([
         'service'  => 'KOMPRESA CMS',
         'version'  => KOMPRESA_VERSION,
+        'codename' => KOMPRESA_CODENAME,
         'database' => $dbOk ? 'ok' : 'error',
         'php'      => PHP_VERSION,
         'time'     => date('c'),
-    ]);
+    ], JSON_UNESCAPED_SLASHES);
     exit;
 }
 if ($path === '/feed.xml' || $path === '/rss.xml') {
@@ -98,17 +99,6 @@ if (preg_match('~^/sitemap-produk-(\d+)\.xml$~', $path, $smN)) {
 if ($path === '/sitemap-gambar.xml') {
     header('Content-Type: application/xml; charset=UTF-8');
     echo sitemap_gambar_xml();
-    exit;
-}
-if ($path === '/status.json') {
-    header('Content-Type: application/json; charset=UTF-8');
-    $dbOk = false;
-    try {
-        db()->query('SELECT 1');
-        $dbOk = true;
-    } catch (Throwable) {
-    }
-    echo json_encode(['ok' => $dbOk, 'version' => KOMPRESA_VERSION, 'php' => PHP_VERSION, 'time' => date('c')], JSON_UNESCAPED_SLASHES);
     exit;
 }
 if ($path === '/llms.txt') {
@@ -151,15 +141,20 @@ function partial(string $name, array $vars = []): void
 /* ---------- Maintenance laman ---------- */
 
 $seg  = explode('/', trim($path, '/'));
-/* URL subbahasa /en/ /zh/ (Roadmap #51) — opsional via setting sublang_urls.
-   Default tetap ?lang= — prefix di-strip, routing lanjut normal. */
-if (sublang_on() && in_array(($seg[0] ?? ''), ['en', 'zh'], true)) {
+/* URL subbahasa /en/ /zh/ (Roadmap #51) — prefix selalu diterima agar tautan
+   lama/bookmark/validator tidak pernah 404 (bug fix v1.4.0: sebelumnya
+   /en/ 404 ketika setting sublang_urls = 0). Setting sublang_urls hanya
+   mengatur BENTUK URL yang dihasilkan (prefix vs ?lang=), bukan penerimaan. */
+if (in_array(($seg[0] ?? ''), ['en', 'zh'], true) && (count($seg) === 1 || $seg[1] !== '')) {
     $_GET['lang'] = $seg[0];
     array_shift($seg);
     $path = '/' . implode('/', $seg);
     $GLOBALS['__route_path'] = $path;
 }
 $lang = current_lang();
+
+/* Pageview agregat harian (Roadmap #64) — tanpa PII, hanya hitung per path */
+view_stats_hit($path, 'page');
 
 seo_set([
     'alternates' => seo_alternates($path),
@@ -217,6 +212,7 @@ switch (true) {
             'sort'     => (string)($_GET['sort'] ?? 'terbaru'),
             'min'      => $_GET['min'] ?? '',
             'max'      => $_GET['max'] ?? '',
+            'avail'    => (string)($_GET['avail'] ?? ''),   /* Roadmap #33 */
             'page'     => max(1, (int)($_GET['p'] ?? 1)),
         ];
         $result = catalog_query($f, 12);
@@ -539,6 +535,7 @@ function not_found_404(): void
     http_response_code(404);
     $GLOBALS['__seo'] = ['title' => t('not_found_title'), 'noindex' => true, 'alternates' => []];
     $GLOBALS['__aroute'] = $GLOBALS['__route_path'] ?? '';
+    view_stats_hit($GLOBALS['__route_path'] ?? '/', '404');   /* Roadmap #64 */
     seo_log_404(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/');
     view('404');
 }

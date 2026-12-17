@@ -58,6 +58,12 @@ $robotsActive = robots_txt();
             <label>Bing Webmaster (msvalidate.01)<input type="text" name="seo_bing_verify" value="<?= $bing ?>" placeholder="..."></label>
             <label>Yandex Webmaster<input type="text" name="seo_yandex_verify" value="<?= $yx ?>" placeholder="..."></label>
             <label>robots.txt kustom (kosongkan = aturan bawaan cerdas)<textarea name="seo_robots_custom" rows="6" placeholder="User-agent: *&#10;Allow: /&#10;..."><?= $rb ?></textarea></label>
+            <label>Crawl-delay detik (Roadmap #9 — kosong = tanpa delay, maks 30)<input type="number" name="seo_robots_delay" min="0" max="30" value="<?= e(setting('seo_robots_delay')) ?>" placeholder="mis. 5"></label>
+            <label>Blokir scraper SEO agresif (Semrush/Ahrefs/MJ12 dll — Roadmap #9)
+                <select name="seo_robots_block_scrapers">
+                    <option value="1" <?= setting('seo_robots_block_scrapers') !== '0' ? 'selected' : '' ?>>Blokir (disarankan — hemat bandwidth hosting)</option>
+                    <option value="0" <?= setting('seo_robots_block_scrapers') === '0' ? 'selected' : '' ?>>Izinkan semua</option>
+                </select></label>
             <button class="btn btn-glow" type="submit">💾 Simpan Pengaturan SEO</button>
         </form>
         <details style="margin-top:10px"><summary class="muted">Lihat robots.txt aktif saat ini</summary>

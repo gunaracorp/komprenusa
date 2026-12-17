@@ -10,7 +10,9 @@ if (!$imgs) {
 $specs   = product_specs($p);
 $feats   = product_features($p);
 $comp    = json_decode((string)($p['compatible'] ?? ''), true) ?: [];
-$stock   = (int)($p['stock'] ?? 0) > 0;
+/* Status ketersediaan (Roadmap #33) */
+$avail   = (string)($p['availability'] ?? '') ?: 'ready';
+$availL  = ['ready' => t('avail_ready'), 'preorder' => t('avail_preorder'), 'habis' => t('avail_out')][$avail] ?? t('avail_ready');
 ?>
 <section class="section page-head">
     <div class="wrap">
@@ -28,6 +30,7 @@ $stock   = (int)($p['stock'] ?? 0) > 0;
         <div class="pd-gallery reveal">
             <div class="pd-main-img" id="pdMain">
                 <img src="<?= e($imgs[0]) ?>" alt="<?= e(tf($p, 'name')) ?> — ilustrasi produk" width="600" height="450" id="pdImgMain" fetchpriority="high" decoding="async">
+                <button class="pd-zoom-btn" id="pdZoomBtn" type="button" aria-label="<?= e(t('zoom_open')) ?>" title="<?= e(t('zoom_open')) ?>">🔍</button>
             </div>
             <?php if (!empty($p['video_url'])): ?>
             <a class="pd-video-badge" href="<?= e($p['video_url']) ?>" target="_blank" rel="noopener">▶ <?= e(t('video_badge')) ?></a>
@@ -49,7 +52,7 @@ $stock   = (int)($p['stock'] ?? 0) > 0;
                     <?php if (!empty($p['brand_logo'])): ?><img src="<?= e(image_url($p['brand_logo'])) ?>" alt="<?= e($p['brand_name']) ?>" width="60" height="30" loading="lazy"><?php endif; ?>
                     <span><?= e($p['brand_name'] ?? '') ?></span>
                 </a>
-                <span class="p-stock <?= $stock ? 'ok' : 'no' ?>"><?= $stock ? '● ' . e(t('in_stock')) : '○ ' . e(t('out_stock')) ?></span>
+                <span class="p-stock <?= $avail === 'ready' ? 'ok' : ($avail === 'habis' ? 'no' : 'pre') ?>"><?= e($availL) ?></span>
             </div>
             <h1 class="pd-title"><?= e(tf($p, 'name')) ?></h1>
             <p class="pd-short"><?= e(tf($p, 'short')) ?></p>
@@ -59,7 +62,7 @@ $stock   = (int)($p['stock'] ?? 0) > 0;
                 <p class="pd-quote-sub"><?= e(t('quote_sub')) ?></p>
                 <div class="pd-quote-wa">
                     <a class="btn btn-glow btn-lg magnetic" target="_blank" rel="noopener"
-                       href="<?= e(wa_link(setting('wa_number'), $waText)) ?>">💬 <?= e(t('btn_wa_order')) ?></a>
+                       href="<?= e(wa_link(setting('wa_number'), $waText, true)) ?>">💬 <?= e(t('btn_wa_order')) ?></a>
                     <button class="btn btn-outline btn-lg" type="button" data-add
                             data-sku="<?= e($p['sku']) ?>" data-slug="<?= e($p['slug']) ?>"
                             data-name="<?= e(tf($p, 'name')) ?>" data-img="<?= e($imgs[0]) ?>"
@@ -86,6 +89,7 @@ $stock   = (int)($p['stock'] ?? 0) > 0;
             <dl class="pd-meta">
                 <?php if (!empty($p['sku'])): ?><div><dt><?= e(t('sku')) ?></dt><dd><?= e($p['sku']) ?></dd></div><?php endif; ?>
                 <?php if (!empty($p['warranty'])): ?><div><dt><?= e(t('warranty')) ?></dt><dd><?= e($p['warranty']) ?></dd></div><?php endif; ?>
+                <div><dt><?= e(t('availability')) ?></dt><dd><?= e($availL) ?></dd></div>
                 <div><dt><?= e(t('min_order')) ?></dt><dd><?= (int)$p['min_order'] ?> <?= e(t('unit_' . ($p['unit'] ?: 'unit'))) ?></dd></div>
                 <?php if (!empty($p['category_name_id'])): ?>
                 <div><dt><?= e(t('category')) ?></dt><dd><a href="<?= u('/kategori/' . $p['category_slug']) ?>"><?= e(tf($p, 'category_name')) ?></a></dd></div>
@@ -152,6 +156,12 @@ $stock   = (int)($p['stock'] ?? 0) > 0;
     </div>
 </section>
 <?php endif; ?>
+
+<div class="pd-lightbox" id="pdLightbox" hidden aria-modal="true" role="dialog" aria-label="<?= e(t('zoom_open')) ?>">
+    <button class="pdl-close" type="button" aria-label="Tutup">×</button>
+    <div class="pdl-stage"><img id="pdlImg" src="" alt=""></div>
+    <p class="pdl-hint"><?= e(t('zoom_hint')) ?></p>
+</div>
 
 <script>
 document.querySelectorAll('.pd-thumb').forEach(function (b) {

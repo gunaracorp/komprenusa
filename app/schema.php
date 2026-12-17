@@ -43,6 +43,7 @@ function install_schema(): void
             compatible $text, images $text,
             price INT DEFAULT 0, compare_at INT NULL, stock INT NULL,
             unit VARCHAR(30) DEFAULT 'unit', min_order INT DEFAULT 1,
+            availability VARCHAR(20) DEFAULT 'ready',   /* Roadmap #33: ready|preorder|habis */
             badge VARCHAR(60), warranty VARCHAR(120),
             rating REAL NULL, reviews INT DEFAULT 0, sold INT DEFAULT 0,
             featured INT DEFAULT 0, is_new INT DEFAULT 0, published INT DEFAULT 1, views INT DEFAULT 0,
@@ -89,6 +90,9 @@ function install_schema(): void
         "audit_log (id $auto, user_id INT NULL, user_name VARCHAR(120),
             action VARCHAR(60), entity VARCHAR(60), entity_id INT NULL,
             detail VARCHAR(500), ip VARCHAR(60), created_at VARCHAR(30))",
+
+        "view_stats (id $auto, d VARCHAR(10) NOT NULL, path VARCHAR(190) NOT NULL,
+            kind VARCHAR(12) DEFAULT 'page', hits INT DEFAULT 1)",   /* Roadmap #64 */
     ];
 
     foreach ($tables as $t) {
@@ -109,6 +113,12 @@ function install_schema(): void
             $pdo->exec("CREATE INDEX idx_{$tbl}_{$col} ON {$tbl} ({$col})");
         } catch (Throwable) {
         }
+    }
+
+    /* Unique index view_stats untuk upsert cepat (Roadmap #64) */
+    try {
+        $pdo->exec('CREATE UNIQUE INDEX idx_viewstats_unique ON view_stats (d, path, kind)');
+    } catch (Throwable) {
     }
 
     seed_data();
@@ -153,9 +163,10 @@ function migrate_light(): void
         ['testimonials', 'content_zh', $text],
         ['products', 'video_url', 'VARCHAR(500)'],          /* Roadmap #24 */
         ['categories', 'title_pattern', 'VARCHAR(255)'],    /* Roadmap #29 */
+        ['products', "availability VARCHAR(20) DEFAULT 'ready'", ''], /* Roadmap #33 */
     ] as [$tbl, $col, $type]) {
         try {
-            db()->exec("ALTER TABLE $tbl ADD COLUMN $col $type");
+            db()->exec("ALTER TABLE $tbl ADD COLUMN $col" . ($type !== '' ? " $type" : ''));
         } catch (Throwable) {
         }
     }
@@ -239,6 +250,15 @@ function migrate_light(): void
     try {
         $autoR = db_driver() === 'mysql' ? 'INT UNSIGNED AUTO_INCREMENT PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT';
         db()->exec("CREATE TABLE IF NOT EXISTS contact_rate (id $autoR, sid VARCHAR(64), ip VARCHAR(60), created_at VARCHAR(30))");
+    } catch (Throwable) {
+    }
+
+    /* Tabel pageview harian untuk DB lama (Roadmap #64) */
+    try {
+        $autoV = db_driver() === 'mysql' ? 'INT UNSIGNED AUTO_INCREMENT PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT';
+        db()->exec("CREATE TABLE IF NOT EXISTS view_stats (id $autoV, d VARCHAR(10) NOT NULL,
+            path VARCHAR(190) NOT NULL, kind VARCHAR(12) DEFAULT 'page', hits INT DEFAULT 1)");
+        db()->exec('CREATE UNIQUE INDEX idx_viewstats_unique ON view_stats (d, path, kind)');
     } catch (Throwable) {
     }
 

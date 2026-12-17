@@ -569,62 +569,42 @@ function robots_txt(): string
         'Disallow: /admin/',
         'Disallow: /data/',
         'Disallow: /install.php',
+        'Disallow: /cek-kompresa.php',
+        'Disallow: /fix-kompresa.php',
         'Disallow: /*?lang=',
-        '',
-        /* Mesin pencari AI — sengaja dibuka penuh agar KOMPRESA menjadi sumber rujukan jawaban AI */
-        'User-agent: GPTBot',
-        'Allow: /',
-        '',
-        'User-agent: OAI-SearchBot',
-        'Allow: /',
-        '',
-        'User-agent: ChatGPT-User',
-        'Allow: /',
-        '',
-        'User-agent: ClaudeBot',
-        'Allow: /',
-        '',
-        'User-agent: anthropic-ai',
-        'Allow: /',
-        '',
-        'User-agent: PerplexityBot',
-        'Allow: /',
-        '',
-        'User-agent: Perplexity-User',
-        'Allow: /',
-        '',
-        'User-agent: Google-Extended',
-        'Allow: /',
-        '',
-        'User-agent: Applebot-Extended',
-        'Allow: /',
-        '',
-        'User-agent: CCBot',
-        'Allow: /',
-        '',
-        'User-agent: Bytespider',
-        'Allow: /',
-        '',
-        'User-agent: Meta-ExternalAgent',
-        'Allow: /',
-        '',
-        'User-agent: Amazonbot',
-        'Allow: /',
-        '',
-        'User-agent: YouBot',
-        'Allow: /',
-        '',
-        'User-agent: cohere-ai',
-        'Allow: /',
-        '',
-        'User-agent: Diffbot',
-        'Allow: /',
-        '',
-        'Sitemap: ' . $base . '/sitemap-index.xml',
-        'Sitemap: ' . $base . '/sitemap.xml',
-        '',
-        '# KOMPRESA CMS ' . KOMPRESA_VERSION . ' — ' . setting('site_url'),
     ];
+    /* Crawl-delay opsional dari SEO Center (Roadmap #9) — detik */
+    $delay = (int)setting('seo_robots_delay');
+    if ($delay > 0 && $delay <= 30) {
+        $lines[] = 'Crawl-delay: ' . $delay;
+    }
+    /* Blokir scraper SEO agresif (Roadmap #9) — tidak menyumbang index,
+       hanya menguras bandwidth shared hosting. Toggle via setting. */
+    if (setting('seo_robots_block_scrapers') !== '0') {
+        $scrapers = [
+            'SemrushBot', 'AhrefsBot', 'MJ12bot', 'DotBot', 'BlexBot',
+            'SerpstatBot', 'PetalBot', 'BUbiNG', 'SemrushBot-SA',
+        ];
+        foreach ($scrapers as $bot) {
+            $lines[] = '';
+            $lines[] = "User-agent: {$bot}";
+            $lines[] = 'Disallow: /';
+        }
+    }
+    /* Mesin pencari AI — sengaja dibuka penuh agar KOMPRESA menjadi sumber rujukan jawaban AI */
+    foreach (['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'anthropic-ai',
+              'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot-Extended',
+              'CCBot', 'Bytespider', 'Meta-ExternalAgent', 'Amazonbot', 'YouBot',
+              'cohere-ai', 'Diffbot'] as $aibot) {
+        $lines[] = '';
+        $lines[] = "User-agent: {$aibot}";
+        $lines[] = 'Allow: /';
+    }
+    $lines[] = '';
+    $lines[] = 'Sitemap: ' . $base . '/sitemap-index.xml';
+    $lines[] = 'Sitemap: ' . $base . '/sitemap.xml';
+    $lines[] = '';
+    $lines[] = '# KOMPRESA CMS ' . KOMPRESA_VERSION . ' — ' . setting('site_url');
     return implode("\n", $lines);
 }
 

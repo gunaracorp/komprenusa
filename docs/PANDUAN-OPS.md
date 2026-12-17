@@ -83,3 +83,35 @@ Layout otomatis memakai `assets/dist/*`; tanpa dist, sumber utuh tetap dipakai.
   sudah menutup `data/`, `config*`, `docs`, `tools`, `scripts`, `work`.
 - Rotasi token GitHub & kredensial DB tiap rilis besar.
 - Cek `/admin/logs` + `/status.json` setelah setiap deploy.
+
+## 9. Secrets env-file (Roadmap #74 — sejak v1.4.0)
+
+Pindahkan kredensial DB keluar dari webroot supaya tak pernah ada di repo/backup web:
+
+1. Buat file di luar webroot, mis. `/home/USER/.kompresa.env` (izin `600`):
+   ```
+   KOMPRESA_DB_HOST=localhost
+   KOMPRESA_DB_NAME=usercp_kompresa
+   KOMPRESA_DB_USER=usercp_admin
+   KOMPRESA_DB_PASS=rahasia-kuat
+   KOMPRESA_DEBUG=false
+   ```
+2. Di `config.php`, set `'env_file' => '/home/USER/.kompresa.env'`.
+3. Bootstrap memuat file itu SEBELUM koneksi DB dibuat dan meng-override
+   nilai mysql di config. `KOMPRESA_DEBUG` mengoverride flag debug.
+
+## 10. Hardening sesi & upload (v1.4.0)
+
+- **Idle timeout admin**: default 60 menit tanpa aktivitas → sesi dimusnahkan
+  (tercatat `logout-idle` di /admin/audit). Ubah via `'admin_idle_minutes' => 60`
+  di `config.php` (min 5 menit).
+- **Upload**: maks 5 MB per gambar; `data/uploads/.htaccess` mematikan PHP
+  engine — jangan hapus file itu saat menyalin folder ke hosting.
+
+## 11. Analitik internal (v1.4.0)
+
+- Pageview & 404 dicatat harian di tabel `view_stats` (tanpa PII, tanpa cookie).
+- Lihat di `/admin/analitik` (grafik SVG, top konten, funnel) — export CSV
+  tersedia. Dashboard admin menampilkan ringkasan 7 hari.
+- UA yang mengandung `KOMPRESA-CMS/` (smoke test/validator) otomatis dikecualikan
+  agar data tidak terpolusi oleh cron internal.

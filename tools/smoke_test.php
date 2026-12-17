@@ -85,16 +85,21 @@ foreach ($checks as [$nama, $path, $want, $markers]) {
     if ($ok) {
         foreach ($markers as $mk) {
             if ($mk !== '' && !str_contains($body, $mk)) {
+                /* v1.4.0 bug fix: dulu `break 2` menghentikan SEMUA pemeriksaan
+                   berikutnya begitu satu marker hilang — kini hanya tandai
+                   pemeriksaan ini gagal lalu lanjut ke pemeriksaan berikutnya. */
                 $ok = false;
                 $fail++;
-                echo "  ✘ {$nama} — 200 tapi marker hilang: {$mk}\n";
-                break 2;
+                echo "  ✘ {$nama} — {$code} tapi marker hilang: {$mk}\n";
+                break;
             }
         }
     } else {
         $fail++;
     }
-    echo ($ok ? "  ✔ " : "  ✘ ") . str_pad($nama, 16) . " [{$want}] → {$code}\n";
+    if ($ok) {
+        echo ($ok ? "  ✔ " : "  ✘ ") . str_pad($nama, 16) . " [{$want}] → {$code}\n";
+    }
 }
 echo $fail === 0 ? "✓ SEMUA LOLOS — deploy sehat.\n" : "✗ {$fail} pemeriksaan gagal — pertimbangkan rollback.\n";
 exit($fail === 0 ? 0 : 1);

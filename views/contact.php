@@ -46,6 +46,8 @@ $contacts = array_filter([
                 </label>
                 <!-- honeypot anti-spam: field tersembunyi, bot mengisinya -->
                 <input type="text" name="website_url" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
+                <!-- time-trap anti-spam: token waktu render form (Roadmap #3) -->
+                <input type="hidden" name="form_ts" value="<?= e((string)($_SESSION['contact_form_ts'] ?? '')) ?>">
                 <button class="btn btn-glow btn-lg btn-block" type="submit" id="sendBtn"><?= e(t('send')) ?></button>
             </form>
         </div>

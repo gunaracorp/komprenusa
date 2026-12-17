@@ -11,8 +11,8 @@
 ## FASE 1 — Fondasi & Keamanan (1–10)
 
 - [x] **1. Security headers penuh** — X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy, XSS-Protection via `.htaccess`. *(live sejak v1.0.0)*
-- [ ] **2. Rate-limit form kontak** — maks 3 kirim/jam per sesi+IP, tabel `contact_rate`; pesan khusus saat kena limit. *(admin/index.php blok pesan)*
-- [ ] **3. Honey-pot anti-spam** — field tersembunyi `website_hp` + cek waktu-submit < 3 detik → buang diam-diam. *(form kontak + handler)*
+- [x] **2. Rate-limit form kontak** — maks 3 kirim/jam per sesi+IP, tabel `contact_rate`; pesan khusus saat kena limit. *(admin/index.php blok pesan)*
+- [x] **3. Honey-pot anti-spam** — field tersembunyi `website_hp` + cek waktu-submit < 3 detik → buang diam-diam. *(form kontak + handler)*
 - [ ] **4. Backup database terjadwal** — cron cPanel harian 02:00 → `mysqldump | gzip` ke `backups/` (di luar webroot), retensi 7 hari, script `scripts/backup_db.sh`. *(+ panduan cron di docs)*
 - [ ] **5. Session hardening** — cookie `Secure`, `HttpOnly`, `SameSite=Lax`, `session.cookie_lifetime` admin 1 jam idle logout. *(app/bootstrap.php session_init)*
 - [ ] **6. Viewer Log Aktivitas** — halaman admin `/audit`: filter per pengguna/aksi/tanggal, tabel `audit` yang sudah ada. *(admin/views/audit.php baru)*
@@ -62,14 +62,14 @@
 
 ## FASE 5 — Konversi & UX (41–50)
 
-- [ ] **41. Keranjang + checkout ke WhatsApp** — tambah produk → draft order rapi (tabel item, total) → kirim via WA 3 kontak. *(views/cart.php + localStorage)*
+- [x] **41. Keranjang + checkout ke WhatsApp** — tambah produk → draft order rapi (tabel item, total) → kirim via WA 3 kontak. *(views/cart.php + localStorage)*
 - [ ] **42. Invoice PDF otomatis** — nomor invoice KN-YYYYMMDD-XXX per draft order, unduh PDF (PHP murni). *(helpers/invoice.php)*
 - [ ] **43. Wishlist tanpa login** — ikon hati per produk, tersimpan localStorage, halaman `/favorit`. *(js + views/favorit.php)*
 - [ ] **44. "Baru dilihat"** — carousel 6 produk terakhir dilihat di detail produk. *(js + partial)*
 - [x] **45. PWA lite** — manifest + service worker (cache-first aset, network-first HTML, admin bebas cache) + 4 icon installable + shortcuts. *(assets/manifest.webmanifest, assets/sw.js)*
 - [ ] **46. Dark mode storefront** — toggle `data-theme` + prefers-color-scheme, persist localStorage. *(css vars + kompresa.js)*
 - [x] **47. Widget WA sadar jam** — widget mengambang 3 kontak (role berbeda), pesan kontekstual per halaman & per bahasa, jam operasional tampil; form callback menyusul di v2. *(views/partials/wa-widget.php)*
-- [ ] **48. Autocomplete pencarian** — debounce 250ms → JSON 8 produk + 3 kategori, keyboard navigasi. *(api endpoint kecil + kompresa.js)*
+- [x] **48. Autocomplete pencarian** — debounce 250ms → JSON 8 produk + 3 kategori, keyboard navigasi. *(api endpoint kecil + kompresa.js)*
 - [ ] **49. Share filter katalog** — tombol salin URL filter + tombol share native per produk. *(katalog + product.php)*
 - [ ] **50. Skeleton loading grid** — placeholder shimmer saat pindah halaman/filter. *(css + js kecil)*
 

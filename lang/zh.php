@@ -212,4 +212,18 @@ return [
     'wa_widget_title'   => '需要快速帮助？',
     'wa_widget_sub'     => 'WhatsApp 联系我们——工作时间快速回复',
     'wa_widget_open'    => '开始聊天',
+
+    /* 询价清单 + 反垃圾（Roadmap #2 #3 #41） */
+    'cart_title'        => '询价清单',
+    'cart_desc'         => '整理您需要的产品清单，通过 WhatsApp 发送——我们回复正式报价。',
+    'cart_empty'        => '清单还是空的——从产品目录添加产品，组装您的询价请求。',
+    'cart_note'         => '需求备注',
+    'cart_note_ph'      => '示例：公寓项目需要 20 台，下周发货到勿加泗……',
+    'cart_continue'     => '继续挑选产品',
+    'cart_clear'        => '清空清单',
+    'cart_send_via'     => '发送到：',
+    'cart_tip'          => '请求由 KOMPRESA 团队人工处理——正式报价、库存确认、绝无随意定价。',
+    'cart_add'          => '加入询价清单',
+    'cart_added'        => '已加入清单',
+    'rate_limit_msg'    => '⚠️ 消息发送已达上限（每小时最多 3 条）。紧急需求请直接 WhatsApp 联系我们。',
 ];

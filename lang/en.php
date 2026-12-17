@@ -213,4 +213,18 @@ return [
     'wa_widget_title'   => 'Need quick help?',
     'wa_widget_sub'     => 'WhatsApp us — fast response during business hours',
     'wa_widget_open'    => 'Start Chat',
+
+    /* Quote cart + anti-spam (Roadmap #2 #3 #41) */
+    'cart_title'        => 'Quote Cart',
+    'cart_desc'         => 'Build your product list and send it via WhatsApp — our team replies with an official quotation.',
+    'cart_empty'        => 'Your cart is empty — add products from the catalog to build your quotation request.',
+    'cart_note'         => 'Request notes',
+    'cart_note_ph'      => 'Example: need 20 units for an apartment project, deliver to Bekasi next week…',
+    'cart_continue'     => 'Continue browsing',
+    'cart_clear'        => 'Clear cart',
+    'cart_send_via'     => 'Send to:',
+    'cart_tip'          => 'Requests are handled manually by the KOMPRESA team — official quotation, confirmed stock, no random pricing.',
+    'cart_add'          => 'Add to Cart',
+    'cart_added'        => 'Added to cart',
+    'rate_limit_msg'    => '⚠️ Message limit reached (max 3 per hour). For urgent needs, reach us directly via WhatsApp.',
 ];

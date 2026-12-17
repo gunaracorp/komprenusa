@@ -345,32 +345,74 @@ switch (true) {
         break;
 
     /* Kontak */
+    /* API autocomplete pencarian (Roadmap #48) */
+    case $path === '/api/search':
+        header('Content-Type: application/json; charset=UTF-8');
+        $res = search_suggest((string)($_GET['q'] ?? ''));
+        $out = ['products' => [], 'categories' => []];
+        foreach ($res['products'] as $sp) {
+            $out['products'][] = [
+                'name'  => tf($sp, 'name'),
+                'sku'   => (string)$sp['sku'],
+                'brand' => (string)($sp['brand_name'] ?: ''),
+                'img'   => image_url(product_first_image($sp['images'] ?? null)),
+                'url'   => u('/produk/' . $sp['slug']),
+            ];
+        }
+        foreach ($res['categories'] as $sc) {
+            $out['categories'][] = ['name' => tf($sc, 'name'), 'url' => u('/kategori/' . $sc['slug'])];
+        }
+        echo json_encode($out, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        break;
+
+    /* Keranjang penawaran → WhatsApp (Roadmap #41) */
+    case $path === '/keranjang':
+        seo_set([
+            'title'       => t('cart_title'),
+            'description' => t('cart_desc'),
+            'noindex'     => true,
+            'jsonld'      => [jsonld_organization()],
+        ]);
+        view('cart');
+        break;
+
     case $path === '/kontak':
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            if (csrf_check() && empty($_POST['website_url'])) {
-                try {
-                    $st = db()->prepare('INSERT INTO contact_messages (name, email, phone, subject, message, lang, ip, created_at)
-                        VALUES (?,?,?,?,?,?,?,?)');
-                    $st->execute([
-                        mb_substr(trim((string)($_POST['name'] ?? '')), 0, 140),
-                        mb_substr(trim((string)($_POST['email'] ?? '')), 0, 180),
-                        mb_substr(trim((string)($_POST['phone'] ?? '')), 0, 38),
-                        mb_substr(trim((string)($_POST['subject'] ?? '')), 0, 200),
-                        mb_substr(trim((string)($_POST['message'] ?? '')), 0, 3900),
-                        $lang,
-                        $_SERVER['REMOTE_ADDR'] ?? '-',
-                        date('c'),
-                    ]);
-                    $_SESSION['contact_flash'] = ['ok' => true, 'msg' => t('success_msg')];
-                } catch (Throwable) {
-                    $_SESSION['contact_flash'] = ['ok' => false, 'msg' => t('error_msg')];
+            $ts   = (string)($_POST['form_ts'] ?? '');
+            $tsOk = $ts !== '' && $ts === ($_SESSION['contact_form_ts'] ?? '')
+                && (time() - (int)$ts) >= 3 && (time() - (int)$ts) <= 21600;
+            if (csrf_check() && empty($_POST['website_url']) && $tsOk) {
+                if (contact_rate_exceeded()) {
+                    $_SESSION['contact_flash'] = ['ok' => false, 'msg' => t('rate_limit_msg')];
+                } else {
+                    try {
+                        $st = db()->prepare('INSERT INTO contact_messages (name, email, phone, subject, message, lang, ip, created_at)
+                            VALUES (?,?,?,?,?,?,?,?)');
+                        $st->execute([
+                            mb_substr(trim((string)($_POST['name'] ?? '')), 0, 140),
+                            mb_substr(trim((string)($_POST['email'] ?? '')), 0, 180),
+                            mb_substr(trim((string)($_POST['phone'] ?? '')), 0, 38),
+                            mb_substr(trim((string)($_POST['subject'] ?? '')), 0, 200),
+                            mb_substr(trim((string)($_POST['message'] ?? '')), 0, 3900),
+                            $lang,
+                            $_SERVER['REMOTE_ADDR'] ?? '-',
+                            date('c'),
+                        ]);
+                        contact_rate_hit();
+                        $_SESSION['contact_flash'] = ['ok' => true, 'msg' => t('success_msg')];
+                    } catch (Throwable) {
+                        $_SESSION['contact_flash'] = ['ok' => false, 'msg' => t('error_msg')];
+                    }
                 }
             } else {
-                $_SESSION['contact_flash'] = ['ok' => false, 'msg' => t('error_msg')];
+                /* Honeypot terisi / time-trap kena → buang diam-diam, tampilkan sukses palsu
+                   agar bot tidak mencoba ulang (Roadmap #3) */
+                $_SESSION['contact_flash'] = ['ok' => true, 'msg' => t('success_msg')];
             }
             header('Location: ' . u('/kontak'));
             exit;
         }
+        $_SESSION['contact_form_ts'] = (string)time();
         seo_set([
             'title'       => t('contact_title'),
             'description' => setting('address') . ' — WhatsApp +' . setting('wa_number') . ' ' . t('contact_sub'),

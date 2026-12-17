@@ -213,4 +213,18 @@ return [
     'wa_widget_title'   => 'Butuh bantuan cepat?',
     'wa_widget_sub'     => 'Chat WhatsApp — respon cepat di jam operasional',
     'wa_widget_open'    => 'Mulai Chat',
+
+    /* Keranjang penawaran + anti-spam (Roadmap #2 #3 #41) */
+    'cart_title'        => 'Keranjang Penawaran',
+    'cart_desc'         => 'Susun daftar produk yang Anda butuhkan, lalu kirim via WhatsApp — tim kami balas dengan penawaran resmi.',
+    'cart_empty'        => 'Keranjang masih kosong — tambahkan produk dari katalog untuk menyusun permintaan penawaran.',
+    'cart_note'         => 'Catatan permintaan',
+    'cart_note_ph'      => 'Contoh: butuh 20 unit untuk proyek apartemen, kirim ke Bekasi minggu depan…',
+    'cart_continue'     => 'Lanjutkan memilih produk',
+    'cart_clear'        => 'Kosongkan keranjang',
+    'cart_send_via'     => 'Kirim ke kontak:',
+    'cart_tip'          => 'Permintaan ditanggapi manual oleh tim KOMPRESA — penawaran resmi, stok terkonfirmasi, tanpa harga acak.',
+    'cart_add'          => 'Tambah ke Keranjang',
+    'cart_added'        => 'Ditambahkan ke keranjang',
+    'rate_limit_msg'    => '⚠️ Batas pengiriman pesan tercapai (maksimal 3 per jam). Untuk kebutuhan mendesak, hubungi kami langsung via WhatsApp.',
 ];

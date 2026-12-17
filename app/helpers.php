@@ -257,6 +257,36 @@ function wa_context_text(): string
     return "Halo KOMPRESA, saya butuh bantuan untuk: {$title} ({$page}). Mohon info stok & penawarannya.";
 }
 
+/* ---------- Anti-spam kontak (Roadmap #2 & #3) ---------- */
+
+/** True bila sesi+IP sudah melewati batas 3 pesan per jam */
+function contact_rate_exceeded(): bool
+{
+    try {
+        $sid = session_id() ?: '-';
+        $ip  = $_SERVER['REMOTE_ADDR'] ?? '-';
+        $st  = db()->prepare("SELECT COUNT(*) AS n FROM contact_rate
+            WHERE (sid = ? OR ip = ?) AND created_at > ?");
+        $st->execute([$sid, $ip, date('c', time() - 3600)]);
+        return (int)($st->fetch()['n'] ?? 0) >= 3;
+    } catch (Throwable) {
+        return false;
+    }
+}
+
+/** Catat satu pengiriman sah + bersihkan entri lebih tua dari 2 jam */
+function contact_rate_hit(): void
+{
+    try {
+        $sid = session_id() ?: '-';
+        $ip  = $_SERVER['REMOTE_ADDR'] ?? '-';
+        $st  = db()->prepare('INSERT INTO contact_rate (sid, ip, created_at) VALUES (?,?,?)');
+        $st->execute([$sid, $ip, date('c')]);
+        db()->exec("DELETE FROM contact_rate WHERE created_at < '" . date('c', time() - 7200) . "'");
+    } catch (Throwable) {
+    }
+}
+
 /* ---------- Audit log ---------- */
 
 function audit(string $action, string $entity, ?int $entityId = null, string $detail = ''): void

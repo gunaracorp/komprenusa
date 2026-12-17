@@ -23,6 +23,11 @@ $pathNow = $GLOBALS['__route_path'] ?? '/';
         </nav>
 
         <div class="header-actions">
+            <form class="d-search" action="<?= u('/produk') ?>" method="get" role="search" autocomplete="off">
+                <input type="search" name="q" id="dq" placeholder="<?= e(t('nav_search')) ?>" aria-label="<?= e(t('nav_search')) ?>">
+                <div class="suggest" id="suggest" hidden></div>
+            </form>
+            <a class="header-cart" href="<?= u('/keranjang') ?>" aria-label="<?= e(t('cart_title')) ?>">🧺<span class="cart-badge" id="cartBadge" style="display:none">0</span></a>
             <div class="lang-switch" role="group" aria-label="Language">
                 <?php foreach (['id', 'en', 'zh'] as $lg): ?>
                 <a href="<?= e(lang_switch_url($lg)) ?>" class="<?= $lg === $lang ? 'on' : '' ?>" hreflang="<?= $lg ?>"><?= e(t('lang_' . $lg)) ?></a>
@@ -47,6 +52,7 @@ $pathNow = $GLOBALS['__route_path'] ?? '/';
         <a href="<?= u('/halaman/' . $np['slug']) ?>"><?= e(tf($np, 'title')) ?></a>
         <?php endforeach; ?>
         <a href="<?= u('/kontak') ?>"><?= e(t('nav_contact')) ?></a>
+        <a href="<?= u('/keranjang') ?>">🧺 <?= e(t('cart_title')) ?></a>
         <div class="lang-switch m-lang">
             <?php foreach (['id', 'en', 'zh'] as $lg): ?>
             <a href="<?= e(lang_switch_url($lg)) ?>" class="<?= $lg === $lang ? 'on' : '' ?>"><?= e(t('lang_' . $lg)) ?></a>

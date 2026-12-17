@@ -25,6 +25,10 @@ $stock  = (int)($p['stock'] ?? 0) > 0;
             <a class="btn btn-wa btn-sm" target="_blank" rel="noopener"
                href="<?= e(wa_link(setting('wa_number'), wa_order_text($p))) ?>">💬 <?= e(t('ask_price')) ?></a>
             <a class="btn btn-ghost btn-sm" href="<?= u('/produk/' . $p['slug']) ?>"><?= e(t('read_more')) ?></a>
+            <button class="btn btn-cart btn-sm" type="button" data-add
+                    data-sku="<?= e($p['sku']) ?>" data-slug="<?= e($p['slug']) ?>"
+                    data-name="<?= e(tf($p, 'name')) ?>" data-img="<?= e($img) ?>"
+                    data-ok="<?= e(t('cart_added')) ?>" aria-label="<?= e(t('cart_add')) ?>">🧺</button>
         </div>
     </div>
 </article>

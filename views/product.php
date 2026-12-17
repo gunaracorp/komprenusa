@@ -57,6 +57,10 @@ $stock   = (int)($p['stock'] ?? 0) > 0;
                 <div class="pd-quote-wa">
                     <a class="btn btn-glow btn-lg magnetic" target="_blank" rel="noopener"
                        href="<?= e(wa_link(setting('wa_number'), $waText)) ?>">💬 <?= e(t('btn_wa_order')) ?></a>
+                    <button class="btn btn-outline btn-lg" type="button" data-add
+                            data-sku="<?= e($p['sku']) ?>" data-slug="<?= e($p['slug']) ?>"
+                            data-name="<?= e(tf($p, 'name')) ?>" data-img="<?= e($imgs[0]) ?>"
+                            data-ok="<?= e(t('cart_added')) ?>">🧺 <?= e(t('cart_add')) ?></button>
                     <a class="btn btn-outline btn-lg" href="tel:+<?= e(preg_replace('/\D/', '', setting('phone'))) ?>">📞 <?= e(t('btn_call')) ?></a>
                 </div>
                 <ul class="pd-quote-list">

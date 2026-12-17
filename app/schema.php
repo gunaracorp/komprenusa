@@ -77,6 +77,8 @@ function install_schema(): void
             subject VARCHAR(255), message $text, lang VARCHAR(5) DEFAULT 'id',
             ip VARCHAR(60), is_read INT DEFAULT 0, created_at VARCHAR(30))",
 
+        "contact_rate (id $auto, sid VARCHAR(64), ip VARCHAR(60), created_at VARCHAR(30))",
+
         "redirects (id $auto, from_path VARCHAR(255) UNIQUE, to_path VARCHAR(255),
             type INT DEFAULT 301, active INT DEFAULT 1)",
 
@@ -212,6 +214,13 @@ function migrate_light(): void
             $pdo2->exec("CREATE INDEX idx_{$tbl}_{$col} ON {$tbl} ({$col})");
         } catch (Throwable) {
         }
+    }
+
+    /* Tabel rate-limit kontak untuk DB lama (Roadmap #2) */
+    try {
+        $autoR = db_driver() === 'mysql' ? 'INT UNSIGNED AUTO_INCREMENT PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT';
+        db()->exec("CREATE TABLE IF NOT EXISTS contact_rate (id $autoR, sid VARCHAR(64), ip VARCHAR(60), created_at VARCHAR(30))");
+    } catch (Throwable) {
     }
 }
 

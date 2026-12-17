@@ -306,3 +306,28 @@ function admin_stats(): array
         'recent_msgs' => db()->query('SELECT id, name, subject, is_read, created_at FROM contact_messages ORDER BY id DESC LIMIT 5')->fetchAll(),
     ];
 }
+
+/* ================= Autocomplete pencarian (Roadmap #48) ================= */
+
+/** Saran pencarian untuk /api/search: 8 produk + 3 kategori */
+function search_suggest(string $q): array
+{
+    $q = trim($q);
+    if (mb_strlen($q) < 2) {
+        return ['products' => [], 'categories' => []];
+    }
+    $like = '%' . $q . '%';
+    $st = db()->prepare("SELECT p.sku, p.slug, p.images, p.name_id, p.name_en, p.name_zh, b.name AS brand_name
+        FROM products p LEFT JOIN brands b ON b.id = p.brand_id
+        WHERE p.published = 1 AND (p.name_id LIKE ? OR p.name_en LIKE ? OR p.name_zh LIKE ? OR p.sku LIKE ?)
+        ORDER BY p.featured DESC, p.sold DESC, p.id DESC LIMIT 8");
+    $st->execute([$like, $like, $like, $like]);
+    $products = $st->fetchAll();
+
+    $st = db()->prepare("SELECT slug, name_id, name_en, name_zh FROM categories
+        WHERE name_id LIKE ? OR name_en LIKE ? OR name_zh LIKE ? ORDER BY sort ASC LIMIT 3");
+    $st->execute([$like, $like, $like]);
+    $cats = $st->fetchAll();
+
+    return ['products' => $products, 'categories' => $cats];
+}

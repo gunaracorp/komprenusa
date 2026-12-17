@@ -85,6 +85,7 @@ $navPages  = nav_pages();
 
 <button class="to-top" id="toTop" aria-label="<?= e(t('scroll_top')) ?>">↑</button>
 
+<script>window.KOMPRESA = { base: '<?= e(base_url()) ?>' };</script>
 <script src="/assets/js/kompresa.js?v=<?= KOMPRESA_ASSET_VER ?>" defer></script>
 <script>
 /* PWA: registrasi service worker (hanya HTTPS — Roadmap #45) */

@@ -2,6 +2,13 @@
 
 Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer 2.0.0 · zona waktu Asia/Jakarta.
 
+## [1.0.2] — 2026-12-17 (BUAYA LAUT)
+
+### Fixed
+- **cPanel "Permission denied" saat Extract**: bukan bug zip — folder sisa deployment lama tidak bisa ditimpa. Rilis kini menyertakan `PANDUAN-DEPLOY-cPanel.txt` (langkah hapus-dulu-lalu-extract via File Manager, tanpa SSH) + `reset-perms.sh` (sinkronisasi izin 755/644 + opsi `--fresh` reset database).
+- **Kompatibilitas handler PHP**: blok `php_flag display_errors off` dihapus dari `.htaccess` (bisa memicu 500 pada PHP-FPM); `display_errors` sepenuhnya dikontrol via `ini_set` di `app/bootstrap.php` — aman untuk Apache mod_php, LiteSpeed, dan PHP-FPM sekaligus.
+- **Audit PHP 8.2 selesai**: 45 file PHP di-lint di PHP 8.4 — tanpa `utf8_encode/decode`, tanpa interpolasi `${}` terdeprekasi, tanpa kelas (bebas dynamic properties), installer memvalidasi ekstensi `pdo_sqlite`/`pdo_mysql`/`mbstring`/`gd` sebelum lanjut.
+
 ## [Unreleased]
 
 ### Added

@@ -1,0 +1,71 @@
+════════════════════════════════════════════════════════════════════════
+ PANDUAN DEPLOY cPanel — KOMPRESA CMS v1.0.2 (BUAYA LAUT)
+ Solusi "Permission denied" saat Extract + kompatibilitas PHP 8.2
+════════════════════════════════════════════════════════════════════════
+
+■ KENAPA MUNCUL "Permission denied" SAAT EXTRACT?
+
+Error itu BUKAN karena zip rusak dan BUKAN karena PHP. Terjadi karena di
+public_html SUDAH ADA folder sisa deployment lama (admin/, app/, assets/,
+data/, dst.) yang tidak bisa ditimpa oleh proses Extract — umumnya karena
+folder lama berpemilik/berizin berbeda (mis. dibuat oleh proses PHP-FPM
+"nobody" atau di-chmod read-only setelah install). File BARU (README.md,
+VERSION, .htaccess, .cpanel/) berhasil diekstrak justru karena belum ada
+sebelumnya — bukti zip-nya sehat.
+
+■ SOLUSI PALING BERSIH — HAPUS DULU, BARU EXTRACT (File Manager, tanpa SSH)
+
+1. cPanel → File Manager → masuk ke folder tempat instalasi lama berada
+   (biasanya public_html).
+2. SELEKSI DAN HAPUS folder-folder lama ini (kalau ada):
+     admin  app  assets  data  views  lang  routes  cron  tools
+     uploads  mini-services  install.php  router.php  index.php
+     config.php  config-sample.php
+   (Cadangkan dulu data/kompresa.sqlite bila data pesanan lama masih
+   dibutuhkan — unduh via File Manager.)
+   Catatan: menghapus berjalan lancar walau folder read-only, karena yang
+   dibutuhkan hanya izin TULIS pada folder induk (public_html).
+3. Upload ZIP baru: kompresa-cms-v1.0.2.zip → klik kanan → Extract.
+4. Buka domain Anda → installer web jalan otomatis (database lama sudah
+   terhapus, 739 produk + 58 merek di-seed fresh).
+5. Setelah install selesai: hapus install.php dari server (opsional,
+   installer sudah menonaktifkan dirinya sendiri setelah sukses).
+
+■ ALTERNATIF BILA ADA TERMINAL SSH DI cPanel
+
+   cd ~/public_html
+   # bereskan izin sisa lama:
+   chmod -R u+rwX . 2>/dev/null
+   # atau lebih tegas, hapus lalu extract ulang:
+   rm -rf admin app assets data views lang routes cron tools uploads mini-services install.php
+   unzip -o kompresa-cms-v1.0.2.zip
+   # sinkronkan izin standar hosting:
+   bash reset-perms.sh
+
+■ PASTIKAN PHP 8.2 (atau lebih baru)
+
+1. cPanel → MultiPHP Manager → pilih domain → set PHP 8.2 / 8.3.
+   (CMS ini dilint 45 file PHP di PHP 8.4 — semua OK, jadi 8.2 aman.)
+2. Ekstensi yang dipakai (sudah bawaan cPanel): pdo_sqlite, pdo_mysql,
+   mbstring, json, gd (thumbnail media admin). Cek di installer: halaman
+   persyaratan installer menampilkan status tiap ekstensi hijau/merah.
+3. Jika .htaccess menyebabkan 500 di host Anda (kasus jarang): gunakan
+   versi v1.0.2 — baris `php_flag` sudah DIHAPUS, sehingga kompatibel
+   Apache mod_php, LiteSpeed, dan PHP-FPM sekaligus.
+
+■ HARGA GROSIR BERTINGKAT / DATA PRODUK
+
+739 produk + 58 merek + 10 kategori langsung terisi dari data/seed/ saat
+installer berjalan. Produk & pesanan kelak tersimpan di data/kompresa.sqlite
+(mode demo) atau MySQL (mode produksi — pilih saat installer).
+
+■ TROUBLESHOOT CEPAT
+
+• Halaman 500 setelah install  → cek data/logs/php-error.log (File Manager).
+• Installer bilang "config.php tidak writable" → chmod 644/664 config.php,
+  pastikan folder instalasi 755 milik user cPanel.
+• Gambar produk tidak muncul   → pastikan ketiga zip gambar diekstrak di
+  FOLDER YANG SAMA dengan CMS (folder assets/img/products/ bergabung).
+• Admin tidak bisa login       → /admin, user awal dibuat saat installer.
+
+Deploy v1.0.2 · PT Sentra Indoklima — KOMPRESA 💙

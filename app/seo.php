@@ -95,9 +95,9 @@ function seo_ping_sitemaps(): array
  * canonical & daftar hreflang dengan nilai yang SEHARUSNYA.
  * Return: ['rows'=>[...], 'all_ok'=>bool, 'base'=>string]
  */
-function seo_validate_hreflang(): array
+function seo_validate_hreflang(string $forceBase = ''): array
 {
-    $base = trim((string)setting('site_url')) ?: base_url();
+    $base = trim($forceBase) ?: (trim((string)setting('site_url')) ?: base_url());
     $paths = ['/', '/produk', '/artikel', '/kontak', '/tentang-kami'];
     try {
         if ($r = db()->query('SELECT slug FROM products WHERE published = 1 ORDER BY id LIMIT 1')->fetch()) {
@@ -108,13 +108,20 @@ function seo_validate_hreflang(): array
         }
     } catch (Throwable) {
     }
-    $fetch = function (string $url): ?string {
+    /* [body, httpCode] — fetcher sadar status (404/500 dihitung gagal) */
+    $fetch = function (string $url): ?array {
         $ctx = stream_context_create(['http' => [
             'timeout' => 8, 'ignore_errors' => true,
             'user_agent' => 'KOMPRESA-CMS/Hreflang-Validator',
         ]]);
         $b = @file_get_contents($url, false, $ctx);
-        return $b === false ? null : (string)$b;
+        $code = 0;
+        foreach ($http_response_header ?? [] as $h) {
+            if (preg_match('~^HTTP/\S+\s+(\d+)~', $h, $m)) {
+                $code = (int)$m[1];
+            }
+        }
+        return $b === false ? null : [(string)$b, $code];
     };
     $rows  = [];
     $allOk = true;
@@ -124,10 +131,16 @@ function seo_validate_hreflang(): array
         foreach ($expected as $lg => $u) {
             $expKeys[$lg === 'zh' ? 'zh-CN' : $lg] = $u;
         }
+        $expKeys['x-default'] = $expected['id'];
         foreach ($expected as $lg => $langUrl) {
-            $html  = $fetch($langUrl);
+            $res   = $fetch($langUrl);
+            $html  = $res[0] ?? null;
+            $code  = $res[1] ?? 0;
+            $httpOk = $html !== null && $code >= 200 && $code < 400;
             $canon = $html !== null && preg_match('~rel="canonical" href="([^"]+)"~', $html, $m) ? $m[1] : null;
-            $canonOk = $canon === $langUrl;
+            /* normalisasi .html — toleransi model URL statis (demo) vs dinamis (produksi) */
+            $norm = fn(?string $u) => $u === null ? null : preg_replace('~\.html$~', '', $u);
+            $canonOk = $norm($canon) === $norm($langUrl);
             $alts = [];
             if ($html !== null) {
                 preg_match_all('~rel="alternate" hreflang="([^"]+)" href="([^"]+)"~', $html, $mm, PREG_SET_ORDER);
@@ -135,11 +148,14 @@ function seo_validate_hreflang(): array
                     $alts[$m2[1]] = $m2[2];
                 }
             }
+            foreach ($alts as $ak => $av) {
+                $alts[$ak] = $norm($av);
+            }
             $altsOk = $alts == $expKeys;
-            if (!$canonOk || !$altsOk || $html === null) {
+            if (!$canonOk || !$altsOk || !$httpOk) {
                 $allOk = false;
             }
-            $rows[] = ['path' => $p, 'lang' => $lg, 'http_ok' => $html !== null,
+            $rows[] = ['path' => $p, 'lang' => $lg, 'http_ok' => $httpOk, 'http_code' => $code,
                 'canon_expected' => $langUrl, 'canon_actual' => $canon, 'canon_ok' => $canonOk,
                 'alts_expected' => $expKeys, 'alts_actual' => $alts, 'alts_ok' => $altsOk];
         }

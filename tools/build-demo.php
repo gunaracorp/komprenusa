@@ -153,6 +153,11 @@ foreach (['' => 'id', '/en' => 'en', '/zh' => 'zh'] as $pre => $lg) {
 $jobs[] = ['path' => '/robots.txt', 'out' => '', 'lang' => 'id'];            // tulis robots statis manual
 $jobs[] = ['path' => '/feed.xml',   'out' => 'feed.xml.html', 'lang' => 'id'];
 $jobs[] = ['path' => '/__probe-404-xyz', 'out' => '404.html', 'lang' => 'id'];
+/* Sitemap statis untuk demo (Roadmap #18 #25) — loc di-rewrite ke .html */
+foreach (['sitemap.xml' => '/sitemap.xml', 'sitemap-index.xml' => '/sitemap-index.xml',
+          'sitemap-produk-1.xml' => '/sitemap-produk-1.xml', 'sitemap-gambar.xml' => '/sitemap-gambar.xml'] as $out => $sp) {
+    $jobs[] = ['path' => $sp, 'out' => $out, 'lang' => 'id', 'xml' => true];
+}
 echo "Total halaman: " . count($jobs) . "\n";
 
 /* ───────── 5. Crawl paralel (curl_multi) ───────── */
@@ -316,8 +321,8 @@ $staticize = function (string $html) use ($mapUrl): string {
 $written = 0;
 foreach ($results as $out => $res) {
     if ($out === '') {
-        /* robots.txt statis sederhana (demo Pages tanpa sitemap dinamis) */
-        file_put_contents($target . '/robots.txt', "User-agent: *\nAllow: /\n");
+        /* robots.txt demo — izinkan semua + sitemap index statis */
+        file_put_contents($target . '/robots.txt', "User-agent: *\nAllow: /\n\nSitemap: {$base}/sitemap-index.xml\n");
         $written++;
         continue;
     }
@@ -325,7 +330,17 @@ foreach ($results as $out => $res) {
         fwrite(STDERR, "  ! kosong: {$out} (HTTP {$res['code']})\n");
         continue;
     }
-    if (str_ends_with($out, '.html')) {
+    if (!empty($res['job']['xml'])) {
+        /* Staticize XML sitemap: <loc> & hreflang href → URL .html absolut */
+        $res['body'] = preg_replace_callback('~<loc>([^<]+)</loc>~', function ($m) use ($mapUrl) {
+            $mapped = $mapUrl($m[1]);
+            return '<loc>' . ($mapped ?? $m[1]) . '</loc>';
+        }, $res['body']) ?? $res['body'];
+        $res['body'] = preg_replace_callback('~(rel="alternate" hreflang="[^"]+" href=")([^"]+)(")~', function ($m) use ($mapUrl) {
+            $mapped = $mapUrl($m[2]);
+            return $m[1] . ($mapped ?? $m[2]) . $m[3];
+        }, $res['body']) ?? $res['body'];
+    } elseif (str_ends_with($out, '.html')) {
         $res['body'] = $staticize($res['body']);
     }
     file_put_contents($target . '/' . $out, $res['body']);

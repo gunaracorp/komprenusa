@@ -14,14 +14,18 @@ declare(strict_types=1);
 
 $root = dirname(__DIR__);
 $max  = 500;
+$cliBase = '';
 for ($i = 1; $i < $argc; $i++) {
     if (preg_match('~^--max=(\d+)$~', $argv[$i], $m)) {
         $max = (int)$m[1];
     }
+    if (preg_match('~^--base=(.+)$~', $argv[$i], $m)) {
+        $cliBase = rtrim($m[1], '/');
+    }
 }
 
 require $root . '/app/bootstrap.php';   // hanya baca settings/base_url
-$base = trim((string)setting('site_url')) ?: base_url();
+$base = $cliBase ?: (trim((string)setting('site_url')) ?: base_url());
 echo "Broken-link checker → {$base}\n";
 
 $fetch = function (string $url): ?string {

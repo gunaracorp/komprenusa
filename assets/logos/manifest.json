@@ -873,7 +873,7 @@
       "cc": "CN",
       "category": "hvac-ac",
       "categoryLabel": "HVAC & Pendinginan Udara",
-      "file": "logos/hvac-ac/aux.png",
+      "file": "logos/hvac-ac/aux-ac.png",
       "width": 640,
       "height": 168,
       "bytes": 4391,
@@ -885,7 +885,8 @@
       "wikiFile": "File:Logo AUX Air Conditioner (China).svg",
       "query": "auto",
       "candidateIndex": -1,
-      "downloadedAt": "2026-10-21T23:38:06.429Z"
+      "downloadedAt": "2026-10-21T23:38:06.429Z",
+      "note": "di-rename dari aux.png: AUX = nama perangkat terlarang Windows, membuat ekstraksi zip gagal di Windows Explorer"
     },
     {
       "slug": "dunham-bush",

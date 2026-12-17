@@ -152,6 +152,7 @@ foreach (['' => 'id', '/en' => 'en', '/zh' => 'zh'] as $pre => $lg) {
 }
 $jobs[] = ['path' => '/robots.txt', 'out' => '', 'lang' => 'id'];            // tulis robots statis manual
 $jobs[] = ['path' => '/feed.xml',   'out' => 'feed.xml.html', 'lang' => 'id'];
+$jobs[] = ['path' => '/status.json', 'out' => 'status.json', 'lang' => 'id'];
 $jobs[] = ['path' => '/__probe-404-xyz', 'out' => '404.html', 'lang' => 'id'];
 /* Sitemap statis untuk demo (Roadmap #18 #25) — loc di-rewrite ke .html */
 foreach (['sitemap.xml' => '/sitemap.xml', 'sitemap-index.xml' => '/sitemap-index.xml',

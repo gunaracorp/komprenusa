@@ -1,0 +1,85 @@
+# PANDUAN OPS — KOMPRESA CMS v1.3.0+
+
+Runbook operasional harian/mingguan untuk PT Sentra Indoklima. Semua perintah
+dijalankan dari folder instalasi (contoh: `/home/<user>/kompresa/`).
+
+## 1. Backup database harian (Roadmap #4)
+
+Cron cPanel → **Cron Jobs** → tambah (02:00 harian, retensi 7 hari):
+
+```
+0 2 * * *  php /home/<user>/kompresa/tools/backup_cron.php >> /home/<user>/kompresa/data/logs/backup.log 2>&1
+```
+
+- Hasil: `backups/kompresa-mysql-YYYYMMDD-HHMMSS.sql.gz` (atau `kompresa-sqlite-…gz`).
+- Retensi 7 hari otomatis (berkas lebih lama dihapus).
+- Uji coba manual: `php tools/backup_cron.php` lalu pastikan berkas > 0 byte.
+
+**Restore**: gunphp dulu → `gunzip kompresa-mysql-….sql.gz`, lalu import:
+`mysql -u <user> -p <nama_db> < kompresa-mysql-….sql`. Untuk SQLite, salin
+berkas `.gz` hasil restore ke `data/kompresa.sqlite` (matikan trafik dulu).
+
+## 2. Smoke test setelah deploy (Roadmap #71)
+
+```
+php tools/smoke_test.php --base=https://kompresornusa.web.id
+```
+
+Memeriksa 15 titik: 3 bahasa, katalog, detail produk (tombol WA), 4 sitemap,
+robots, feed, status.json, admin login, handler 404, manifest, service worker.
+Exit `0` = sehat; exit `1` = ada kegagalan (tampilkan pesan rollback).
+
+## 3. Uptime monitoring 15 menit (Roadmap #78)
+
+1. Buat bot Telegram (@BotFather) → simpan token.
+2. Ambil chat ID tujuan (kirim pesan ke bot dulu, cek via getUpdates).
+3. Cron di hosting/host lain:
+
+```
+*/15 * * * *  UP_BASE=https://kompresornusa.web.id TG_BOT_TOKEN=123:ABC TG_CHAT_ID=-100xxxx \
+             python3 /home/<user>/kompresa/scripts/uptime_monitor.py >> /home/<user>/kompresa/data/logs/uptime.log 2>&1
+```
+
+- Alert 🔴 dikirim saat gagal ≥ 2× berturut-turut; 🟢 saat pulih.
+- Endpoint yang dipantau: `/status.json` (mengecek DB + PHP secara ringan).
+
+## 4. Log error terpusat (Roadmap #79)
+
+- Lokasi: `data/logs/app.log` — 1 JSON per event (ts, type, msg, file, uri).
+- Viewer: **Admin → Log Error Terpusat** (`/admin/logs`, khusus super admin),
+  tombol 🧹 untuk bersihkan. `php-error.log` tetap jadi log klasik PHP.
+
+## 5. Broken-link checker mingguan (Roadmap #28)
+
+```
+0 3 * * 1  php /home/<user>/kompresa/tools/check_links.php >> data/logs/linkcheck.log 2>&1
+```
+
+Menelusuri sitemap-index → semua URL → laporan `data/logs/broken-links-*.json`
+(exit 1 bila ada 4xx/5xx). Perbaiki via **Redirect Manager**.
+
+## 6. Minify sebelum rilis (Roadmap #13)
+
+Setelah mengubah `assets/css/kompresa.css` / `assets/js/kompresa.js`:
+
+```
+php tools/minify.php
+```
+
+Layout otomatis memakai `assets/dist/*`; tanpa dist, sumber utuh tetap dipakai.
+
+## 7. Daftar cron lengkap (ringkasan)
+
+| Jadwal | Perintah | Fungsi |
+| --- | --- | --- |
+| `0 2 * * *` | `tools/backup_cron.php` | backup DB harian, retensi 7 hari |
+| `*/15 * * * *` | `scripts/uptime_monitor.py` | uptime → alert Telegram |
+| `0 3 * * 1` | `tools/check_links.php` | broken-link mingguan |
+| `0 4 1 * *` | `php tools/minify.php` | minify ulang tiap awal bulan (opsional) |
+
+## 8. Keamanan dasar
+
+- `config.php` & `backups/` di luar webroot bila memungkinkan; `.htaccess`
+  sudah menutup `data/`, `config*`, `docs`, `tools`, `scripts`, `work`.
+- Rotasi token GitHub & kredensial DB tiap rilis besar.
+- Cek `/admin/logs` + `/status.json` setelah setiap deploy.

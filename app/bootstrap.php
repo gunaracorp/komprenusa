@@ -15,9 +15,9 @@ declare(strict_types=1);
 date_default_timezone_set('Asia/Jakarta');
 
 define('KOMPRESA_ROOT', dirname(__DIR__));
-define('KOMPRESA_VERSION', '1.2.0');
-define('KOMPRESA_CODENAME', 'CENDERAWASIH');
-define('KOMPRESA_ASSET_VER', '1.2.0');
+define('KOMPRESA_VERSION', '1.3.0');
+define('KOMPRESA_CODENAME', 'MURAI BATU');
+define('KOMPRESA_ASSET_VER', '1.3.0');
 define('KOMPRESA_LANGS', ['id', 'en', 'zh']);
 
 error_reporting(E_ALL);
@@ -27,6 +27,50 @@ if (!is_dir(KOMPRESA_ROOT . '/data/logs')) {
     @mkdir(KOMPRESA_ROOT . '/data/logs', 0775, true);
 }
 ini_set('error_log', KOMPRESA_ROOT . '/data/logs/php-error.log');
+
+/* ================= Error log terpusat (Roadmap #79) =================
+   Semua error/exception tidak tertangani → data/logs/app.log (JSONL).
+   Viewer admin: /admin/logs (super admin). Fatal di akhir sesi ikut dicatat. */
+$__klog = function (string $type, string $msg, string $file = '', int $line = 0): void {
+    try {
+        $row = json_encode([
+            'ts'   => date('c'),
+            'type' => $type,
+            'msg'  => mb_substr($msg, 0, 500),
+            'file' => str_replace(KOMPRESA_ROOT . '/', '', $file),
+            'line' => $line,
+            'uri'  => $_SERVER['REQUEST_URI'] ?? (PHP_SAPI === 'cli' ? 'cli' : ''),
+        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        file_put_contents(KOMPRESA_ROOT . '/data/logs/app.log', $row . "\n", FILE_APPEND | LOCK_EX);
+    } catch (Throwable) {
+    }
+};
+set_error_handler(function (int $no, string $msg, string $file = '', int $line = 0) use ($__klog): bool {
+    if (!(error_reporting() & $no)) {
+        return false;
+    }
+    if (!empty($GLOBALS['KOMPRESA_CONFIG']['debug'])) {
+        return false; // mode debug: biarkan PHP menampilkan seperti biasa
+    }
+    $__klog('php-' . $no, $msg, $file, $line);
+    return true;
+}, E_ALL);
+set_exception_handler(function (Throwable $e) use ($__klog): void {
+    $__klog('uncaught', $e->getMessage() . ' [' . get_class($e) . ']', $e->getFile(), $e->getLine());
+    if (PHP_SAPI !== 'cli') {
+        http_response_code(500);
+        header('Content-Type: text/html; charset=UTF-8');
+        echo '<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><title>Terjadi Kesalahan</title></head>'
+            . '<body style="font-family:sans-serif;text-align:center;padding:60px"><h1>500 — Terjadi kesalahan</h1>'
+            . '<p>Tim kami sudah mencatat error ini. Coba beberapa saat lagi, atau hubungi kami via WhatsApp.</p></body></html>';
+    }
+});
+register_shutdown_function(function () use ($__klog): void {
+    $e = error_get_last();
+    if ($e && in_array($e['type'], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR], true)) {
+        $__klog('fatal', $e['message'], $e['file'], (int)$e['line']);
+    }
+});
 
 if (!is_file(KOMPRESA_ROOT . '/config.php')) {
     // Belum terpasang: pakai config-sample agar installer tetap bisa jalan

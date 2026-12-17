@@ -62,6 +62,9 @@ $s = fn(string $k) => e(setting($k));
                 </div>
             </label>
             <label>Nomor WA Utama<input type="text" name="wa_number" value="<?= $s('wa_number') ?>" placeholder="6281316516524"></label>
+            <label>Bank (utk Invoice PDF)<input type="text" name="bank_name" value="<?= $s('bank_name') ?>" placeholder="BCA / Mandiri…"></label>
+            <label>No. Rekening<input type="text" name="bank_account" value="<?= $s('bank_account') ?>" placeholder="1234567890"></label>
+            <label>Atas Nama Rekening<input type="text" name="bank_holder" value="<?= $s('bank_holder') ?>" placeholder="PT SENTRA INDOKLIMA"></label>
         </div>
 
         <div class="panel">

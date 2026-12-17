@@ -328,6 +328,162 @@ if ($aroute === '/seo/404-bersih' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     aback(u('/admin/seo'));
 }
 
+/* ═════════════════ PENJUALAN — Penawaran / Invoice / Faktur Jalan (permintaan pemilik 2026-12-17) ═════════════════ */
+
+require_once KOMPRESA_ROOT . '/app/docs_pdf.php';
+
+if ($aroute === '/penjualan') {
+    $fjenis  = (string)($_GET['jenis'] ?? '');
+    $fstatus = (string)($_GET['status'] ?? '');
+    $w = [];
+    $p = [];
+    if (in_array($fjenis, ['penawaran', 'invoice', 'faktur'], true)) {
+        $w[] = 'jenis = ?';
+        $p[] = $fjenis;
+    }
+    if ($fstatus !== '') {
+        $w[] = 'status = ?';
+        $p[] = $fstatus;
+    }
+    $sql = 'SELECT * FROM documents' . ($w ? ' WHERE ' . implode(' AND ', $w) : '') . ' ORDER BY id DESC LIMIT 200';
+    $st = $pdo->prepare($sql);
+    $st->execute($p);
+    aview('penjualan', ['docs' => $st->fetchAll(), 'fjenis' => $fjenis, 'fstatus' => $fstatus]);
+    exit;
+}
+if ($aroute === '/penjualan/baru' || preg_match('~^/penjualan/edit/(\d+)$~', $aroute, $pm)) {
+    $row = null;
+    $docId = 0;
+    if (isset($pm[1])) {
+        $st = $pdo->prepare('SELECT * FROM documents WHERE id = ?');
+        $st->execute([(int)$pm[1]]);
+        $row = $st->fetch() ?: null;
+        $docId = (int)$pm[1];
+    }
+    $jenis = $row['jenis'] ?? (string)($_GET['jenis'] ?? 'penawaran');
+    if (!in_array($jenis, ['penawaran', 'invoice', 'faktur'], true)) {
+        $jenis = 'penawaran';
+    }
+    aview('penjualan-form', ['jenis' => $jenis, 'row' => $row, 'id' => $docId]);
+    exit;
+}
+if ($aroute === '/penjualan/simpan' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_guard();
+    $docId = (int)($_POST['id'] ?? 0);
+    $jenis = (string)($_POST['jenis'] ?? 'penawaran');
+    if (!in_array($jenis, ['penawaran', 'invoice', 'faktur'], true)) {
+        $jenis = 'penawaran';
+    }
+    $items = [];
+    foreach ((array)($_POST['items_desc'] ?? []) as $i => $d) {
+        $d = trim((string)$d);
+        if ($d === '') {
+            continue;
+        }
+        $qty   = max(0.0, parse_price_id((string)($_POST['items_qty'][$i] ?? '1')));
+        $price = parse_price_id((string)($_POST['items_price'][$i] ?? ''));
+        $items[] = [
+            'desc'  => mb_substr($d, 0, 300),
+            'qty'   => $qty > 0 ? $qty : 1,
+            'unit'  => mb_substr(trim((string)($_POST['items_unit'][$i] ?? '')), 0, 30) ?: 'pcs',
+            'price' => $price > 0 ? $price : null,   /* harga opsional — kebijakan tanpa harga publik */
+            'note'  => mb_substr(trim((string)($_POST['items_note'][$i] ?? '')), 0, 200),
+        ];
+    }
+    if (!$items) {
+        aflash('Minimal 1 baris item wajib terisi.', false);
+        aback(u('/admin/penjualan/baru?jenis=' . $jenis));
+    }
+    $nomor = trim((string)($_POST['nomor'] ?? '')) ?: document_next_number($jenis);
+    $vals = [
+        'jenis' => $jenis,
+        'nomor' => mb_substr($nomor, 0, 60),
+        'tanggal' => trim((string)($_POST['tanggal'] ?? date('Y-m-d'))) ?: date('Y-m-d'),
+        'customer' => mb_substr(trim((string)($_POST['customer'] ?? '')), 0, 190),
+        'customer_phone' => mb_substr(trim((string)($_POST['customer_phone'] ?? '')), 0, 40),
+        'customer_email' => mb_substr(trim((string)($_POST['customer_email'] ?? '')), 0, 190),
+        'customer_addr' => mb_substr(trim((string)($_POST['customer_addr'] ?? '')), 0, 500),
+        'items' => json_encode($items, JSON_UNESCAPED_UNICODE),
+        'catatan' => mb_substr(trim((string)($_POST['catatan'] ?? '')), 0, 1000),
+        'status' => trim((string)($_POST['status'] ?? 'draft')) ?: 'draft',
+        'valid_until' => trim((string)($_POST['valid_until'] ?? '')),
+        'po_ref' => mb_substr(trim((string)($_POST['po_ref'] ?? '')), 0, 60),
+        'created_by' => (string)($_SESSION['admin_name'] ?? 'admin'),
+    ];
+    if ($docId) {
+        $pdo->prepare('UPDATE documents SET jenis=?, nomor=?, tanggal=?, customer=?, customer_phone=?, customer_email=?, customer_addr=?, items=?, catatan=?, status=?, valid_until=?, po_ref=?, created_by=?, updated_at=? WHERE id=?')
+            ->execute([...array_values($vals), date('c'), $docId]);
+        audit('update', 'documents', $docId, $vals['nomor']);
+    } else {
+        $pdo->prepare('INSERT INTO documents (jenis, nomor, tanggal, customer, customer_phone, customer_email, customer_addr, items, catatan, status, valid_until, po_ref, created_by, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
+            ->execute([...array_values($vals), date('c'), date('c')]);
+        audit('create', 'documents', null, $vals['nomor']);
+    }
+    aflash('Dokumen ' . $vals['nomor'] . ' tersimpan — PDF siap dicetak.');
+    aback(u('/admin/penjualan'));
+}
+if (preg_match('~^/penjualan/pdf/(\d+)$~', $aroute, $pm)) {
+    $st = $pdo->prepare('SELECT * FROM documents WHERE id = ?');
+    $st->execute([(int)$pm[1]]);
+    $doc = $st->fetch();
+    if (!$doc) {
+        aback(u('/admin/penjualan'));
+    }
+    $pdfBytes = match ($doc['jenis']) {
+        'invoice' => pdf_invoice($doc),
+        'faktur'  => pdf_faktur($doc),
+        default   => pdf_penawaran($doc),
+    };
+    header('Content-Type: application/pdf');
+    header('Content-Disposition: inline; filename="' . $doc['nomor'] . '.pdf"');
+    header('Content-Length: ' . strlen($pdfBytes));
+    echo $pdfBytes;
+    exit;
+}
+if ($aroute === '/penjualan/status' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_guard();
+    $id = (int)($_POST['id'] ?? 0);
+    $st2 = trim((string)($_POST['status'] ?? ''));
+    if ($id && $st2 !== '') {
+        $pdo->prepare('UPDATE documents SET status = ?, updated_at = ? WHERE id = ?')->execute([$st2, date('c'), $id]);
+        audit('status', 'documents', $id, $st2);
+    }
+    aback(u('/admin/penjualan'));
+}
+if (preg_match('~^/penjualan/hapus/(\d+)$~', $aroute, $pm) && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_guard();
+    $pdo->prepare('DELETE FROM documents WHERE id = ?')->execute([(int)$pm[1]]);
+    audit('delete', 'documents', (int)$pm[1]);
+    aflash('Dokumen dihapus.');
+    aback(u('/admin/penjualan'));
+}
+
+/* ═════════════════ LOG ERROR TERPUSAT (Roadmap #79) ═════════════════ */
+
+if ($aroute === '/logs') {
+    $logFile = KOMPRESA_ROOT . '/data/logs/app.log';
+    if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+        csrf_guard();
+        @unlink($logFile);
+        audit('clear', 'app.log', null);
+        aflash('Log error dibersihkan.');
+        aback(u('/admin/logs'));
+    }
+    $events = [];
+    if (is_file($logFile)) {
+        $lines = file($logFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [];
+        foreach (array_slice($lines, -200) as $ln) {
+            $d = json_decode((string)$ln, true);
+            if ($d) {
+                $events[] = $d;
+            }
+        }
+        $events = array_reverse($events);
+    }
+    aview('logs', ['events' => $events]);
+    exit;
+}
+
 /* ═════════════════ REDIRECT MANAGER (Roadmap #21) ═════════════════ */
 
 if ($aroute === '/redirect') {

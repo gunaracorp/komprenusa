@@ -1,0 +1,41 @@
+name: Lint
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: none
+
+      - name: PHP syntax check (php -l seluruh repo)
+        run: |
+          ERR=0
+          while IFS= read -r -d '' f; do
+            php -l "$f" || ERR=1
+          done < <(find . -name '*.php' -not -path './.git/*' -print0)
+          exit $ERR
+
+      - name: JS syntax check (node --check)
+        run: |
+          ERR=0
+          while IFS= read -r -d '' f; do
+            node --check "$f" || ERR=1
+          done < <(find assets -name '*.js' -print0 2>/dev/null)
+          exit $ERR
+
+      - name: JSON validation
+        run: |
+          ERR=0
+          while IFS= read -r f; do
+            python3 -m json.tool "$f" > /dev/null || ERR=1
+          done < <(find assets docs -name '*.json' 2>/dev/null)
+          exit $ERR

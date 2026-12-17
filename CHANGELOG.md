@@ -2,6 +2,19 @@
 
 Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer 2.0.0 · zona waktu Asia/Jakarta.
 
+## [1.3.0] — 2026-12-17 (MURAI BATU)
+
+### Added
+- **Paket Penjualan (permintaan pemilik)** — modul admin **Penjualan**: **Surat Penawaran**, **Invoice**, dan **Faktur Jalan** siap-cetak PDF dengan penulis PDF murni-PHP sendiri (`app/pdf.php`, tanpa dependensi); nomor otomatis `KN-PEN/INV/SJ-YYYYMMDD-NNN`, baris item dinamis, **harga opsional** per kebijakan tanpa harga publik (baris tanpa harga = "sesuai kesepakatan"; faktur jalan selalu tanpa harga), status dokumen, tanda tangan, instruksi pembayaran dari Pengaturan (bank/rekening/a.n.), dan tombol kirim-teks WhatsApp per pelanggan. PDF hanya bisa di-stream oleh admin.
+- **Backup database harian (Roadmap #4)**: `tools/backup_cron.php` — mysqldump|gzip dengan fallback dump PDO murni-PHP; SQLite via `VACUUM INTO`; retensi 7 hari. Panduan cron: `docs/PANDUAN-OPS.md`.
+- **Smoke test post-deploy (Roadmap #71)**: `tools/smoke_test.php` — 15 pemeriksaan (3 bahasa, katalog, detail produk tombol WA, 4 sitemap, robots, feed, admin login, 404, manifest, SW) + endpoint baru **`/status.json`** (cek kesehatan DB ringan).
+- **CI lint GitHub Actions (Roadmap #77)**: `.github/workflows/lint.yml` — `php -l` seluruh repo + `node --check` JS + validasi JSON di setiap push.
+- **Uptime monitor (Roadmap #78)**: `scripts/uptime_monitor.py` — ping `/status.json` tiap 15 menit via cron, alert Telegram saat down ≥2× berturut-turut dan saat pulih.
+- **Error log terpusat (Roadmap #79)**: handler error/exception/fatal global → `data/logs/app.log` (JSON per event) + viewer **/admin/logs** (super admin, tombol bersihkan).
+
+### Notes
+- Roadmap #42 (Invoice PDF otomatis) terpenuhi oleh modul Penjualan — invoice standalone; keranjang→WA draft order tetap seperti semula.
+
 ## [1.2.0] — 2026-12-17 (CENDERAWASIH)
 
 > **🔒 Kebijakan produk dicatat (PT Sentra Indoklima):** situs TANPA harga publik & TANPA fitur checkout — fokus jualan kompresor AC & sparepart, semua penawaran langsung via WhatsApp. Kolom harga DB tetap hanya untuk internal admin. Item roadmap yang butuh harga publik (#70, #90, #91, #92, #96) ditunda (⏸).

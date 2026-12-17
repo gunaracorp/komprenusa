@@ -6,7 +6,7 @@
 >
 > **Baseline (v1.0.1 «GARUDA NUSANTARA»):** CMS PHP+MySQL trilingual, 151 produk × 3 gambar WebP, 42 merek, 47 artikel, SEO Center ala RankMath, 3 peran admin, autodeploy cPanel 3-tier, snapshot demo 276 halaman.
 
-> **🔒 KEBIJAKAN PRODUK (dicatat 2026-12-17 — PT Sentra Indoklima):** website **TANPA harga publik & TANPA fitur checkout/pembayaran** — fokus jualan kompresor AC & sparepart; semua penawaran langsung via **WhatsApp**. Kolom harga di DB hanya untuk internal admin. Item roadmap yang membutuhkan harga publik ditandai **⏸ TUNDA** dan baru diaktifkan bila kebijakan berubah.
+> **🔒 KEBIJAKAN PRODUK (dicatat 2026-12-17 — PT Sentra Indoklima):** website **TANPA harga publik & TANPA fitur checkout/pembayaran** — fokus jualan kompresor AC & sparepart; semua penawaran langsung via **WhatsApp**. Kolom harga di DB hanya untuk internal admin. Item roadmap yang membutuhkan harga publik ditandai **⏸ TUNDA** dan baru diaktifkan bila kebijakan berubah. Dokumen penjualan (penawaran/invoice/faktur jalan) dibuat per-pelanggan oleh sales — harga hanya di dalam dokumen, tidak pernah tampil di website.
 
 ---
 
@@ -15,7 +15,7 @@
 - [x] **1. Security headers penuh** — X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy, XSS-Protection via `.htaccess`. *(live sejak v1.0.0)*
 - [x] **2. Rate-limit form kontak** — maks 3 kirim/jam per sesi+IP, tabel `contact_rate`; pesan khusus saat kena limit. *(admin/index.php blok pesan)*
 - [x] **3. Honey-pot anti-spam** — field tersembunyi `website_hp` + cek waktu-submit < 3 detik → buang diam-diam. *(form kontak + handler)*
-- [ ] **4. Backup database terjadwal** — cron cPanel harian 02:00 → `mysqldump | gzip` ke `backups/` (di luar webroot), retensi 7 hari, script `scripts/backup_db.sh`. *(+ panduan cron di docs)*
+- [x] **4. Backup database terjadwal** — cron cPanel harian 02:00 → `mysqldump | gzip` ke `backups/` (di luar webroot), retensi 7 hari, script `scripts/backup_db.sh`. *(+ panduan cron di docs)* *(live sejak v1.3.0 — tools/backup_cron.php + docs/PANDUAN-OPS.md, retensi 7 hari)*
 - [ ] **5. Session hardening** — cookie `Secure`, `HttpOnly`, `SameSite=Lax`, `session.cookie_lifetime` admin 1 jam idle logout. *(app/bootstrap.php session_init)*
 - [ ] **6. Viewer Log Aktivitas** — halaman admin `/audit`: filter per pengguna/aksi/tanggal, tabel `audit` yang sudah ada. *(admin/views/audit.php baru)*
 - [ ] **7. OTP email opsional super admin** — kode 6 digit via `mail()` saat login dari perangkat baru, simpan hash sementara. *(login.php + helpers)*
@@ -65,7 +65,7 @@
 ## FASE 5 — Konversi & UX (41–50)
 
 - [x] **41. Keranjang + checkout ke WhatsApp** — tambah produk → draft order rapi (tabel item, total) → kirim via WA 3 kontak. *(views/cart.php + localStorage)*
-- [ ] **42. Invoice PDF otomatis** — nomor invoice KN-YYYYMMDD-XXX per draft order, unduh PDF (PHP murni). *(helpers/invoice.php)*
+- [x] **42. Invoice PDF otomatis** — nomor invoice KN-YYYYMMDD-XXX per draft order, unduh PDF (PHP murni). *(helpers/invoice.php)* *(live sejak v1.3.0 — modul Penjualan: penawaran/invoice/faktur jalan PDF murni PHP)*
 - [x] **43. Wishlist tanpa login** — ikon hati per produk, tersimpan localStorage, halaman `/favorit`. *(js + views/favorit.php)* *(live sejak v1.1.0)*
 - [x] **44. "Baru dilihat"** — carousel 6 produk terakhir dilihat di detail produk. *(js + partial)* *(live sejak v1.1.0)*
 - [x] **45. PWA lite** — manifest + service worker (cache-first aset, network-first HTML, admin bebas cache) + 4 icon installable + shortcuts. *(assets/manifest.webmanifest, assets/sw.js)*
@@ -103,15 +103,15 @@
 
 ## FASE 8 — DevOps & Infrastruktur (71–80)
 
-- [ ] **71. Post-deploy smoke test otomatis** — deploy.sh menjalankan curl 5 URL kunci (home, katalog, 1 produk, /status.json, admin login) → rollback pesan bila gagal. *(scripts/smoke_test.sh)*
+- [x] **71. Post-deploy smoke test otomatis** — deploy.sh menjalankan curl 5 URL kunci (home, katalog, 1 produk, /status.json, admin login) → rollback pesan bila gagal. *(scripts/smoke_test.sh)* *(live sejak v1.3.0 — tools/smoke_test.php 15 pemeriksaan + /status.json)*
 - [ ] **72. Staging environment** — subdomain staging + deploy branch `staging`, DB terpisah, noindex otomatis. *(deploy.sh --branch + .htaccess noindex)*
 - [ ] **73. Rollback 1-klik** — arsip release sebelumnya di hosting `releases/`, symlink switch, restore perintah tunggal. *(scripts/deploy.sh v2)*
 - [ ] **74. Secrets management** — kredensial DB di file di luar webroot (env-style), config.php hanya loader. *(bootstrap baca env file)*
 - [ ] **75. Installer menolak PHP < 8.0** — halaman persyaratan keluar awal dengan petunjuk upgrade Select PHP Version. *(install.php step 1)*
 - [ ] **76. Docker dev environment** — docker-compose PHP 8.3 + MySQL + phpMyAdmin, volume repo. *(docker/ baru)*
-- [ ] **77. CI GitHub Actions lint** — `php -l` seluruh repo + node --check JS + JSON validasi di setiap push. *(.github/workflows/lint.yml)*
-- [ ] **78. Monitoring uptime** — cron ping `/status.json` tiap 15 menit → email/Telegram alert saat down. *(scripts/uptime_monitor.py)*
-- [ ] **79. Error log terpusat** — handler Throwable → `data/logs/app.log` berisi JSON per event + viewer admin (khusus super admin). *(bootstrap shutdown + admin)*
+- [x] **77. CI GitHub Actions lint** — `php -l` seluruh repo + node --check JS + JSON validasi di setiap push. *(.github/workflows/lint.yml)* *(live sejak v1.3.0 — php -l + node --check + JSON)*
+- [x] **78. Monitoring uptime** — cron ping `/status.json` tiap 15 menit → email/Telegram alert saat down. *(scripts/uptime_monitor.py)* *(live sejak v1.3.0 — scripts/uptime_monitor.py + alert Telegram; aktif setelah cron dipasang di hosting)*
+- [x] **79. Error log terpusat** — handler Throwable → `data/logs/app.log` berisi JSON per event + viewer admin (khusus super admin). *(bootstrap shutdown + admin)* *(live sejak v1.3.0 — data/logs/app.log JSONL + viewer /admin/logs)*
 - [ ] **80. Migration system formal** — tabel `migrations` versi, jalankan berurutan, `php migrate.php` CLI. *(app/migrations.php)*
 
 ## FASE 9 — Mobile & PWA Lanjutan (81–88)
@@ -149,3 +149,9 @@
 4. **Batch 5 — Konten skala:** #34 (CSV import), #35 (bulk edit), #55 (workflow editor), #54 (jadwal publikasi).
 
 > Setiap batch: implement → `php -l` semua → test runtime login/role → snapshot → commit+push → autodeploy god mode menangani hosting. 🚀
+
+## PAKET PENJUALAN — permintaan pemilik (di luar 99; dicatat 2026-12-17)
+
+- [x] **J1. Surat Penawaran PDF** — nomor KN-PEN-YYYYMMDD-NNN, item dinamis, harga opsional ("sesuai kesepakatan"), masa berlaku, catatan, ttd. *(admin/penjualan + app/docs_pdf.php — live sejak v1.3.0)*
+- [x] **J2. Invoice PDF** — nomor KN-INV-…, referensi PO, grand total, instruksi bank dari Pengaturan, watermark DRAFT saat status draft. *(idem — live sejak v1.3.0)*
+- [x] **J3. Faktur Jalan (Surat Jalan) PDF** — nomor KN-SJ-…, blok pengirim/penerima, tanpa harga, ttd penerima & pengirim, kolom kondisi barang. *(idem — live sejak v1.3.0)*

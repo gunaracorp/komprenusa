@@ -1,0 +1,92 @@
+<?php
+/**
+ * KOMPRESA CMS — Post-deploy smoke test (Roadmap #71)
+ * ---------------------------------------------------
+ * Memeriksa URL-URL kunci setelah deploy; exit 1 bila ada kegagalan
+ * (deploy.sh bisa memakai ini untuk menampilkan pesan rollback).
+ *
+ * Pemakaian : php tools/smoke_test.php [--base=https://kompresornusa.web.id]
+ *             php tools/smoke_test.php --base=https://gunaracorp.github.io/komprenusa
+ * Hosting statis (demo Pages) otomatis dicoba fallback ".html".
+ */
+
+declare(strict_types=1);
+
+$root = dirname(__DIR__);
+$cliBase = '';
+for ($i = 1; $i < $argc; $i++) {
+    if (preg_match('~^--base=(.+)$~', $argv[$i], $m)) {
+        $cliBase = rtrim($m[1], '/');
+    }
+}
+require $root . '/app/bootstrap.php';
+$base = $cliBase ?: (trim((string)setting('site_url')) ?: base_url());
+
+$fetch = function (string $path) use ($base): array {
+    $try = function (string $p) use ($base): array {
+        $ctx = stream_context_create(['http' => ['timeout' => 12, 'ignore_errors' => true, 'user_agent' => 'KOMPRESA-CMS/SmokeTest']]);
+        $b = @file_get_contents($base . $p, false, $ctx);
+        $code = 0;
+        foreach ($http_response_header ?? [] as $h) {
+            if (preg_match('~^HTTP/\S+\s+(\d+)~', $h, $m)) {
+                $code = (int)$m[1];
+            }
+        }
+        return [$code, $b === false ? '' : (string)$b];
+    };
+    [$code, $body] = $try($path);
+    if ($code === 404 && !preg_match('~\.(xml|txt|json|js|webmanifest)$~', $path)) {
+        [$code2, $body2] = $try($path . '.html');
+        if ($code2 === 200) {
+            return [$code2, $body2];
+        }
+    }
+    return [$code, $body];
+};
+
+/* Produk pertama dari sitemap (mengikuti mode hosting dinamis/statis) */
+$productPath = '/produk';
+$sm = $fetch('/sitemap-produk-1.xml');
+if ($sm[0] === 200 && preg_match('~<loc>' . preg_quote($base, '~') . '(/produk/[^<]+)</loc>~', $sm[1], $m)) {
+    $productPath = $m[1];
+}
+
+$checks = [
+    ['Home (ID)', '/', 200, ['KOMPRESA', 'application/ld+json']],
+    ['Home (EN)', '/en/', 200, ['<html lang="en']],
+    ['Home (ZH)', '/zh/', 200, ['<html lang="zh']],
+    ['Katalog', '/produk', 200, ['KOMPRESA']],
+    ['Detail produk', $productPath, 200, ['wa.me']],
+    ['Sitemap index', '/sitemap-index.xml', 200, ['<sitemapindex']],
+    ['Sitemap produk', '/sitemap-produk-1.xml', 200, ['<urlset']],
+    ['Sitemap gambar', '/sitemap-gambar.xml', 200, ['image:loc']],
+    ['robots.txt', '/robots.txt', 200, ['Sitemap:']],
+    ['feed.xml', '/feed.xml', 200, ['<rss']],
+    ['status.json', '/status.json', 200, ['"ok"']],
+    ['Admin login', '/admin/login', 200, ['password']],
+    ['404 handler', '/__smoke-tidak-ada-' . random_int(1000, 9999), 404, []],
+    ['PWA manifest', '/manifest.webmanifest', 200, ['name']],
+    ['Service worker', '/assets/sw.js', 200, []],
+];
+
+$fail = 0;
+echo "Smoke test → {$base}\n";
+foreach ($checks as [$nama, $path, $want, $markers]) {
+    [$code, $body] = $fetch($path);
+    $ok = $code === $want;
+    if ($ok) {
+        foreach ($markers as $mk) {
+            if ($mk !== '' && !str_contains($body, $mk)) {
+                $ok = false;
+                $fail++;
+                echo "  ✘ {$nama} — 200 tapi marker hilang: {$mk}\n";
+                break 2;
+            }
+        }
+    } else {
+        $fail++;
+    }
+    echo ($ok ? "  ✔ " : "  ✘ ") . str_pad($nama, 16) . " [{$want}] → {$code}\n";
+}
+echo $fail === 0 ? "✓ SEMUA LOLOS — deploy sehat.\n" : "✗ {$fail} pemeriksaan gagal — pertimbangkan rollback.\n";
+exit($fail === 0 ? 0 : 1);

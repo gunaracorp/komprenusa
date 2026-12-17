@@ -312,6 +312,36 @@ function tg_notify(string $text): bool
     }
 }
 
+/* ---------- Dokumen penjualan (permintaan pemilik 2026-12-17) ---------- */
+
+/** Nomor otomatis: KN-PEN|INV|SJ-YYYYMMDD-NNN (sekuens per hari per jenis) */
+function document_next_number(string $jenis): string
+{
+    $kode = match ($jenis) {
+        'invoice' => 'INV',
+        'faktur'  => 'SJ',
+        default   => 'PEN',
+    };
+    $prefix = 'KN-' . $kode . '-' . date('Ymd') . '-';
+    $st = db()->prepare('SELECT COUNT(*) AS n FROM documents WHERE nomor LIKE ?');
+    $st->execute([$prefix . '%']);
+    return $prefix . str_pad((string)((int)$st->fetch()['n'] + 1), 3, '0', STR_PAD_LEFT);
+}
+
+/** Parse input harga gaya Indonesia: 1.250.000 / 1250000 / 1250,5 → float */
+function parse_price_id(string $s): float
+{
+    $s = trim(str_replace(' ', '', $s));
+    if ($s === '' || strtoupper($s) === 'NULL') {
+        return 0.0;
+    }
+    if (preg_match('~^\d{1,3}(\.\d{3})+(,\d+)?$~', $s)) {
+        $s = str_replace('.', '', $s);
+    }
+    $s = str_replace(',', '.', $s);
+    return (float)preg_replace('~[^\d.]~', '', $s);
+}
+
 /* ---------- Thumbnail produk (Roadmap #14) ---------- */
 
 /** Path thumbnail WebP 400px bila tersedia; fallback gambar asli */

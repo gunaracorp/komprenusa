@@ -209,6 +209,19 @@ function migrate_light(): void
     } catch (Throwable) {
     }
 
+    /* Dokumen penjualan: penawaran / invoice / faktur jalan (permintaan pemilik 2026-12-17) */
+    try {
+        $autoD = db_driver() === 'mysql' ? 'INT UNSIGNED AUTO_INCREMENT PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT';
+        db()->exec("CREATE TABLE IF NOT EXISTS documents (id $autoD, jenis VARCHAR(20) NOT NULL,
+            nomor VARCHAR(60) NOT NULL, tanggal VARCHAR(20) NOT NULL, customer VARCHAR(190),
+            customer_phone VARCHAR(40), customer_email VARCHAR(190), customer_addr VARCHAR(500),
+            items $text NOT NULL, catatan $text, status VARCHAR(20) DEFAULT 'draft',
+            valid_until VARCHAR(20), po_ref VARCHAR(60), created_by VARCHAR(120),
+            created_at VARCHAR(30), updated_at VARCHAR(30))");
+        db()->exec('CREATE INDEX idx_documents_nomor ON documents (nomor)');
+    } catch (Throwable) {
+    }
+
     /* Index tambahan (Roadmap #16) — pesan, urutan produk, dedupe 404 */
     foreach ([
         ['contact_messages', 'created_at'],

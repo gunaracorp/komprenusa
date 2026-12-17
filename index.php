@@ -100,6 +100,17 @@ if ($path === '/sitemap-gambar.xml') {
     echo sitemap_gambar_xml();
     exit;
 }
+if ($path === '/status.json') {
+    header('Content-Type: application/json; charset=UTF-8');
+    $dbOk = false;
+    try {
+        db()->query('SELECT 1');
+        $dbOk = true;
+    } catch (Throwable) {
+    }
+    echo json_encode(['ok' => $dbOk, 'version' => KOMPRESA_VERSION, 'php' => PHP_VERSION, 'time' => date('c')], JSON_UNESCAPED_SLASHES);
+    exit;
+}
 if ($path === '/llms.txt') {
     header('Content-Type: text/plain; charset=UTF-8');
     echo llms_txt();

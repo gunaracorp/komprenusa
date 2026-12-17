@@ -1,71 +1,65 @@
 ════════════════════════════════════════════════════════════════════════
- PANDUAN DEPLOY cPanel — KOMPRESA CMS v1.0.2 (BUAYA LAUT)
- Solusi "Permission denied" saat Extract + kompatibilitas PHP 8.2
+ PANDUAN DEPLOY cPanel — KOMPRESA CMS v1.0.2 (BUAYA LAUT) — EDISI PERBAIKAN
+ Solusi "Permission denied" saat Extract + PHP 8.2
 ════════════════════════════════════════════════════════════════════════
 
-■ KENAPA MUNCUL "Permission denied" SAAT EXTRACT?
+■ PENTING — KENAPA EXTRACT GAGAL TERUS?
 
-Error itu BUKAN karena zip rusak dan BUKAN karena PHP. Terjadi karena di
-public_html SUDAH ADA folder sisa deployment lama (admin/, app/, assets/,
-data/, dst.) yang tidak bisa ditimpa oleh proses Extract — umumnya karena
-folder lama berpemilik/berizin berbeda (mis. dibuat oleh proses PHP-FPM
-"nobody" atau di-chmod read-only setelah install). File BARU (README.md,
-VERSION, .htaccess, .cpanel/) berhasil diekstrak justru karena belum ada
-sebelumnya — bukti zip-nya sehat.
+Ada 2 penyebab yang saling mengunci:
+ 1. ZIP LAMA menyimpan entri folder dengan izin unix 0000 (d---------).
+    Folder assets/img/ dll. tercipta TANPA IZIN — File Manager tidak bisa
+    menghapus isinya (tidak punya hak baca/masuk), dan Extract baru selalu
+    ditolak. Ini bug zip lama; ZIP v1.0.2 yang BARU sudah di-repack dengan
+    izin eksplisit aman (folder 755, file 644).
+ 2. Folder deployment lama yang tak bisa ditimpa.
 
-■ SOLUSI PALING BERSIH — HAPUS DULU, BARU EXTRACT (File Manager, tanpa SSH)
+■ LANGKAH PENYELAMAT — WAJIB DIJALANKAN DULU (2 menit, tanpa SSH)
 
-1. cPanel → File Manager → masuk ke folder tempat instalasi lama berada
-   (biasanya public_html).
-2. SELEKSI DAN HAPUS folder-folder lama ini (kalau ada):
-     admin  app  assets  data  views  lang  routes  cron  tools
-     uploads  mini-services  install.php  router.php  index.php
-     config.php  config-sample.php
-   (Cadangkan dulu data/kompresa.sqlite bila data pesanan lama masih
-   dibutuhkan — unduh via File Manager.)
-   Catatan: menghapus berjalan lancar walau folder read-only, karena yang
-   dibutuhkan hanya izin TULIS pada folder induk (public_html).
-3. Upload ZIP baru: kompresa-cms-v1.0.2.zip → klik kanan → Extract.
-4. Buka domain Anda → installer web jalan otomatis (database lama sudah
-   terhapus, 739 produk + 58 merek di-seed fresh).
-5. Setelah install selesai: hapus install.php dari server (opsional,
-   installer sudah menonaktifkan dirinya sendiri setelah sukses).
+ 1. Unduh file  fix-kompresa.php  (ada di dalam zip cms, atau dari unduhan).
+ 2. cPanel → File Manager → public_html → UPLOAD file ini (upload 1 file
+    selalu bisa walau banyak folder rusak).
+ 3. Buka di browser:
+      https://domainanda.com/fix-kompresa.php?kunci=BUAYA2026
+    → semua folder/file dibebaskan ke 755/644, laporan tampil di layar.
+ 4. Untuk bersih total (hapus sisa deployment lama + database demo):
+      https://domainanda.com/fix-kompresa.php?kunci=BUAYA2026&purge=1
+    → menghapus admin, app, assets, data, views, lang, routes, cron,
+      tools, uploads, mini-services, install.php.
+ 5. Script menghapus dirinya sendiri setelah selesai (aman).
+ 6. Sekarang: Upload zip cms v1.0.2 + 3 zip gambar → Extract → SUKSES.
+ 7. Buka domain → installer jalan otomatis → 739 produk + 58 merek ter-seed.
+
+■ JIKA TETAP ADA "gagal" DI LAPORAN fix-kompresa.php
+
+Item yang tercantum berarti milik user sistem lain (bukan user cPanel
+Anda) — hanya support hosting yang bisa mengubahnya. Kirim daftar itu ke
+support dengan kalimat: "Tolong chown -R ke user cPanel saya di public_html".
 
 ■ ALTERNATIF BILA ADA TERMINAL SSH DI cPanel
 
    cd ~/public_html
-   # bereskan izin sisa lama:
-   chmod -R u+rwX . 2>/dev/null
-   # atau lebih tegas, hapus lalu extract ulang:
+   chmod -R u+rwX .          # bebaskan semua
+   # bersih total (opsional):
    rm -rf admin app assets data views lang routes cron tools uploads mini-services install.php
-   unzip -o kompresa-cms-v1.0.2.zip
-   # sinkronkan izin standar hosting:
-   bash reset-perms.sh
+   # lalu extract zip cms + 3 zip gambar via File Manager, atau:
+   unzip -o kompresa-cms-v1.0.2.zip && unzip -o kompresa-gambar-1-v1.0.2.zip \
+     && unzip -o kompresa-gambar-2-v1.0.2.zip && unzip -o kompresa-gambar-3-v1.0.2.zip
+   bash reset-perms.sh       # sinkronkan 755/644
 
 ■ PASTIKAN PHP 8.2 (atau lebih baru)
 
-1. cPanel → MultiPHP Manager → pilih domain → set PHP 8.2 / 8.3.
-   (CMS ini dilint 45 file PHP di PHP 8.4 — semua OK, jadi 8.2 aman.)
-2. Ekstensi yang dipakai (sudah bawaan cPanel): pdo_sqlite, pdo_mysql,
-   mbstring, json, gd (thumbnail media admin). Cek di installer: halaman
-   persyaratan installer menampilkan status tiap ekstensi hijau/merah.
-3. Jika .htaccess menyebabkan 500 di host Anda (kasus jarang): gunakan
-   versi v1.0.2 — baris `php_flag` sudah DIHAPUS, sehingga kompatibel
-   Apache mod_php, LiteSpeed, dan PHP-FPM sekaligus.
+ 1. cPanel → MultiPHP Manager → pilih domain → PHP 8.2 / 8.3.
+    (45 file PHP di-lint di PHP 8.4 — semua OK; 8.2 aman.)
+ 2. Ekstensi: pdo_sqlite/pdo_mysql, mbstring, json, gd — installer
+    memeriksa semuanya dan menampilkan status hijau/merah sebelum lanjut.
+ 3. .htaccess v1.0.2 sudah tanpa php_flag → aman mod_php/LiteSpeed/FPM.
 
-■ HARGA GROSIR BERTINGKAT / DATA PRODUK
+■ SETELAH INSTALL
 
-739 produk + 58 merek + 10 kategori langsung terisi dari data/seed/ saat
-installer berjalan. Produk & pesanan kelak tersimpan di data/kompresa.sqlite
-(mode demo) atau MySQL (mode produksi — pilih saat installer).
+ • Hapus install.php otomatis dinonaktifkan (installer menulis install.lock).
+ • Admin: domainanda.com/admin (user dibuat saat installer).
+ • Log error: data/logs/php-error.log.
+ • Urutan zip: cms + gambar-1 + gambar-2 + gambar-3 diekstrak di FOLDER
+   YANG SAMA (folder assets/img/products/ bergabung otomatis).
 
-■ TROUBLESHOOT CEPAT
-
-• Halaman 500 setelah install  → cek data/logs/php-error.log (File Manager).
-• Installer bilang "config.php tidak writable" → chmod 644/664 config.php,
-  pastikan folder instalasi 755 milik user cPanel.
-• Gambar produk tidak muncul   → pastikan ketiga zip gambar diekstrak di
-  FOLDER YANG SAMA dengan CMS (folder assets/img/products/ bergabung).
-• Admin tidak bisa login       → /admin, user awal dibuat saat installer.
-
-Deploy v1.0.2 · PT Sentra Indoklima — KOMPRESA 💙
+Deploy v1.0.2 (repack cPanel-safe) · PT Sentra Indoklima — KOMPRESA 💙

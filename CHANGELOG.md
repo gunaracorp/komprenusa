@@ -5,6 +5,7 @@ Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer
 ## [Unreleased]
 
 ### Added
+- **Demo static GitHub Pages**: snapshot 3 bahasa penuh (id root / en/ /zh/), canonical bersih tanpa `index.php`, FAQ kategori + JSON-LD, keranjang→WA, kontak→WA (mode static), autocomplete via `assets/search-index.json`.
 - **Harga disembunyikan storefront — model penawaran WhatsApp (kebijakan PT Sentra Indoklima)**: semua tampilan harga, badge diskon, filter rentang harga, dan sortir termurah/termahal dihapus dari katalog/kartu/detail; JSON-LD Offer price turut dihapus; kolom harga tetap tersimpan untuk internal admin.
 - **Widget WhatsApp mengambang** (`views/partials/wa-widget.php`): FAB pulse + panel 3 kontak resmi (Sales/Teknisi/Management), pesan kontekstual per halaman & per bahasa (`wa_context_text()`), jam operasional; tampil di semua halaman storefront, dikecualikan saat print & tidak pernah di-cache service worker.
 - **Company profile mewah `/tentang-kami`** (`views/tentang.php`): KOMPRESA sebagai anak usaha PT Sentra Indoklima — badge SK Kemenkumham AHU-028664.AH.01.30.Tahun 2023, NIB OSS-BKPM 1804230062249 (PMDN, 18 April 2023), struktur grup induk→anak, visi-misi, 6 layanan, 6 keunggulan, timeline 2008→2026, chip 42 merek, FAQ + JSON-LD AboutPage/FAQPage; `/halaman/tentang-kami` 301 ke `/tentang-kami`.

@@ -306,6 +306,10 @@
             var q = input.value.trim();
             if (q.length < 2) { close(); return; }
             timer = setTimeout(function () {
+                if (KB.staticSite) {                    /* demo static (GitHub Pages): index JSON lokal */
+                    KB.staticSearch(q, render, close);
+                    return;
+                }
                 fetch(KB.base + '/api/search?q=' + encodeURIComponent(q))
                     .then(function (r) { return r.json(); })
                     .then(render).catch(close);
@@ -328,6 +332,26 @@
             if (!box.contains(e.target) && e.target !== input) close();
         });
     }
+    /* Mode demo static: muat index pencarian lokal sekali (Roadmap #48) */
+    if (KB.staticSite && !KB.staticSearch) {
+        fetch(KB.base + '/assets/search-index.json')
+            .then(function (r) { return r.json(); })
+            .then(function (ix) {
+                KB.staticSearch = function (q, render, close) {
+                    var s = q.toLowerCase(), lg = KB.lang || 'id', out = [], cats = [];
+                    ix.products.forEach(function (p) {
+                        if (out.length < 6 && (p.n_id + ' ' + p.n_en + ' ' + p.n_zh + ' ' + (p.sku || '')).toLowerCase().indexOf(s) >= 0)
+                            out.push({ name: p['n_' + lg] || p.n_id, url: KB.base + '/produk/' + p.slug + '.html', img: p.img, brand: p.brand, sku: p.sku });
+                    });
+                    ix.categories.forEach(function (c) {
+                        if (cats.length < 2 && (c.n_id + ' ' + (c.n_en || '')).toLowerCase().indexOf(s) >= 0)
+                            cats.push({ name: c['n_' + lg] || c.n_id, url: KB.base + '/kategori/' + c.slug + '.html' });
+                    });
+                    render({ products: out, categories: cats });
+                };
+            }).catch(function () {});
+    }
+
     initSuggest($('#dq'), $('#suggest'));
     $$('.m-search').forEach(function (f) {
         var inp = f.querySelector('input[name="q"]');

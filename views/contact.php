@@ -50,6 +50,29 @@ $contacts = array_filter([
                 <input type="hidden" name="form_ts" value="<?= e((string)($_SESSION['contact_form_ts'] ?? '')) ?>">
                 <button class="btn btn-glow btn-lg btn-block" type="submit" id="sendBtn"><?= e(t('send')) ?></button>
             </form>
+            <?php /* Demo static (GitHub Pages): submit → WhatsApp pre-filled; mode PHP tetap POST server */ ?>
+            <script>
+            (function () {
+                var f = document.getElementById('contactForm');
+                if (!f) return;
+                f.addEventListener('submit', function (e) {
+                    var KB = window.KOMPRESA || {};
+                    if (!KB.staticSite) return;              /* mode PHP asli: submit normal ke server */
+                    e.preventDefault();
+                    var v = function (n) { var el = f.querySelector('[name="' + n + '"]'); return el ? el.value.trim() : ''; };
+                    if (v('website_url')) { return; }         /* honeypot terisi = bot, abaikan */
+                    var wa = String(KB.waNumber || '').replace(/\D/g, '');
+                    if (!wa) { return; }
+                    var msg = 'Halo KOMPRESA, saya ' + (v('name') || '-') +
+                        '\nTelepon/WhatsApp: ' + (v('phone') || '-') +
+                        (v('email') ? '\nEmail: ' + v('email') : '') +
+                        (v('subject') ? '\nSubjek: ' + v('subject') : '') +
+                        '\n\nPesan:\n' + (v('message') || '-');
+                    window.open('https://wa.me/' + wa + '?text=' + encodeURIComponent(msg), '_blank');
+                    f.reset();
+                });
+            })();
+            </script>
         </div>
 
         <aside class="contact-info reveal">

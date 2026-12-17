@@ -34,7 +34,15 @@ $fetch = function (string $url): ?string {
         'user_agent' => 'KOMPRESA-CMS/Link-Checker',
     ]]);
     $b = @file_get_contents($url, false, $ctx);
-    return $b === false ? null : (string)$b;
+    if ($b === false) {
+        return null;
+    }
+    foreach ($http_response_header ?? [] as $h) {
+        if (preg_match('~^HTTP/\S+\s+(\d+)~', $h, $m) && (int)$m[1] >= 400) {
+            return null;
+        }
+    }
+    return (string)$b;
 };
 
 /* 1. Ambil daftar berkas sitemap dari index */

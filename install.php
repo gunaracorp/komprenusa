@@ -16,6 +16,9 @@ declare(strict_types=1);
 error_reporting(E_ALL);
 ini_set('display_errors', '1');
 
+@set_time_limit(0);           // seeding 739 produk bebas limit waktu hosting
+@ini_set('memory_limit', '512M');
+
 $ROOT = __DIR__;
 $lockFile = $ROOT . '/config.php';
 
@@ -203,7 +206,19 @@ if ($step === 3 && $_SERVER['REQUEST_METHOD'] === 'POST') {
                         }
                     }
                 }
-                audit('install', 'system', null, 'KOMPRESA CMS v1.0.0 installed');
+                audit('install', 'system', null, 'KOMPRESA CMS v1.0.3 installed');
+                /* Statistik seeding NYATA untuk halaman selesai (v1.0.3) —
+                   halaman "Instalasi Berhasil" menampilkan angka terverifikasi,
+                   bukan klaim; kalau 0 produk, peringatan + link cek-kompresa. */
+                try {
+                    $_SESSION['inst_seed'] = [
+                        (int)db()->query('SELECT COUNT(*) FROM products')->fetchColumn(),
+                        (int)db()->query('SELECT COUNT(*) FROM brands')->fetchColumn(),
+                        (int)db()->query('SELECT COUNT(*) FROM articles')->fetchColumn(),
+                    ];
+                } catch (Throwable) {
+                    $_SESSION['inst_seed'] = [0, 0, 0];
+                }
                 unset($_SESSION['inst_db']);
                 header('Location: ?step=4');
                 exit;
@@ -346,8 +361,13 @@ if ($step === 3 && $_SERVER['REQUEST_METHOD'] === 'POST') {
         <span class="done-mark">🎉</span>
         <h2><?= e($L['done_title']) ?></h2>
         <p class="lead"><?= e($L['done_text']) ?></p>
+        <?php $seedInfo = $_SESSION['inst_seed'] ?? null; unset($_SESSION['inst_seed']); ?>
         <div class="done-info">
-            <p>📦 <?= e($L['done_seed']) ?></p>
+            <?php if ($seedInfo && (int)($seedInfo[0] ?? 0) > 0): ?>
+            <p>📦 <?= e($L['done_seed']) ?> Terverifikasi: <b><?= (int)$seedInfo[0] ?> produk</b>, <?= (int)$seedInfo[1] ?> merek, <?= (int)$seedInfo[2] ?> artikel.</p>
+            <?php else: ?>
+            <p style="background:#fff3cd;border:1px solid #e0a800;border-radius:8px;padding:.75rem 1rem;color:#664d03">⚠️ Instalasi inti sukses, tapi <b>produk belum ter-seed (0)</b>. Buka <a href="/cek-kompresa.php?kunci=BUAYA2026">cek-kompresa.php?kunci=BUAYA2026</a> → "Jalankan ulang seeding", dan pastikan folder <code>data/seed/</code> berisi 9 file JSON di File Manager.</p>
+            <?php endif; ?>
             <p>🔐 <?= e($L['done_lock']) ?></p>
         </div>
         <div class="inst-actions center">

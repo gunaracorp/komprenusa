@@ -113,17 +113,20 @@ function install_schema(): void
 
     seed_data();
 
-    // Pengaturan default (hanya jika belum ada) — `key` reserved di MySQL
+    seed_default_settings();
+}
+
+/** Pengaturan default (hanya jika belum ada) — idempoten, aman dipanggil ulang (v1.0.3). */
+function seed_default_settings(): void
+{
+    $ignore = db_driver() === 'mysql' ? 'INSERT IGNORE INTO' : 'INSERT OR IGNORE INTO';
     try {
-        $st = $pdo->prepare('INSERT IGNORE INTO settings (`key`, value) VALUES (?, ?)');
+        $st = db()->prepare("$ignore settings (`key`, value) VALUES (?, ?)");
         foreach (default_settings() as $k => $v) {
             $st->execute([$k, $v]);
         }
-    } catch (PDOException) {
-        $st = $pdo->prepare('INSERT OR IGNORE INTO settings (`key`, value) VALUES (?, ?)');
-        foreach (default_settings() as $k => $v) {
-            $st->execute([$k, $v]);
-        }
+    } catch (Throwable $e) {
+        error_log('[KOMPRESA] seed_default_settings gagal: ' . $e->getMessage());
     }
 }
 
@@ -242,60 +245,113 @@ function migrate_light(): void
     }
 }
 
-function seed_data(): void
+/**
+ * Seeding konten dari data/seed/*.json — v1.0.3 RESUMABLE & ANTI-GAGAL:
+ *  - set_time_limit(0) + memory 512M → tidak mati kena limit hosting
+ *  - INSERT IGNORE / INSERT OR IGNORE → aman dijalankan ulang tanpa duplikat
+ *  - transaksi + commit tiap 100 baris → progres tersimpan walau terputus
+ *  - bagian yang sudah lengkap dilewati (cek COUNT) → resume cepat
+ *  - file seed hilang/rusak dicatat di log; bagian lain tetap disemai
+ *  - seed_done hanya diset bila SEMUA bagian sukses (lihat bootstrap.php)
+ *
+ * @return array statistik: baris tersisip per entitas, jumlah final DB, error
+ */
+function seed_data(): array
 {
+    @set_time_limit(0);
+    @ini_set('memory_limit', '512M');
+
     $pdo     = db();
     $seedDir = KOMPRESA_ROOT . '/data/seed';
     $now     = date('c');
+    $ignore  = db_driver() === 'mysql' ? 'INSERT IGNORE INTO' : 'INSERT OR IGNORE INTO';
 
-    $json = fn(string $name): array =>
-        is_file("$seedDir/$name.json")
-            ? (json_decode((string)file_get_contents("$seedDir/$name.json"), true) ?: [])
-            : [];
+    $stats = ['categories' => 0, 'brands' => 0, 'products' => 0, 'articles' => 0,
+        'pages' => 0, 'faqs' => 0, 'testimonials' => 0, 'db' => [], 'errors' => [], 'missing' => []];
+
+    $json = function (string $name) use ($seedDir, &$stats): array {
+        if (!is_file("$seedDir/$name.json")) {
+            $stats['missing'][] = "$name.json (tidak ada)";
+            error_log("[KOMPRESA] seed: data/seed/$name.json TIDAK ADA — bagian ini dilewati. Upload ulang folder data/seed lengkap!");
+            return [];
+        }
+        $d = json_decode((string)file_get_contents("$seedDir/$name.json"), true);
+        if (!is_array($d)) {
+            $stats['missing'][] = "$name.json (JSON rusak)";
+            error_log("[KOMPRESA] seed: data/seed/$name.json tidak bisa di-parse (JSON rusak).");
+            return [];
+        }
+        return $d;
+    };
+
+    /* INSERT dalam transaksi, commit tiap 100 baris; bagian yang sudah
+       lengkap (COUNT >= jumlah seed) langsung dilewati — resumable. */
+    $seedRows = function (string $tabel, array $rows, PDOStatement $st, callable $args) use ($pdo, &$stats): void {
+        if (!$rows) {
+            return;
+        }
+        $sudah = (int)$pdo->query("SELECT COUNT(*) FROM $tabel")->fetchColumn();
+        if ($sudah >= count($rows)) {
+            return;
+        }
+        $n = 0;
+        $pdo->beginTransaction();
+        try {
+            foreach ($rows as $i => $r) {
+                $st->execute($args($r, $i));
+                if (++$n % 100 === 0) {
+                    $pdo->commit();
+                    $pdo->beginTransaction();
+                }
+            }
+            $pdo->commit();
+            $stats[$tabel] = $n;
+        } catch (Throwable $e) {
+            $pdo->rollBack();
+            $stats['errors'][] = "$tabel: " . $e->getMessage();
+            error_log("[KOMPRESA] seed $tabel gagal (diulang otomatis di request berikutnya): " . $e->getMessage());
+        }
+    };
 
     /* ---- Kategori ---- */
-    $st = $pdo->prepare('INSERT INTO categories (slug, name_id, name_en, name_zh, desc_id, desc_en, desc_zh, image, icon, sort)
-        VALUES (?,?,?,?,?,?,?,?,?,?)');
-    foreach ($json('categories') as $i => $c) {
-        $st->execute([
-            $c['slug'],
-            $c['name']['id'] ?? '', $c['name']['en'] ?? '', $c['name']['zh'] ?? '',
-            $c['desc']['id'] ?? '', $c['desc']['en'] ?? '', $c['desc']['zh'] ?? '',
-            $c['image'] ?? '', $c['icon'] ?? 'cube', $i,
-        ]);
-    }
+    $stCat = $pdo->prepare("$ignore categories (slug, name_id, name_en, name_zh, desc_id, desc_en, desc_zh, image, icon, sort)
+        VALUES (?,?,?,?,?,?,?,?,?,?)");
+    $seedRows('categories', $json('categories'), $stCat, fn(array $c, int $i) => [
+        $c['slug'],
+        $c['name']['id'] ?? '', $c['name']['en'] ?? '', $c['name']['zh'] ?? '',
+        $c['desc']['id'] ?? '', $c['desc']['en'] ?? '', $c['desc']['zh'] ?? '',
+        $c['image'] ?? '', $c['icon'] ?? 'cube', $i,
+    ]);
 
     /* ---- Merek ---- */
-    $st = $pdo->prepare('INSERT INTO brands (slug, name, logo, origin, desc_id, desc_en, desc_zh, sort) VALUES (?,?,?,?,?,?,?,?)');
-    foreach ($json('brands') as $i => $b) {
-        $st->execute([
-            $b['slug'], $b['name'], $b['logo'] ?? '', $b['origin'] ?? '',
-            $b['desc']['id'] ?? '', $b['desc']['en'] ?? '', $b['desc']['zh'] ?? '',
-            $i,
-        ]);
-    }
+    $stBrand = $pdo->prepare("$ignore brands (slug, name, logo, origin, desc_id, desc_en, desc_zh, sort) VALUES (?,?,?,?,?,?,?,?)");
+    $seedRows('brands', $json('brands'), $stBrand, fn(array $b, int $i) => [
+        $b['slug'], $b['name'], $b['logo'] ?? '', $b['origin'] ?? '',
+        $b['desc']['id'] ?? '', $b['desc']['en'] ?? '', $b['desc']['zh'] ?? '',
+        $i,
+    ]);
 
     /* ---- Produk ---- */
-    $catId = [];
+    $catId   = [];
+    $brandId = [];
     foreach ($pdo->query('SELECT id, slug FROM categories') as $r) {
         $catId[$r['slug']] = (int)$r['id'];
     }
-    $brandId = [];
     foreach ($pdo->query('SELECT id, slug FROM brands') as $r) {
         $brandId[$r['slug']] = (int)$r['id'];
     }
 
-    $st = $pdo->prepare(
-        'INSERT INTO products (sku, slug, brand_id, category_id,
+    $stProd = $pdo->prepare(
+        "$ignore products (sku, slug, brand_id, category_id,
             name_id, name_en, name_zh, short_id, short_en, short_zh, desc_id, desc_en, desc_zh,
             specs, features_id, features_en, features_zh, compatible, images,
             price, compare_at, stock, unit, min_order, badge, warranty,
             rating, reviews, sold, featured, is_new, published,
             meta_title, meta_description, created_at, updated_at)
-        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
     );
-    foreach ($json('products') as $p) {
-        $st->execute([
+    $seedRows('products', $json('products'), $stProd, function (array $p, int $i) use ($catId, $brandId, $now): array {
+        return [
             $p['sku'] ?? '', $p['slug'],
             $brandId[slugify((string)($p['brand'] ?? ''))] ?? null,
             $catId[$p['category'] ?? ''] ?? null,
@@ -319,23 +375,23 @@ function seed_data(): void
             (int)($p['featured'] ?? 0), (int)($p['is_new'] ?? 0), 1,
             $p['meta_title'] ?? null, $p['meta_description'] ?? null,
             $now, $now,
-        ]);
-    }
+        ];
+    });
 
     /* ---- Artikel ---- */
-    $st = $pdo->prepare(
-        'INSERT INTO articles (slug, title_id, title_en, title_zh, excerpt_id, excerpt_en, excerpt_zh,
+    $stArt = $pdo->prepare(
+        "$ignore articles (slug, title_id, title_en, title_zh, excerpt_id, excerpt_en, excerpt_zh,
             content_id, content_en, content_zh, cover, author, tags, published, published_at, read_time,
             meta_title, meta_description, created_at)
-        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
     );
-    foreach ($json('articles') as $a) {
+    $seedRows('articles', $json('articles'), $stArt, function (array $a, int $i) use ($now): array {
         $pub = $a['published_at'] ?? $now;
         if (is_numeric($pub)) {
             $pub = date('c', (int)($pub > 1e12 ? $pub / 1000 : $pub));
         }
         $ts = strtotime((string)$pub) ?: time();
-        $st->execute([
+        return [
             $a['slug'],
             $a['title']['id'] ?? '', $a['title']['en'] ?? '', $a['title']['zh'] ?? '',
             $a['excerpt']['id'] ?? '', $a['excerpt']['en'] ?? '', $a['excerpt']['zh'] ?? '',
@@ -343,43 +399,49 @@ function seed_data(): void
             $a['cover'] ?? '', $a['author'] ?? 'Tim KOMPRESA', $a['tags'] ?? '',
             1, $ts, (int)($a['read_time'] ?? 5),
             $a['meta_title'] ?? null, $a['meta_description'] ?? null, $ts,
-        ]);
-    }
+        ];
+    });
 
     /* ---- Halaman CMS ---- */
-    $st = $pdo->prepare(
-        'INSERT INTO pages (slug, title_id, title_en, title_zh, content_id, content_en, content_zh,
+    $stPage = $pdo->prepare(
+        "$ignore pages (slug, title_id, title_en, title_zh, content_id, content_en, content_zh,
             in_nav, sort, published, meta_title, meta_description, created_at, updated_at)
-        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
     );
-    foreach ($json('pages') as $i => $pg) {
-        $st->execute([
+    $seedRows('pages', $json('pages'), $stPage, function (array $pg, int $i) use ($now): array {
+        return [
             $pg['slug'],
             $pg['title']['id'] ?? '', $pg['title']['en'] ?? '', $pg['title']['zh'] ?? '',
             $pg['content']['id'] ?? '', $pg['content']['en'] ?? '', $pg['content']['zh'] ?? '',
             (int)($pg['in_nav'] ?? 0), $i, 1,
             $pg['meta_title'] ?? null, $pg['meta_description'] ?? null,
             $now, $now,
-        ]);
-    }
+        ];
+    });
 
     /* ---- FAQ ---- */
-    $st = $pdo->prepare('INSERT INTO faqs (question_id, question_en, question_zh, answer_id, answer_en, answer_zh, sort) VALUES (?,?,?,?,?,?,?)');
-    foreach ($json('faqs') as $i => $f) {
-        $st->execute([
-            $f['q']['id'] ?? '', $f['q']['en'] ?? '', $f['q']['zh'] ?? '',
-            $f['a']['id'] ?? '', $f['a']['en'] ?? '', $f['a']['zh'] ?? '',
-            $i,
-        ]);
-    }
+    $stFaq = $pdo->prepare("$ignore faqs (question_id, question_en, question_zh, answer_id, answer_en, answer_zh, sort) VALUES (?,?,?,?,?,?,?)");
+    $seedRows('faqs', $json('faqs'), $stFaq, fn(array $f, int $i) => [
+        $f['q']['id'] ?? '', $f['q']['en'] ?? '', $f['q']['zh'] ?? '',
+        $f['a']['id'] ?? '', $f['a']['en'] ?? '', $f['a']['zh'] ?? '',
+        $i,
+    ]);
 
     /* ---- Testimoni ---- */
-    $st = $pdo->prepare('INSERT INTO testimonials (name, role, content_id, content_en, content_zh, rating, approved) VALUES (?,?,?,?,?,?,1)');
-    foreach ($json('testimonials') as $tt) {
-        $st->execute([
-            $tt['name'], $tt['role'] ?? '',
-            $tt['content']['id'] ?? '', $tt['content']['en'] ?? '', $tt['content']['zh'] ?? '',
-            (int)($tt['rating'] ?? 5),
-        ]);
+    $stTesti = $pdo->prepare("$ignore testimonials (name, role, content_id, content_en, content_zh, rating, approved) VALUES (?,?,?,?,?,?,1)");
+    $seedRows('testimonials', $json('testimonials'), $stTesti, fn(array $tt, int $i) => [
+        $tt['name'], $tt['role'] ?? '',
+        $tt['content']['id'] ?? '', $tt['content']['en'] ?? '', $tt['content']['zh'] ?? '',
+        (int)($tt['rating'] ?? 5),
+    ]);
+
+    /* Jumlah final per tabel di DB — dipakai installer, log, dan cek-kompresa.php */
+    foreach (['categories', 'brands', 'products', 'articles', 'pages', 'faqs', 'testimonials'] as $t) {
+        try {
+            $stats['db'][$t] = (int)$pdo->query("SELECT COUNT(*) FROM $t")->fetchColumn();
+        } catch (Throwable) {
+            $stats['db'][$t] = -1;
+        }
     }
+    return $stats;
 }

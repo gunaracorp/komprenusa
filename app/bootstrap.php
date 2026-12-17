@@ -15,9 +15,9 @@ declare(strict_types=1);
 date_default_timezone_set('Asia/Jakarta');
 
 define('KOMPRESA_ROOT', dirname(__DIR__));
-define('KOMPRESA_VERSION', '1.0.0');
+define('KOMPRESA_VERSION', '1.0.3');
 define('KOMPRESA_CODENAME', 'GARUDA NUSANTARA');
-define('KOMPRESA_ASSET_VER', '1.0.0');
+define('KOMPRESA_ASSET_VER', '1.0.3');
 define('KOMPRESA_LANGS', ['id', 'en', 'zh']);
 
 error_reporting(E_ALL);
@@ -363,13 +363,43 @@ if (!empty($GLOBALS['__KOMPRESA_CONFIG_MISSING'])) {
 require_once __DIR__ . '/schema.php';
 require_once __DIR__ . '/helpers.php';
 
+/* DB setengah terpasang (mis. install terputus) tidak boleh bikin 500 —
+   catat ke log, situs tetap hidup, cek-kompresa.php yang bantu diagnosis. */
 try {
     db()->query('SELECT 1 FROM settings LIMIT 1');
 } catch (Throwable) {
-    install_schema();
+    try {
+        install_schema();
+    } catch (Throwable $e) {
+        error_log('[KOMPRESA] install_schema otomatis gagal: ' . $e->getMessage());
+    }
 }
 
-migrate_light();
+try {
+    migrate_light();
+} catch (Throwable $e) {
+    error_log('[KOMPRESA] migrate_light gagal: ' . $e->getMessage());
+}
+
+/* ================= Self-heal seeding (v1.0.3) =================
+   Instalasi yang terputus di tengah seeding (timeout hosting, eksekusi
+   dibunuh server, dsb.) dilanjutkan OTOMATIS di request pertama yang
+   lewat: seed_data() resumable (INSERT IGNORE, bagian yang sudah
+   lengkap dilewati). Flag seed_done hanya diset bila SEMUA bagian
+   sukses — kalau tidak, request berikutnya melanjutkan lagi. */
+try {
+    if (!setting('seed_done')) {
+        $stats = seed_data();
+        if (empty($stats['errors']) && empty($stats['missing'])) {
+            save_setting('seed_done', KOMPRESA_VERSION);
+            error_log('[KOMPRESA] seeding lengkap: ' . json_encode($stats));
+        } else {
+            error_log('[KOMPRESA] seeding belum lengkap (dilanjutkan otomatis): ' . json_encode($stats));
+        }
+    }
+} catch (Throwable $e) {
+    error_log('[KOMPRESA] self-heal seeding gagal: ' . $e->getMessage());
+}
 
 require_once __DIR__ . '/models.php';
 require_once __DIR__ . '/seo.php';

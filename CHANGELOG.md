@@ -2,6 +2,15 @@
 
 Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer 2.0.0 · zona waktu Asia/Jakarta.
 
+## [1.0.3] — 2026-12-17 (RAJAWAL)
+
+### Fixed
+- **Penyebab "produk 0 / situs kosong" setelah install (AKAR MASALAH)**: seeding 739 produk dijalankan sinkron tanpa `set_time_limit` dan tanpa transaksi — di shared hosting gampang timeout di tengah jalan. Setelah itu auto-install tidak pernah dipicu lagi (pemicunya hanya "tabel `settings` belum ada"), dan percobaan re-install otomatis berikutnya menabrak `slug UNIQUE` → exception tak tertangkap → halaman 500 permanen.
+- **`app/schema.php` — `seed_data()` ditulis ulang menjadi RESUMABLE & anti-gagal**: `set_time_limit(0)` + memory 512M; `INSERT IGNORE` (MySQL) / `INSERT OR IGNORE` (SQLite) sehingga aman dijalankan ulang tanpa duplikat; transaksi dengan commit tiap 100 baris (progres tersimpan walau terputus); bagian yang sudah lengkap dilewati (cek COUNT) agar resume cepat; file seed hilang/JSON rusak dicatat ke log dan bagian lain tetap disemai; mengembalikan statistik (baris tersisip + jumlah final DB + daftar error).
+- **`app/bootstrap.php` — self-heal seeding**: flag `seed_done` hanya diset bila SEMUA bagian seeding sukses; kalau belum, request pertama yang lewat otomatis melanjutkan seeding. `install_schema()` dan `migrate_light()` dibungkus try/catch supaya DB setengah terpasang tidak lagi memunculkan halaman 500. Versi dinaikkan ke 1.0.3.
+- **`install.php` — halaman "Instalasi Berhasil" kini JUJUR**: menampilkan jumlah produk/merek/artikel terverifikasi dari database (bukan klaim). Kalau 0 produk, tampil peringatan kuning + tautan `cek-kompresa.php?kunci=BUAYA2026` untuk reseeding sekali klik. Installer juga kini `set_time_limit(0)`.
+- **Alat diagnostik baru `cek-kompresa.php`** (dilindungi kunci `BUAYA2026`): status PHP/ekstensi, kelengkapan `data/seed/`, jumlah baris per tabel, 15 baris terakhir log error, dan tombol "Jalankan ulang seeding" (resumable, tanpa duplikat).
+
 ## [1.0.2] — 2026-12-17 (BUAYA LAUT)
 
 ### Fixed

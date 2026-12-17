@@ -111,3 +111,21 @@ $buildUrl = function (array $extra = []) use ($f, $cat, $brand): string {
         </div>
     </div>
 </section>
+
+<?php /* FAQ per kategori + JSON-LD FAQPage (Roadmap #60) */ if (!empty($kfaqs)): ?>
+<section class="section alt" id="faq-kategori">
+    <div class="wrap narrow">
+        <header class="sec-head reveal">
+            <h2><?= e(t('sec_faq')) ?></h2>
+        </header>
+        <div class="faq-list">
+            <?php foreach ($kfaqs as $i => $fq): ?>
+            <details class="faq-item reveal" <?= $i === 0 ? 'open' : '' ?>>
+                <summary><?= e(tf($fq, 'question')) ?><span class="faq-x">+</span></summary>
+                <div class="faq-a"><p><?= e(tf($fq, 'answer')) ?></p></div>
+            </details>
+            <?php endforeach; ?>
+        </div>
+    </div>
+</section>
+<?php endif; ?>

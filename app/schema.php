@@ -67,7 +67,8 @@ function install_schema(): void
 
         "faqs (id $auto,
             question_id VARCHAR(500), question_en VARCHAR(500), question_zh VARCHAR(500),
-            answer_id $text, answer_en $text, answer_zh $text, sort INT DEFAULT 0)",
+            answer_id $text, answer_en $text, answer_zh $text, sort INT DEFAULT 0,
+            category_id INT NULL)",
 
         "testimonials (id $auto, name VARCHAR(120), role VARCHAR(190),
             content_id $text, content_en $text, content_zh $text,
@@ -220,6 +221,23 @@ function migrate_light(): void
     try {
         $autoR = db_driver() === 'mysql' ? 'INT UNSIGNED AUTO_INCREMENT PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT';
         db()->exec("CREATE TABLE IF NOT EXISTS contact_rate (id $autoR, sid VARCHAR(64), ip VARCHAR(60), created_at VARCHAR(30))");
+    } catch (Throwable) {
+    }
+
+    /* Kolom FAQ per kategori untuk DB lama (Roadmap #60) */
+    try {
+        db()->exec('ALTER TABLE faqs ADD COLUMN category_id INT NULL');
+    } catch (Throwable) {
+    }
+
+    /* Akun editor workflow (Roadmap #55) — dibuat sekali, password default
+       editor123 WAJIB diganti super admin di modul Pengguna */
+    try {
+        if ((int)db()->query("SELECT COUNT(*) n FROM users WHERE role = 'editor'")->fetch()['n'] === 0) {
+            $st = db()->prepare("INSERT INTO users (name, email, password_hash, role, created_at) VALUES (?,?,?,?,?)");
+            $st->execute(['Editor Info', 'info@kompresa.local', password_hash('editor123', PASSWORD_DEFAULT), 'editor', date('c')]);
+            $st->execute(['Editor CS', 'cs@kompresa.local', password_hash('editor123', PASSWORD_DEFAULT), 'editor', date('c')]);
+        }
     } catch (Throwable) {
     }
 }

@@ -331,3 +331,17 @@ function search_suggest(string $q): array
 
     return ['products' => $products, 'categories' => $cats];
 }
+
+/* ================= FAQ per kategori (Roadmap #60) ================= */
+
+/** FAQ untuk landing kategori: FAQ terikat kategori itu + FAQ global */
+function faqs_for_category(int $categoryId): array
+{
+    try {
+        $st = db()->prepare('SELECT * FROM faqs WHERE category_id IS NULL OR category_id = ? ORDER BY sort ASC, id ASC');
+        $st->execute([$categoryId]);
+        return $st->fetchAll();
+    } catch (Throwable) {
+        return [];
+    }
+}

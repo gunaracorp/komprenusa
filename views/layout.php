@@ -34,7 +34,7 @@ $navPages  = nav_pages();
 <?php foreach ($alt as $lg => $altUrl): ?>
 <link rel="alternate" hreflang="<?= e($lg === 'zh' ? 'zh-CN' : $lg) ?>" href="<?= e($altUrl) ?>">
 <?php endforeach; ?>
-<link rel="alternate" hreflang="x-default" href="<?= e(base_url() . u($GLOBALS['__route_path'] ?? '/')) ?>">
+<link rel="alternate" hreflang="x-default" href="<?= e(base_url() . u_plain($GLOBALS['__route_path'] ?? '/')) ?>">
 
 <!-- Open Graph -->
 <meta property="og:type" content="<?= e($seo['og_type'] ?? 'website') ?>">

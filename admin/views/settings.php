@@ -22,6 +22,12 @@ $s = fn(string $k) => e(setting($k));
                     <?php endforeach; ?>
                 </select>
             </label>
+            <label>URL Subbahasa
+                <select name="sublang_urls">
+                    <option value="0" <?= setting('sublang_urls') !== '1' ? 'selected' : '' ?>>Tidak aktif — tetap ?lang=en</option>
+                    <option value="1" <?= setting('sublang_urls') === '1' ? 'selected' : '' ?>>Aktif — /en/… /zh/… + hreflang mengikuti</option>
+                </select>
+            </label>
         </div>
 
         <div class="panel">

@@ -378,6 +378,13 @@ function sort_options(): array
 
 function lang_switch_url(string $lang): string
 {
+    /* URL subbahasa aktif → /en/... /zh/... (Roadmap #51) */
+    if (function_exists('sublang_on') && sublang_on()) {
+        $path = $GLOBALS['__route_path'] ?? '/';
+        $plain = preg_replace('#^/index\.php#', '', u_plain($path));
+        $pre   = $lang === 'id' ? '' : '/' . $lang;
+        return use_rewrite() ? $pre . $plain : '/index.php' . $pre . $plain;
+    }
     $qs = $_GET;
     unset($qs['r']);
     $qs['lang'] = $lang;

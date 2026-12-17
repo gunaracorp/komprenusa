@@ -106,7 +106,14 @@ function seo_alternates(string $path): array
 {
     $out = [];
     foreach (KOMPRESA_LANGS as $lg) {
-        $out[$lg] = base_url() . u($path, $lg === 'id' ? [] : ['lang' => $lg]);
+        if (sublang_on()) {
+            /* URL subbahasa: /id-tanpa-prefix, /en/..., /zh/... (Roadmap #51) */
+            $plain    = preg_replace('#^/index\.php#', '', u_plain($path));
+            $pre      = $lg === 'id' ? '' : '/' . $lg;
+            $out[$lg] = base_url() . (use_rewrite() ? $pre . $plain : '/index.php' . $pre . $plain);
+        } else {
+            $out[$lg] = base_url() . u_plain($path, $lg === 'id' ? [] : ['lang' => $lg]);
+        }
     }
     return $out;
 }
@@ -328,6 +335,7 @@ function sitemap_xml(): string
         foreach ($alts as $lg => $alt) {
             $entry .= '    <xhtml:link rel="alternate" hreflang="' . $lg . '" href="' . e($alt) . "\"/>\n";
         }
+        $entry .= '    <xhtml:link rel="alternate" hreflang="x-default" href="' . e($alts['id'] ?? ($base . u_plain($path))) . "\"/>\n";
         $entry .= "  </url>\n";
         $urls[] = $entry;
     };

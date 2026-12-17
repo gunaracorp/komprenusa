@@ -36,6 +36,8 @@ $editUrl = fn(int $id) => u('/admin/' . $entity . '/edit/' . $id);
                     <?= e(money((int)$v)) ?>
                     <?php elseif ($fmt === 'bool'): ?>
                     <span class="pill <?= $v ? 'ok' : 'off' ?>"><?= $v ? '✅' : '⚪' ?></span>
+                    <?php elseif ($fmt === 'cat'): ?>
+                    <span class="pill ok"><?= e(($catmap[(int)$v] ?? '') !== '' ? ($catmap[(int)$v] ?? '') : '🌐 Global') ?></span>
                     <?php elseif ($fmt === 'date'): ?>
                     <?= e(date('d M Y', is_numeric($v) ? (int)$v : time())) ?>
                     <?php else: ?>

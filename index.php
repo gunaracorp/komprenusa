@@ -125,6 +125,14 @@ function partial(string $name, array $vars = []): void
 /* ---------- Maintenance laman ---------- */
 
 $seg  = explode('/', trim($path, '/'));
+/* URL subbahasa /en/ /zh/ (Roadmap #51) — opsional via setting sublang_urls.
+   Default tetap ?lang= — prefix di-strip, routing lanjut normal. */
+if (sublang_on() && in_array(($seg[0] ?? ''), ['en', 'zh'], true)) {
+    $_GET['lang'] = $seg[0];
+    array_shift($seg);
+    $path = '/' . implode('/', $seg);
+    $GLOBALS['__route_path'] = $path;
+}
 $lang = current_lang();
 
 seo_set([
@@ -211,16 +219,22 @@ switch (true) {
         $f      = ['kategori' => $cat['slug'], 'sort' => (string)($_GET['sort'] ?? 'terbaru'), 'page' => max(1, (int)($_GET['p'] ?? 1))];
         $result = catalog_query($f, 12);
         $brands = all_brands();
+        /* FAQ per kategori → JSON-LD FAQPage di landing kategori (Roadmap #60) */
+        $kfaqs  = faqs_for_category((int)$cat['id']);
+        $jld    = [
+            jsonld_organization(),
+            jsonld_breadcrumbs([t('home') => '/', t('nav_products') => '/produk', tf($cat, 'name') => null]),
+            jsonld_itemlist(tf($cat, 'name'), $result['items']),
+        ];
+        if ($kfaqs) {
+            $jld[] = jsonld_faq($kfaqs);
+        }
         seo_set([
             'title'       => tf($cat, 'name') . ' — ' . t('catalog_title'),
             'description' => excerpt_of(tf($cat, 'desc') ?: t('catalog_title') . ' ' . tf($cat, 'name') . ' di KOMPRESA. Garansi resmi, kirim se-Indonesia.', 160),
-            'jsonld'      => [
-                jsonld_organization(),
-                jsonld_breadcrumbs([t('home') => '/', t('nav_products') => '/produk', tf($cat, 'name') => null]),
-                jsonld_itemlist(tf($cat, 'name'), $result['items']),
-            ],
+            'jsonld'      => $jld,
         ]);
-        view('catalog', array_merge(['f' => $f, 'cat' => $cat], $result, ['cats' => all_categories(), 'brands' => $brands]));
+        view('catalog', array_merge(['f' => $f, 'cat' => $cat, 'kfaqs' => $kfaqs], $result, ['cats' => all_categories(), 'brands' => $brands]));
         break;
 
     /* Landing merek */

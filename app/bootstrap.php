@@ -301,18 +301,52 @@ function use_rewrite(): bool
     return !in_array(PHP_SAPI, ['cli-server', 'cli'] , true) || isset($_SERVER['KOMPRESA_REWRITE']);
 }
 
+/** URL subbahasa /en/ /zh/ aktif? (Roadmap #51 — opsional, default tetap ?lang=) */
+function sublang_on(): bool
+{
+    static $on = null;
+    if ($on !== null) {
+        return $on;
+    }
+    try {
+        return $on = setting('sublang_urls') === '1';
+    } catch (Throwable) {
+        return $on = false;
+    }
+}
+
 /**
  * Bangun URL internal. Contoh: u('/produk/daikin-ftkc25tvm4', ['lang'=>'en'])
  * mode rewrite  : /produk/daikin-ftkc25tvm4
  * mode tanpa rewrite: /index.php/produk/daikin-ftkc25tvm4
  */
-function u(string $path = '/', array $params = []): string
+function u_plain(string $path = '/', array $params = []): string
 {
     $path = '/' . ltrim($path, '/');
     $url = use_rewrite() ? $path : '/index.php' . $path;
     if ($params) {
         $qs = http_build_query($params);
         $url .= (str_contains($url, '?') ? '&' : '?') . $qs;
+    }
+    return $url;
+}
+
+/**
+ * u() — sama seperti u_plain, plus awalan bahasa aktif ketika
+ * URL subbahasa aktif (Roadmap #51): /en/produk, /zh/kontak, dst.
+ * Admin, API, asset, dan path yang sudah berprefix tidak disisipi.
+ */
+function u(string $path = '/', array $params = []): string
+{
+    $url = u_plain($path, $params);
+    if (sublang_on() && current_lang() !== 'id'
+        && !preg_match('#^/(index\.php/)?(en|zh)(/|\?|$)#', $url)
+        && !str_starts_with($url, '/admin') && !str_starts_with($url, '/api')
+        && !str_starts_with($url, '/assets')) {
+        $lang = current_lang();
+        $url  = use_rewrite()
+            ? '/' . $lang . $url
+            : '/index.php/' . $lang . preg_replace('#^/index\.php#', '', $url);
     }
     return $url;
 }

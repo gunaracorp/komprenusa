@@ -100,8 +100,9 @@ $pdo = db();
 
 /* ---------- Kontrol akses berbasis peran ----------
    admin  : seluruh modul.
-   editor : dashboard + produk + media saja (pola peran Editor WordPress —
-            fokus input barang, tanpa sentuh pengaturan/users/backup). */
+   editor : dashboard + produk + media + artikel + halaman (workflow
+            editor → reviewer, Roadmap #55 — simpan = draft, publish
+            hanya oleh admin). */
 $__me = null;
 try {
     $__st = $pdo->prepare('SELECT id, name, email, role FROM users WHERE id = ? LIMIT 1');
@@ -112,7 +113,7 @@ try {
 $GLOBALS['__admin_role'] = $__me['role'] ?? 'admin';
 if ($GLOBALS['__admin_role'] !== 'admin'
     && $aroute !== '/'
-    && !preg_match('~^/(produk|media)(/|$)~', $aroute)) {
+    && !preg_match('~^/(produk|media|artikel|halaman)(/|$)~', $aroute)) {
     http_response_code(403);
     aview('403', ['title' => 'Akses Terbatas']);
     exit;
@@ -246,7 +247,8 @@ if ($aroute === '/produk/simpan' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         'warranty' => trim((string)$_POST['warranty']) ?: null,
         'featured' => isset($_POST['featured']) ? 1 : 0,
         'is_new' => isset($_POST['is_new']) ? 1 : 0,
-        'published' => isset($_POST['published']) ? 1 : 0,
+        /* Workflow editor → reviewer (Roadmap #55): editor simpan produk = draft */
+        'published' => ($GLOBALS['__admin_role'] ?? '') === 'editor' ? 0 : (isset($_POST['published']) ? 1 : 0),
         'meta_title' => trim((string)$_POST['meta_title']) ?: null,
         'meta_description' => trim((string)$_POST['meta_description']) ?: null,
     ];
@@ -329,7 +331,7 @@ $entities = [
     'merek' => ['table' => 'brands', 'cols' => ['name', 'origin', 'desc_id', 'desc_en', 'desc_zh'], 'title' => t('a_brands')],
     'artikel' => ['table' => 'articles', 'cols' => ['title_id', 'title_en', 'title_zh', 'excerpt_id', 'excerpt_en', 'excerpt_zh', 'content_id', 'content_en', 'content_zh'], 'title' => t('a_articles')],
     'halaman' => ['table' => 'pages', 'cols' => ['title_id', 'title_en', 'title_zh', 'content_id', 'content_en', 'content_zh'], 'title' => t('a_pages')],
-    'faq' => ['table' => 'faqs', 'cols' => ['question_id', 'question_en', 'question_zh', 'answer_id', 'answer_en', 'answer_zh'], 'title' => t('a_faqs')],
+    'faq' => ['table' => 'faqs', 'cols' => ['question_id', 'question_en', 'question_zh', 'answer_id', 'answer_en', 'answer_zh', 'category_id'], 'title' => t('a_faqs')],
     'testimoni' => ['table' => 'testimonials', 'cols' => ['content_id', 'content_en', 'content_zh'], 'title' => t('a_testimonials')],
     'redirect' => ['table' => 'redirects', 'cols' => ['from_path', 'to_path'], 'title' => t('a_redirects')],
 ];
@@ -340,9 +342,9 @@ if (isset($entities[trim($aroute, '/')])) {
     $listCols = match ($key) {
         'kategori' => [['name_id', 'Nama'], ['name_en', 'English'], ['name_zh', '中文'], ['slug', 'Slug']],
         'merek' => [['name', 'Nama'], ['origin', 'Asal'], ['slug', 'Slug']],
-        'artikel' => [['title_id', 'Judul'], ['published_at', 'Tanggal', 'date'], ['views', 'Views']],
-        'halaman' => [['title_id', 'Judul'], ['slug', 'Slug'], ['in_nav', 'Di Navigasi', 'bool']],
-        'faq' => [['question_id', 'Pertanyaan']],
+        'artikel' => [['title_id', 'Judul'], ['published_at', 'Tanggal', 'date'], ['published', 'Status', 'bool'], ['views', 'Views']],
+        'halaman' => [['title_id', 'Judul'], ['slug', 'Slug'], ['published', 'Status', 'bool'], ['in_nav', 'Di Navigasi', 'bool']],
+        'faq' => [['question_id', 'Pertanyaan'], ['category_id', 'Kategori', 'cat']],
         'testimoni' => [['name', 'Nama'], ['role', 'Peran'], ['rating', 'Rating']],
         'redirect' => [['from_path', 'Dari'], ['to_path', 'Ke'], ['type', 'Tipe']],
     };
@@ -351,6 +353,7 @@ if (isset($entities[trim($aroute, '/')])) {
         'entity' => $key, 'title' => $e['title'],
         'items'  => $st->fetchAll(), 'total' => 0, 'page' => 1, 'pages' => 1,
         'cols'   => $listCols, 'search' => '',
+        'catmap' => $key === 'faq' ? array_column($pdo->query('SELECT id, name_id FROM categories')->fetchAll(), 'name_id', 'id') : [],
     ]);
     exit;
 }
@@ -365,7 +368,8 @@ if (preg_match('~^/(kategori|merek|artikel|halaman|faq|testimoni|redirect)/(baru
         $st->execute([$id]);
         $row = $st->fetch() ?: [];
     }
-    aview('form-generic', ['key' => $key, 'e' => $e, 'row' => $row, 'id' => $id]);
+    aview('form-generic', ['key' => $key, 'e' => $e, 'row' => $row, 'id' => $id,
+        'fcats' => $key === 'faq' ? $pdo->query('SELECT id, name_id, name_en, name_zh FROM categories ORDER BY sort, id')->fetchAll() : []]);
     exit;
 }
 
@@ -441,16 +445,27 @@ if (preg_match('~^/(kategori|merek|artikel|halaman|faq|testimoni|redirect)/simpa
         $vals['type'] = (int)($_POST['type'] ?? 301);
         $vals['active'] = 1;
     }
+    /* Workflow editor → reviewer (Roadmap #55): editor menyimpan = draft,
+       super admin publish/unpublish via checkbox */
+    if (in_array($key, ['artikel', 'halaman'], true)) {
+        $vals['published'] = ($GLOBALS['__admin_role'] ?? '') === 'editor' ? 0 : (isset($_POST['published']) ? 1 : 0);
+    }
+    /* Kolom waktu per tabel — faqs/testimonials/redirects/categories/brands
+       tidak memiliki created_at/updated_at (bug fix: INSERT selalu gagal) */
     $now = date('c');
+    $hasCreated = in_array($e['table'], ['articles', 'pages'], true);
+    $hasUpdated = $e['table'] === 'pages';
     if ($id) {
         $sets = implode(', ', array_map(fn($k) => "`$k` = ?", array_keys($vals)));
-        $st = $pdo->prepare("UPDATE {$e['table']} SET {$sets}, updated_at = ? WHERE id = ?");
-        $st->execute([...array_values($vals), $now, $id]);
+        $sql  = "UPDATE {$e['table']} SET {$sets}" . ($hasUpdated ? ', updated_at = ?' : '') . ' WHERE id = ?';
+        $st   = $pdo->prepare($sql);
+        $st->execute($hasUpdated ? [...array_values($vals), $now, $id] : [...array_values($vals), $id]);
     } else {
         $cols = implode(', ', array_map(fn($k) => "`$k`", array_keys($vals)));
-        $ph = implode(', ', array_fill(0, count($vals) + 1, '?'));
-        $st = $pdo->prepare("INSERT INTO {$e['table']} ({$cols}, created_at) VALUES ({$ph})");
-        $st->execute([...array_values($vals), $now]);
+        $sql  = "INSERT INTO {$e['table']} ({$cols}" . ($hasCreated ? ', created_at' : '') . ')
+            VALUES (' . implode(', ', array_fill(0, count($vals) + ($hasCreated ? 1 : 0), '?')) . ')';
+        $st   = $pdo->prepare($sql);
+        $st->execute($hasCreated ? [...array_values($vals), $now] : array_values($vals));
     }
     audit($id ? 'update' : 'create', $e['table'], $id ?: null);
     aflash(t('a_saved_ok'));

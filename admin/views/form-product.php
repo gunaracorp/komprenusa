@@ -75,7 +75,8 @@ $compText = implode("\n", json_decode((string)($row['compatible'] ?? ''), true) 
             <label>Badge<input type="text" name="badge" value="<?= e((string)($row['badge'] ?? '')) ?>" placeholder="TERLARIS / PROMO"></label>
             <label><?= e(t('warranty')) ?><input type="text" name="warranty" value="<?= e((string)($row['warranty'] ?? '')) ?>"></label>
             <div class="check-row">
-                <label class="check"><input type="checkbox" name="published" <?= (int)($row['published'] ?? 1) ? 'checked' : '' ?>> <?= e(t('a_published')) ?></label>
+                <?php $isEditor = ($GLOBALS['__admin_role'] ?? '') === 'editor'; ?>
+                <label class="check"><input type="checkbox" name="published" <?= (int)($row['published'] ?? 1) ? 'checked' : '' ?><?= $isEditor ? ' disabled' : '' ?>> <?= e(t('a_published')) ?><?= $isEditor ? ' (editor = draft)' : '' ?></label>
                 <label class="check"><input type="checkbox" name="featured" <?= (int)($row['featured'] ?? 0) ? 'checked' : '' ?>> <?= e(t('a_featured')) ?></label>
                 <label class="check"><input type="checkbox" name="is_new" <?= (int)($row['is_new'] ?? 0) ? 'checked' : '' ?>> <?= e(t('new_label')) ?></label>
             </div>

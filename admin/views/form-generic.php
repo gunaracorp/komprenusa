@@ -4,12 +4,20 @@
  */
 $key = $key ?? '';
 $row = $row ?? [];
+$fcats = $fcats ?? [];
 $v   = fn(string $f, string $d = '') => e((string)($row[$f] ?? $d));
 $isTr = in_array($key, ['kategori', 'artikel', 'halaman', 'faq', 'testimoni'], true);
+$isEditor = ($GLOBALS['__admin_role'] ?? '') === 'editor';
 ?>
 <form method="post" action="<?= u('/admin/' . $key . '/simpan') ?>" enctype="multipart/form-data" class="a-form">
     <?= csrf_field() ?>
     <input type="hidden" name="id" value="<?= (int)$id ?>">
+
+    <?php if ($isEditor && in_array($key, ['artikel', 'halaman'], true)): ?>
+    <div class="panel" style="border-color:#f59e0b">
+        <p style="margin:0">📝 <strong>Mode Editor</strong> — perubahan Anda tersimpan sebagai <strong>Draft</strong>. Publish hanya oleh super admin.</p>
+    </div>
+    <?php endif; ?>
 
     <?php if ($isTr): ?>
     <div class="panel">
@@ -104,6 +112,16 @@ $isTr = in_array($key, ['kategori', 'artikel', 'halaman', 'faq', 'testimoni'], t
         <div class="panel">
             <h2>⚙️ Opsi</h2>
             <label><?= e(t('a_slug')) ?><input type="text" name="slug" value="<?= $v('slug') ?>"></label>
+            <?php if ($key === 'faq' && $fcats): ?>
+            <label>Kategori (opsional)
+                <select name="category_id">
+                    <option value="">🌐 Global — semua kategori</option>
+                    <?php foreach ($fcats as $fc): ?>
+                    <option value="<?= (int)$fc['id'] ?>" <?= (int)($row['category_id'] ?? 0) === (int)$fc['id'] ? 'selected' : '' ?>><?= e(tf($fc, 'name')) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </label>
+            <?php endif; ?>
             <?php if ($key === 'kategori'): ?>
             <label>Icon (emoji)<input type="text" name="icon" value="<?= $v('icon', '🧊') ?>"></label>
             <label>Urutan<input type="number" name="sort" value="<?= (int)($row['sort'] ?? 0) ?>"></label>
@@ -124,6 +142,7 @@ $isTr = in_array($key, ['kategori', 'artikel', 'halaman', 'faq', 'testimoni'], t
             <?php if (in_array($key, ['artikel', 'halaman'], true)): ?>
             <label><?= e(t('a_meta_title')) ?><input type="text" name="meta_title" value="<?= $v('meta_title') ?>"></label>
             <label><?= e(t('a_meta_desc')) ?><textarea name="meta_description" rows="2"><?= $v('meta_description') ?></textarea></label>
+            <label class="check"><input type="checkbox" name="published" <?= (int)($row['published'] ?? 1) ? 'checked' : '' ?><?= $isEditor ? ' disabled' : '' ?>> 🌐 Publish<?= $isEditor ? ' (editor = draft, publish oleh admin)' : '' ?></label>
             <?php endif; ?>
         </div>
         <?php endif; ?>

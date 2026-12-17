@@ -75,16 +75,16 @@
 
 ## FASE 6 — Konten & Bahasa (51–60)
 
-- [ ] **51. URL subbahasa `/en/` `/zh/`** — routing path-lang opsional (default tetap `?lang=`), canonical & hreflang mengikuti. *(index.php router + seo.php)*
+- [x] **51. URL subbahasa `/en/` `/zh/`** — routing path-lang opsional (default tetap `?lang=`), canonical & hreflang mengikuti. *(index.php router + seo.php)*
 - [ ] **52. Media library upgrade** — folder album, alt-text per bahasa, pencarian, regenerasi watermark chip KOMPRESA. *(admin/media v2)*
 - [ ] **53. Kategori artikel + TOC otomatis** — kategori artikel, daftar isi dari heading `##` artikel panjang. *(schema + article.php)*
 - [ ] **54. Jadwal publikasi** — `published_at` masa depan tampil hanya setelah waktunya (cek saat render + cron). *(models + seo)*
-- [ ] **55. Workflow editor → reviewer** — editor (info@/cs@) simpan = draft, hanya super admin yang bisa Publish. *(kolom status + guard admin/index.php)*
+- [x] **55. Workflow editor → reviewer** — editor (info@/cs@) simpan = draft, hanya super admin yang bisa Publish. *(kolom status + guard admin/index.php)*
 - [ ] **56. Revisi konten** — snapshot 5 terakhir per artikel/halaman, restore 1-klik. *(schema revisions + admin)*
 - [ ] **57. AI alt-text generator** — deskripsi produk → alt-text 3 bahasa via SDK AI (opsional API key), tombol di form produk. *(admin + z-ai sdk)*
 - [ ] **58. Auto-translate draf** — terjemahan mesin ID→EN/ZH sebagai draf untuk editor sunting. *(admin tombol + API)*
 - [ ] **59. Testimoni foto & rating agregat** — upload foto pelanggan, rating rata-rata tampil di schema Product (aggregateRating). *(schema + views)*
-- [ ] **60. FAQ per kategori** — FAQ terikat kategori → JSON-LD FAQPage di landing kategori. *(schema faqs.category_id)*
+- [x] **60. FAQ per kategori** — FAQ terikat kategori → JSON-LD FAQPage di landing kategori. *(schema faqs.category_id)*
 
 ## FASE 7 — Analitik & Growth (61–70)
 

@@ -55,6 +55,12 @@ $navPages  = nav_pages();
 <link rel="manifest" href="/assets/manifest.webmanifest">
 <meta name="theme-color" content="#0b1120">
 <link rel="alternate" type="application/rss+xml" title="<?= e($siteName) ?> RSS" href="/feed.xml">
+<?php /* Preload aset kritis (Roadmap #12): CSS, logo, dan gambar LCP beranda */ ?>
+<link rel="preload" as="style" href="/assets/css/kompresa.css?v=<?= KOMPRESA_ASSET_VER ?>">
+<link rel="preload" as="image" href="/assets/img/brand/logo.png">
+<?php if (($GLOBALS['__route_path'] ?? '/') === '/'): ?>
+<link rel="preload" as="image" href="/assets/img/brand/lencana.webp" fetchpriority="high">
+<?php endif; ?>
 <link rel="stylesheet" href="/assets/css/kompresa.css?v=<?= KOMPRESA_ASSET_VER ?>">
 <?php if (!empty(setting('ga4_id'))): ?>
 <script async src="https://www.googletagmanager.com/gtag/js?id=<?= e(setting('ga4_id')) ?>"></script>
@@ -83,9 +89,11 @@ $navPages  = nav_pages();
 
 <?php require KOMPRESA_ROOT . '/views/partials/wa-widget.php'; ?>
 
+<?php require KOMPRESA_ROOT . '/views/partials/bottom-nav.php'; /* Roadmap #81 */ ?>
+
 <button class="to-top" id="toTop" aria-label="<?= e(t('scroll_top')) ?>">↑</button>
 
-<script>window.KOMPRESA = { base: '<?= e(base_url()) ?>' };</script>
+<script>window.KOMPRESA = { base: '<?= e(base_url()) ?>', lang: '<?= e(current_lang()) ?>', waNumber: '<?= e(preg_replace('/\D/', '', setting('wa_number'))) ?>' };</script>
 <script src="/assets/js/kompresa.js?v=<?= KOMPRESA_ASSET_VER ?>" defer></script>
 <script>
 /* PWA: registrasi service worker (hanya HTTPS — Roadmap #45) */

@@ -83,6 +83,8 @@ $buildUrl = function (array $extra = []) use ($f, $cat, $brand): string {
 
                 <button class="btn btn-glow btn-block" type="submit"><?= e(t('filter_apply')) ?></button>
                 <a class="btn btn-ghost btn-block" href="<?= u('/produk') ?>"><?= e(t('filter_reset')) ?></a>
+                <button class="btn btn-ghost btn-block" type="button" data-share
+                        data-ok="<?= e(t('share_copied')) ?>">🔗 <?= e(t('share_filter')) ?></button>
             </form>
         </aside>
 
@@ -108,6 +110,11 @@ $buildUrl = function (array $extra = []) use ($f, $cat, $brand): string {
                 <a class="btn btn-outline" href="<?= u('/produk') ?>"><?= e(t('filter_reset')) ?></a>
             </div>
             <?php endif; ?>
+            <div class="p-grid grid-skeleton" id="gridSkeleton" hidden aria-hidden="true">
+                <?php for ($i = 0; $i < 12; $i++): ?>
+                <div class="sk-card"><div class="sk-img"></div><div class="sk-ln w80"></div><div class="sk-ln w60"></div><div class="sk-ln w40"></div></div>
+                <?php endfor; ?>
+            </div>
         </div>
     </div>
 </section>

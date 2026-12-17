@@ -236,4 +236,15 @@ return [
     'cart_add'          => 'Add to Cart',
     'cart_added'        => 'Added to cart',
     'rate_limit_msg'    => '⚠️ Message limit reached (max 3 per hour). For urgent needs, reach us directly via WhatsApp.',
+    /* Favorites / wishlist (Roadmap #43) + share (#49/#86) + recently viewed (#44) */
+    'fav_title'         => 'Favorite Products',
+    'fav_desc'          => 'Products you marked — stored on this device, no login required.',
+    'fav_empty'         => 'No favorites yet. Tap the ♥ icon on product cards or detail pages to save one.',
+    'fav_add'           => 'Add to Favorites',
+    'fav_remove'        => 'Remove from Favorites',
+    'fav_label'         => 'Favorites',
+    'recent_title'      => 'Recently Viewed',
+    'share_copy'        => 'Copy Link',
+    'share_copied'      => '✓ Link copied',
+    'share_filter'      => 'Share This Filter',
 ];

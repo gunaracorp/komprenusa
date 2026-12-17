@@ -379,6 +379,26 @@ switch (true) {
         echo json_encode($out, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         break;
 
+    /* API batch produk untuk wishlist/favorit (Roadmap #43) — bentuk sama dgn /api/search */
+    case $path === '/api/produk':
+        header('Content-Type: application/json; charset=UTF-8');
+        $slugs = array_slice(array_filter(array_map('trim', explode(',', (string)($_GET['slugs'] ?? '')))), 0, 60);
+        $out   = ['products' => []];
+        foreach ($slugs as $sg) {
+            $sp = product_by_slug($sg);
+            if ($sp) {
+                $out['products'][] = [
+                    'slug'  => (string)$sp['slug'],
+                    'name'  => tf($sp, 'name'),
+                    'sku'   => (string)$sp['sku'],
+                    'brand' => (string)($sp['brand_name'] ?: ''),
+                    'img'   => image_url(product_first_image($sp['images'] ?? null)),
+                ];
+            }
+        }
+        echo json_encode($out, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        break;
+
     /* Keranjang penawaran → WhatsApp (Roadmap #41) */
     case $path === '/keranjang':
         seo_set([
@@ -388,6 +408,17 @@ switch (true) {
             'jsonld'      => [jsonld_organization()],
         ]);
         view('cart');
+        break;
+
+    /* Favorit — wishlist tanpa login, localStorage (Roadmap #43) */
+    case $path === '/favorit':
+        seo_set([
+            'title'       => t('fav_title') . ' — ' . setting('site_name'),
+            'description' => t('fav_desc'),
+            'noindex'     => true,
+            'jsonld'      => [jsonld_organization()],
+        ]);
+        view('favorit');
         break;
 
     /* Area layanan pengiriman — 38 provinsi + 514 kab/kota (data wilayah resmi) */

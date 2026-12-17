@@ -2,6 +2,19 @@
 
 Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer 2.0.0 · zona waktu Asia/Jakarta.
 
+## [1.1.0] — 2026-12-17 (ELANG)
+
+### Added
+- **Wishlist tanpa login `/favorit` (Roadmap #43)**: ikon ♥ di setiap kartu produk + tombol besar di detail; tersimpan di `localStorage` (maks 80 SKU) dengan badge di header; halaman `/favorit` 3 bahasa merender kartu dari `/api/produk?slugs=…` (mode dinamis) atau `assets/search-index.json` (demo statis) — tanpa login, tanpa cookie pelacak.
+- **"Baru Dilihat" (Roadmap #44)**: carousel 6 produk terakhir dilihat di halaman detail (localStorage, dirender klien), otomatis tersembunyi bila riwayat kosong.
+- **Bagikan produk & filter (Roadmap #49 & #86)**: tombol `navigator.share` di detail produk dengan fallback salin-tautan; tombol "Bagikan Filter Ini" di sidebar katalog menyalin URL filter aktif.
+- **Skeleton loading grid (Roadmap #50)**: shimmer 12 kartu saat filter/pagination katalog berpindah — feedback instan tanpa layout shift.
+- **Bottom navigation mobile (Roadmap #81)**: bar bawah Home · Produk · Keranjang · Favorit · WA (tampil < 901px), badge keranjang & favorit, widget WA dan tombol ke atas otomatis terangkat agar tidak bertumpuk.
+- **Preload aset kritis (Roadmap #12)**: `preload` CSS + logo di semua halaman, gambar LCP beranda `fetchpriority="high"`.
+
+### Fixed
+- **Demo statis**: `search-index.json` kini memakai URL gambar absolut (autocomplete di GitHub Pages sebelumnya memuat gambar 404 root-relative), `window.KOMPRESA.lang` diset per bahasa (pencarian di `/en/` `/zh/` sebelumnya selalu memakai nama ID), RSS demo kini benar-benar tersedia (`feed.xml.html`), dan `og:url` bersih tanpa artefak `index.php`.
+
 ## [1.0.3] — 2026-12-17 (RAJAWAL)
 
 ### Fixed

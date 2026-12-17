@@ -62,6 +62,16 @@ $stock   = (int)($p['stock'] ?? 0) > 0;
                             data-name="<?= e(tf($p, 'name')) ?>" data-img="<?= e($imgs[0]) ?>"
                             data-ok="<?= e(t('cart_added')) ?>">🧺 <?= e(t('cart_add')) ?></button>
                     <a class="btn btn-outline btn-lg" href="tel:+<?= e(preg_replace('/\D/', '', setting('phone'))) ?>">📞 <?= e(t('btn_call')) ?></a>
+                    <button class="btn btn-outline btn-lg" type="button" data-fav data-toggle
+                            data-sku="<?= e($p['sku']) ?>" data-slug="<?= e($p['slug']) ?>"
+                            data-name="<?= e(tf($p, 'name')) ?>" data-img="<?= e($imgs[0]) ?>"
+                            data-brand="<?= e($p['brand_name'] ?? '') ?>"
+                            data-on="♥ <?= e(t('fav_remove')) ?>" data-off="♥ <?= e(t('fav_add')) ?>">
+                        <span class="fav-lbl">♥ <?= e(t('fav_add')) ?></span></button>
+                    <button class="btn btn-outline btn-lg" type="button" data-share
+                            data-url="<?= e(base_url() . u('/produk/' . $p['slug'])) ?>"
+                            data-title="<?= e(tf($p, 'name')) ?>"
+                            data-ok="<?= e(t('share_copied')) ?>">🔗 <?= e(t('share_copy')) ?></button>
                 </div>
                 <ul class="pd-quote-list">
                     <li><?= e(t('quote_b1')) ?></li>
@@ -115,6 +125,17 @@ $stock   = (int)($p['stock'] ?? 0) > 0;
     </div>
 </section>
 <?php endif; ?>
+
+<?php /* Baru dilihat (Roadmap #44) — dirender klien dari localStorage */ ?>
+<section class="section" id="recentSec" hidden>
+    <div class="wrap">
+        <header class="sec-head reveal"><h2><?= e(t('recent_title')) ?></h2></header>
+        <div class="p-grid" id="recentWrap"
+             data-sku="<?= e($p['sku']) ?>" data-slug="<?= e($p['slug']) ?>"
+             data-name="<?= e(tf($p, 'name')) ?>" data-img="<?= e($imgs[0]) ?>"
+             data-brand="<?= e($p['brand_name'] ?? '') ?>"></div>
+    </div>
+</section>
 
 <?php if ($related): ?>
 <section class="section">

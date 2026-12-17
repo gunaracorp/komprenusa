@@ -1,0 +1,19 @@
+<?php
+/**
+ * KOMPRESA CMS — Bottom navigation mobile (Roadmap #81)
+ * Home · Produk · Keranjang · Favorit · WA — tampil hanya < 901px (CSS),
+ * status aktif mengikuti route, badge keranjang & favorit diupdate kompresa.js.
+ */
+$pathNow = $GLOBALS['__route_path'] ?? '/';
+$on      = function (string $p) use ($pathNow): string {
+    return $pathNow === $p || str_starts_with($pathNow, $p . '/') ? ' on' : '';
+};
+$prodOn = (str_starts_with($pathNow, '/produk') || str_starts_with($pathNow, '/kategori') || str_starts_with($pathNow, '/merek')) ? ' on' : '';
+?>
+<nav class="bottom-nav" aria-label="Navigasi cepat">
+    <a href="<?= u('/') ?>" class="<?= $pathNow === '/' ? 'on' : '' ?>">🏠<span><?= e(t('nav_home')) ?></span></a>
+    <a href="<?= u('/produk') ?>" class="<?= $prodOn ?>">📦<span><?= e(t('nav_products')) ?></span></a>
+    <a href="<?= u('/keranjang') ?>" class="<?= $on('/keranjang') ?>">🧺<span><?= e(t('cart_title')) ?></span><b class="cart-badge bn-badge" style="display:none">0</b></a>
+    <a href="<?= u('/favorit') ?>" class="<?= $on('/favorit') ?>">♥<span><?= e(t('fav_label')) ?></span><b class="fav-badge bn-badge" style="display:none">0</b></a>
+    <a class="bn-wa" target="_blank" rel="noopener" href="<?= e(wa_link(setting('wa_number'), t('hero_sub'))) ?>">💬<span>WA</span></a>
+</nav>

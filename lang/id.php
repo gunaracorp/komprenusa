@@ -236,4 +236,15 @@ return [
     'cart_add'          => 'Tambah ke Keranjang',
     'cart_added'        => 'Ditambahkan ke keranjang',
     'rate_limit_msg'    => '⚠️ Batas pengiriman pesan tercapai (maksimal 3 per jam). Untuk kebutuhan mendesak, hubungi kami langsung via WhatsApp.',
+    /* Favorit / wishlist (Roadmap #43) + share (#49/#86) + baru dilihat (#44) */
+    'fav_title'         => 'Produk Favorit',
+    'fav_desc'          => 'Daftar produk yang Anda tandai — tersimpan di perangkat ini, tanpa login.',
+    'fav_empty'         => 'Belum ada produk favorit. Tandai dengan ikon ♥ di kartu produk atau halaman detail.',
+    'fav_add'           => 'Tambah ke Favorit',
+    'fav_remove'        => 'Hapus dari Favorit',
+    'fav_label'         => 'Favorit',
+    'recent_title'      => 'Baru Dilihat',
+    'share_copy'        => 'Salin Tautan',
+    'share_copied'      => '✓ Tautan disalin',
+    'share_filter'      => 'Bagikan Filter Ini',
 ];

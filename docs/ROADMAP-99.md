@@ -24,7 +24,7 @@
 ## FASE 2 — Performa (11–20)
 
 - [x] **11. Lazy loading semua gambar** — `loading="lazy"` di galeri, grid, marquee merek, cover artikel; hero/LCP tetap eager. *(views/* + app/helpers.php)*
-- [ ] **12. Preload aset kritis** — `preload` logo + CSS utama + font, `fetchpriority="high"` gambar LCP beranda. *(views/layout.php head)*
+- [x] **12. Preload aset kritis** — `preload` logo + CSS utama + font, `fetchpriority="high"` gambar LCP beranda. *(views/layout.php head)* *(live sejak v1.1.0)*
 - [ ] **13. Minify pipeline CSS/JS** — build script → `assets/dist/*.min.css|js` + hash versi, fallback ke sumber bila dist tak ada. *(scripts/minify.py + layout)*
 - [ ] **14. WebP otomatis saat upload** — konversi GD ke WebP kualitas 82 + thumbnail 400px untuk grid. *(admin media handler)*
 - [x] **15. Cache header aset statis** — gambar/WebP 6 bulan, CSS/JS 1 minggu via `mod_expires`. *(.htaccess)*
@@ -64,14 +64,14 @@
 
 - [x] **41. Keranjang + checkout ke WhatsApp** — tambah produk → draft order rapi (tabel item, total) → kirim via WA 3 kontak. *(views/cart.php + localStorage)*
 - [ ] **42. Invoice PDF otomatis** — nomor invoice KN-YYYYMMDD-XXX per draft order, unduh PDF (PHP murni). *(helpers/invoice.php)*
-- [ ] **43. Wishlist tanpa login** — ikon hati per produk, tersimpan localStorage, halaman `/favorit`. *(js + views/favorit.php)*
-- [ ] **44. "Baru dilihat"** — carousel 6 produk terakhir dilihat di detail produk. *(js + partial)*
+- [x] **43. Wishlist tanpa login** — ikon hati per produk, tersimpan localStorage, halaman `/favorit`. *(js + views/favorit.php)* *(live sejak v1.1.0)*
+- [x] **44. "Baru dilihat"** — carousel 6 produk terakhir dilihat di detail produk. *(js + partial)* *(live sejak v1.1.0)*
 - [x] **45. PWA lite** — manifest + service worker (cache-first aset, network-first HTML, admin bebas cache) + 4 icon installable + shortcuts. *(assets/manifest.webmanifest, assets/sw.js)*
 - [ ] **46. Dark mode storefront** — toggle `data-theme` + prefers-color-scheme, persist localStorage. *(css vars + kompresa.js)*
 - [x] **47. Widget WA sadar jam** — widget mengambang 3 kontak (role berbeda), pesan kontekstual per halaman & per bahasa, jam operasional tampil; form callback menyusul di v2. *(views/partials/wa-widget.php)*
 - [x] **48. Autocomplete pencarian** — debounce 250ms → JSON 8 produk + 3 kategori, keyboard navigasi. *(api endpoint kecil + kompresa.js)*
-- [ ] **49. Share filter katalog** — tombol salin URL filter + tombol share native per produk. *(katalog + product.php)*
-- [ ] **50. Skeleton loading grid** — placeholder shimmer saat pindah halaman/filter. *(css + js kecil)*
+- [x] **49. Share filter katalog** — tombol salin URL filter + tombol share native per produk. *(katalog + product.php)* *(live sejak v1.1.0)*
+- [x] **50. Skeleton loading grid** — placeholder shimmer saat pindah halaman/filter. *(css + js kecil)* *(live sejak v1.1.0)*
 
 ## FASE 6 — Konten & Bahasa (51–60)
 
@@ -114,12 +114,12 @@
 
 ## FASE 9 — Mobile & PWA Lanjutan (81–88)
 
-- [ ] **81. Bottom nav mobile** — bar bawah: Home · Katalog · WA · Favorit · Admin, aktif saat scroll. *(partials/bottom-nav.php + css)*
+- [x] **81. Bottom nav mobile** — bar bawah: Home · Katalog · WA · Favorit · Admin, aktif saat scroll. *(partials/bottom-nav.php + css)* *(live sejak v1.1.0)*
 - [ ] **82. Halaman offline** — fallback cache service worker: "Kamu offline — katalog terakhir tetap bisa dilihat". *(assets/offline.html + sw.js)*
 - [ ] **83. Web push notification** — promo/stok masuk (opsional, butuh VAPID key + consent). *(sw push + admin kirim)*
 - [ ] **84. Adaptive icon + splash** — icon maskable sudah ada → tambah splash iOS `apple-touch-startup-image` per ukuran. *(layout head)*
 - [ ] **85. PWA shortcuts dinamis** — shortcuts manifest mengikuti 3 kategori terpopuler. *(script build manifest)*
-- [ ] **86. Native share per produk** — `navigator.share()` dengan fallback copy-link. *(product.php + js)*
+- [x] **86. Native share per produk** — `navigator.share()` dengan fallback copy-link. *(product.php + js)* *(live sejak v1.1.0)*
 - [ ] **87. Zoom galeri produk** — lightbox pinch-zoom murni CSS/JS tanpa library. *(product.php + css)*
 - [ ] **88. Pull-to-refresh** — indikator halus di mobile untuk katalog. *(js kecil)*
 

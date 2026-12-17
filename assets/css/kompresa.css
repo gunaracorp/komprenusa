@@ -650,3 +650,44 @@ a:hover { color: #7fe0f5; }
     .logo-grid .reveal:nth-child(3n+3), .why-grid .reveal:nth-child(3n+3) { transition-delay: 0s; }
     .d-nav a::after, .main-nav a::after, .logo-card img { transition: none; }
 }
+
+/* ═════ Batch 6 UX — wishlist #43 · share #49/#86 · skeleton #50 · bottom-nav #81 ═════ */
+.p-card { position: relative; }
+.p-media { position: relative; }
+.p-fav { position: absolute; top: 8px; right: 8px; z-index: 3; width: 34px; height: 34px; border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, .25); background: rgba(4, 12, 24, .72); color: #fff; font-size: 15px;
+    line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    transition: transform .2s, background .2s; }
+.p-fav:hover { transform: scale(1.12); background: rgba(225, 29, 72, .85); }
+.p-fav.on { background: #e11d48; border-color: #e11d48; }
+.header-fav { position: relative; font-size: 1.02rem; color: var(--text); padding: 4px 6px; text-decoration: none; }
+.header-fav:hover { color: #fb7185; }
+.fav-badge { position: absolute; top: -6px; right: -8px; min-width: 17px; height: 17px; border-radius: 9px;
+    background: #e11d48; color: #fff; font-size: 10px; font-weight: 700; align-items: center; justify-content: center; padding: 0 4px; }
+.fav-mini.on { color: #fb7185; border-color: #fb7185; }
+.bottom-nav { display: none; }
+@media (max-width: 900px) {
+    .bottom-nav { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0;
+        z-index: 880; background: rgba(6, 14, 28, .94); backdrop-filter: blur(14px); border-top: 1px solid var(--line);
+        padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
+    .bottom-nav a { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px;
+        font-size: 1.06rem; color: var(--text-dim); text-decoration: none; padding: 4px 0; border-radius: 10px; }
+    .bottom-nav a span { font-size: .62rem; letter-spacing: .02em; }
+    .bottom-nav a.on { color: var(--cyan-hi); }
+    .bottom-nav .bn-wa { color: #25d366; }
+    .bottom-nav .bn-badge { position: absolute; top: -2px; right: 20%; min-width: 16px; height: 16px; border-radius: 8px;
+        background: #e11d48; color: #fff; font-size: 10px; font-weight: 700; align-items: center; justify-content: center; padding: 0 4px; }
+    body { padding-bottom: 58px; }
+    .wa-widget, .to-top { bottom: 64px !important; }
+}
+.grid-skeleton { min-height: 200px; }
+.sk-card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
+.sk-img, .sk-ln { background: linear-gradient(100deg, rgba(255, 255, 255, .05) 40%, rgba(255, 255, 255, .13) 50%, rgba(255, 255, 255, .05) 60%);
+    background-size: 200% 100%; animation: skShimmer 1.15s linear infinite; border-radius: var(--radius-sm); }
+.sk-img { aspect-ratio: 4 / 3; margin-bottom: 10px; }
+.sk-ln { height: 12px; margin-top: 8px; }
+.sk-ln.w80 { width: 80%; }
+.sk-ln.w60 { width: 60%; }
+.sk-ln.w40 { width: 40%; }
+@keyframes skShimmer { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .sk-img, .sk-ln { animation: none; } }

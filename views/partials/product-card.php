@@ -14,6 +14,11 @@ $stock  = (int)($p['stock'] ?? 0) > 0;
         <?php elseif (!empty($p['badge'])): ?><span class="p-badge b-hot"><?= e($p['badge']) ?></span><?php endif; ?>
         <span class="p-brand"><?= e($p['brand_name'] ?? '') ?></span>
     </a>
+    <button class="p-fav" type="button" data-fav
+            data-sku="<?= e($p['sku']) ?>" data-slug="<?= e($p['slug']) ?>"
+            data-name="<?= e(tf($p, 'name')) ?>" data-img="<?= e($img) ?>"
+            data-brand="<?= e($p['brand_name'] ?? '') ?>"
+            aria-label="<?= e(t('fav_add')) ?>" title="<?= e(t('fav_add')) ?>">♥</button>
     <div class="p-body">
         <h3 itemprop="name"><a href="<?= u('/produk/' . $p['slug']) ?>"><?= e(tf($p, 'name')) ?></a></h3>
         <p class="p-short"><?= e(excerpt_of(tf($p, 'short'), 70)) ?></p>

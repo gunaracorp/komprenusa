@@ -235,4 +235,15 @@ return [
     'cart_add'          => '加入询价清单',
     'cart_added'        => '已加入清单',
     'rate_limit_msg'    => '⚠️ 消息发送已达上限（每小时最多 3 条）。紧急需求请直接 WhatsApp 联系我们。',
+    /* 收藏夹（路线图 #43）+ 分享（#49/#86）+ 最近浏览（#44） */
+    'fav_title'         => '收藏产品',
+    'fav_desc'          => '您标记的产品——保存在本设备上，无需登录。',
+    'fav_empty'         => '暂无收藏。点击产品卡片或详情页的 ♥ 图标即可收藏。',
+    'fav_add'           => '加入收藏',
+    'fav_remove'        => '取消收藏',
+    'fav_label'         => '收藏',
+    'recent_title'      => '最近浏览',
+    'share_copy'        => '复制链接',
+    'share_copied'      => '✓ 链接已复制',
+    'share_filter'      => '分享当前筛选',
 ];

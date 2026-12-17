@@ -126,6 +126,8 @@ $isEditor = ($GLOBALS['__admin_role'] ?? '') === 'editor';
             <label>Icon (emoji)<input type="text" name="icon" value="<?= $v('icon', '🧊') ?>"></label>
             <label>Urutan<input type="number" name="sort" value="<?= (int)($row['sort'] ?? 0) ?>"></label>
             <label>Gambar<input type="file" name="image_upload" accept="image/*"></label>
+            <label>Template Judul SEO (opsional)<input type="text" name="title_pattern" value="<?= $v('title_pattern') ?>" placeholder="Jual {nama} Original — Distributor KOMPRESA Jakarta"></label>
+            <p class="muted small">Placeholder: {nama} = nama kategori, {site} = nama situs. Kosongkan untuk judul bawaan. (Roadmap #29)</p>
             <?php endif; ?>
             <?php if ($key === 'artikel'): ?>
             <label>Penulis<input type="text" name="author" value="<?= $v('author') ?>"></label>

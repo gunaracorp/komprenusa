@@ -251,6 +251,7 @@ if ($aroute === '/produk/simpan' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         'published' => ($GLOBALS['__admin_role'] ?? '') === 'editor' ? 0 : (isset($_POST['published']) ? 1 : 0),
         'meta_title' => trim((string)$_POST['meta_title']) ?: null,
         'meta_description' => trim((string)$_POST['meta_description']) ?: null,
+        'video_url' => trim((string)($_POST['video_url'] ?? '')) ?: null,   /* Roadmap #24 */
     ];
     if ($id) {
         $sets = implode(', ', array_map(fn($k) => "`$k` = ?", array_keys($vals)));
@@ -298,7 +299,10 @@ if ($aroute === '/seo') {
     } catch (Throwable) {
         $notfound = [];
     }
-    aview('seo', ['prodScores' => $prodScores, 'artScores' => $artScores, 'notfound' => $notfound]);
+    $smFiles = sitemap_total_files();
+    $hrefReport = (($_GET['validasi'] ?? '') === '1') ? seo_validate_hreflang() : null;
+    aview('seo', ['prodScores' => $prodScores, 'artScores' => $artScores, 'notfound' => $notfound,
+        'smFiles' => $smFiles, 'hrefReport' => $hrefReport]);
     exit;
 }
 if ($aroute === '/seo/simpan' && $_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -324,10 +328,73 @@ if ($aroute === '/seo/404-bersih' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     aback(u('/admin/seo'));
 }
 
+/* ═════════════════ REDIRECT MANAGER (Roadmap #21) ═════════════════ */
+
+if ($aroute === '/redirect') {
+    $items = $pdo->query('SELECT * FROM redirects ORDER BY id DESC LIMIT 300')->fetchAll();
+    try {
+        $notfound = $pdo->query('SELECT * FROM seo_404s ORDER BY hits DESC, last_at DESC LIMIT 20')->fetchAll();
+    } catch (Throwable) {
+        $notfound = [];
+    }
+    $test = null;
+    if (($_GET['test'] ?? '') !== '') {
+        $from = '/' . ltrim(trim((string)$_GET['test']), '/');
+        $red  = redirect_lookup($from);
+        $base = trim((string)setting('site_url')) ?: base_url();
+        $test = ['from' => $from, 'db' => $red, 'http' => null, 'loc' => null];
+        try {
+            $ctx = stream_context_create(['http' => ['timeout' => 6, 'ignore_errors' => true, 'follow_location' => 0, 'user_agent' => 'KOMPRESA-CMS/Redirect-Test']]);
+            $hs  = @get_headers(rtrim($base, '/') . $from, false, $ctx) ?: [];
+            foreach ($hs as $h) {
+                if (preg_match('~^HTTP/~', $h)) {
+                    $test['http'] = $h;
+                }
+                if (preg_match('~^Location:\s*(.+)$~i', $h, $tm)) {
+                    $test['loc'] = trim($tm[1]);
+                }
+            }
+        } catch (Throwable) {
+        }
+    }
+    aview('redirects', ['items' => $items, 'notfound' => $notfound, 'test' => $test]);
+    exit;
+}
+if ($aroute === '/redirect/import' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_guard();
+    $lines = preg_split('~\r?\n~', trim((string)($_POST['csv'] ?? ''))) ?: [];
+    $ok = $bad = 0;
+    foreach (array_slice($lines, 0, 500) as $ln) {
+        $ln = trim($ln);
+        if ($ln === '' || str_starts_with($ln, '#')) {
+            continue;
+        }
+        $parts = array_map('trim', explode(',', $ln));
+        if (count($parts) < 2 || $parts[0] === '' || $parts[1] === '') {
+            $bad++;
+            continue;
+        }
+        $from = '/' . ltrim($parts[0], '/');
+        $to   = '/' . ltrim($parts[1], '/');
+        $type = (int)($parts[2] ?? 301) === 302 ? 302 : 301;
+        $sql  = db_driver() === 'mysql'
+            ? 'INSERT IGNORE INTO redirects (from_path, to_path, type, active) VALUES (?,?,?,1)'
+            : 'INSERT OR IGNORE INTO redirects (from_path, to_path, type, active) VALUES (?,?,?,1)';
+        $st = $pdo->prepare($sql);
+        $st->execute([$from, $to, $type]);
+        if ($st->rowCount() > 0) {
+            $ok++;
+        }
+    }
+    audit('import', 'redirects', null, "CSV {$ok} baru / {$bad} invalid");
+    aflash("Import CSV selesai — {$ok} redirect baru, {$bad} baris tidak valid.");
+    aback(u('/admin/redirect'));
+}
+
 /* ═════════════════ ENTITY GENERIK (kategori, merek, artikel, halaman, faq, testimoni, redirects) ═════════════════ */
 
 $entities = [
-    'kategori' => ['table' => 'categories', 'cols' => ['name_id', 'name_en', 'name_zh', 'desc_id', 'desc_en', 'desc_zh'], 'title' => t('a_categories')],
+    'kategori' => ['table' => 'categories', 'cols' => ['name_id', 'name_en', 'name_zh', 'desc_id', 'desc_en', 'desc_zh', 'title_pattern'], 'title' => t('a_categories')],
     'merek' => ['table' => 'brands', 'cols' => ['name', 'origin', 'desc_id', 'desc_en', 'desc_zh'], 'title' => t('a_brands')],
     'artikel' => ['table' => 'articles', 'cols' => ['title_id', 'title_en', 'title_zh', 'excerpt_id', 'excerpt_en', 'excerpt_zh', 'content_id', 'content_en', 'content_zh'], 'title' => t('a_articles')],
     'halaman' => ['table' => 'pages', 'cols' => ['title_id', 'title_en', 'title_zh', 'content_id', 'content_en', 'content_zh'], 'title' => t('a_pages')],
@@ -468,6 +535,21 @@ if (preg_match('~^/(kategori|merek|artikel|halaman|faq|testimoni|redirect)/simpa
         $st->execute($hasCreated ? [...array_values($vals), $now] : array_values($vals));
     }
     audit($id ? 'update' : 'create', $e['table'], $id ?: null);
+    /* Auto-post ke Telegram saat artikel transisi ke publish (Roadmap #30) */
+    if ($key === 'artikel' && (int)($vals['published'] ?? 0) === 1) {
+        $was = 0;
+        if ($id) {
+            try {
+                $stWas = $pdo->prepare('SELECT published FROM articles WHERE id = ?');
+                $stWas->execute([$id]);
+                $was = (int)($stWas->fetch()['published'] ?? 0);
+            } catch (Throwable) {
+            }
+        }
+        if ($was === 0 && ($GLOBALS['__admin_role'] ?? '') !== 'editor') {
+            tg_notify('📰 Artikel baru di ' . setting('site_name') . ":\n" . (string)$vals['title_id'] . "\n" . base_url() . '/artikel/' . $slug);
+        }
+    }
     aflash(t('a_saved_ok'));
     aback(u('/admin/' . $key));
 }

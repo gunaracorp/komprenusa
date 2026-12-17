@@ -4,7 +4,7 @@
  * Variabel: $p (row produk + brand_name/brand_logo/category_slug)
  * Harga TIDAK ditampilkan (kebijakan PT Sentra Indoklima) — CTA WhatsApp.
  */
-$img    = image_url(product_first_image($p['images'] ?? null));
+$img    = image_url(product_thumb($p)); /* thumb 400px bila tersedia (#14) */
 $stock  = (int)($p['stock'] ?? 0) > 0;
 ?>
 <article class="p-card reveal tilt" itemscope itemtype="https://schema.org/Product">

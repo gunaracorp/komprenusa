@@ -89,6 +89,64 @@ function seo_ping_sitemaps(): array
     return $out;
 }
 
+/**
+ * Validator hreflang + canonical otomatis (Roadmap #22):
+ * fetch halaman kunci × 3 bahasa dari domain aktif, bandingkan
+ * canonical & daftar hreflang dengan nilai yang SEHARUSNYA.
+ * Return: ['rows'=>[...], 'all_ok'=>bool, 'base'=>string]
+ */
+function seo_validate_hreflang(): array
+{
+    $base = trim((string)setting('site_url')) ?: base_url();
+    $paths = ['/', '/produk', '/artikel', '/kontak', '/tentang-kami'];
+    try {
+        if ($r = db()->query('SELECT slug FROM products WHERE published = 1 ORDER BY id LIMIT 1')->fetch()) {
+            $paths[] = '/produk/' . $r['slug'];
+        }
+        if ($r = db()->query('SELECT slug FROM categories ORDER BY sort, id LIMIT 1')->fetch()) {
+            $paths[] = '/kategori/' . $r['slug'];
+        }
+    } catch (Throwable) {
+    }
+    $fetch = function (string $url): ?string {
+        $ctx = stream_context_create(['http' => [
+            'timeout' => 8, 'ignore_errors' => true,
+            'user_agent' => 'KOMPRESA-CMS/Hreflang-Validator',
+        ]]);
+        $b = @file_get_contents($url, false, $ctx);
+        return $b === false ? null : (string)$b;
+    };
+    $rows  = [];
+    $allOk = true;
+    foreach ($paths as $p) {
+        $expected = seo_alternates($p);
+        $expKeys = [];
+        foreach ($expected as $lg => $u) {
+            $expKeys[$lg === 'zh' ? 'zh-CN' : $lg] = $u;
+        }
+        foreach ($expected as $lg => $langUrl) {
+            $html  = $fetch($langUrl);
+            $canon = $html !== null && preg_match('~rel="canonical" href="([^"]+)"~', $html, $m) ? $m[1] : null;
+            $canonOk = $canon === $langUrl;
+            $alts = [];
+            if ($html !== null) {
+                preg_match_all('~rel="alternate" hreflang="([^"]+)" href="([^"]+)"~', $html, $mm, PREG_SET_ORDER);
+                foreach ($mm as $m2) {
+                    $alts[$m2[1]] = $m2[2];
+                }
+            }
+            $altsOk = $alts == $expKeys;
+            if (!$canonOk || !$altsOk || $html === null) {
+                $allOk = false;
+            }
+            $rows[] = ['path' => $p, 'lang' => $lg, 'http_ok' => $html !== null,
+                'canon_expected' => $langUrl, 'canon_actual' => $canon, 'canon_ok' => $canonOk,
+                'alts_expected' => $expKeys, 'alts_actual' => $alts, 'alts_ok' => $altsOk];
+        }
+    }
+    return ['rows' => $rows, 'all_ok' => $allOk, 'base' => $base];
+}
+
 /* ================= State SEO halaman ================= */
 
 function seo_set(array $data): void
@@ -123,6 +181,10 @@ function seo_title(): string
     $s = seo_get();
     $suffix = setting('seo_suffix', 'KOMPRESA');
     if (!empty($s['title'])) {
+        /* title_full = judul final dari template kategori (#29) — tanpa suffix */
+        if (!empty($s['title_full'])) {
+            return $s['title'];
+        }
         return $s['title'] === $suffix ? $suffix : "{$s['title']} | {$suffix}";
     }
     return $suffix;
@@ -141,8 +203,8 @@ function seo_description(): string
 
 function jsonld_organization(): array
 {
-    $wa = setting('wa_number');
-    return [
+    $wa  = preg_replace('/\D+/', '', (string)setting('wa_number'));
+    $out = [
         '@context'    => 'https://schema.org',
         '@type'       => 'Store',
         '@id'         => base_url() . '/#organization',
@@ -164,24 +226,31 @@ function jsonld_organization(): array
             'addressCountry'  => 'ID',
         ],
         'areaServed'  => ['@type' => 'Country', 'name' => 'Indonesia'],
-        'openingHours' => setting('business_hours'),
-        'currenciesAccepted' => 'IDR',
-        'paymentAccepted'    => 'Transfer Bank, QRIS, COD',
         'geo'         => [
             '@type'     => 'GeoCoordinates',
             'latitude'  => -6.15513,
             'longitude' => 106.81059,
             'addressCountry' => 'ID',
         ],
-        'contactPoint' => [
-            [
-                '@type'       => 'ContactPoint',
-                'contactType' => 'sales',
-                'telephone'   => '+' . preg_replace('/\D+/', '', setting('wa_number')),
-                'availableLanguage' => ['id', 'en', 'zh'],
-                'areaServed'  => 'ID',
-            ],
+        /* Roadmap #23 — jam buka terstruktur; override via setting business_hours_spec (JSON) */
+        'openingHoursSpecification' => json_decode(setting('business_hours_spec'), true) ?: [
+            ['@type' => 'OpeningHoursSpecification',
+             'dayOfWeek' => ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+             'opens' => '08:00', 'closes' => '17:00'],
+            ['@type' => 'OpeningHoursSpecification', 'dayOfWeek' => 'Sunday',
+             'opens' => '00:00', 'closes' => '00:00'],
         ],
+        'currenciesAccepted' => 'IDR',
+        'paymentAccepted'    => 'Transfer Bank, QRIS, COD',
+        /* Kebijakan PT Sentra Indoklima: TANPA harga publik — priceRange hanya
+           dikirim bila diisi eksplisit di Pengaturan; penawaran via WhatsApp. */
+        'contactPoint' => $wa ? [[
+            '@type'       => 'ContactPoint',
+            'telephone'   => '+' . $wa,
+            'contactType' => 'sales',
+            'availableLanguage' => ['id', 'en', 'zh'],
+            'areaServed'  => 'ID',
+        ]] : [],
         'parentOrganization' => [
             '@type'          => 'Corporation',
             'name'           => 'PT Sentra Indoklima',
@@ -198,12 +267,17 @@ function jsonld_organization(): array
             ],
         ],
         'sameAs'      => array_values(array_filter([
-            setting('instagram'), setting('facebook'), setting('tiktok'),
+            setting('instagram'), setting('facebook'), setting('tiktok'), setting('tokopedia'),
         ], fn($x) => $x !== '')),
-        'contactPoint' => $wa ? [
-            ['@type' => 'ContactPoint', 'telephone' => '+' . $wa, 'contactType' => 'sales', 'availableLanguage' => ['id', 'en', 'zh']],
-        ] : [],
     ];
+    if (trim((string)setting('business_hours')) !== '') {
+        $out['openingHours'] = setting('business_hours');
+    }
+    $pr = trim((string)setting('price_range'));
+    if ($pr !== '') {
+        $out['priceRange'] = $pr;
+    }
+    return $out;
 }
 
 function jsonld_website(): array
@@ -254,6 +328,18 @@ function jsonld_product(array $p): array
             $props[] = ['@type' => 'PropertyValue', 'name' => (string)$k, 'value' => (string)$v];
         }
         $out['additionalProperty'] = $props;
+    }
+    $vid = trim((string)($p['video_url'] ?? ''));
+    if ($vid !== '') {
+        $out['video'] = [
+            '@type'        => 'VideoObject',
+            'name'         => 'Video ' . tf($p, 'name'),
+            'description'  => excerpt_of(tf($p, 'short') ?: tf($p, 'desc'), 160),
+            'thumbnailUrl' => [base_url() . image_url($img)],
+            'contentUrl'   => $vid,
+            'embedUrl'     => $vid,
+            'uploadDate'   => !empty($p['updated_at']) ? date('c', strtotime((string)$p['updated_at'])) : date('c'),
+        ];
     }
     return $out;
 }
@@ -325,6 +411,9 @@ function jsonld_script(array $graphs): string
 
 function sitemap_xml(): string
 {
+    /* Sitemap CORE — semua URL KECUALI produk. Produk dipecah ke
+       sitemap-produk-1..N.xml (5.000 SKU/berkas, Roadmap #18) agar
+       siap 20.000+ produk; sitemap-index.xml mendaftar semuanya. */
     $base = base_url();
     $urls = [];
 
@@ -346,17 +435,14 @@ function sitemap_xml(): string
     $add('/artikel', 'daily', 0.8, $alts('/artikel'));
     $add('/kontak', 'monthly', 0.6, $alts('/kontak'));
     $add('/area-layanan', 'monthly', 0.6, $alts('/area-layanan'));
+    $add('/tentang-kami', 'monthly', 0.6, $alts('/tentang-kami'));
+    $add('/favorit', 'monthly', 0.3, $alts('/favorit'));
 
     foreach (all_categories() as $c) {
         $add('/kategori/' . $c['slug'], 'weekly', 0.7, $alts('/kategori/' . $c['slug']));
     }
     foreach (all_brands() as $b) {
         $add('/merek/' . $b['slug'], 'weekly', 0.6, $alts('/merek/' . $b['slug']));
-    }
-
-    $st = db()->query('SELECT slug, updated_at FROM products WHERE published = 1');
-    foreach ($st as $r) {
-        $add('/produk/' . $r['slug'], 'weekly', 0.8, $alts('/produk/' . $r['slug']));
     }
     $st = db()->query('SELECT slug FROM articles WHERE published = 1');
     foreach ($st as $r) {
@@ -370,6 +456,87 @@ function sitemap_xml(): string
     return '<?xml version="1.0" encoding="UTF-8"?>' . "\n" .
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">' . "\n" .
         implode('', $urls) . '</urlset>';
+}
+
+/** Jumlah chunk sitemap produk — 1 berkas per 5.000 SKU (Roadmap #18) */
+function sitemap_product_files(): int
+{
+    $n = (int)db()->query('SELECT COUNT(*) AS n FROM products WHERE published = 1')->fetch()['n'];
+    return max(1, (int)ceil($n / 5000));
+}
+
+/** Chunk produk ke-N (mulai 1) — 5.000 URL per berkas */
+function sitemap_products_xml(int $page = 1): string
+{
+    $base = base_url();
+    $per  = 5000;
+    $off  = (max(1, $page) - 1) * $per;
+    $urls = '';
+    $st = db()->query('SELECT slug, updated_at FROM products WHERE published = 1 ORDER BY id LIMIT ' . $per . ' OFFSET ' . $off);
+    foreach ($st as $r) {
+        $alts = seo_alternates('/produk/' . $r['slug']);
+        $lastmod = $r['updated_at'] ? gmdate('Y-m-d', strtotime((string)$r['updated_at'])) : date('Y-m-d');
+        $urls .= "  <url>\n    <loc>" . e($base . u('/produk/' . $r['slug'])) . "</loc>\n" .
+            "    <lastmod>{$lastmod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n";
+        foreach ($alts as $lg => $alt) {
+            $urls .= '    <xhtml:link rel="alternate" hreflang="' . $lg . '" href="' . e($alt) . "\"/>\n";
+        }
+        $urls .= "  </url>\n";
+    }
+    return '<?xml version="1.0" encoding="UTF-8"?>' . "\n" .
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">' . "\n" .
+        $urls . '</urlset>';
+}
+
+/** Image sitemap utk Google Images (Roadmap #25) — image:loc + title + caption */
+function sitemap_gambar_xml(): string
+{
+    $base = base_url();
+    $urls = '';
+    $st = db()->query('SELECT slug, name_id, short_id, images FROM products WHERE published = 1');
+    foreach ($st as $r) {
+        $imgs = json_decode((string)$r['images'], true) ?: [];
+        if (!$imgs) {
+            continue;
+        }
+        $entry = "  <url>\n    <loc>" . e($base . u('/produk/' . $r['slug'])) . "</loc>\n";
+        foreach (array_slice($imgs, 0, 6) as $im) {
+            $entry .= "    <image:image>\n      <image:loc>" . e($base . image_url((string)$im)) . "</image:loc>\n" .
+                '      <image:title>' . e((string)$r['name_id']) . "</image:title>\n" .
+                '      <image:caption>' . e(excerpt_of((string)($r['short_id'] ?? ''), 120)) . "</image:caption>\n" .
+                "    </image:image>\n";
+        }
+        $entry .= "  </url>\n";
+        $urls .= $entry;
+    }
+    return '<?xml version="1.0" encoding="UTF-8"?>' . "\n" .
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">' . "\n" .
+        $urls . '</urlset>';
+}
+
+/** sitemap-index — daftar semua berkas sitemap (Roadmap #18) */
+function sitemap_index_xml(): string
+{
+    $base = base_url();
+    $out  = '';
+    $add  = function (string $file) use (&$out, $base) {
+        $out .= "  <sitemap>\n    <loc>" . e($base . '/' . $file) . "</loc>\n" .
+            '    <lastmod>' . date('Y-m-d') . "</lastmod>\n  </sitemap>\n";
+    };
+    $add('sitemap.xml');
+    foreach (range(1, sitemap_product_files()) as $i) {
+        $add('sitemap-produk-' . $i . '.xml');
+    }
+    $add('sitemap-gambar.xml');
+    return '<?xml version="1.0" encoding="UTF-8"?>' . "\n" .
+        '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n" .
+        $out . '</sitemapindex>';
+}
+
+/** Total berkas sitemap — tampilan SEO Center (Roadmap #18) */
+function sitemap_total_files(): int
+{
+    return 1 + sitemap_product_files() + 1; // core + produk-N + gambar
 }
 
 function robots_txt(): string
@@ -437,6 +604,7 @@ function robots_txt(): string
         'User-agent: Diffbot',
         'Allow: /',
         '',
+        'Sitemap: ' . $base . '/sitemap-index.xml',
         'Sitemap: ' . $base . '/sitemap.xml',
         '',
         '# KOMPRESA CMS ' . KOMPRESA_VERSION . ' — ' . setting('site_url'),

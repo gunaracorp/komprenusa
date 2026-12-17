@@ -244,6 +244,7 @@ return [
     'fav_remove'        => 'Hapus dari Favorit',
     'fav_label'         => 'Favorit',
     'recent_title'      => 'Baru Dilihat',
+    'video_badge'       => 'Video Produk',
     'share_copy'        => 'Salin Tautan',
     'share_copied'      => '✓ Tautan disalin',
     'share_filter'      => 'Bagikan Filter Ini',

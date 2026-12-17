@@ -10,6 +10,10 @@ $siteName  = setting('site_name');
 $ogImg     = !empty($seo['og_image']) ? base_url() . image_url($seo['og_image']) : base_url() . setting('og_image');
 $canonical = base_url() . u($GLOBALS['__route_path'] ?? '/');
 $navPages  = nav_pages();
+/* Pipeline minify (Roadmap #13): pakai aset dist bila build tersedia,
+   fallback ke sumber utuh — tanpa konfigurasi tambahan. */
+$distCss = is_file(KOMPRESA_ROOT . '/assets/dist/kompresa.min.css') ? '/assets/dist/kompresa.min.css' : '/assets/css/kompresa.css';
+$distJs  = is_file(KOMPRESA_ROOT . '/assets/dist/kompresa.min.js') ? '/assets/dist/kompresa.min.js' : '/assets/js/kompresa.js';
 ?>
 <!DOCTYPE html>
 <html lang="<?= e($lang === 'zh' ? 'zh-CN' : $lang) ?>">
@@ -56,12 +60,12 @@ $navPages  = nav_pages();
 <meta name="theme-color" content="#0b1120">
 <link rel="alternate" type="application/rss+xml" title="<?= e($siteName) ?> RSS" href="/feed.xml">
 <?php /* Preload aset kritis (Roadmap #12): CSS, logo, dan gambar LCP beranda */ ?>
-<link rel="preload" as="style" href="/assets/css/kompresa.css?v=<?= KOMPRESA_ASSET_VER ?>">
+<link rel="preload" as="style" href="<?= e($distCss) ?>?v=<?= KOMPRESA_ASSET_VER ?>">
 <link rel="preload" as="image" href="/assets/img/brand/logo.png">
 <?php if (($GLOBALS['__route_path'] ?? '/') === '/'): ?>
 <link rel="preload" as="image" href="/assets/img/brand/lencana.webp" fetchpriority="high">
 <?php endif; ?>
-<link rel="stylesheet" href="/assets/css/kompresa.css?v=<?= KOMPRESA_ASSET_VER ?>">
+<link rel="stylesheet" href="<?= e($distCss) ?>?v=<?= KOMPRESA_ASSET_VER ?>">
 <?php if (!empty(setting('ga4_id'))): ?>
 <script async src="https://www.googletagmanager.com/gtag/js?id=<?= e(setting('ga4_id')) ?>"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config',<?= json_encode(setting('ga4_id')) ?>);</script>
@@ -94,7 +98,7 @@ $navPages  = nav_pages();
 <button class="to-top" id="toTop" aria-label="<?= e(t('scroll_top')) ?>">↑</button>
 
 <script>window.KOMPRESA = { base: '<?= e(base_url()) ?>', lang: '<?= e(current_lang()) ?>', waNumber: '<?= e(preg_replace('/\D/', '', setting('wa_number'))) ?>' };</script>
-<script src="/assets/js/kompresa.js?v=<?= KOMPRESA_ASSET_VER ?>" defer></script>
+<script src="<?= e($distJs) ?>?v=<?= KOMPRESA_ASSET_VER ?>" defer></script>
 <script>
 /* PWA: registrasi service worker (hanya HTTPS — Roadmap #45) */
 if ('serviceWorker' in navigator && location.protocol === 'https:') {

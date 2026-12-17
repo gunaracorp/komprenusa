@@ -2,6 +2,27 @@
 
 Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer 2.0.0 · zona waktu Asia/Jakarta.
 
+## [1.2.0] — 2026-12-17 (CENDERAWASIH)
+
+> **🔒 Kebijakan produk dicatat (PT Sentra Indoklima):** situs TANPA harga publik & TANPA fitur checkout — fokus jualan kompresor AC & sparepart, semua penawaran langsung via WhatsApp. Kolom harga DB tetap hanya untuk internal admin. Item roadmap yang butuh harga publik (#70, #90, #91, #92, #96) ditunda (⏸).
+
+### Added
+- **Sitemap index siap 20.000 SKU (Roadmap #18)**: `sitemap.xml` kini berisi URL core, produk dipecah ke `sitemap-produk-1..N.xml` (5.000/berkas), ditambah `sitemap-index.xml`; robots.txt mengarah ke index; SEO Center menampilkan jumlah berkas.
+- **Image sitemap (Roadmap #25)**: `sitemap-gambar.xml` dengan `image:loc` + `image:title` + `image:caption` untuk Google Images.
+- **Schema LocalBusiness/Store penuh (Roadmap #23)**: `openingHoursSpecification` terstruktur (override via setting `business_hours_spec`), `priceRange` HANYA bila diisi eksplisit (kosong = tidak dikirim, sesuai kebijakan), `sameAs` + Tokopedia, `contactPoint` dobel dibersihkan.
+- **Schema VideoObject per produk (Roadmap #24)**: kolom `video_url` + field di form produk + badge "Video Produk" di galeri + JSON-LD.
+- **Validator hreflang & canonical (Roadmap #22)**: tombol di SEO Center mem-fetch 7 halaman kunci × 3 bahasa dari domain aktif dan membandingkan dengan nilai yang seharusnya — laporan tabel OK/✘.
+- **Redirect manager upgrade (Roadmap #21)**: halaman Redirect khusus — uji URL langsung (lookup DB + HTTP status + Location), import CSV maks 500 baris (`from,to[,type]`, INSERT IGNORE aman duplikat), daftar log 404 teratas untuk dijadikan redirect cepat.
+- **Template judul per kategori (Roadmap #29)**: kolom `title_pattern` + field admin; placeholder `{nama}` & `{site}`; judul final tanpa suffix ganda.
+- **Auto-post artikel ke Telegram (Roadmap #30)**: notifikasi otomatis saat artikel transisi ke publish (token & chat ID di Pengaturan; kosong = nonaktif).
+- **Broken-link checker internal (Roadmap #28)**: `php tools/check_links.php` — menelusuri sitemap-index, cek semua URL (curl_multi), laporan JSON ke `data/logs/`, siap cron mingguan.
+- **Minify pipeline (Roadmap #13)**: `php tools/minify.php` menghasilkan `assets/dist/kompresa.min.css|js`; layout otomatis memakai dist bila ada, fallback sumber utuh.
+- **Thumbnail WebP 400px (Roadmap #14)**: upload gambar kini juga menyimpan `-thumb.webp` untuk grid; kartu produk memakai thumb bila tersedia.
+- **Query cache beranda (Roadmap #17)**: statistik & 4 grid unggulan di-cache 10 menit via tabel `settings` — tekan beban DB saat trafik naik.
+
+### Fixed
+- `jsonld_organization()` memiliki kunci `contactPoint` ganda (PHP memakai yang terakhir) — dibersihkan; `sameAs` kini menyertakan Tokopedia.
+
 ## [1.1.0] — 2026-12-17 (ELANG)
 
 ### Added

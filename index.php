@@ -85,6 +85,21 @@ if ($path === '/feed.xml' || $path === '/rss.xml') {
     echo feed_xml();
     exit;
 }
+if ($path === '/sitemap-index.xml') {
+    header('Content-Type: application/xml; charset=UTF-8');
+    echo sitemap_index_xml();
+    exit;
+}
+if (preg_match('~^/sitemap-produk-(\d+)\.xml$~', $path, $smN)) {
+    header('Content-Type: application/xml; charset=UTF-8');
+    echo sitemap_products_xml((int)$smN[1]);
+    exit;
+}
+if ($path === '/sitemap-gambar.xml') {
+    header('Content-Type: application/xml; charset=UTF-8');
+    echo sitemap_gambar_xml();
+    exit;
+}
 if ($path === '/llms.txt') {
     header('Content-Type: text/plain; charset=UTF-8');
     echo llms_txt();
@@ -143,12 +158,33 @@ switch (true) {
 
     /* Home */
     case $path === '/':
-        $stats       = catalog_counts();
-        $cats        = all_categories();
-        $featured    = home_featured(8);
-        $newest      = home_newest(4);
-        $deals       = home_deals(4);
-        $bestsellers = home_bestsellers(4);
+        /* Query cache beranda 10 menit (Roadmap #17) — tekan beban DB saat trafik naik */
+        $stats = cache_get('home_counts');
+        if ($stats === null) {
+            $stats = catalog_counts();
+            cache_set('home_counts', $stats);
+        }
+        $cats = all_categories();
+        $featured = cache_get('home_featured');
+        if ($featured === null) {
+            $featured = home_featured(8);
+            cache_set('home_featured', $featured);
+        }
+        $newest = cache_get('home_newest');
+        if ($newest === null) {
+            $newest = home_newest(4);
+            cache_set('home_newest', $newest);
+        }
+        $deals = cache_get('home_deals');
+        if ($deals === null) {
+            $deals = home_deals(4);
+            cache_set('home_deals', $deals);
+        }
+        $bestsellers = cache_get('home_bestsellers');
+        if ($bestsellers === null) {
+            $bestsellers = home_bestsellers(4);
+            cache_set('home_bestsellers', $bestsellers);
+        }
         $brands      = all_brands();
         $faqs        = all_faqs();
         $testis      = approved_testimonials(6);
@@ -229,8 +265,13 @@ switch (true) {
         if ($kfaqs) {
             $jld[] = jsonld_faq($kfaqs);
         }
+        /* Template judul per kategori (Roadmap #29): {nama} & {site}; kosong = bawaan */
+        $catTitle = trim((string)($cat['title_pattern'] ?? ''));
         seo_set([
-            'title'       => tf($cat, 'name') . ' — ' . t('catalog_title'),
+            'title'       => $catTitle !== ''
+                ? str_replace(['{nama}', '{site}'], [tf($cat, 'name'), setting('site_name')], $catTitle)
+                : (tf($cat, 'name') . ' — ' . t('catalog_title')),
+            'title_full'  => $catTitle !== '',
             'description' => excerpt_of(tf($cat, 'desc') ?: t('catalog_title') . ' ' . tf($cat, 'name') . ' di KOMPRESA. Garansi resmi, kirim se-Indonesia.', 160),
             'jsonld'      => $jld,
         ]);

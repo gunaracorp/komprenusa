@@ -213,6 +213,14 @@ function handle_image_upload(string $field, string $subdir = 'media'): ?string
     }
     $rel = "/data/uploads/{$subdir}/" . date('Ym') . "/{$name}.webp";
     imagewebp($img, KOMPRESA_ROOT . $rel, 86);
+    /* Thumbnail 400px untuk grid katalog (Roadmap #14) — $w/$h tetap dimensi asli */
+    if ($w > 400) {
+        $th = (int)round($h * 400 / $w);
+        $timg = imagecreatetruecolor(400, $th);
+        imagecopyresampled($timg, $img, 0, 0, 0, 0, 400, $th, $w, $h);
+        imagewebp($timg, KOMPRESA_ROOT . str_replace('.webp', '-thumb.webp', $rel), 82);
+        imagedestroy($timg);
+    }
     imagedestroy($img);
     return $rel;
 }
@@ -255,6 +263,66 @@ function wa_context_text(): string
         return "您好 KOMPRESA，我想咨询：{$title}（{$page}）。请告知库存与报价。";
     }
     return "Halo KOMPRESA, saya butuh bantuan untuk: {$title} ({$page}). Mohon info stok & penawarannya.";
+}
+
+/* ---------- Cache KV berbasis tabel settings (Roadmap #17) ---------- */
+
+/** Nilai cache dengan TTL detik; null bila kedaluwarsa / tidak ada */
+function cache_get(string $key): mixed
+{
+    $raw = setting('cache_' . $key);
+    if ($raw === '') {
+        return null;
+    }
+    $d = json_decode($raw, true);
+    if (!is_array($d) || (int)($d['exp'] ?? 0) < time()) {
+        return null;
+    }
+    return $d['v'];
+}
+
+/** Simpan nilai cache dengan TTL detik (default 10 menit) */
+function cache_set(string $key, mixed $v, int $ttl = 600): void
+{
+    save_setting('cache_' . $key, json_encode(['v' => $v, 'exp' => time() + $ttl], JSON_UNESCAPED_UNICODE));
+}
+
+/* ---------- Notifikasi Telegram (Roadmap #30) ---------- */
+
+/** Kirim pesan ke chat Telegram; no-op bila token/chat belum diatur */
+function tg_notify(string $text): bool
+{
+    $token = trim((string)setting('tg_bot_token'));
+    $chat  = trim((string)setting('tg_chat_id'));
+    if ($token === '' || $chat === '') {
+        return false;
+    }
+    try {
+        $url = 'https://api.telegram.org/bot' . $token . '/sendMessage';
+        $ctx = stream_context_create(['http' => [
+            'method'  => 'POST',
+            'timeout' => 8,
+            'ignore_errors' => true,
+            'header'  => "Content-Type: application/x-www-form-urlencoded\r\n",
+            'content' => http_build_query(['chat_id' => $chat, 'text' => $text]),
+        ]]);
+        return @file_get_contents($url, false, $ctx) !== false;
+    } catch (Throwable) {
+        return false;
+    }
+}
+
+/* ---------- Thumbnail produk (Roadmap #14) ---------- */
+
+/** Path thumbnail WebP 400px bila tersedia; fallback gambar asli */
+function product_thumb(array $p): string
+{
+    $src = product_first_image($p['images'] ?? null);
+    if ($src === '' || !str_ends_with($src, '.webp')) {
+        return $src !== '' ? $src : '/assets/img/placeholder.webp';
+    }
+    $thumb = str_replace('.webp', '-thumb.webp', $src);
+    return is_file(KOMPRESA_ROOT . $thumb) ? $thumb : $src;
 }
 
 /* ---------- Anti-spam kontak (Roadmap #2 & #3) ---------- */

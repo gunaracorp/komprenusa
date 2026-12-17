@@ -6,6 +6,8 @@
 >
 > **Baseline (v1.0.1 «GARUDA NUSANTARA»):** CMS PHP+MySQL trilingual, 151 produk × 3 gambar WebP, 42 merek, 47 artikel, SEO Center ala RankMath, 3 peran admin, autodeploy cPanel 3-tier, snapshot demo 276 halaman.
 
+> **🔒 KEBIJAKAN PRODUK (dicatat 2026-12-17 — PT Sentra Indoklima):** website **TANPA harga publik & TANPA fitur checkout/pembayaran** — fokus jualan kompresor AC & sparepart; semua penawaran langsung via **WhatsApp**. Kolom harga di DB hanya untuk internal admin. Item roadmap yang membutuhkan harga publik ditandai **⏸ TUNDA** dan baru diaktifkan bila kebijakan berubah.
+
 ---
 
 ## FASE 1 — Fondasi & Keamanan (1–10)
@@ -25,27 +27,27 @@
 
 - [x] **11. Lazy loading semua gambar** — `loading="lazy"` di galeri, grid, marquee merek, cover artikel; hero/LCP tetap eager. *(views/* + app/helpers.php)*
 - [x] **12. Preload aset kritis** — `preload` logo + CSS utama + font, `fetchpriority="high"` gambar LCP beranda. *(views/layout.php head)* *(live sejak v1.1.0)*
-- [ ] **13. Minify pipeline CSS/JS** — build script → `assets/dist/*.min.css|js` + hash versi, fallback ke sumber bila dist tak ada. *(scripts/minify.py + layout)*
-- [ ] **14. WebP otomatis saat upload** — konversi GD ke WebP kualitas 82 + thumbnail 400px untuk grid. *(admin media handler)*
+- [x] **13. Minify pipeline CSS/JS** — build script → `assets/dist/*.min.css|js` + hash versi, fallback ke sumber bila dist tak ada. *(scripts/minify.py + layout)* *(live sejak v1.2.0)*
+- [x] **14. WebP otomatis saat upload** — konversi GD ke WebP kualitas 82 + thumbnail 400px untuk grid. *(admin media handler)* *(live sejak v1.2.0 — + thumbnail 400px)*
 - [x] **15. Cache header aset statis** — gambar/WebP 6 bulan, CSS/JS 1 minggu via `mod_expires`. *(.htaccess)*
 - [x] **16. Index performa tambahan** — `contact_messages.created_at`, `products.updated_at`, `seo_404s.path` (migrate otomatis DB lama). *(app/schema.php)*
-- [ ] **17. Query cache beranda** — counter statistik & produk unggulan di-cache 10 menit ke tabel `settings` (cache_key, TTL). *(app/models.php)*
-- [ ] **18. Sitemap index siap 20.000 produk** — pecah `sitemap-produk-1..N.xml` (5.000 URL/berkas) + `sitemap-index.xml`; SEO Center tampilkan jumlah berkas. *(app/seo.php)*
+- [x] **17. Query cache beranda** — counter statistik & produk unggulan di-cache 10 menit ke tabel `settings` (cache_key, TTL). *(app/models.php)* *(live sejak v1.2.0)*
+- [x] **18. Sitemap index siap 20.000 produk** — pecah `sitemap-produk-1..N.xml` (5.000 URL/berkas) + `sitemap-index.xml`; SEO Center tampilkan jumlah berkas. *(app/seo.php)* *(live sejak v1.2.0)*
 - [x] **19. Kompresi gzip** — `mod_deflate` untuk HTML/CSS/JS/JSON/XML/SVG. *(.htaccess)*
 - [x] **20. CLS nol** — semua `<img>` berdimensi `width`/`height` eksplisit + `decoding="async"`, gambar utama produk `fetchpriority="high"`. *(views + helpers)*
 
 ## FASE 3 — SEO Lanjutan (21–30)
 
-- [ ] **21. Redirect manager upgrade** — tabel redirect → uji URL langsung, import CSV 500 baris, sumber: log 404 SEO Center 1-klik buat redirect. *(admin redirect + app seo)*
-- [ ] **22. Validator hreflang otomatis** — SEO Center cek canonical/hreflang 3 bahasa per halaman utama, laporan table. *(app/seo.php + views/seo.php)*
-- [ ] **23. Schema LocalBusiness penuh** — geo koordinat, openingHoursSpecification, priceRange, sameAs sosial. *(app/seo.php jsonld_organization)*
-- [ ] **24. Schema VideoObject** — field URL video per produk (opsional) → JSON-LD + badge di galeri. *(schema + product.php + seo.php)*
-- [ ] **25. Image sitemap** — `sitemap-gambar.xml` (image:loc + title + caption) untuk Google Images. *(app/seo.php)*
+- [x] **21. Redirect manager upgrade** — tabel redirect → uji URL langsung, import CSV 500 baris, sumber: log 404 SEO Center 1-klik buat redirect. *(admin redirect + app seo)* *(live sejak v1.2.0)*
+- [x] **22. Validator hreflang otomatis** — SEO Center cek canonical/hreflang 3 bahasa per halaman utama, laporan table. *(app/seo.php + views/seo.php)* *(live sejak v1.2.0)*
+- [x] **23. Schema LocalBusiness penuh** — geo koordinat, openingHoursSpecification, priceRange, sameAs sosial. *(app/seo.php jsonld_organization)* *(live sejak v1.2.0 — priceRange opsional, default kosong)*
+- [x] **24. Schema VideoObject** — field URL video per produk (opsional) → JSON-LD + badge di galeri. *(schema + product.php + seo.php)* *(live sejak v1.2.0)*
+- [x] **25. Image sitemap** — `sitemap-gambar.xml` (image:loc + title + caption) untuk Google Images. *(app/seo.php)* *(live sejak v1.2.0)*
 - [x] **26. Breadcrumb UI terlihat** — nav breadcrumb visual di detail produk/artikel/kategori + schema sudah ada. *(views/partials/breadcrumb.php baru)*
-- [ ] **27. Integrasi Search Console API** — import klik/impresi/CTR 30 hari → widget dashboard admin. *(service account JSON di config luar repo)*
-- [ ] **28. Broken-link checker internal** — crawler sederhana menelusuri sitemap, laporkan 4xx/5xx ke SEO Center mingguan. *(scripts/check_links.php via cron)*
-- [ ] **29. Template title per kategori** — pola `%kata_kunci% | %kategori% KOMPRESA` diatur per kategori di admin. *(settings + seo_title)*
-- [ ] **30. Auto-post artikel baru ke kanal** — webhook Telegram/FeedBurner saat artikel dipublikasikan. *(hook di simpan artikel)*
+- [ ] **27. Integrasi Search Console API** *(butuh kredensial service account Google dari Anda — tunggu file JSON)* — import klik/impresi/CTR 30 hari → widget dashboard admin. *(service account JSON di config luar repo)*
+- [x] **28. Broken-link checker internal** — crawler sederhana menelusuri sitemap, laporkan 4xx/5xx ke SEO Center mingguan. *(scripts/check_links.php via cron)* *(live sejak v1.2.0 — tools/check_links.php)*
+- [x] **29. Template title per kategori** — pola `%kata_kunci% | %kategori% KOMPRESA` diatur per kategori di admin. *(settings + seo_title)* *(live sejak v1.2.0)*
+- [x] **30. Auto-post artikel baru ke kanal** — webhook Telegram/FeedBurner saat artikel dipublikasikan. *(hook di simpan artikel)* *(live sejak v1.2.0 — Telegram)*
 
 ## FASE 4 — Katalog & Produk (31–40)
 
@@ -97,7 +99,7 @@
 - [ ] **67. Heatmap-lite** — scroll depth & klik area dari event GA4 → laporan halaman terpanas. *(js + GA4 report manual)*
 - [ ] **68. Laporan mingguan email** — cron Senin 08:00: ringkasan pesan, produk baru, skor SEO rata-rata ke email admin. *(scripts/weekly_report.php)*
 - [ ] **69. Banner promo manager** — banner home/katalog: gambar, periode, halaman target, urutan. *(schema banners + admin + home)*
-- [ ] **70. Countdown promo** — `compare_at` + deadline → timer di kartu produk & detail. *(js kecil + schema promo_until)*
+- [ ] **70. Countdown promo** — `compare_at` + deadline → timer di kartu produk & detail. *(js kecil + schema promo_until)* *(⏸ TUNDA — butuh harga publik; kebijakan tanpa harga/checkout)*
 
 ## FASE 8 — DevOps & Infrastruktur (71–80)
 
@@ -126,13 +128,13 @@
 ## FASE 10 — Ekosistem & Integrasi (89–99)
 
 - [ ] **89. API publik read-only** — `/api/produk.json`, `/api/kategori.json`, `/api/merek.json` + rate limit 60/menit + kunci opsional. *(index.php router + json endpoint)*
-- [ ] **90. Webhook order** — POST draft order ke Google Sheets/Zapier endpoint kustom. *(hook cart)*
-- [ ] **91. Feed marketplace** — CSV produk siap Tokopedia/Shopee (nama, harga, stok, berat, gambar). *(admin/tools export)*
-- [ ] **92. Google Merchant Center feed** — XML produk dengan harga, ketersediaan, kategori Google, gtin bila ada. *(app/feed_merchant.php)*
+- [ ] **90. Webhook order** — POST draft order ke Google Sheets/Zapier endpoint kustom. *(hook cart)* *(⏸ TUNDA — butuh harga publik; kebijakan tanpa harga/checkout)*
+- [ ] **91. Feed marketplace** — CSV produk siap Tokopedia/Shopee (nama, harga, stok, berat, gambar). *(admin/tools export)* *(⏸ TUNDA — butuh harga publik; kebijakan tanpa harga/checkout)*
+- [ ] **92. Google Merchant Center feed** — XML produk dengan harga, ketersediaan, kategori Google, gtin bila ada. *(app/feed_merchant.php)* *(⏸ TUNDA — butuh harga publik; kebijakan tanpa harga/checkout)*
 - [ ] **93. Telegram bot notifikasi** — pesan baru masuk → chat admin via Bot API (token di Pengaturan). *(helpers + settings)*
 - [ ] **94. WhatsApp Business gateway** — integrasi click-to-chat tracking + template pesan per bahasa di Pengaturan. *(opsional berbayar)*
 - [ ] **95. Multi-gudang stok** — stok per lokasi (Glodok, gudang timur) → tampil di detail produk. *(schema stock_branches)*
-- [ ] **96. Harga grosir bertingkat** — min qty 5/10/50 → harga khusus otomatis di kartu & WA draft. *(schema price_tiers)*
+- [ ] **96. Harga grosir bertingkat** — min qty 5/10/50 → harga khusus otomatis di kartu & WA draft. *(schema price_tiers)* *(⏸ TUNDA — butuh harga publik; kebijakan tanpa harga/checkout)*
 - [ ] **97. Portal reseller** — login customer level harga khusus + riwayat order. *(schema customers + auth ringan)*
 - [ ] **98. Dokumentasi API OpenAPI** — spec YAML endpoint publik + halaman `/api-docs` statis. *(docs/openapi.yaml)*
 - [ ] **99. KOMPRESA Copilot (AI admin)** — asisten di dashboard: tanya stok, buat draf deskripsi 3 bahasa, ide promo, ringkas pesan pelanggan. *(admin widget + z-ai sdk)*

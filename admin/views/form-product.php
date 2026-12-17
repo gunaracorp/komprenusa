@@ -74,6 +74,7 @@ $compText = implode("\n", json_decode((string)($row['compatible'] ?? ''), true) 
             <h2>📌 Badge & Status</h2>
             <label>Badge<input type="text" name="badge" value="<?= e((string)($row['badge'] ?? '')) ?>" placeholder="TERLARIS / PROMO"></label>
             <label><?= e(t('warranty')) ?><input type="text" name="warranty" value="<?= e((string)($row['warranty'] ?? '')) ?>"></label>
+            <label>URL Video (opsional)<input type="url" name="video_url" value="<?= e((string)($row['video_url'] ?? '')) ?>" placeholder="https://www.youtube.com/watch?v=..."></label>
             <div class="check-row">
                 <?php $isEditor = ($GLOBALS['__admin_role'] ?? '') === 'editor'; ?>
                 <label class="check"><input type="checkbox" name="published" <?= (int)($row['published'] ?? 1) ? 'checked' : '' ?><?= $isEditor ? ' disabled' : '' ?>> <?= e(t('a_published')) ?><?= $isEditor ? ' (editor = draft)' : '' ?></label>

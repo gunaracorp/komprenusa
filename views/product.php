@@ -29,6 +29,9 @@ $stock   = (int)($p['stock'] ?? 0) > 0;
             <div class="pd-main-img" id="pdMain">
                 <img src="<?= e($imgs[0]) ?>" alt="<?= e(tf($p, 'name')) ?> — ilustrasi produk" width="600" height="450" id="pdImgMain" fetchpriority="high" decoding="async">
             </div>
+            <?php if (!empty($p['video_url'])): ?>
+            <a class="pd-video-badge" href="<?= e($p['video_url']) ?>" target="_blank" rel="noopener">▶ <?= e(t('video_badge')) ?></a>
+            <?php endif; ?>
             <?php if (count($imgs) > 1): ?>
             <div class="pd-thumbs">
                 <?php foreach ($imgs as $i => $im): ?>

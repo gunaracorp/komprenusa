@@ -243,6 +243,7 @@ return [
     'fav_remove'        => '取消收藏',
     'fav_label'         => '收藏',
     'recent_title'      => '最近浏览',
+    'video_badge'       => '产品视频',
     'share_copy'        => '复制链接',
     'share_copied'      => '✓ 链接已复制',
     'share_filter'      => '分享当前筛选',

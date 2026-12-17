@@ -67,11 +67,36 @@ $robotsActive = robots_txt();
 
     <div class="panel">
         <h2>📡 Sitemap & Ping Mesin Pencari</h2>
-        <p class="muted">Sitemap otomatis: <a href="<?= u('/sitemap.xml') ?>" target="_blank"><?= e(base_url()) ?>/sitemap.xml</a> (produk, kategori, merek, artikel, hreflang 3 bahasa). Setelah banyak konten baru, pingingkan mesin pencari:</p>
+        <p class="muted">Sitemap <b><?= (int)$smFiles ?> berkas</b> otomatis (Roadmap #18): <a href="<?= u('/sitemap-index.xml') ?>" target="_blank">sitemap-index.xml</a> →
+            <a href="<?= u('/sitemap.xml') ?>" target="_blank">sitemap.xml</a> (core), <a href="<?= u('/sitemap-produk-1.xml') ?>" target="_blank">sitemap-produk-1..N.xml</a> (5.000 SKU/berkas — siap 20.000+), dan
+            <a href="<?= u('/sitemap-gambar.xml') ?>" target="_blank">sitemap-gambar.xml</a> (Google Images, #25). Setelah banyak konten baru, pingingkan mesin pencari:</p>
         <form method="post" action="<?= u('/admin/seo/ping') ?>"><?= csrf_field() ?>
             <button class="btn" type="submit">🔔 Ping Google + Bing</button>
         </form>
         <p class="muted small">Ganti <b>site_url</b> di Pengaturan agar ping & canonical memakai domain produksi.</p>
+    </div>
+
+    <div class="panel">
+        <h2>🧭 Validator Hreflang &amp; Canonical (Roadmap #22)</h2>
+        <p class="muted">Periksa 7 halaman kunci × 3 bahasa langsung dari domain aktif — bandingkan <code>&lt;link rel="canonical"&gt;</code> dan daftar hreflang dengan nilai yang seharusnya.</p>
+        <p><a class="btn" href="<?= u('/admin/seo?validasi=1') ?>">⚡ Jalankan Validasi Sekarang</a></p>
+        <?php if ($hrefReport !== null): ?>
+        <p class="muted small">Domain uji: <code><?= e($hrefReport['base']) ?></code> —
+            <?= $hrefReport['all_ok'] ? '<span class="sc-ok">✔ SEMUA OK</span>' : '<span class="sc-bad">✘ ada ketidakcocokan</span>' ?>
+            (<?= count($hrefReport['rows']) ?> halaman diperiksa)</p>
+        <table class="seo-t">
+            <tr><th>Path</th><th>Bahasa</th><th>HTTP</th><th>Canonical</th><th>Hreflang</th></tr>
+            <?php foreach ($hrefReport['rows'] as $rw): ?>
+            <tr>
+                <td><code><?= e((string)$rw['path']) ?></code></td>
+                <td><?= e(strtoupper((string)$rw['lang'])) ?></td>
+                <td><?= $rw['http_ok'] ? '<span class="sc-ok">✔</span>' : '<span class="sc-bad">✘</span>' ?></td>
+                <td><?= $rw['canon_ok'] ? '<span class="sc-ok">✔</span>' : '<span class="sc-bad">✘ ' . e(mb_strimwidth((string)$rw['canon_actual'], 0, 44, '…')) . '</span>' ?></td>
+                <td><?= $rw['alts_ok'] ? '<span class="sc-ok">✔ 4 pasang</span>' : '<span class="sc-bad">✘ ' . count($rw['alts_actual']) . '/4</span>' ?></td>
+            </tr>
+            <?php endforeach; ?>
+        </table>
+        <?php endif; ?>
     </div>
 
     <div class="panel">

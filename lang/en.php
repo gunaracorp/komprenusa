@@ -244,6 +244,7 @@ return [
     'fav_remove'        => 'Remove from Favorites',
     'fav_label'         => 'Favorites',
     'recent_title'      => 'Recently Viewed',
+    'video_badge'       => 'Product Video',
     'share_copy'        => 'Copy Link',
     'share_copied'      => '✓ Link copied',
     'share_filter'      => 'Share This Filter',

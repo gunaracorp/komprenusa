@@ -151,6 +151,8 @@ function migrate_light(): void
         ['faqs', 'answer_zh', $text],
         ['testimonials', 'content_en', $text],
         ['testimonials', 'content_zh', $text],
+        ['products', 'video_url', 'VARCHAR(500)'],          /* Roadmap #24 */
+        ['categories', 'title_pattern', 'VARCHAR(255)'],    /* Roadmap #29 */
     ] as [$tbl, $col, $type]) {
         try {
             db()->exec("ALTER TABLE $tbl ADD COLUMN $col $type");

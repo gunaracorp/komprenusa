@@ -34,9 +34,9 @@
 <link rel="manifest" href="https://gunaracorp.github.io/komprenusa/assets/manifest.webmanifest">
 <meta name="theme-color" content="#0b1120">
 <link rel="alternate" type="application/rss+xml" title="KOMPRESA RSS" href="https://gunaracorp.github.io/komprenusa/feed.xml.html">
-<link rel="preload" as="style" href="https://gunaracorp.github.io/komprenusa/assets/css/kompresa.css?v=1.1.0">
+<link rel="preload" as="style" href="https://gunaracorp.github.io/komprenusa/assets/dist/kompresa.min.css?v=1.2.0">
 <link rel="preload" as="image" href="https://gunaracorp.github.io/komprenusa/assets/img/brand/logo.png">
-<link rel="stylesheet" href="https://gunaracorp.github.io/komprenusa/assets/css/kompresa.css?v=1.1.0">
+<link rel="stylesheet" href="https://gunaracorp.github.io/komprenusa/assets/dist/kompresa.min.css?v=1.2.0">
 <script type="application/ld+json">{
     "@context": "https://schema.org",
     "@graph": [
@@ -68,15 +68,35 @@
                 "@type": "Country",
                 "name": "Indonesia"
             },
-            "openingHours": "Mo-Sa 08:00-17:00",
-            "currenciesAccepted": "IDR",
-            "paymentAccepted": "Transfer Bank, QRIS, COD",
             "geo": {
                 "@type": "GeoCoordinates",
                 "latitude": -6.15513,
                 "longitude": 106.81059,
                 "addressCountry": "ID"
             },
+            "openingHoursSpecification": [
+                {
+                    "@type": "OpeningHoursSpecification",
+                    "dayOfWeek": [
+                        "Monday",
+                        "Tuesday",
+                        "Wednesday",
+                        "Thursday",
+                        "Friday",
+                        "Saturday"
+                    ],
+                    "opens": "08:00",
+                    "closes": "17:00"
+                },
+                {
+                    "@type": "OpeningHoursSpecification",
+                    "dayOfWeek": "Sunday",
+                    "opens": "00:00",
+                    "closes": "00:00"
+                }
+            ],
+            "currenciesAccepted": "IDR",
+            "paymentAccepted": "Transfer Bank, QRIS, COD",
             "contactPoint": [
                 {
                     "@type": "ContactPoint",
@@ -86,7 +106,8 @@
                         "id",
                         "en",
                         "zh"
-                    ]
+                    ],
+                    "areaServed": "ID"
                 }
             ],
             "parentOrganization": {
@@ -104,7 +125,8 @@
                     "addressCountry": "ID"
                 }
             },
-            "sameAs": []
+            "sameAs": [],
+            "openingHours": "Mo-Sa 08:00-17:00"
         }
     ]
 }</script><script type="application/ld+json">{
@@ -288,7 +310,7 @@
             <div class="pd-main-img" id="pdMain">
                 <img src="https://gunaracorp.github.io/komprenusa/assets/img/products/screw-compressor.png" alt="Denso 6SAS20C Mobile AC Compressor — ilustrasi produk" width="600" height="450" id="pdImgMain" fetchpriority="high" decoding="async">
             </div>
-                    </div>
+                                </div>
 
         <div class="pd-info reveal">
             <div class="pd-topline">
@@ -565,7 +587,7 @@ document.querySelectorAll('.pd-thumb').forEach(function (b) {
     </div>
     <div class="footer-bottom wrap">
         <small>© 2026 KOMPRESA — Pusat Sparepart AC &amp; Kompresor AC. Hak cipta dilindungi.</small>
-        <small><a href="/sitemap.xml">Sitemap</a> · <a href="https://gunaracorp.github.io/komprenusa/feed.xml.html">RSS</a> · 1.1.0 «ELANG»</small>
+        <small><a href="/sitemap.xml">Sitemap</a> · <a href="https://gunaracorp.github.io/komprenusa/feed.xml.html">RSS</a> · 1.2.0 «CENDERAWASIH»</small>
     </div>
 </footer>
 
@@ -641,7 +663,7 @@ document.querySelectorAll('.pd-thumb').forEach(function (b) {
 <button class="to-top" id="toTop" aria-label="Kembali ke atas">↑</button>
 
 <script>window.KOMPRESA = { base: 'https://gunaracorp.github.io/komprenusa', lang: 'id', waNumber: '6281316516524' };</script>
-<script src="https://gunaracorp.github.io/komprenusa/assets/js/kompresa.js?v=1.1.0" defer></script>
+<script src="https://gunaracorp.github.io/komprenusa/assets/dist/kompresa.min.js?v=1.2.0" defer></script>
 <script>
 /* PWA: registrasi service worker (hanya HTTPS — Roadmap #45) */
 if ('serviceWorker' in navigator && location.protocol === 'https:') {

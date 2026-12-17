@@ -460,5 +460,197 @@
       "en": "Distributor resmi produk Universal di Indonesia — original, bergaransi, harga bersaing",
       "zh": "Distributor resmi produk Universal di Indonesia — original, bergaransi, harga bersaing"
     }
+  },
+  {
+    "slug": "aqua",
+    "name": "Aqua",
+    "logo": "/assets/logos/aqua.png",
+    "origin": "",
+    "desc": {
+      "id": "Merek Aqua — didistribusikan KOMPRESA.",
+      "en": "Aqua brand — distributed by KOMPRESA.",
+      "zh": "Aqua 品牌 — KOMPRESA 经销。"
+    },
+    "sort": 90
+  },
+  {
+    "slug": "aux",
+    "name": "Aux",
+    "logo": "/assets/logos/aux.png",
+    "origin": "",
+    "desc": {
+      "id": "Merek Aux — didistribusikan KOMPRESA.",
+      "en": "Aux brand — distributed by KOMPRESA.",
+      "zh": "Aux 品牌 — KOMPRESA 经销。"
+    },
+    "sort": 90
+  },
+  {
+    "slug": "donper",
+    "name": "Donper",
+    "logo": "/assets/logos/donper.png",
+    "origin": "",
+    "desc": {
+      "id": "Merek Donper — didistribusikan KOMPRESA.",
+      "en": "Donper brand — distributed by KOMPRESA.",
+      "zh": "Donper 品牌 — KOMPRESA 经销。"
+    },
+    "sort": 90
+  },
+  {
+    "slug": "maneurop",
+    "name": "Maneurop",
+    "logo": "/assets/logos/maneurop.png",
+    "origin": "",
+    "desc": {
+      "id": "Merek Maneurop — didistribusikan KOMPRESA.",
+      "en": "Maneurop brand — distributed by KOMPRESA.",
+      "zh": "Maneurop 品牌 — KOMPRESA 经销。"
+    },
+    "sort": 90
+  },
+  {
+    "slug": "hanbell",
+    "name": "Hanbell",
+    "logo": "/assets/logos/hanbell.png",
+    "origin": "",
+    "desc": {
+      "id": "Merek Hanbell — didistribusikan KOMPRESA.",
+      "en": "Hanbell brand — distributed by KOMPRESA.",
+      "zh": "Hanbell 品牌 — KOMPRESA 经销。"
+    },
+    "sort": 90
+  },
+  {
+    "slug": "york",
+    "name": "York",
+    "logo": "/assets/logos/york.png",
+    "origin": "",
+    "desc": {
+      "id": "Merek York — didistribusikan KOMPRESA.",
+      "en": "York brand — distributed by KOMPRESA.",
+      "zh": "York 品牌 — KOMPRESA 经销。"
+    },
+    "sort": 90
+  },
+  {
+    "slug": "sanden",
+    "name": "Sanden",
+    "logo": "/assets/logos/sanden.png",
+    "origin": "",
+    "desc": {
+      "id": "Merek Sanden — didistribusikan KOMPRESA.",
+      "en": "Sanden brand — distributed by KOMPRESA.",
+      "zh": "Sanden 品牌 — KOMPRESA 经销。"
+    },
+    "sort": 90
+  },
+  {
+    "slug": "denso",
+    "name": "Denso",
+    "logo": "/assets/logos/denso.png",
+    "origin": "",
+    "desc": {
+      "id": "Merek Denso — didistribusikan KOMPRESA.",
+      "en": "Denso brand — distributed by KOMPRESA.",
+      "zh": "Denso 品牌 — KOMPRESA 经销。"
+    },
+    "sort": 90
+  },
+  {
+    "slug": "bristol",
+    "name": "Bristol",
+    "logo": "/assets/logos/bristol.png",
+    "origin": "",
+    "desc": {
+      "id": "Merek Bristol — didistribusikan KOMPRESA.",
+      "en": "Bristol brand — distributed by KOMPRESA.",
+      "zh": "Bristol 品牌 — KOMPRESA 经销。"
+    },
+    "sort": 90
+  },
+  {
+    "slug": "dorin",
+    "name": "Dorin",
+    "logo": "/assets/logos/dorin.png",
+    "origin": "",
+    "desc": {
+      "id": "Merek Dorin — didistribusikan KOMPRESA.",
+      "en": "Dorin brand — distributed by KOMPRESA.",
+      "zh": "Dorin 品牌 — KOMPRESA 经销。"
+    },
+    "sort": 90
+  },
+  {
+    "slug": "mycom-kobelco",
+    "name": "Mycom Kobelco",
+    "logo": "/assets/logos/mycom-kobelco.png",
+    "origin": "",
+    "desc": {
+      "id": "Merek Mycom Kobelco — didistribusikan KOMPRESA.",
+      "en": "Mycom Kobelco brand — distributed by KOMPRESA.",
+      "zh": "Mycom Kobelco 品牌 — KOMPRESA 经销。"
+    },
+    "sort": 90
+  },
+  {
+    "slug": "howden",
+    "name": "Howden",
+    "logo": "/assets/logos/howden.png",
+    "origin": "",
+    "desc": {
+      "id": "Merek Howden — didistribusikan KOMPRESA.",
+      "en": "Howden brand — distributed by KOMPRESA.",
+      "zh": "Howden 品牌 — KOMPRESA 经销。"
+    },
+    "sort": 90
+  },
+  {
+    "slug": "valeo",
+    "name": "Valeo",
+    "logo": "/assets/logos/valeo.png",
+    "origin": "",
+    "desc": {
+      "id": "Merek Valeo — didistribusikan KOMPRESA.",
+      "en": "Valeo brand — distributed by KOMPRESA.",
+      "zh": "Valeo 品牌 — KOMPRESA 经销。"
+    },
+    "sort": 90
+  },
+  {
+    "slug": "hanon-systems",
+    "name": "Hanon Systems",
+    "logo": "/assets/logos/hanon-systems.png",
+    "origin": "",
+    "desc": {
+      "id": "Merek Hanon Systems — didistribusikan KOMPRESA.",
+      "en": "Hanon Systems brand — distributed by KOMPRESA.",
+      "zh": "Hanon Systems 品牌 — KOMPRESA 经销。"
+    },
+    "sort": 90
+  },
+  {
+    "slug": "aotecar",
+    "name": "Aotecar",
+    "logo": "/assets/logos/aotecar.png",
+    "origin": "",
+    "desc": {
+      "id": "Merek Aotecar — didistribusikan KOMPRESA.",
+      "en": "Aotecar brand — distributed by KOMPRESA.",
+      "zh": "Aotecar 品牌 — KOMPRESA 经销。"
+    },
+    "sort": 90
+  },
+  {
+    "slug": "calsonic-kansei",
+    "name": "Calsonic Kansei",
+    "logo": "/assets/logos/calsonic-kansei.png",
+    "origin": "",
+    "desc": {
+      "id": "Merek Calsonic Kansei — didistribusikan KOMPRESA.",
+      "en": "Calsonic Kansei brand — distributed by KOMPRESA.",
+      "zh": "Calsonic Kansei 品牌 — KOMPRESA 经销。"
+    },
+    "sort": 90
   }
 ]

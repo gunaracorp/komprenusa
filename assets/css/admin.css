@@ -180,3 +180,6 @@ label.check input { width:auto; }
     .a-content { padding:16px; }
     .form-grid { grid-template-columns:1fr; }
 }
+
+/* Dokumen penjualan — select ringkas dalam tabel (v1.3.0) */
+.a-table select { padding: 3px 6px; font-size: .8rem; border-radius: 6px; }

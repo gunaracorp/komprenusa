@@ -15,8 +15,10 @@ $navItems = [
     ['/pesan', '✉️', t('a_messages')],
     ['/banner', '📢', 'Banner'],
     ['/penjualan', '💰', 'Penjualan'],
+    ['/pelanggan', '🤝', 'Reseller'],
     ['/gudang', '🏬', t('a_branches')],
     ['/analitik', '📈', 'Analitik'],
+    ['/heat', '🔥', 'Heatmap'],
     ['/seo', '🚀', 'SEO Center'],
     ['/audit', '🧭', 'Log Aktivitas'],
     ['/logs', '🧾', 'Log Error'],
@@ -48,6 +50,13 @@ try {
 </head>
 <body class="admin-body">
 <div class="aurora" aria-hidden="true"><span class="orb orb-1"></span><span class="orb orb-2"></span></div>
+
+<?php /* Staging environment (Roadmap #72) — penanda jelas agar konten staging tak tertukar */ ?>
+<?php if (KOMPRESA_APP_ENV === 'staging'): ?>
+<div style="background:#7a1f1f;color:#fff;text-align:center;padding:8px 14px;font-weight:800;letter-spacing:.04em">
+    🧪 STAGING — <?= e(KOMPRESA_VERSION) ?> · seluruh halaman noindex · JANGAN isi data produksi di sini
+</div>
+<?php endif; ?>
 
 <div class="admin-shell">
     <aside class="a-sidebar" id="aSidebar">

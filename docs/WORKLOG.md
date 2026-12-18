@@ -4,6 +4,99 @@
 
 ---
 
+## Sesi 2026-12-18 — Rilis v1.9.0 «CAMAR EMAS» (Batch 11: Portal Reseller, Analitik & Staging)
+
+**Lingkup:** mengikuti usulan ROADMAP Batch 11 — #97 (portal reseller tahap pencatatan, tanpa harga publik), #67 (heatmap-lite self-hosted), #62 (GA4 ecommerce events), #72 (staging environment) — plus memperbaiki 4 bug yang ditemukan lewat pengujian runtime sungguhan (PHP 8.2.28 + SQLite sandbox, smoke test resmi 21 poin + uji fungsional 32 kasus).
+
+**Semua perubahan (file per file):**
+
+### Tabel migrasi & skema
+- `app/migrations.php` — 2 migrasi baru: **202612180014-heat-events** (tabel `heat_events` d/l, path ≤190, kind scroll|click, val, lang; index `idx_heat_d`, `idx_heat_path`) dan **202612180015-reseller** (tabel `customers` — email unik, status pending/active/rejected, password_hash; tabel `customer_quotes` + index `idx_custquotes_cust`). Idempoten, tanpa menyentuh id lama.
+- `app/schema.php` — baseline instalasi baru: 3 tabel di atas + index-nya (instalasi fresh langsung lengkap).
+
+### Model (app/models.php)
+- Heatmap: `heat_record_batch()` (validasi ketat path/kind/val, guard volume 20.000 event/hari, tanpa IP) dan `heat_report()` (top path dgn event/klik/avg-scroll/last_at, zona klik top-40, total) — **BUG-1 v1.9.0-dev fix**: `CAST(val AS INTEGER)` valid SQLite tapi bukan MySQL → `$castInt` driver-aware (`AS SIGNED` utk MySQL).
+- Portal: `customers_all()` (filter q + status + jumlah permintaan), `customer_by_id/email()`, `customer_create()` (validasi email/nama, status awal pending), `customer_set_status()` (audit customer-<status>), `customer_touch_login()`, `portal_login_blocked()/portal_login_fail()` (5 gagal/15 menit per sesi), `quotes_for_customer()`, `quote_create()`, `quote_set_status()` (baru→diproses→selesai + catatan admin), `quotes_stats()`.
+
+### Helper (app/helpers.php)
+- `customer_logged_in()`, `customer_require_login()` (sesi terpisah `customer_id`, idle 2 jam → logout), `customer_logout()`.
+
+### Storefront publik (index.php, views/*, app/seo.php)
+- Helper baru `ga_items()` (peta produk → items GA4 TANPA harga) + `rback()` (redirect+exit) — **BUG-2 v1.9.0-dev fix**: rute portal awalnya memanggil `aback()` milik panel admin → 500 `Call to undefined function` di registrasi/login/keluar portal; 15 pemanggilan diganti `rback()`.
+- Route baru **POST /api/heat** (beacon): wajib POST (405 selainnya), setting `heat_enabled` wajib 1 (respons `disabled`), rate 60 event/jam/sesi (429), batch maks 40, validasi + simpan via `heat_record_batch()`.
+- Route baru portal reseller: **/reseller** (GET landing + POST act=daftar|masuk — honeypot `website_url` + time-trap `form_ts` ≥3 detik + CSRF; pending tidak bisa login dengan pesan jelas; login sukses `session_regenerate_id`), **/reseller/portal** (wajib login + status aktif), **/reseller/permintaan** (POST, maks 10/pelanggan/hari, pesan ≥5 char, notifikasi Telegram opsional), **/reseller/keluar** (POST + CSRF). Semua `noindex`.
+- Data GA di route: beranda `view_item_list` (home_featured), katalog `view_item_list` (catalog), detail produk `view_item` (item_id=SKU) — `$GLOBALS['__ga_page']`.
+- `views/reseller.php` BARU (benefit list + tab masuk/daftar) & `views/portal.php` BARU (profil + status pill + form permintaan + tabel riwayat + WA follow-up).
+- `views/layout.php` — meta robots kini variabel `$__robots` (staging → `noindex, nofollow` override); `window.KOMPRESA` tambah `heat` (flag) & `ga` (JSON event).
+- `views/partials/footer.php` — tautan baru "Portal Reseller".
+- `app/seo.php` robots_txt — `Disallow: /reseller/portal` + komentar /api/heat.
+
+### JS (assets/js/kompresa.js) & CSS
+- Modul **GA4**: push `KOMPRESA.ga` event via gtag/dataLayer; listener `contact_click` (wa.me/api.whatsapp/.btn-wa/.wa-float), `search` (form dgn input q), `generate_lead` (form kontak) — semuanya hanya saat `dataLayer` ada.
+- Modul **Heatmap**: milestone scroll 25/50/75/100 + klik (x,y % dokumen), antrian maks 35 event/pageview, flush via `navigator.sendBeacon` (fallback fetch keepalive) saat pagehide/visibilitychange/interval 8 detik; skip di mode statis.
+- Modul **tab portal**: switcher `.res-tab` → `.res-form`.
+- `assets/css/kompresa.css` — blok v1.9.0: res-grid/res-tabs/res-form/res-benefit, portal-grid/portal-card, p-status/p-st-*/p-table/pill, heat-cards (storefront belum dipakai, heat di admin).
+- `assets/css/admin.css` — blok v1.9.0: heat-cards/heat-card/heat-zone (penanda zona klik), p-status ×6 (aktif/pending/rejected/baru/diproses/selesai), select.sm/input.sm. **BUG fix saat coding**: var `--muted` tidak ada di admin.css → diganti `--text-dim`.
+
+### Admin (admin/index.php, admin/layout.php, admin/views/*)
+- Rute baru **/heat** (GET, rentang 7/30 hari; **BUG-3 v1.9.0-dev fix**: ternary lama membaca `$_GET['d']` yang tidak ada → E_WARNING tiap buka tanpa `?d=`) dan **POST /heat/kosongkan** (hapus data > 90 hari, audit heat-prune).
+- Rute baru **/pelanggan** (list + cari + filter status + statistik), **/pelanggan/{id}** (detail), **POST /pelanggan/status/{id}** (aktifkan/tunda/tolak + catatan, audit), **POST /pelanggan/quote/{id}** (status permintaan + catatan admin), **POST /pelanggan/hapus/{id}** (hapus pelanggan + permintaan, audit).
+- Whitelist Pengaturan + `heat_enabled`; simpan eksplisit '0' saat checkbox tak dicentang (pola maintenance/TG).
+- `admin/views/heat.php` BARU (4 kartu ringkasan + tabel halaman terpanas + zona klik bucket 5% kolom A–T × baris 1–20 + tombol bersihkan), `admin/views/pelanggan.php` BARU (statistik + filter + tabel), `admin/views/pelanggan-detail.php` BARU (profil + WA chat + form status + tabel permintaan dengan ubah status inline).
+- `admin/layout.php` — nav + **🤝 Reseller** (setelah Penjualan) & **🔥 Heatmap** (setelah Analitik) → 24 modul; banner merah **🧪 STAGING** saat `KOMPRESA_APP_ENV === 'staging'`.
+- `admin/views/settings.php` — penjelasan event GA4 di panel SEO & Analytics; checkbox Heatmap-lite + catatan staging di panel Mode Situs.
+
+### Staging & deploy (Roadmap #72)
+- `.cpanel/deploy.sh` **v3** — argumen `--branch` (checkout + guard branch tak ada), `--dest`, `--staging` (dest ~/staging; arsip rollback DILEWATI di mode staging; ensure blok `.htaccess` marker `KOMPRESA-STAGING-NOINDEX` idempoten; salin `~/config-staging.php` → config.php staging bila ada, peringatan bila belum). Produksi default tidak berubah. `bash -n` lolos.
+- `app/bootstrap.php` — konstanta `KOMPRESA_APP_ENV` + header `X-Robots-Tag: noindex, nofollow` saat staging. **BUG-4 v1.9.0-dev**: define awalnya ditulis SEBELUM config.php dimuat → selalu production (tertangkap uji header) → dipindah setelah require config. **BUG-5 (fatal, tertangkap menit pertama)**: sisa blok header usang di atas file memakai konstanta sebelum didefinisikan → `Undefined constant "KOMPRESA_APP_ENV"` 500 menyeluruh sandbox → blok usang dihapus, define hanya 1 titik.
+- `config-sample.php` — `'app_env' => 'production'` + komentar penggunaan; default_settings bootstrap + `heat_enabled => '0'` & `app_env => 'production'`.
+- `docs/PANDUAN-AUTODEPLOY-CPANEL.md` — bab baru "Staging environment (BARU v1.9.0 — Roadmap #72)": 3 mode deploy + langkah config-staging sekali + efek app_env + cara uji.
+
+### Bahasa & aset
+- `lang/id.php`, `lang/en.php`, `lang/zh.php` — **55 kunci baru × 3** (res_* : portal, manfaat, status, pesan sukses/galat, permintaan). Verifikasi: **317 kunci per file, 0 selisih antar bahasa** (skrip diff kunci).
+- `assets/dist/kompresa.min.css|js` — regenerasi (CSS 68.756→63.178 B, JS 45.652→33.037 B).
+- `assets/sw.js` — cache name `kompresa-v1.9.0`.
+
+### Versi & dokumentasi
+- `app/bootstrap.php` — 1.8.0→**1.9.0**, codename **CAMAR EMAS**, ASSET_VER 1.9.0.
+- `VERSION` → `v1.9.0 (CAMAR EMAS)`.
+- `CHANGELOG.md` — entri 1.9.0 (4 Added, 4 Fixed, Notes 87/99 + 24 modul).
+- `docs/ROADMAP-99.md` — header batch v1.9.0; #62 #67 #72 #97 → ✅ dgn keterangan live; prioritas Batch 12 (usulan v2.0.0: #99 Copilot AI, #57/#58 AI sekali-kunci, #83 web push, #94 WA tracking); **87/99 selesai** (12 sisa: 6 menunggu pihak eksternal, 5 ⏸ TUNDA kebijakan harga, 1 opsional berbayar).
+- `README.md` — badge v1.9.0, tabel storefront + Portal Reseller, admin 24 modul (+Reseller, +Heatmap), DB 29 tabel (+heat_events, +customers, +customer_quotes), riwayat rilis + baris v1.9.0, progres 87/99, footer versi.
+- `docs/WORKLOG.md` — file ini.
+
+### Bukti pengujian (semua hijau)
+
+```
+php -l 82 file repo          → PHP_LINT_ALL_OK (PHP 8.2.28 statis, static binary)
+node --check kompresa.js     → JS_OK          node --check sw.js → SW_OK
+bash -n deploy.sh / rollback.sh → BASH_OK
+php migrate.php --status     → [x] 15/15 (2 baru: heat-events, reseller)
+verifikasi DB                → heat_events ✓ customers ✓ customer_quotes ✓
+uji fungsional 32 kasus      → 32 pass / 0 fail
+  #97 portal (14): landing tab; daftar→pending+flash; DB pending; login pending ditolak;
+    admin login; list pelanggan; approve→active; portal aktif; kirim permintaan tersimpan;
+    tampil di portal; admin ubah status+diproses+note; reseller lihat status baru;
+    guard wajib login 302; logout→terkunci
+  #67 heatmap (6): off→disabled; batch 4 event→saved 4; 4 invalid→rejected semua;
+    laporan admin; rentang 30 hari; rate 429 di req ke-59
+  #62 GA4 (5): home view_item_list; katalog view_item_list; detail view_item dgn SKU;
+    TANPA harga (grep price/value kosong); gtag hanya saat ga4_id diisi
+  #72 staging (4): produksi tanpa header; staging header noindex; staging meta noindex;
+    kembali produksi index,follow
+  keamanan (3): editor 403 /pelanggan+/heat; CSRF portal aktif; GET /api/heat 405
+smoke test resmi             → ✓ SEMUA LOLOS (21/21) — dijalankan 2× (sebelum & sesudah minify)
+i18n                         → 317/317/317 kunci, 0 selisih (diff otomatis)
+robots.txt                   → Disallow: /reseller/portal ✓
+status.json                  → version 1.9.0, codename CAMAR EMAS, database ok
+minify                       → CSS 63.2 KB · JS 33.0 KB (dist v1.9.0)
+3 bahasa /reseller           → ID/EN/中文 terrender ✓
+```
+
+**Status akhir sesi:** 87/99 langkah roadmap + 4 paket penjualan. Berikutnya (usulan Batch 12 — v2.0.0): #99 KOMPRESA Copilot AI, #57 AI alt-text + #58 auto-translate (sekali kunci SDK tersedia), #83 web push (VAPID), #94 WhatsApp Business tracking; tanpa dependensi: notifikasi WA status permintaan portal, export CSV laporan heatmap.
+
+---
+
 ## Sesi 2026-12-18 — Rilis v1.8.0 «ALAP-ALAP EMAS» (Batch 10: Bundling & Gudang Lanjutan)
 
 **Lingkup:** mengikuti usulan ROADMAP Batch 10 — #39 (produk bundling), #95 lanjutan (transfer stok antar gudang + riwayat mutasi), #52 lanjutan (aksi massal media), #61 lanjutan (widget stok gudang di dashboard), #73 (rollback 1-klik) — plus memperbaiki semua bug yang ditemukan lewat pengujian runtime sungguhan (PHP 8.2 + SQLite sandbox, smoke test resmi 21 poin + uji fungsional 41 kasus + uji siklus deploy/rollback 16 kasus).

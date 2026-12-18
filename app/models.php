@@ -1327,3 +1327,272 @@ function testimonials_aggregate(): array
     }
     return $out;
 }
+
+/* ================= Heatmap-lite (Roadmap #67) =================
+   Telemetri first-party TANPA PII: tanpa IP, tanpa UA, tanpa cookie pelacak.
+   Hanya: path (≤190), kind (scroll|click), val (25–100 / "x,y" 0–100),
+   tanggal (d) & bahasa. Aktif hanya bila setting heat_enabled = 1. */
+
+/** Rekam batch event heatmap dari beacon /api/heat. Return [tersimpan, ditolak]. */
+function heat_record_batch(array $events, string $lang = ''): array
+{
+    $ok = 0;
+    $bad = 0;
+    try {
+        /* Guard volume: maks 20.000 event/hari (anti spam tanpa perlu IP) */
+        $stCnt = db()->prepare('SELECT COUNT(*) n FROM heat_events WHERE d = ?');
+        $stCnt->execute([date('Y-m-d')]);
+        $today = (int)$stCnt->fetch()['n'];
+        $stIns = db()->prepare('INSERT INTO heat_events (d, path, kind, val, lang, created_at) VALUES (?,?,?,?,?,?)');
+        $now   = date('c');
+        foreach ($events as $ev) {
+            if ($today >= 20000) {
+                $bad++;
+                continue;
+            }
+            $path = (string)($ev['path'] ?? '');
+            $kind = (string)($ev['kind'] ?? '');
+            $val  = (string)($ev['val'] ?? '');
+            /* Validasi ketat — path absolut, kind dikenal, val pola sesuai kind */
+            if ($path === '' || $path[0] !== '/' || strlen($path) > 190
+                || strpbrk($path, "\"'\\<>") !== false) {
+                $bad++;
+                continue;
+            }
+            if ($kind === 'scroll') {
+                if (!preg_match('/^\d{1,3}$/', $val) || (int)$val < 0 || (int)$val > 100) {
+                    $bad++;
+                    continue;
+                }
+            } elseif ($kind === 'click') {
+                if (!preg_match('/^\d{1,3},\d{1,3}$/', $val)) {
+                    $bad++;
+                    continue;
+                }
+                [$hx, $hy] = array_map('intval', explode(',', $val));
+                if ($hx > 100 || $hy > 100) {
+                    $bad++;
+                    continue;
+                }
+            } else {
+                $bad++;
+                continue;
+            }
+            $stIns->execute([date('Y-m-d'), mb_substr($path, 0, 190), $kind, $val, mb_substr($lang, 0, 5), $now]);
+            $today++;
+            $ok++;
+        }
+    } catch (Throwable) {
+        return [$ok, $bad];
+    }
+    return [$ok, $bad];
+}
+
+/** Laporan halaman terpanas: top path (event, klik, rata-rata scroll %) + zona klik. */
+function heat_report(int $days = 7, int $limit = 15): array
+{
+    $from = date('Y-m-d', time() - max(1, $days) * 86400);
+    /* CAST val → angka: sintaks beda antar driver (BUG-1 v1.9.0-dev fix:
+       MySQL tidak mengenali CAST(... AS INTEGER), harus AS SIGNED). */
+    $castInt = db_driver() === 'mysql' ? 'CAST(val AS SIGNED)' : 'CAST(val AS INTEGER)';
+    $out  = ['pages' => [], 'zones' => [], 'totals' => ['events' => 0, 'clicks' => 0, 'avg_scroll' => 0.0]];
+    try {
+        $st = db()->prepare("SELECT path,
+                COUNT(*) AS events,
+                SUM(CASE WHEN kind = 'click' THEN 1 ELSE 0 END) AS clicks,
+                SUM(CASE WHEN kind = 'scroll' THEN {$castInt} ELSE 0 END)
+                    / NULLIF(SUM(CASE WHEN kind = 'scroll' THEN 1 ELSE 0 END), 0) AS avg_scroll,
+                MAX(created_at) AS last_at
+            FROM heat_events WHERE d >= ? GROUP BY path ORDER BY events DESC LIMIT " . max(1, $limit));
+        $st->execute([$from]);
+        $out['pages'] = $st->fetchAll();
+        /* Zona klik terpanas: bucket 1% (100×100 grid, dijadikan bucket 5% saat render) lintas semua halaman */
+        $st2 = db()->prepare("SELECT path, val, COUNT(*) n FROM heat_events
+            WHERE d >= ? AND kind = 'click' GROUP BY path, val ORDER BY n DESC LIMIT 40");
+        $st2->execute([$from]);
+        $out['zones'] = $st2->fetchAll();
+        $st3 = db()->prepare("SELECT COUNT(*) events,
+                SUM(CASE WHEN kind = 'click' THEN 1 ELSE 0 END) clicks,
+                SUM(CASE WHEN kind = 'scroll' THEN {$castInt} ELSE 0 END)
+                    / NULLIF(SUM(CASE WHEN kind = 'scroll' THEN 1 ELSE 0 END), 0) avg_scroll
+            FROM heat_events WHERE d >= ?");
+        $st3->execute([$from]);
+        $tot = $st3->fetch() ?: [];
+        $out['totals'] = [
+            'events'     => (int)($tot['events'] ?? 0),
+            'clicks'     => (int)($tot['clicks'] ?? 0),
+            'avg_scroll' => round((float)($tot['avg_scroll'] ?? 0), 1),
+        ];
+    } catch (Throwable) {
+    }
+    return $out;
+}
+
+/* ================= Portal reseller (Roadmap #97) =================
+   Pencatatan pelanggan grosir + riwayat permintaan penawaran.
+   TANPA harga publik — penawaran tetap disusun sales via WhatsApp. */
+
+function customers_all(string $q = '', string $status = '', int $limit = 200): array
+{
+    $where = '1=1';
+    $par   = [];
+    if ($q !== '') {
+        $where = '(name LIKE ? OR company LIKE ? OR email LIKE ? OR phone LIKE ?)';
+        $like  = "%{$q}%";
+        $par   = [$like, $like, $like, $like];
+    }
+    if ($status !== '' && in_array($status, ['pending', 'active', 'rejected'], true)) {
+        $where .= ' AND status = ?';
+        $par[] = $status;
+    }
+    try {
+        $st = db()->prepare("SELECT c.*, (SELECT COUNT(*) FROM customer_quotes q WHERE q.customer_id = c.id) n_quotes
+            FROM customers c WHERE {$where} ORDER BY c.id DESC LIMIT " . max(1, $limit));
+        $st->execute($par);
+        return $st->fetchAll();
+    } catch (Throwable) {
+        return [];
+    }
+}
+
+function customer_by_id(int $id): ?array
+{
+    try {
+        $st = db()->prepare('SELECT * FROM customers WHERE id = ? LIMIT 1');
+        $st->execute([$id]);
+        return $st->fetch() ?: null;
+    } catch (Throwable) {
+        return null;
+    }
+}
+
+function customer_by_email(string $email): ?array
+{
+    try {
+        $st = db()->prepare('SELECT * FROM customers WHERE email = ? LIMIT 1');
+        $st->execute([mb_substr(trim($email), 0, 190)]);
+        return $st->fetch() ?: null;
+    } catch (Throwable) {
+        return null;
+    }
+}
+
+function customer_create(array $d): int|string
+{
+    $name = mb_substr(trim((string)($d['name'] ?? '')), 0, 150);
+    $comp = mb_substr(trim((string)($d['company'] ?? '')), 0, 190);
+    $mail = mb_substr(trim((string)($d['email'] ?? '')), 0, 190);
+    $phone = mb_substr(trim((string)($d['phone'] ?? '')), 0, 40);
+    $lang = in_array($d['lang'] ?? 'id', ['id', 'en', 'zh'], true) ? $d['lang'] : 'id';
+    if ($name === '' || $mail === '' || !filter_var($mail, FILTER_VALIDATE_EMAIL)) {
+        return 'invalid';
+    }
+    if (customer_by_email($mail)) {
+        return 'exists';
+    }
+    try {
+        $st = db()->prepare('INSERT INTO customers (name, company, email, phone, password_hash, status, lang, created_at)
+            VALUES (?,?,?,?,?,?,?,?)');
+        $st->execute([$name, $comp, $mail, $phone, password_hash((string)$d['password'], PASSWORD_DEFAULT), 'pending', $lang, date('c')]);
+        return (int)db()->lastInsertId();
+    } catch (Throwable) {
+        return 'error';
+    }
+}
+
+function customer_set_status(int $id, string $status, string $note = '', string $by = ''): bool
+{
+    if (!in_array($status, ['pending', 'active', 'rejected'], true)) {
+        return false;
+    }
+    try {
+        $st = db()->prepare('UPDATE customers SET status = ?, note = ? WHERE id = ?');
+        $st->execute([$status, mb_substr($note, 0, 500), $id]);
+        audit('customer-' . $status, 'customer', $id, $by);
+        return true;
+    } catch (Throwable) {
+        return false;
+    }
+}
+
+function customer_touch_login(int $id): void
+{
+    try {
+        db()->prepare('UPDATE customers SET last_login = ? WHERE id = ?')->execute([date('c'), $id]);
+    } catch (Throwable) {
+    }
+}
+
+/** Ambang rate-login portal: 5 gagal/15 menit per sesi. */
+function portal_login_blocked(): bool
+{
+    $f = $_SESSION['portal_fails'] ?? [];
+    if (!is_array($f)) {
+        return false;
+    }
+    $f = array_values(array_filter($f, fn($ts) => $ts > time() - 900));
+    $_SESSION['portal_fails'] = $f;
+    return count($f) >= 5;
+}
+
+function portal_login_fail(): void
+{
+    $f = $_SESSION['portal_fails'] ?? [];
+    $f[] = time();
+    $_SESSION['portal_fails'] = $f;
+}
+
+function quotes_for_customer(int $customerId, int $limit = 50): array
+{
+    try {
+        $st = db()->prepare('SELECT * FROM customer_quotes WHERE customer_id = ? ORDER BY id DESC LIMIT ' . max(1, $limit));
+        $st->execute([$customerId]);
+        return $st->fetchAll();
+    } catch (Throwable) {
+        return [];
+    }
+}
+
+function quote_create(int $customerId, string $subject, string $message): bool
+{
+    $subject = mb_substr(trim($subject), 0, 255);
+    $message = mb_substr(trim($message), 0, 3800);
+    if ($message === '') {
+        return false;
+    }
+    try {
+        $st = db()->prepare('INSERT INTO customer_quotes (customer_id, subject, message, status, admin_note, created_at, updated_at)
+            VALUES (?,?,?,?,?,?,?)');
+        $st->execute([$customerId, $subject, $message, 'baru', '', date('c'), date('c')]);
+        return true;
+    } catch (Throwable) {
+        return false;
+    }
+}
+
+function quote_set_status(int $quoteId, string $status, string $note = ''): bool
+{
+    if (!in_array($status, ['baru', 'diproses', 'selesai'], true)) {
+        return false;
+    }
+    try {
+        $st = db()->prepare('UPDATE customer_quotes SET status = ?, admin_note = ?, updated_at = ? WHERE id = ?');
+        $st->execute([$status, mb_substr($note, 0, 500), date('c'), $quoteId]);
+        audit('quote-' . $status, 'customer_quote', $quoteId);
+        return true;
+    } catch (Throwable) {
+        return false;
+    }
+}
+
+function quotes_stats(): array
+{
+    $out = ['baru' => 0, 'diproses' => 0, 'selesai' => 0];
+    try {
+        foreach (db()->query('SELECT status, COUNT(*) n FROM customer_quotes GROUP BY status') as $r) {
+            $out[$r['status']] = (int)$r['n'];
+        }
+    } catch (Throwable) {
+    }
+    return $out;
+}

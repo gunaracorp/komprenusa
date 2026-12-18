@@ -8,7 +8,7 @@
 **PUSAT SPAREPART AC & KOMPRESOR AC**
 *« CMS PHP murni — ringan, futuristik, SEO penuh, 3 bahasa, jalan di shared hosting mana pun »*
 
-[![Versi](https://img.shields.io/badge/versi-v1.8.0_ALAP_ALAP_EMAS-0b83d1?style=for-the-badge&labelColor=042f2e)](#-riwayat-rilis)
+[![Versi](https://img.shields.io/badge/versi-v1.9.0_CAMAR_EMAS-0b83d1?style=for-the-badge&labelColor=042f2e)](#-riwayat-rilis)
 [![PHP](https://img.shields.io/badge/PHP-8.0%2B-777bb3?style=for-the-badge&logo=php&logoColor=white)](#persyaratan)
 [![MySQL](https://img.shields.io/badge/DB-MySQL__utf8mb4-4479a1?style=for-the-badge&logo=mysql&logoColor=white)](#-instalasi-5-menit)
 [![Bahasa](https://img.shields.io/badge/i18n-ID_·_EN_·_中文-e4002b?style=for-the-badge)](#-tiga-bahasa)
@@ -68,6 +68,7 @@
 | **Detail Produk** | Galeri multi-gambar, spesifikasi teknis, harga + hemat badge, tombol WhatsApp dengan pesan per-produk dalam 3 bahasa, produk terkait |
 | **Landing Kategori/Merek** | `/kategori/kompresor`, `/merek/daikin` — landing SEO otomatis |
 | **Paket Bundling** | `/bundling` — paket 2+ SKU komponen lengkap (unit + sparepart + aksesori), CTA WhatsApp dgn daftar paket otomatis, strip beranda + cross-sell di detail produk (#39) |
+| **Portal Reseller** | `/reseller` — registrasi/login pelanggan grosir, aktivasi manual admin, riwayat permintaan penawaran + status (baru→diproses→selesai), pencatatan tanpa harga publik (#97) |
 | **Artikel** | 47 insight HVAC + markdown renderer aman + tag cloud + terkait |
 | **Halaman CMS** | Tentang Kami, Cara Pembelian, S&K, Privasi — bisa tambah halaman baru dari admin |
 | **Kontak** | Form pesan → tersimpan ke DB + honeypot anti-spam + peta Google Maps + 3 kontak resmi |
@@ -75,8 +76,8 @@
 | **Dark / Light Mode** | Toggle 🌙/☀️ mengikuti `prefers-color-scheme`, persist localStorage (#46) |
 | **Zoom & Offline** | Lightbox pinch-zoom di galeri produk (#87) + halaman offline PWA trilingual (#82) |
 
-### 🛠️ Admin CMS (`/admin`) — 22 modul
-Dashboard (+grafik tren 30 hari + **widget Stok Gudang & peringatan Stok Menipis**) · Produk (duplikasi 1-klik, status ketersediaan, tag bebas, riwayat harga, **QR & label cetak**) · **🎁 Bundling** (paket 2+ SKU, picker SKU, qty per komponen) · Kategori · Merek · Artikel · Halaman · FAQ · Testimoni (foto + moderasi) · Pesan Masuk · **Banner Promo** · Penjualan (penawaran/invoice/faktur PDF) · **Gudang (stok per lokasi + 🔀 transfer antar gudang + 📜 riwayat mutasi)** · Analitik (SVG + CSV + funnel) · SEO Center · Log Aktivitas · Log Error · **Media v2** (album, alt-text 3 bahasa, regenerasi, **aksi massal pilih-banyak**, chip watermark) · Pengguna · Redirect · Pengaturan · Backup SQL. Semua editor konten punya **tab 3 bahasa** (kosong = fallback otomatis) + **riwayat revisi 5 terakhir** (artikel/halaman).
+### 🛠️ Admin CMS (`/admin`) — 24 modul
+Dashboard (+grafik tren 30 hari + **widget Stok Gudang & peringatan Stok Menipis**) · Produk (duplikasi 1-klik, status ketersediaan, tag bebas, riwayat harga, **QR & label cetak**) · **🎁 Bundling** (paket 2+ SKU, picker SKU, qty per komponen) · Kategori · Merek · Artikel · Halaman · FAQ · Testimoni (foto + moderasi) · Pesan Masuk · **Banner Promo** · Penjualan (penawaran/invoice/faktur PDF) · **🤝 Reseller** (aktivasi portal grosir + status permintaan) · **Gudang (stok per lokasi + 🔀 transfer antar gudang + 📜 riwayat mutasi)** · Analitik (SVG + CSV + funnel) · **🔥 Heatmap** (halaman & zona klik terpanas, tanpa PII) · SEO Center · Log Aktivitas · Log Error · **Media v2** (album, alt-text 3 bahasa, regenerasi, **aksi massal pilih-banyak**, chip watermark) · Pengguna · Redirect · Pengaturan (+toggle heatmap, catatan staging) · Backup SQL. Semua editor konten punya **tab 3 bahasa** (kosong = fallback otomatis) + **riwayat revisi 5 terakhir** (artikel/halaman).
 
 ### ⚡ Kenapa Ringan?
 | Aspek | KOMPRESA CMS | WordPress |
@@ -215,7 +216,7 @@ Login di `/admin` — sesi `httponly` + regenerasi ID saat login + *throttle* an
 
 ## 🗄️ Database
 
-27 tabel MySQL InnoDB `utf8mb4_unicode_ci` (kompatibel penuh 中文): `settings`, `users`, `categories`, `brands`, `products`, `articles`, `pages`, `faqs`, `testimonials`, `contact_messages`, `contact_rate`, `redirects`, `media`, `audit_log`, `view_stats`, `seo_404s`, `documents` (penjualan), `api_rate`, `migrations`, `tags` + `product_tags` (Roadmap #38), `revisions` (Roadmap #56), `banners` (Roadmap #69), `price_history` (Roadmap #37), `branches` + `product_stock` (Roadmap #95), `bundles` + `bundle_items` (Roadmap #39), `stock_moves` (mutasi gudang). Kolom konten memakai pasangan `*_id / *_en / *_zh`. Index performa di katalog siap tumbuh 20.000+ produk. **Migrasi formal** (`app/migrations.php` + `php migrate.php`) berjalan otomatis tiap request — DB lama otomatis dapat tabel & kolom baru saat update kode.
+29 tabel MySQL InnoDB `utf8mb4_unicode_ci` (kompatibel penuh 中文): `settings`, `users`, `categories`, `brands`, `products`, `articles`, `pages`, `faqs`, `testimonials`, `contact_messages`, `contact_rate`, `redirects`, `media`, `audit_log`, `view_stats`, `seo_404s`, `documents` (penjualan), `api_rate`, `migrations`, `tags` + `product_tags` (Roadmap #38), `revisions` (Roadmap #56), `banners` (Roadmap #69), `price_history` (Roadmap #37), `branches` + `product_stock` (Roadmap #95), `bundles` + `bundle_items` (Roadmap #39), `stock_moves` (mutasi gudang), `heat_events` (heatmap-lite #67), `customers` + `customer_quotes` (portal reseller #97). Kolom konten memakai pasangan `*_id / *_en / *_zh`. Index performa di katalog siap tumbuh 20.000+ produk. **Migrasi formal** (`app/migrations.php` + `php migrate.php`) berjalan otomatis tiap request — DB lama otomatis dapat tabel & kolom baru saat update kode.
 
 ---
 
@@ -238,6 +239,7 @@ Data & aset dipanen: **151 produk** unik, **42 logo merek** terverifikasi (manif
 
 | Versi | Codename | Tanggal | Ringkasan |
 |---|---|---|---|
+| v1.9.0 | 🕊️ **CAMAR EMAS** | 2026-12-18 | Batch 11 Portal Reseller, Analitik & Staging: portal reseller pencatatan tanpa harga publik (registrasi/login + aktivasi admin + riwayat permintaan penawaran + status), heatmap-lite self-hosted TANPA PII (beacon scroll depth & zona klik → laporan halaman terpanas), GA4 ecommerce events tanpa harga (view_item, view_item_list, contact_click, search, generate_lead), staging environment (deploy.sh v3 --staging + app_env noindex otomatis) + 4 bugfix (aback 500, E_WARNING /heat, define env sebelum config, blok usang) |
 | v1.8.0 | 🦅 **ALAP-ALAP EMAS** | 2026-12-18 | Batch 10 Bundling & Gudang Lanjutan: paket bundling 2+ SKU end-to-end (admin picker SKU + halaman publik /bundling + strip beranda + cross-sell + sitemap, tanpa harga publik), transfer stok antar gudang atomic + mutasi masuk/keluar + riwayat mutasi berfilter, aksi massal media (regenerasi/pindah album/hapus pilih-banyak), widget dashboard stok gudang + peringatan stok menipis, rollback 1-klik (deploy.sh v2 arsip otomatis + rollback.sh, teruji 16 kasus) + 2 bugfix (ORDER BY kolom id yang tidak ada, stdin EOF di rollback) |
 | v1.7.0 | 🦜 **RANGKONG EMAS** | 2026-12-18 | Batch 9 Ops & Alat: QR per produk murni-PHP (diverifikasi ZXing) + lembar label cetak 88×50 mm, media library v2 (album, alt-text 3 bahasa, regenerasi, chip watermark opsional), laporan mingguan email cron Senin, Docker dev environment (PHP 8.3+MySQL+phpMyAdmin), multi-gudang stok (Glodok & Timur, tampil di halaman produk) + 5 bugfix (QR ECC pad, upload SQLite, GD tanpa WebP, kunci bahasa duplikat) |
 | v1.6.0 | 🦚 **MERAK EMAS** | 2026-12-18 | Batch 8 Konten Skala & Growth: tag produk bebas + kluster `/tag/` di sitemap, riwayat revisi konten (5 terakhir + restore 1-klik), grafik riwayat harga internal (sparkline SVG), banner promo berperiode, testimoni foto + aggregateRating JSON-LD, notifikasi Telegram pesan kontak + 3 bugfix cache/restore |
@@ -271,7 +273,7 @@ Rencana lengkap ada di **[docs/ROADMAP-99.md](docs/ROADMAP-99.md)** — 10 fase 
 | 9 | Mobile & PWA lanjutan (bottom nav, offline, push, share) | 81–88 |
 | 10 | Ekosistem (API publik, Merchant Center, Telegram bot, AI Copilot) | 89–99 |
 
-**✅ Selesai: 83/99 langkah + 4 paket penjualan** — terakhir **v1.8.0 «ALAP-ALAP EMAS»**: #39 (paket bundling 2+ SKU end-to-end: admin 🎁 CRUD + halaman publik + strip beranda + cross-sell + sitemap, tanpa harga publik), #73 (rollback 1-klik: arsip rilis otomatis + rollback.sh), lanjutan #52 (aksi massal media), #61 (widget stok gudang di dashboard), #95 (transfer antar gudang + riwayat mutasi). Sebelumnya v1.7.0 «RANGKONG EMAS»: #40 (QR per produk murni-PHP + label cetak 88×50 mm, diverifikasi decoder ZXing), #52 (media library v2), #68 (laporan mingguan email), #76 (Docker dev), #95 (multi-gudang stok). Sebelumnya v1.6.0 «MERAK EMAS»: #37 (riwayat harga internal + sparkline), #38 (tag produk bebas + kluster `/tag/` + sitemap), #56 (riwayat revisi + restore), #59 (testimoni foto + aggregateRating), #69 (banner promo manager), #93 (notifikasi Telegram pesan kontak). Sebelumnya v1.5.0 «NURI HIJAU»: #31 #32 #34 #35 #53 #54 #80 #84 #85 #89 #98. Sebelumnya v1.4.0 «JALAK BALI»: #5 #6 #8 #9, #33 #36, #46, #61 #63 #64 #65 #66, #74 #75, #82 #87 #88. Sebelumnya v1.0.1: security headers, health check, lazy loading + CLS, gzip, cache aset, index DB, PWA lite.
+**✅ Selesai: 87/99 langkah + 4 paket penjualan** — terakhir **v1.9.0 «CAMAR EMAS»**: #97 (portal reseller pencatatan tanpa harga publik: registrasi/login + aktivasi admin + riwayat permintaan + status), #67 (heatmap-lite self-hosted tanpa PII: scroll depth + zona klik → laporan halaman terpanas), #62 (GA4 ecommerce events tanpa harga: view_item/view_item_list/contact_click/search/generate_lead), #72 (staging environment: deploy.sh v3 + app_env noindex otomatis). Sebelumnya v1.8.0 «ALAP-ALAP EMAS»: #39 (paket bundling 2+ SKU end-to-end: admin 🎁 CRUD + halaman publik + strip beranda + cross-sell + sitemap, tanpa harga publik), #73 (rollback 1-klik: arsip rilis otomatis + rollback.sh), lanjutan #52 (aksi massal media), #61 (widget stok gudang di dashboard), #95 (transfer antar gudang + riwayat mutasi). Sebelumnya v1.7.0 «RANGKONG EMAS»: #40 (QR per produk murni-PHP + label cetak 88×50 mm, diverifikasi decoder ZXing), #52 (media library v2), #68 (laporan mingguan email), #76 (Docker dev), #95 (multi-gudang stok). Sebelumnya v1.6.0 «MERAK EMAS»: #37 (riwayat harga internal + sparkline), #38 (tag produk bebas + kluster `/tag/` + sitemap), #56 (riwayat revisi + restore), #59 (testimoni foto + aggregateRating), #69 (banner promo manager), #93 (notifikasi Telegram pesan kontak). Sebelumnya v1.5.0 «NURI HIJAU»: #31 #32 #34 #35 #53 #54 #80 #84 #85 #89 #98. Sebelumnya v1.4.0 «JALAK BALI»: #5 #6 #8 #9, #33 #36, #46, #61 #63 #64 #65 #66, #74 #75, #82 #87 #88. Sebelumnya v1.0.1: security headers, health check, lazy loading + CLS, gzip, cache aset, index DB, PWA lite.
 
 ---
 
@@ -285,7 +287,7 @@ Rencana lengkap ada di **[docs/ROADMAP-99.md](docs/ROADMAP-99.md)** — 10 fase 
 
 <sub><b>KOMPRESA</b> · PUSAT SPAREPART AC & KOMPRESOR AC · Harco Glodok Lt.5 Blok F10, Jl. Hayam Wuruk, Jakarta Barat</sub><br>
 <sub>💬 <b>Gugun Gunara</b> 0813-1651-6524 · <b>Mr. Aceng Kurnia</b> 0821-8211-060 · <b>Mr. Jajang Sutiyana</b> 0811-900-857</sub><br>
-<sub><code>v1.8.0 «ALAP-ALAP EMAS»</code> · dibangun dengan ❄️ dinginnya refrigeran & ⚡ hangatnya pelayanan, di Jakarta</sub>
+<sub><code>v1.9.0 «CAMAR EMAS»</code> · dibangun dengan ❄️ dinginnya refrigeran & ⚡ hangatnya pelayanan, di Jakarta</sub>
 
 <a href="#atas">⬆ kembali ke atas</a>
 

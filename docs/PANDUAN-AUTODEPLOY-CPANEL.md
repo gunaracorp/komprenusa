@@ -80,6 +80,40 @@ Yang terjadi saat rollback:
 4. **Uji sehat**: buka `https://domain-anda/status.json` — pastikan `"database":"ok"`.
 5. Selesai rollback, klik **Update from Remote** tanpa *Deploy* jika tidak ingin GitHub menimpa lagi (cron Tier 2 bisa menimpa kembali — matikan sementara bila perlu investigasi).
 
+## Staging environment (BARU v1.9.0 — Roadmap #72)
+
+Mulai v1.9.0, `deploy.sh` **v3** punya 3 mode baru — produksi (default) tidak berubah perilaku:
+
+```bash
+cd ~/repositories/komprenusa/.cpanel
+
+# 1) Deploy dari branch tertentu (mis. uji fitur sebelum masuk main)
+./deploy.sh --branch staging
+
+# 2) Deploy ke folder lain
+./deploy.sh --dest ~/preview
+
+# 3) MODE STAGING LENGKAP — rekomendasi
+./deploy.sh --staging
+```
+
+Apa yang dilakukan `--staging`:
+1. Destinasi otomatis `~/staging` (tidak pernah menyentuh `public_html`, rollback produksi tidak tersentuh).
+2. Blok `KOMPRESA-STAGING-NOINDEX` di-ensure di `.htaccess` staging → **seluruh halaman staging `noindex`** di level server.
+3. Bila `~/config-staging.php` ada (di luar repo, buatan Anda), disalin menjadi `config.php` staging → **DB terpisah dari produksi**.
+4. Lalu arahkan subdomain staging (mis. `staging.kompresornusa.web.id`) ke folder `~/staging` dari cPanel → Subdomains / Domain.
+
+**Langkah sekali saja — buat config staging:**
+1. Duplikat `config.php` produksi → simpan sebagai `~/config-staging.php` (di luar webroot, tidak masuk git).
+2. Di file itu: isi kredensial **database staging** (buat DB baru di cPanel → MySQL Databases) dan tambahkan `'app_env' => 'staging',`.
+
+Efek `app_env = staging` di sisi aplikasi (lapis kedua, tanpa bergantung .htaccess):
+- Header `X-Robots-Tag: noindex, nofollow` di semua respons.
+- Meta robots `noindex, nofollow` di seluruh halaman.
+- Banner merah **🧪 STAGING** di panel admin — anti tertukar dengan produksi.
+
+Uji: buka `https://staging.domain-anda/status.json` → `"version":"1.9.0"`, dan periksa header `X-Robots-Tag` via DevTools → Network.
+
 ---
 
 ## Lampiran — apa saja yang di-deploy & dilindungi

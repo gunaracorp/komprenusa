@@ -91,6 +91,7 @@ $s = fn(string $k) => e(setting($k));
             <label>OG Image<input type="text" name="og_image" value="<?= $s('og_image') ?>"></label>
             <label>GA4 ID (G-XXXXXXX)<input type="text" name="ga4_id" value="<?= $s('ga4_id') ?>"></label>
             <label>Meta Pixel ID<input type="text" name="meta_pixel_id" value="<?= $s('meta_pixel_id') ?>"></label>
+            <p class="muted small">GA4 aktif otomatis saat ID diisi: event <code>view_item</code>, <code>view_item_list</code>, <code>contact_click</code>, <code>search</code>, <code>generate_lead</code> dikirim tanpa data harga (Roadmap #62).</p>
         </div>
 
         <div class="panel">
@@ -116,6 +117,8 @@ $s = fn(string $k) => e(setting($k));
         <div class="panel">
             <h2>🔒 Mode Situs</h2>
             <label class="check"><input type="checkbox" name="maintenance" value="1" <?= setting('maintenance') === '1' ? 'checked' : '' ?>> Maintenance mode (publik melihat halaman maintenance, admin tetap bisa masuk)</label>
+            <label class="check"><input type="checkbox" name="heat_enabled" value="1" <?= setting('heat_enabled') === '1' ? 'checked' : '' ?>> Heatmap-lite (Roadmap #67 — rekam scroll depth & zona klik tanpa IP/cookie; laporan di menu 🔥 Heatmap)</label>
+            <p class="muted small">Lingkungan <code>staging</code> diatur dari <code>config.php</code> → <code>app_env</code> (Roadmap #72) — seluruh halaman otomatis <code>noindex</code> saat staging.</p>
         </div>
     </div>
 

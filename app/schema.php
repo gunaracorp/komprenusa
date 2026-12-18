@@ -134,6 +134,23 @@ function install_schema(): void
             to_branch_id INT NULL, qty INT NOT NULL DEFAULT 0,
             kind VARCHAR(12) DEFAULT 'transfer', note VARCHAR(255),
             created_by VARCHAR(120), created_at VARCHAR(30))",
+
+        /* Roadmap #67 — heatmap-lite: telemetri first-party tanpa PII
+           (scroll depth % & zona klik x,y % dokumen). Aktif via Pengaturan. */
+        "heat_events (id $auto, d VARCHAR(10) NOT NULL, path VARCHAR(190) NOT NULL,
+            kind VARCHAR(10) NOT NULL DEFAULT 'scroll', val VARCHAR(24) NOT NULL,
+            lang VARCHAR(5) DEFAULT '', created_at VARCHAR(30))",
+
+        /* Roadmap #97 — portal reseller: pencatatan pelanggan grosir
+           + riwayat permintaan penawaran (TANPA harga publik). */
+        "customers (id $auto, name VARCHAR(150) NOT NULL, company VARCHAR(190) DEFAULT '',
+            email VARCHAR(190) UNIQUE NOT NULL, phone VARCHAR(40) DEFAULT '',
+            password_hash VARCHAR(255) NOT NULL, status VARCHAR(12) DEFAULT 'pending',
+            note VARCHAR(500) DEFAULT '', lang VARCHAR(5) DEFAULT 'id',
+            created_at VARCHAR(30), last_login VARCHAR(30))",
+        "customer_quotes (id $auto, customer_id INT NOT NULL, subject VARCHAR(255) DEFAULT '',
+            message $text NOT NULL, status VARCHAR(12) DEFAULT 'baru',
+            admin_note VARCHAR(500) DEFAULT '', created_at VARCHAR(30), updated_at VARCHAR(30))",
     ];
 
     foreach ($tables as $t) {
@@ -195,6 +212,22 @@ function install_schema(): void
     }
     try {
         $pdo->exec('CREATE INDEX idx_stockmoves_prod ON stock_moves (product_id, created_at)');
+    } catch (Throwable) {
+    }
+
+    /* Index heatmap-lite (Roadmap #67) */
+    try {
+        $pdo->exec('CREATE INDEX idx_heat_d ON heat_events (d)');
+    } catch (Throwable) {
+    }
+    try {
+        $pdo->exec('CREATE INDEX idx_heat_path ON heat_events (path, kind)');
+    } catch (Throwable) {
+    }
+
+    /* Index portal reseller (Roadmap #97) */
+    try {
+        $pdo->exec('CREATE INDEX idx_custquotes_cust ON customer_quotes (customer_id, created_at)');
     } catch (Throwable) {
     }
 

@@ -26,6 +26,7 @@ $wa3 = setting('wa_name_3') ? ['n' => setting('wa_name_3'), 'v' => setting('wa_n
             <a href="<?= u('/area-layanan') ?>"><?= e(t('nav_area')) ?></a>
             <a href="<?= u('/artikel') ?>"><?= e(t('nav_articles')) ?></a>
             <a href="<?= u('/kontak') ?>"><?= e(t('nav_contact')) ?></a>
+            <a href="<?= u('/reseller') ?>"><?= e(t('res_title')) ?></a>
             <?php foreach (array_slice(all_categories(), 0, 4) as $c): ?>
             <a href="<?= u('/kategori/' . $c['slug']) ?>"><?= e(tf($c, 'name')) ?></a>
             <?php endforeach; ?>

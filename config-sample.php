@@ -38,6 +38,11 @@ return [
     // Timeout sesi panel admin menit idle (Roadmap #5) — default 60
     'admin_idle_minutes' => 60,
 
+    // Lingkungan aplikasi (Roadmap #72): 'production' (default) atau 'staging'.
+    // Staging = seluruh halaman otomatis noindex (header X-Robots-Tag + meta robots)
+    // + banner merah di panel admin. Deploy staging: .cpanel/deploy.sh --staging
+    'app_env' => 'production',
+
     'db' => [
         // 'mysql' = production (wajib), 'sqlite' = mode demo/offline tanpa MySQL
         'driver' => 'mysql',

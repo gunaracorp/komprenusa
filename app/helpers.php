@@ -562,6 +562,36 @@ function login_throttle(): void
     }
 }
 
+/* ---------- Auth portal reseller (Roadmap #97) ----------
+   Sesi terpisah dari admin — kunci sesi berbeda (customer_id),
+   regenerasi id saat login, idle timeout 2 jam. */
+
+function customer_logged_in(): bool
+{
+    return !empty($_SESSION['customer_id']);
+}
+
+function customer_require_login(): void
+{
+    if (!customer_logged_in()) {
+        header('Location: ' . u('/reseller'));
+        exit;
+    }
+    $last = (int)($_SESSION['customer_last_active'] ?? 0);
+    if ($last > 0 && (time() - $last) > 7200) {
+        session_unset();
+        session_destroy();
+        header('Location: ' . u('/reseller'));
+        exit;
+    }
+    $_SESSION['customer_last_active'] = time();
+}
+
+function customer_logout(): void
+{
+    unset($_SESSION['customer_id'], $_SESSION['customer_name'], $_SESSION['customer_last_active']);
+}
+
 /* ---------- PWA manifest dinamis (Roadmap #85) ---------- */
 
 /**

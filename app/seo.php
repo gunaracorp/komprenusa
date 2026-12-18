@@ -592,8 +592,9 @@ function robots_txt(): string
         'User-agent: *',
         'Allow: /',
         'Disallow: /admin/',
-        'Disallow: /api/',           /* API publik JSON (Roadmap #89) — tak relevan utk index */
+        'Disallow: /api/',           /* API publik JSON (Roadmap #89) + beacon /api/heat (#67) — tak relevan utk index */
         'Disallow: /bandingkan',     /* utilitas klien, isinya localStorage */
+        'Disallow: /reseller/portal',/* dashboard privat pelanggan (Roadmap #97); landing /reseller tetap boleh dilihat */
         'Disallow: /data/',
         'Disallow: /install.php',
         'Disallow: /cek-kompresa.php',

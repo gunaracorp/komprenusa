@@ -22,11 +22,14 @@ $distJs  = is_file(KOMPRESA_ROOT . '/assets/dist/kompresa.min.js') ? '/assets/di
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= e(seo_title()) ?></title>
 <meta name="description" content="<?= e(seo_description()) ?>">
-<?php if (!empty($seo['noindex'])): ?>
-<meta name="robots" content="noindex, follow">
-<?php else: ?>
-<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
-<?php endif; ?>
+<?php /* Staging environment (Roadmap #72): seluruh halaman noindex, tanpa kecuali */
+$__robots = 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1';
+if (KOMPRESA_APP_ENV === 'staging') {
+    $__robots = 'noindex, nofollow';
+} elseif (!empty($seo['noindex'])) {
+    $__robots = 'noindex, follow';
+} ?>
+<meta name="robots" content="<?= $__robots ?>">
 <meta name="geo.region" content="ID-JK">
 <meta name="geo.placename" content="Jakarta Barat, Indonesia">
 <meta name="ICBM" content="-6.15513, 106.81059">
@@ -110,7 +113,7 @@ foreach ($splashes as [$sz, $mq]): if (is_file(KOMPRESA_ROOT . "/assets/img/bran
 
 <button class="to-top" id="toTop" aria-label="<?= e(t('scroll_top')) ?>">↑</button>
 
-<script>window.KOMPRESA = { base: '<?= e(base_url()) ?>', lang: '<?= e(current_lang()) ?>', waNumber: '<?= e(preg_replace('/\D/', '', setting('wa_number'))) ?>' };</script>
+<script>window.KOMPRESA = { base: '<?= e(base_url()) ?>', lang: '<?= e(current_lang()) ?>', waNumber: '<?= e(preg_replace('/\D/', '', setting('wa_number'))) ?>', heat: <?= setting('heat_enabled') === '1' ? 'true' : 'false' ?>, ga: <?= json_encode($GLOBALS['__ga_page'] ?? null, JSON_UNESCAPED_UNICODE) ?: 'null' ?> };</script>
 <script src="<?= e($distJs) ?>?v=<?= KOMPRESA_ASSET_VER ?>" defer></script>
 <script>
 /* PWA: registrasi service worker (hanya HTTPS — Roadmap #45) */

@@ -1414,6 +1414,85 @@ if ($aroute === '/analitik') {
     exit;
 }
 
+/* ═════════════════ HEATMAP-LITE (Roadmap #67) ═════════════════ */
+
+if ($aroute === '/heat') {
+    /* BUG-3 v1.9.0-dev fix: (int)$_GET['d'] di cabang ternary dievaluasi
+       walau key tidak ada → E_WARNING tiap buka /heat tanpa ?d=. */
+    $dRaw = (int)($_GET['d'] ?? 7);
+    $days = in_array($dRaw, [7, 30], true) ? $dRaw : 7;
+    $heat = heat_report($days, 15);
+    aview('heat', ['heat' => $heat, 'days' => $days]);
+    exit;
+}
+if ($aroute === '/heat/kosongkan' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_guard();
+    /* Bersihkan data heatmap lebih tua dari 90 hari — retensi tetap privasi */
+    $pdo->prepare('DELETE FROM heat_events WHERE d < ?')->execute([date('Y-m-d', time() - 90 * 86400)]);
+    audit('heat-prune', 'settings');
+    aflash('Data heatmap lebih tua dari 90 hari dihapus.');
+    aback(u('/admin/heat'));
+}
+
+/* ═════════════════ PELANGGAN / PORTAL RESELLER (Roadmap #97) ═════════════════ */
+
+if ($aroute === '/pelanggan') {
+    $q      = trim((string)($_GET['q'] ?? ''));
+    $status = (string)($_GET['status'] ?? '');
+    $items  = customers_all($q, $status);
+    $qStats = quotes_stats();
+    aview('pelanggan', ['items' => $items, 'q' => $q, 'status' => $status, 'qStats' => $qStats]);
+    exit;
+}
+if (preg_match('~^/pelanggan/(\d+)$~', $aroute, $mPc)) {
+    $cust = customer_by_id((int)$mPc[1]);
+    if (!$cust) {
+        aflash('Pelanggan tidak ditemukan.', false);
+        aback(u('/admin/pelanggan'));
+    }
+    $quotes = quotes_for_customer((int)$cust['id'], 100);
+    aview('pelanggan-detail', ['cust' => $cust, 'quotes' => $quotes]);
+    exit;
+}
+if (preg_match('~^/pelanggan/status/(\d+)$~', $aroute, $mPs) && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_guard();
+    $stNew  = (string)($_POST['status'] ?? '');
+    $note   = trim((string)($_POST['note'] ?? ''));
+    $cust   = customer_by_id((int)$mPs[1]);
+    if ($cust && customer_set_status((int)$cust['id'], $stNew, $note, $_SESSION['admin_name'] ?? '')) {
+        aflash('Status pelanggan #' . $cust['id'] . ' diubah ke ' . $stNew . '.');
+    } else {
+        aflash('Status tidak valid.', false);
+    }
+    aback(u('/admin/pelanggan/' . (int)$mPs[1]));
+}
+if (preg_match('~^/pelanggan/quote/(\d+)$~', $aroute, $mPq) && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_guard();
+    $stNew = (string)($_POST['status'] ?? '');
+    $note  = trim((string)($_POST['admin_note'] ?? ''));
+    $stQ   = $pdo->prepare('SELECT customer_id FROM customer_quotes WHERE id = ?');
+    $stQ->execute([(int)$mPq[1]]);
+    $cid   = (int)($stQ->fetch()['customer_id'] ?? 0);
+    if ($cid && quote_set_status((int)$mPq[1], $stNew, $note)) {
+        aflash('Status permintaan #' . $mPq[1] . ' → ' . $stNew . '.');
+    } else {
+        aflash('Status permintaan tidak valid.', false);
+    }
+    aback(u('/admin/pelanggan/' . $cid));
+}
+if (preg_match('~^/pelanggan/hapus/(\d+)$~', $aroute, $mPd) && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_guard();
+    try {
+        $pdo->prepare('DELETE FROM customer_quotes WHERE customer_id = ?')->execute([(int)$mPd[1]]);
+        $pdo->prepare('DELETE FROM customers WHERE id = ?')->execute([(int)$mPd[1]]);
+        audit('customer-delete', 'customer', (int)$mPd[1], $_SESSION['admin_name'] ?? '');
+        aflash('Pelanggan #' . $mPd[1] . ' dan seluruh permintaannya dihapus.');
+    } catch (Throwable) {
+        aflash('Gagal menghapus pelanggan.', false);
+    }
+    aback(u('/admin/pelanggan'));
+}
+
 /* ═════════════════ PESAN MASUK ═════════════════ */
 
 if ($aroute === '/pesan') {
@@ -1801,6 +1880,7 @@ if ($aroute === '/pengaturan') {
             'seo_suffix', 'meta_default_id', 'meta_default_en', 'meta_default_zh', 'og_image', 'ga4_id', 'meta_pixel_id',
             'stat_year', 'stat_projects', 'stat_provinces', 'stat_products',
             'shipping_note_id', 'shipping_note_en', 'shipping_note_zh',
+            'heat_enabled',
         ];
         foreach ($allowed as $k) {
             if (!isset($_POST[$k])) {
@@ -1811,6 +1891,8 @@ if ($aroute === '/pengaturan') {
         save_setting('maintenance', isset($_POST['maintenance']) ? '1' : '0');
         /* Toggle TG #93: checkbox tak dicentang tidak terkirim → simpan eksplisit (pola sama dgn maintenance) */
         save_setting('tg_notify_messages', isset($_POST['tg_notify_messages']) ? '1' : '0');
+        /* Toggle heatmap-lite #67 (v1.9.0): pola sama — default mati */
+        save_setting('heat_enabled', isset($_POST['heat_enabled']) ? '1' : '0');
         audit('update', 'settings');
         aflash(t('a_saved_ok'));
         aback(u('/admin/pengaturan'));

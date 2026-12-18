@@ -4,9 +4,9 @@
 >
 > **Cara pakai:** setiap langkah punya nomor, target file, dan status. ✅ = sudah live · ⬜ = belum. Status diperbarui di setiap rilis + CHANGELOG. Eksekusi per batch di setiap sesi kerja, diuji runtime sebelum push.
 >
-> **Batch terakhir — v1.8.0 «ALAP-ALAP EMAS» (2026-12-18):** #39, #73 + lanjutan #52/#61/#95 → **83/99 selesai**. Bugfix: detail paket kosong (ORDER BY kolom id yang tidak ada di bundle_items), rollback.sh mati diam saat stdin EOF, 3 asersi skrip uji. Hitungan header dikoreksi: checkbox resmi 81/99 sejak v1.7.0 (angka lama 48/99 tidak dihitung ulang).
+> **Batch terakhir — v1.9.0 «CAMAR EMAS» (2026-12-18):** #62, #67, #97, #72 → **87/99 selesai**. Bugfix: rute portal memanggil `aback()` milik admin → 500, ternary `$_GET['d']` tanpa guard, define `KOMPRESA_APP_ENV` sebelum config dimuat (staging selalu production), blok header staging usang ganda di bootstrap. Uji: smoke 21/21 + fungsional 32/32.
 >
-> **Batch sebelumnya — v1.7.0 «RANGKONG EMAS» (2026-12-18):** #40, #52, #68, #76, #95 → checkbox resmi **81/99**. Bugfix: QR kehilangan 1 codeword ECC (pad blok-pendek), upload media 500 di SQLite (prepare di luar try), GD tanpa WebP fatal, kunci bahasa duplikat.
+> **Batch sebelumnya — v1.8.0 «ALAP-ALAP EMAS» (2026-12-18):** #39, #73 + lanjutan #52/#61/#95 → 83/99. Bugfix: detail paket kosong (ORDER BY kolom id yang tidak ada di bundle_items), rollback.sh mati diam saat stdin EOF, 3 asersi skrip uji.
 >
 > **Batch lebih awal — v1.6.0 «MERAK EMAS» (2026-12-18):** #37, #38, #56, #59, #69, #93. Bugfix: invalidasi cache palsu (cache_set [] dianggap HIT), riwayat harga tanpa baseline, restore revisi salah target (id revisi ≠ id konten).
 >
@@ -97,12 +97,12 @@
 ## FASE 7 — Analitik & Growth (61–70)
 
 - [x] **61. Dashboard grafik 30 hari** — grafik SVG tanpa library: pesan masuk, produk dilihat, 404; export CSV/Excel. *(admin/views/dashboard v2)* *(live sejak v1.4.0 — /admin/analitik: SVG 30 hari 3 seri + export CSV + funnel; v1.8.0 — widget dashboard 🏬 Stok Gudang per lokasi + ⚠️ Stok Menipis ≤5 unit dgn cache 5 menit)*
-- [ ] **62. GA4 ecommerce events** — `view_item`, `add_to_cart`, `contact_click` per produk. *(js + gtag)*
+- [x] **62. GA4 ecommerce events** — `view_item`, `add_to_cart`, `contact_click` per produk. *(js + gtag)* *(live sejak v1.9.0 — `view_item`/`view_item_list` dari data route (beranda/katalog/detail, tanpa field harga sesuai kebijakan) + `contact_click` semua tombol WA + `search` + `generate_lead`; hanya aktif saat `ga4_id` diisi — add_to_cart diganti contact_click karena tanpa checkout)*
 - [x] **63. UTM builder WA** — tiap tombol WA membawa `utm_source=wa&utm_campaign=produk-<sku>`. *(helpers wa_link)* *(live sejak v1.4.0 — utm_source=wa&utm_medium=web&utm_campaign=<route> di semua tombol WA)*
 - [x] **64. Pageview agregat harian** — tabel `view_stats(date, path, hits)` ringan, tanpa PII. *(schema + hook render)* *(live sejak v1.4.0 — d/path/kind/hits + unique index, UA internal dikecualikan, 404 tak dihitung pageview)*
 - [x] **65. Widget konten top** — 10 produk/artikel terpopuler 7 hari di dashboard. *(models)* *(live sejak v1.4.0 — panel konten terpopuler di /admin/analitik)*
 - [x] **66. Funnel internal** — katalog → detail → klik WA dihitung dari view_stats. *(sql di dashboard)* *(live sejak v1.4.0 — funnel katalog → detail → kontak + rasio konversi, perkiraan dari pageview)*
-- [ ] **67. Heatmap-lite** — scroll depth & klik area dari event GA4 → laporan halaman terpanas. *(js + GA4 report manual)*
+- [x] **67. Heatmap-lite** — scroll depth & klik area dari event GA4 → laporan halaman terpanas. *(js + GA4 report manual)* *(live sejak v1.9.0 — varian self-hosted TANPA GA4 & tanpa PII: beacon `/api/heat` (sendBeacon) → tabel `heat_events` (path, milestone scroll 25/50/75/100, zona klik x,y %) → modul admin 🔥 Heatmap: halaman terpanas, rata-rata scroll, zona klik bucket 5% (kolom A–T × baris 1–20), retensi 90 hari; toggle di Pengaturan, rate 60 event/jam/sesi + guard 20rb/hari)*
 - [x] **68. Laporan mingguan email** — cron Senin 08:00: ringkasan pesan, produk baru, skor SEO rata-rata ke email admin. *(scripts/weekly_report.php)* *(live sejak v1.7.0 — tools/weekly_report.php: pesan+unread, produk baru, skor SEO, SKU habis/preorder, top konten, 404 teratas, backup terakhir; salinan data/logs/weekly-last.html + fallback Telegram; panduan PANDUAN-OPS §7a)*
 - [x] **69. Banner promo manager** — banner home/katalog: gambar, periode, halaman target, urutan. *(schema banners + admin + home)* *(live sejak v1.6.0 — modul admin Banner: upload/URL, posisi beranda/katalog, periode mulai–selesai otomatis, urutan, toggle aktif; cache 10 menit + invalidasi)*
 - [ ] **70. Countdown promo** — `compare_at` + deadline → timer di kartu produk & detail. *(js kecil + schema promo_until)* *(⏸ TUNDA — butuh harga publik; kebijakan tanpa harga/checkout)*
@@ -110,7 +110,7 @@
 ## FASE 8 — DevOps & Infrastruktur (71–80)
 
 - [x] **71. Post-deploy smoke test otomatis** — deploy.sh menjalankan curl 5 URL kunci (home, katalog, 1 produk, /status.json, admin login) → rollback pesan bila gagal. *(scripts/smoke_test.sh)* *(live sejak v1.3.0 — tools/smoke_test.php 15 pemeriksaan + /status.json)*
-- [ ] **72. Staging environment** — subdomain staging + deploy branch `staging`, DB terpisah, noindex otomatis. *(deploy.sh --branch + .htaccess noindex)*
+- [x] **72. Staging environment** — subdomain staging + deploy branch `staging`, DB terpisah, noindex otomatis. *(deploy.sh --branch + .htaccess noindex)* *(live sejak v1.9.0 — deploy.sh v3: `--branch B`, `--dest D`, `--staging` (dest ~/staging, tak pernah menyentuh public_html, ensure blok .htaccess X-Robots-Tag noindex idempoten, config staging diambil dari ~/config-staging.php di luar repo) + `app_env` di config → header noindex + meta robots + banner merah admin)*
 - [x] **73. Rollback 1-klik** — arsip release sebelumnya di hosting `releases/`, symlink switch, restore perintah tunggal. *(scripts/deploy.sh v2)* *(live sejak v1.8.0 — deploy.sh v2 arsipkan public_html → ~/kompresa-releases/<ts>/ (retensi 5, config & data runtime dikecualikan) + .cpanel/rollback.sh (--ya / by-id / interaktif) + snapshot pre-rollback; teruji 16 kasus sandbox)*
 - [x] **74. Secrets management** — kredensial DB di file di luar webroot (env-style), config.php hanya loader. *(bootstrap baca env file)* *(live sejak v1.4.0 — opsi `env_file` di config: KOMPRESA_DB_HOST/_PORT/_NAME/_USER/_PASS + KOMPRESA_DEBUG)*
 - [x] **75. Installer menolak PHP < 8.0** — halaman persyaratan keluar awal dengan petunjuk upgrade Select PHP Version. *(install.php step 1)* *(live sejak v1.4.0 — 503 mandiri 3 bahasa sebelum step 1)*
@@ -141,7 +141,7 @@
 - [ ] **94. WhatsApp Business gateway** — integrasi click-to-chat tracking + template pesan per bahasa di Pengaturan. *(opsional berbayar)*
 - [x] **95. Multi-gudang stok** — stok per lokasi (Glodok, gudang timur) → tampil di detail produk. *(schema stock_branches)* *(live sejak v1.7.0 — tabel branches + product_stock, seed Gudang Glodok & Gudang Timur, modul admin Gudang CRUD+toggle, qty per gudang di form produk, tampil "Gudang Glodok (12 unit) · Gudang Timur (5 unit)" di detail, i18n 3 bahasa; v1.8.0 — 🔀 transfer antar gudang atomic + mutasi masuk/keluar + tabel stock_moves audit trail + halaman riwayat dgn filter gudang/jenis)*
 - [ ] **96. Harga grosir bertingkat** — min qty 5/10/50 → harga khusus otomatis di kartu & WA draft. *(schema price_tiers)* *(⏸ TUNDA — butuh harga publik; kebijakan tanpa harga/checkout)*
-- [ ] **97. Portal reseller** — login customer level harga khusus + riwayat order. *(schema customers + auth ringan)*
+- [x] **97. Portal reseller** — login customer level harga khusus + riwayat order. *(schema customers + auth ringan)* *(live sejak v1.9.0 — tahap pencatatan TANPA harga publik: tabel `customers` (status pending/aktif/ditolak, approve manual admin) + `customer_quotes`; halaman publik /reseller (registrasi/login, honeypot + time-trap + CSRF, rate 5 gagal/15 menit) & /reseller/portal (profil, riwayat permintaan, kirim permintaan penawaran maks 10/hari, tautan WA follow-up); modul admin 🤝 Reseller (list + filter, aktivasi, detail, ubah status permintaan baru→diproses→selesai + catatan); robots Disallow /reseller/portal; notifikasi Telegram opsional)*
 - [x] **98. Dokumentasi API OpenAPI** — spec YAML endpoint publik + halaman `/api-docs` statis. *(docs/openapi.yaml)* *(live sejak v1.5.0 — OpenAPI 3.1 lengkap + /openapi.yaml + /api-docs 3 bahasa)*
 - [ ] **99. KOMPRESA Copilot (AI admin)** — asisten di dashboard: tanya stok, buat draf deskripsi 3 bahasa, ide promo, ringkas pesan pelanggan. *(admin widget + z-ai sdk)*
 
@@ -149,7 +149,7 @@
 
 ## 📌 Prioritas Batch Berikutnya (rekomendasi)
 
-1. **Batch 11 — usulan v1.9.0:** #57 (AI alt-text generator), #58 (auto-translate draf), #62 (GA4 ecommerce events), #67 (heatmap-lite), #97 (portal reseller — pencatatan, tanpa harga publik) / #72 (staging environment).
+1. **Batch 12 — usulan v2.0.0:** #99 KOMPRESA Copilot (AI admin — butuh kunci SDK), #57 AI alt-text + #58 auto-translate (sekali kunci SDK tersedia, sekaligus), #83 web push (VAPID), #94 WhatsApp Business tracking (click-to-chat). Kandidat tanpa dependensi: penguatan portal reseller (notifikasi status via WA otomatis), export laporan heatmap CSV.
 2. **Menunggu pihak eksternal:** #7 OTP (SMTP hosting), #27 Search Console API (service account JSON), #83 Web Push (VAPID), #57/#58/#99 AI (SDK + kunci).
 3. **⏸ TUNDA sampai kebijakan harga berubah:** #70, #90, #91, #92, #96.
 

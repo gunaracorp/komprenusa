@@ -15,14 +15,15 @@ declare(strict_types=1);
 date_default_timezone_set('Asia/Jakarta');
 
 define('KOMPRESA_ROOT', dirname(__DIR__));
-define('KOMPRESA_VERSION', '1.8.0');
-define('KOMPRESA_CODENAME', 'ALAP-ALAP EMAS');
-define('KOMPRESA_ASSET_VER', '1.8.0');
+define('KOMPRESA_VERSION', '1.9.0');
+define('KOMPRESA_CODENAME', 'CAMAR EMAS');
+define('KOMPRESA_ASSET_VER', '1.9.0');
 define('KOMPRESA_LANGS', ['id', 'en', 'zh']);
 
 error_reporting(E_ALL);
 ini_set('display_errors', '0');
 ini_set('log_errors', '1');
+
 if (!is_dir(KOMPRESA_ROOT . '/data/logs')) {
     @mkdir(KOMPRESA_ROOT . '/data/logs', 0775, true);
 }
@@ -82,6 +83,16 @@ if (!is_file(KOMPRESA_ROOT . '/config.php')) {
 
 if (!empty($GLOBALS['KOMPRESA_CONFIG']['debug'])) {
     ini_set('display_errors', '1');
+}
+
+/* Lingkungan aplikasi (Roadmap #72 — staging environment):
+   'production' (default) atau 'staging' via config.php → 'app_env'.
+   Staging = seluruh respons diberi X-Robots-Tag noindex + meta robots +
+   banner merah di admin. DIDEFINISIKAN SETELAH config dimuat
+   (BUG-4 v1.9.0-dev fix: sebelumnya didefine sebelum config → selalu production). */
+define('KOMPRESA_APP_ENV', ($GLOBALS['KOMPRESA_CONFIG']['app_env'] ?? 'production') === 'staging' ? 'staging' : 'production');
+if (PHP_SAPI !== 'cli' && KOMPRESA_APP_ENV === 'staging') {
+    header('X-Robots-Tag: noindex, nofollow', true);
 }
 
 /* Secrets management (Roadmap #74): bila 'env_file' di config menunjuk file
@@ -217,6 +228,12 @@ function default_settings(): array
         'ga4_id'           => '',
         'meta_pixel_id'    => '',
         'gsc_verification' => '',
+
+        // Heatmap-lite (Roadmap #67) — default MATI, aktifkan via Pengaturan
+        'heat_enabled'     => '0',
+
+        // Lingkungan (Roadmap #72): production | staging — staging = noindex otomatis
+        'app_env'          => 'production',
 
         // API publik (Roadmap #89) — kunci opsional; kosong = API terbuka
         'api_key'          => '',

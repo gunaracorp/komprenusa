@@ -142,6 +142,26 @@ if ($red) {
 
 /* ---------- Helper view ---------- */
 
+/**
+ * Peta baris produk → items GA4 ecommerce (Roadmap #62).
+ * TANPA field harga (kebijakan tanpa harga publik) — hanya identitas item.
+ */
+function ga_items(array $rows, string $listId = 'catalog'): array
+{
+    $out = [];
+    foreach ($rows as $r) {
+        $out[] = [
+            'item_id'       => (string)($r['sku'] ?? $r['slug'] ?? ''),
+            'item_name'     => tf($r, 'name'),
+            'item_brand'    => (string)($r['brand_name'] ?? ''),
+            'item_category' => tf($r, 'category_name') ?: (string)($r['category_name_id'] ?? ''),
+            'item_list_id'  => $listId,
+            'index'         => count($out) + 1,
+        ];
+    }
+    return $out;
+}
+
 function view(string $template, array $vars = []): void
 {
     extract($vars, EXTR_SKIP);
@@ -155,6 +175,14 @@ function partial(string $name, array $vars = []): void
 {
     extract($vars, EXTR_SKIP);
     require KOMPRESA_ROOT . '/views/partials/' . $name . '.php';
+}
+
+/** Redirect + exit — helper storefront (BUG-2 v1.9.0-dev fix: rute portal
+ *  sebelumnya memanggil aback() milik panel admin → 500 uncaught). */
+function rback(string $to): never
+{
+    header('Location: ' . $to);
+    exit;
 }
 
 /* ---------- Maintenance laman ---------- */
@@ -216,6 +244,11 @@ switch (true) {
         $articles    = articles_list(1, 3)['items'];
         $banners     = banners_active('home', 3);   /* Roadmap #69 */
         $bundles     = bundles_all(true, 3);        /* Roadmap #39 — strip Paket Hemat */
+        /* GA4 ecommerce (Roadmap #62): view_item_list grid unggulan beranda */
+        $GLOBALS['__ga_page'] = [
+            'event' => 'view_item_list', 'item_list_id' => 'home_featured',
+            'items' => ga_items(is_array($featured) ? $featured : [], 'home_featured'),
+        ];
         seo_set([
             'title'       => setting('site_name') . ' — ' . t('hero_title_1') . ' ' . t('hero_title_2'),
             'description' => setting('meta_default_' . $lang),
@@ -241,6 +274,11 @@ switch (true) {
         $brands = all_brands();
         $facets = catalog_facets();
         $totalProducts = catalog_counts()['products'];
+        /* GA4 ecommerce (Roadmap #62): view_item_list hasil katalog */
+        $GLOBALS['__ga_page'] = [
+            'event' => 'view_item_list', 'item_list_id' => 'catalog',
+            'items' => ga_items($result['items'], 'catalog'),
+        ];
         seo_set([
             'title'       => $f['q'] !== '' ? t('nav_search') . ' "' . $f['q'] . '" — ' . t('catalog_title') : t('catalog_title'),
             'description' => t('catalog_title') . ' KOMPRESA — ' . $totalProducts . ' produk, 42 merek dunia. ' . t('hero_sub'),
@@ -263,6 +301,11 @@ switch (true) {
         $ptags   = product_tags_of((int)$p['id']);   /* Roadmap #38 */
         $stockBr = product_stock_of((int)$p['id'], true);  /* Roadmap #95 — stok per gudang aktif */
         $pdBundles = bundles_for_product((int)$p['id'], 2); /* Roadmap #39 — paket yang memuat produk ini */
+        /* GA4 ecommerce (Roadmap #62): view_item detail produk — tanpa harga */
+        $GLOBALS['__ga_page'] = [
+            'event' => 'view_item',
+            'items' => ga_items([$p], 'product_detail'),
+        ];
         seo_set([
             'title'       => tf($p, 'name') . ' — ' . ($p['brand_name'] ?: 'KOMPRESA') . ' | ' . t('nav_products'),
             'description' => excerpt_of(tf($p, 'short') ?: tf($p, 'desc'), 160),
@@ -566,6 +609,182 @@ switch (true) {
        kunci opsional via setting api_key (header X-API-Key / ?key=). */
     case str_starts_with($path, '/api/v1/'):
         api_v1_dispatch($path);
+        break;
+
+    /* Beacon heatmap-lite (Roadmap #67) — POST JSON batch, tanpa PII,
+       rate per sesi maks 60 event/jam, guard 20rb event/hari global. */
+    case $path === '/api/heat':
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            http_response_code(405);
+            header('Content-Type: application/json; charset=UTF-8');
+            header('X-Robots-Tag: noindex');
+            echo json_encode(['error' => 'method_not_allowed']);
+            break;
+        }
+        header('Content-Type: application/json; charset=UTF-8');
+        header('X-Robots-Tag: noindex');
+        header('Cache-Control: no-store');
+        if (setting('heat_enabled') !== '1') {
+            echo json_encode(['ok' => false, 'reason' => 'disabled']);
+            break;
+        }
+        /* Rate per sesi: 60 event/jam (beacon kirim batch ≤ 35 event) */
+        $_SESSION['heat_hits'] = array_values(array_filter(
+            is_array($_SESSION['heat_hits'] ?? null) ? $_SESSION['heat_hits'] : [],
+            fn($ts) => $ts > time() - 3600
+        ));
+        if (count($_SESSION['heat_hits']) >= 60) {
+            http_response_code(429);
+            echo json_encode(['ok' => false, 'reason' => 'rate']);
+            break;
+        }
+        $body = json_decode((string)file_get_contents('php://input'), true);
+        $evs  = is_array($body['events'] ?? null) ? $body['events'] : [];
+        if (count($evs) > 40) {
+            $evs = array_slice($evs, 0, 40);
+        }
+        [$hOk, $hBad] = heat_record_batch($evs, $lang);
+        $_SESSION['heat_hits'][] = time();
+        echo json_encode(['ok' => true, 'saved' => $hOk, 'rejected' => $hBad], JSON_UNESCAPED_UNICODE);
+        break;
+
+    /* Portal reseller — landing + login/registrasi (Roadmap #97).
+       Pencatatan pelanggan grosir: TANPA harga, penawaran tetap via WhatsApp. */
+    case $path === '/reseller':
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            csrf_guard();
+            $act = (string)($_POST['act'] ?? '');
+            /* Honeypot + time-trap pola kontak (Roadmap #3) */
+            $pTs  = (string)($_POST['form_ts'] ?? '');
+            $pOk  = $pTs !== '' && $pTs === ($_SESSION['portal_form_ts'] ?? '')
+                && (time() - (int)$pTs) >= 3 && (time() - (int)$pTs) <= 21600;
+            if (!empty($_POST['website_url']) || !$pOk) {
+                $_SESSION['portal_flash'] = ['ok' => true, 'msg' => t('res_ok_reg')];
+                rback(u('/reseller'));
+            }
+            if ($act === 'daftar') {
+                $pass  = (string)($_POST['password'] ?? '');
+                $mail  = trim((string)($_POST['email'] ?? ''));
+                $nama  = trim((string)($_POST['name'] ?? ''));
+                if (mb_strlen($nama) < 2 || mb_strlen($pass) < 8 || !filter_var($mail, FILTER_VALIDATE_EMAIL)) {
+                    $_SESSION['portal_flash'] = ['ok' => false, 'msg' => t('res_invalid')];
+                    rback(u('/reseller'));
+                }
+                $cid = customer_create([
+                    'name' => $nama, 'company' => (string)($_POST['company'] ?? ''),
+                    'email' => $mail, 'phone' => (string)($_POST['phone'] ?? ''),
+                    'password' => $pass, 'lang' => $lang,
+                ]);
+                if ($cid === 'exists') {
+                    $_SESSION['portal_flash'] = ['ok' => false, 'msg' => t('res_exists')];
+                } elseif (is_int($cid)) {
+                    audit('customer-register', 'customer', $cid);
+                    $_SESSION['portal_flash'] = ['ok' => true, 'msg' => t('res_ok_reg')];
+                } else {
+                    $_SESSION['portal_flash'] = ['ok' => false, 'msg' => t('res_invalid')];
+                }
+                rback(u('/reseller'));
+            }
+            if ($act === 'masuk') {
+                if (portal_login_blocked()) {
+                    $_SESSION['portal_flash'] = ['ok' => false, 'msg' => t('res_rate')];
+                    rback(u('/reseller'));
+                }
+                $cust = customer_by_email((string)($_POST['email'] ?? ''));
+                $pass = (string)($_POST['password'] ?? '');
+                if ($cust && password_verify($pass, (string)$cust['password_hash'])) {
+                    if ($cust['status'] !== 'active') {
+                        $_SESSION['portal_flash'] = ['ok' => false,
+                            'msg' => $cust['status'] === 'pending' ? t('res_pending') : t('res_rejected')];
+                        rback(u('/reseller'));
+                    }
+                    session_regenerate_id(true);
+                    $_SESSION['customer_id']   = (int)$cust['id'];
+                    $_SESSION['customer_name'] = $cust['name'];
+                    $_SESSION['customer_last_active'] = time();
+                    $_SESSION['portal_fails']  = [];
+                    customer_touch_login((int)$cust['id']);
+                    audit('customer-login', 'customer', (int)$cust['id']);
+                    rback(u('/reseller/portal'));
+                }
+                portal_login_fail();
+                usleep(400000);
+                $_SESSION['portal_flash'] = ['ok' => false, 'msg' => t('res_login_fail')];
+                rback(u('/reseller'));
+            }
+            rback(u('/reseller'));
+        }
+        $_SESSION['portal_form_ts'] = (string)time();
+        seo_set([
+            'title'       => t('res_title') . ' — ' . setting('site_name'),
+            'description' => t('res_desc'),
+            'noindex'     => true,
+            'jsonld'      => [jsonld_organization()],
+        ]);
+        view('reseller', ['pflash' => $_SESSION['portal_flash'] ?? null]);
+        unset($_SESSION['portal_flash']);
+        break;
+
+    /* Portal reseller — dashboard pelanggan (wajib login & status aktif) */
+    case $path === '/reseller/portal':
+        customer_require_login();
+        $me   = customer_by_id((int)$_SESSION['customer_id']);
+        if (!$me || $me['status'] !== 'active') {
+            customer_logout();
+            rback(u('/reseller'));
+        }
+        $myQuotes = quotes_for_customer((int)$me['id']);
+        seo_set([
+            'title'       => t('res_portal_title') . ' — ' . setting('site_name'),
+            'description' => t('res_desc'),
+            'noindex'     => true,
+            'jsonld'      => [],
+        ]);
+        view('portal', ['me' => $me, 'myQuotes' => $myQuotes]);
+        break;
+
+    /* Portal reseller — kirim permintaan penawaran baru (tanpa harga) */
+    case $path === '/reseller/permintaan':
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !customer_logged_in()) {
+            rback(u('/reseller'));
+        }
+        csrf_guard();
+        $me = customer_by_id((int)$_SESSION['customer_id']);
+        if (!$me || $me['status'] !== 'active') {
+            customer_logout();
+            rback(u('/reseller'));
+        }
+        $subj = trim((string)($_POST['subject'] ?? ''));
+        $msg  = trim((string)($_POST['message'] ?? ''));
+        if (mb_strlen($msg) < 5) {
+            $_SESSION['portal_flash'] = ['ok' => false, 'msg' => t('res_quote_invalid')];
+            rback(u('/reseller/portal'));
+        }
+        /* Rate: maks 10 permintaan per pelanggan per hari */
+        $stCnt = db()->prepare("SELECT COUNT(*) n FROM customer_quotes WHERE customer_id = ? AND created_at >= ?");
+        $stCnt->execute([(int)$me['id'], date('c', time() - 86400)]);
+        if ((int)$stCnt->fetch()['n'] >= 10) {
+            $_SESSION['portal_flash'] = ['ok' => false, 'msg' => t('res_rate')];
+            rback(u('/reseller/portal'));
+        }
+        quote_create((int)$me['id'], $subj, $msg);
+        audit('quote-create', 'customer', (int)$me['id']);
+        if (setting('tg_notify_messages') !== '0') {
+            tg_notify('🤝 Permintaan penawaran baru dari portal reseller #' . $me['id']
+                . ' (' . $me['name'] . ($me['company'] !== '' ? ' / ' . $me['company'] : '') . ")\n"
+                . 'Subjek: ' . $subj . "\n" . mb_substr($msg, 0, 300));
+        }
+        $_SESSION['portal_flash'] = ['ok' => true, 'msg' => t('res_quote_thanks')];
+        rback(u('/reseller/portal'));
+        break;
+
+    /* Portal reseller — keluar */
+    case $path === '/reseller/keluar':
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && csrf_check()) {
+            audit('customer-logout', 'customer', (int)($_SESSION['customer_id'] ?? 0));
+            customer_logout();
+        }
+        rback(u('/reseller'));
         break;
 
     /* Halaman dokumentasi API (Roadmap #98) */

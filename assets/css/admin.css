@@ -192,3 +192,19 @@ label.check input { width:auto; }
 /* v1.8.0 — baris komponen paket bundling (#39) */
 .bi-row { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; }
 .bi-row input[type="text"] { flex: 1; }
+
+/* ================= v1.9.0 «CAMAR EMAS» — heatmap + reseller (#67 #97) ================= */
+.heat-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 0 0 18px; }
+.heat-card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+.heat-card b { display: block; font-size: 1.5rem; }
+.heat-card span { font-size: .74rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: .06em; }
+.heat-zone { display: inline-block; background: rgba(49,208,232,.14); border: 1px solid rgba(49,208,232,.3);
+    border-radius: 6px; padding: 3px 10px; font-size: .78rem; font-weight: 600; color: #31d0e8; margin: 3px; }
+.p-status { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .74rem; font-weight: 700; white-space: nowrap; }
+.p-st-active   { background: rgba(47,212,122,.14); color: #2fd47a; }
+.p-st-pending  { background: rgba(240,180,60,.14); color: #ffc233; }
+.p-st-rejected { background: rgba(228,64,64,.14); color: #ff8a8a; }
+.p-st-baru     { background: rgba(49,208,232,.14); color: #31d0e8; }
+.p-st-diproses { background: rgba(240,180,60,.14); color: #ffc233; }
+.p-st-selesai  { background: rgba(47,212,122,.14); color: #2fd47a; }
+select.sm, input.sm { padding: 4px 8px; font-size: .8rem; }

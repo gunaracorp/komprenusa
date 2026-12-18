@@ -754,4 +754,117 @@
             initSuggest(inp, sbox);
         }
     });
+
+    /* ---------- GA4 ecommerce events (Roadmap #62) ----------
+       dataLayer-only (gtag sudah dimuat layout bila ga4_id terisi).
+       TANPA field harga — kebijakan tanpa harga publik.
+       add_to_cart tidak ada (tanpa checkout) → diganti contact_click WA. */
+    var GA = KB.ga || null;
+    var gaPush = function (name, params) {
+        /* gtag() didefinisikan layout saat GA4 aktif; fallback push dataLayer mentah */
+        if (typeof window.gtag === 'function') {
+            window.gtag('event', name, params || {});
+        } else if (window.dataLayer) {
+            window.dataLayer.push(Object.assign({ event: name }, params || {}));
+        }
+    };
+    if (GA && GA.event) {
+        gaPush(GA.event, { items: GA.items || [] });
+    }
+    /* contact_click: semua tautan WhatsApp (wa.me / api.whatsapp / btn-wa) */
+    var waSel = 'a[href*="wa.me"], a[href*="api.whatsapp.com"], .btn-wa, .wa-float';
+    document.addEventListener('click', function (e) {
+        var t = e.target && e.target.closest ? e.target.closest(waSel) : null;
+        if (!t || !window.dataLayer) return;
+        var href = t.getAttribute('href') || '';
+        var sku = (t.closest('[data-sku], .pd-info') && (t.closest('[data-sku], .pd-info').getAttribute('data-sku') || document.getElementById('waBtn') && document.getElementById('waBtn').getAttribute('data-sku'))) || '';
+        gaPush('contact_click', {
+            channel: 'whatsapp',
+            item_id: sku || undefined,
+            page_path: location.pathname,
+            link_url: href.indexOf('http') === 0 ? undefined : href
+        });
+    }, { capture: true });
+    /* search: submit form pencarian */
+    $$('form').forEach(function (f) {
+        var q = f.querySelector('input[name="q"]');
+        if (!q) return;
+        f.addEventListener('submit', function () {
+            if (!window.dataLayer || !q.value.trim()) return;
+            gaPush('search', { search_term: q.value.trim().slice(0, 100) });
+        }, { capture: true });
+    });
+    /* generate_lead: submit form kontak */
+    var leadForm = $('#contactForm');
+    if (leadForm && window.dataLayer) {
+        leadForm.addEventListener('submit', function () { gaPush('generate_lead', { form: 'kontak' }); });
+    }
+
+    /* ---------- Heatmap-lite (Roadmap #67) ----------
+       Telemetri first-party TANPA PII: tanpa IP/UA/cookie.
+       Scroll depth (milestone 25/50/75/100) + klik (x,y % dokumen).
+       Kirim via sendBeacon (fallback fetch keepalive) ke /api/heat. */
+    if (KB.heat && !KB.staticSite) {
+        (function () {
+            var hq = [], sent = 0, flushed = false;
+            var H = KB.base || '';
+            var queue = function (kind, val) {
+                if (sent >= 35) return;               /* batas per pageview */
+                hq.push({ path: location.pathname, kind: kind, val: val });
+                sent++;
+                if (hq.length >= 8) flush();
+            };
+            var flush = function () {
+                if (!hq.length) return;
+                var body = JSON.stringify({ events: hq.splice(0, 40) });
+                if (navigator.sendBeacon && navigator.sendBeacon(H + '/api/heat', new Blob([body], { type: 'application/json' }))) {
+                    return;
+                }
+                try { fetch(H + '/api/heat', { method: 'POST', body: body, keepalive: true, headers: { 'Content-Type': 'application/json' } }); } catch (err) { }
+            };
+            /* scroll milestone */
+            var mile = [25, 50, 75, 100], hit = {}, lastPct = 0;
+            var onScr = function () {
+                var h = document.documentElement;
+                var max = (h.scrollHeight - h.clientHeight) || 1;
+                var pct = Math.min(100, Math.round(((h.scrollTop || document.body.scrollTop) / max) * 100));
+                lastPct = pct;
+                mile.forEach(function (m) {
+                    if (pct >= m && !hit[m]) { hit[m] = 1; queue('scroll', String(m)); }
+                });
+            };
+            document.addEventListener('scroll', onScr, { passive: true });
+            /* klik: posisi % terhadap dokumen (bukan viewport) */
+            document.addEventListener('click', function (e) {
+                var dw = document.documentElement.scrollWidth || document.body.scrollWidth || 1;
+                var dh = document.documentElement.scrollHeight || document.body.scrollHeight || 1;
+                var x = Math.min(99, Math.max(0, Math.round((e.pageX / dw) * 100)));
+                var y = Math.min(99, Math.max(0, Math.round((e.pageY / dh) * 100)));
+                queue('click', x + ',' + y);
+            }, { capture: true });
+            /* flush saat halaman ditinggalkan + interval ringan */
+            var flushOnce = function () {
+                if (flushed) return;
+                flushed = true;
+                onScr();
+                flush();
+            };
+            window.addEventListener('pagehide', flushOnce);
+            document.addEventListener('visibilitychange', function () {
+                if (document.visibilityState === 'hidden') flushOnce();
+            });
+            setInterval(flush, 8000);
+        })();
+    }
+
+    /* ---------- Tab login/daftar portal reseller (Roadmap #97) ---------- */
+    $$('.res-tab').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+            $$('.res-tab').forEach(function (x) { x.classList.remove('active'); });
+            $$('.res-form').forEach(function (x) { x.classList.remove('active'); });
+            tab.classList.add('active');
+            var form = $('.res-form[data-rform="' + tab.getAttribute('data-rtab') + '"]');
+            if (form) form.classList.add('active');
+        });
+    });
 })();

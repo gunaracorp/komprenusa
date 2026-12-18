@@ -729,3 +729,54 @@ html[data-theme="light"] .banner-card { background: linear-gradient(135deg, rgba
 .chip-bundle { border-color: rgba(11,131,209,.55); font-weight: 600; text-decoration: none;
 box-shadow: 0 0 0 1px rgba(11,131,209,.15) inset; }
 .chip-bundle:hover { background: rgba(11,131,209,.12); color: #0b83d1; }
+.res-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 28px; align-items: start; }
+.res-benefits h2, .res-forms h2 { font-size: 1.25rem; margin-bottom: 14px; }
+.res-benefit-list { list-style: none; padding: 0; display: grid; gap: 12px; }
+.res-benefit-list li { background: var(--bg-1); border: 1px solid var(--line); border-radius: var(--radius-sm);
+padding: 14px 16px; font-size: .93rem; color: var(--text-dim); line-height: 1.55; }
+.res-benefit-list strong { color: var(--text); }
+.res-note { margin-top: 14px; font-size: .84rem; color: var(--text-faint); }
+.res-forms { background: var(--bg-1); border: 1px solid var(--line); border-radius: var(--radius);
+padding: 22px 24px; }
+.res-tabs { display: flex; gap: 8px; margin-bottom: 18px; }
+.res-tab { flex: 1; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--line);
+background: transparent; color: var(--text-dim); font-weight: 700; cursor: pointer; transition: all .2s; }
+.res-tab.active { background: rgba(11,131,209,.14); border-color: rgba(11,131,209,.55); color: #0b83d1; }
+.res-form { display: none; }
+.res-form.active { display: block; }
+.res-form .c-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.res-hint { font-size: .82rem; color: var(--text-faint); margin-top: 6px; }
+.res-hero-card { background: var(--bg-1); border: 1px solid var(--line); border-radius: var(--radius);
+padding: 34px 30px; text-align: center; }
+.res-hero-card h2 { margin-bottom: 10px; }
+.res-hero-card p { color: var(--text-dim); margin-bottom: 18px; }
+.portal-grid { display: grid; grid-template-columns: 320px 1fr; gap: 26px; align-items: start; }
+.portal-side { display: grid; gap: 16px; }
+.portal-main { display: grid; gap: 22px; min-width: 0; }
+.portal-card { background: var(--bg-1); border: 1px solid var(--line); border-radius: var(--radius);
+padding: 24px 26px; }
+.portal-card h2 { font-size: 1.15rem; margin-bottom: 12px; display: flex; align-items: center; gap: 10px; }
+.pill { background: rgba(11,131,209,.16); color: #0b83d1; border-radius: 999px; padding: 2px 12px; font-size: .82rem; }
+.p-status { display: inline-block; padding: 3px 12px; border-radius: 999px; font-size: .78rem; font-weight: 700; white-space: nowrap; }
+.p-st-active   { background: rgba(47,212,122,.14); color: #38d39f; border: 1px solid rgba(47,212,122,.4); }
+.p-st-pending  { background: rgba(240,180,60,.14); color: #f0b43c; border: 1px solid rgba(240,180,60,.4); }
+.p-st-rejected { background: rgba(228,64,64,.14); color: #ef7d7d; border: 1px solid rgba(228,64,64,.4); }
+.p-st-baru     { background: rgba(11,131,209,.14); color: #4fb3e8; border: 1px solid rgba(11,131,209,.4); }
+.p-st-diproses { background: rgba(240,180,60,.14); color: #f0b43c; border: 1px solid rgba(240,180,60,.4); }
+.p-st-selesai  { background: rgba(47,212,122,.14); color: #38d39f; border: 1px solid rgba(47,212,122,.4); }
+.p-scroll { overflow-x: auto; }
+.p-table { width: 100%; border-collapse: collapse; font-size: .88rem; min-width: 640px; }
+.p-table th { text-align: left; color: var(--text-faint); font-size: .78rem; text-transform: uppercase;
+letter-spacing: .06em; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.p-table td { padding: 12px; border-bottom: 1px solid var(--line); vertical-align: top; color: var(--text-dim); }
+.p-td-subj { font-weight: 700; color: var(--text); }
+.p-td-date { white-space: nowrap; font-size: .8rem; }
+.portal-logout { margin-top: 10px; }
+@media (max-width: 900px) { .res-grid, .portal-grid { grid-template-columns: 1fr; } .res-form .c-row { grid-template-columns: 1fr; } }
+.heat-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 22px; }
+.heat-card { background: var(--bg-1); border: 1px solid var(--line); border-radius: var(--radius-sm);
+padding: 18px 20px; }
+.heat-card b { display: block; font-size: 1.7rem; letter-spacing: .01em; }
+.heat-card span { font-size: .8rem; color: var(--text-faint); text-transform: uppercase; letter-spacing: .07em; }
+.heat-zone { display: inline-block; background: rgba(11,131,209,.16); border-radius: 6px; padding: 2px 10px;
+font-size: .8rem; font-weight: 700; color: #4fb3e8; margin: 2px; }

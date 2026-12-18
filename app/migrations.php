@@ -270,6 +270,54 @@ function migrations_registry(): array
                 }
             },
         ],
+
+        /* Heatmap-lite (Roadmap #67): telemetri first-party TANPA PII —
+           depth scroll (25/50/75/100) & zona klik (x,y dalam % dokumen).
+           Aktif hanya bila setting heat_enabled = 1. */
+        '202612180014-heat-events' => [
+            'note' => 'Tabel heat_events — heatmap-lite scroll depth & klik per halaman (Roadmap #67)',
+            'fn'   => function (): void {
+                $auto = db_driver() === 'mysql' ? 'INT UNSIGNED AUTO_INCREMENT PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT';
+                db()->exec("CREATE TABLE IF NOT EXISTS heat_events (id $auto,
+                    d VARCHAR(10) NOT NULL, path VARCHAR(190) NOT NULL,
+                    kind VARCHAR(10) NOT NULL DEFAULT 'scroll', val VARCHAR(24) NOT NULL,
+                    lang VARCHAR(5) DEFAULT '', created_at VARCHAR(30))");
+                try {
+                    db()->exec('CREATE INDEX idx_heat_d ON heat_events (d)');
+                } catch (Throwable) {
+                }
+                try {
+                    db()->exec('CREATE INDEX idx_heat_path ON heat_events (path, kind)');
+                } catch (Throwable) {
+                }
+            },
+        ],
+
+        /* Portal reseller (Roadmap #97): pencatatan pelanggan grosir + riwayat
+           permintaan penawaran — TANPA harga publik (kebijakan produk). */
+        '202612180015-reseller' => [
+            'note' => 'Tabel customers + customer_quotes — portal reseller pencatatan (Roadmap #97)',
+            'fn'   => function (): void {
+                $auto = db_driver() === 'mysql' ? 'INT UNSIGNED AUTO_INCREMENT PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT';
+                $text = db_driver() === 'mysql' ? 'LONGTEXT' : 'TEXT';
+                db()->exec("CREATE TABLE IF NOT EXISTS customers (id $auto,
+                    name VARCHAR(150) NOT NULL, company VARCHAR(190) DEFAULT '',
+                    email VARCHAR(190) UNIQUE NOT NULL, phone VARCHAR(40) DEFAULT '',
+                    password_hash VARCHAR(255) NOT NULL,
+                    status VARCHAR(12) DEFAULT 'pending',
+                    note VARCHAR(500) DEFAULT '', lang VARCHAR(5) DEFAULT 'id',
+                    created_at VARCHAR(30), last_login VARCHAR(30))");
+                db()->exec("CREATE TABLE IF NOT EXISTS customer_quotes (id $auto,
+                    customer_id INT NOT NULL, subject VARCHAR(255) DEFAULT '',
+                    message $text NOT NULL, status VARCHAR(12) DEFAULT 'baru',
+                    admin_note VARCHAR(500) DEFAULT '', created_at VARCHAR(30),
+                    updated_at VARCHAR(30))");
+                try {
+                    db()->exec('CREATE INDEX idx_custquotes_cust ON customer_quotes (customer_id, created_at)');
+                } catch (Throwable) {
+                }
+            },
+        ],
     ];
 }
 

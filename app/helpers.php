@@ -82,6 +82,43 @@ function csrf_guard(): void
     }
 }
 
+/* ---------- TOC otomatis artikel (Roadmap #53) ---------- */
+
+/**
+ * Ekstrak daftar isi dari konten markdown: heading ## dan ###.
+ * id dihitung sama persis dengan anchor yang dipasang markdown()
+ * (h-slugify(text)) — konsisten keduanya.
+ * return: [[level, text, id], …]
+ */
+function toc_items(string $markdownRaw): array
+{
+    $out = [];
+    foreach (explode("\n", str_replace("\r\n", "\n", $markdownRaw)) as $ln) {
+        if (preg_match('~^(#{2,3})\s+(.+?)\s*#*\s*$~', trim($ln), $m)) {
+            $text = trim($m[2]);
+            $out[] = [strlen($m[1]), $text, 'h-' . slugify(strip_tags($text))];
+        }
+    }
+    return $out;
+}
+
+/**
+ * Timestamp tanggal artikel yang benar walau kolom campur format
+ * (seed lama = int timestamp, admin = ISO-8601) — BUG-1 v1.5.0.
+ * Fallback time() hanya bila nilai kosong/tak valid.
+ */
+function art_ts(mixed $v): int
+{
+    $v = trim((string)$v);
+    if ($v === '') {
+        return time();
+    }
+    if (is_numeric($v)) {
+        return (int)$v > 1e12 ? (int)($v / 1000) : (int)$v;
+    }
+    return strtotime($v) ?: time();
+}
+
 /* ---------- Markdown ringan & aman (escape dulu, baru format) ---------- */
 
 function markdown(string $raw): string
@@ -125,7 +162,10 @@ function markdown(string $raw): string
             $flushPara();
             $closeList();
             $lvl = strlen($m[1]);
-            $html[] = "<h$lvl>" . $inline($m[2]) . "</h$lvl>";
+            /* TOC otomatis (Roadmap #53): heading diberi id anchor stabil agar
+               daftar isi di halaman artikel bisa melompat ke bagiannya. */
+            $hid = 'h-' . slugify(strip_tags((string)$m[2]));
+            $html[] = "<h$lvl id=\"" . e($hid) . "\">" . $inline($m[2]) . "</h$lvl>";
             continue;
         }
         if (preg_match('~^\s*[-*]\s+(.*)$~', $ln, $m)) {
@@ -456,6 +496,67 @@ function login_throttle(): void
     if ($_SESSION['login_fails'] >= 3) {
         usleep(min(2000000, ($_SESSION['login_fails'] - 2) * 400000));
     }
+}
+
+/* ---------- PWA manifest dinamis (Roadmap #85) ---------- */
+
+/**
+ * Manifest PWA dinamis: shortcut mengikuti 3 kategori terpopuler
+ * (pageview /kategori/* 30 hari dari view_stats; fallback urutan sort).
+ * Cache 60 menit. Fallback ke file statis bila DB bermasalah.
+ */
+function pwa_manifest(): string
+{
+    $static = KOMPRESA_ROOT . '/assets/manifest.webmanifest';
+    $base = json_decode((string)@file_get_contents($static), true);
+    if (!is_array($base)) {
+        $base = ['name' => 'KOMPRESA', 'short_name' => 'KOMPRESA', 'start_url' => '/', 'display' => 'standalone', 'icons' => []];
+    }
+    $shortcuts = [];
+    try {
+        $top = cache_get('pwa_shortcuts');
+        if (!is_array($top)) {
+            $start = date('Y-m-d', time() - 29 * 86400);
+            $st = db()->prepare("SELECT path, SUM(hits) n FROM view_stats
+                WHERE d >= ? AND kind = 'page' AND path LIKE '/kategori/%'
+                GROUP BY path ORDER BY n DESC LIMIT 3");
+            $st->execute([$start]);
+            $top = [];
+            foreach ($st->fetchAll() as $r) {
+                $slug = substr((string)$r['path'], strlen('/kategori/'));
+                if ($slug !== '') {
+                    $top[] = $slug;
+                }
+            }
+            if (count($top) < 3) {
+                $st = db()->prepare("SELECT slug FROM categories
+                    WHERE slug NOT IN ('" . implode("','", array_map([db(), 'quote'], $top)) . "')
+                    ORDER BY sort ASC LIMIT " . (3 - count($top)));
+                $st->execute();
+                foreach ($st->fetchAll() as $r) {
+                    $top[] = $r['slug'];
+                }
+            }
+            cache_set('pwa_shortcuts', $top, 3600);
+        }
+        foreach (array_slice($top, 0, 3) as $slug) {
+            $cat = category_by_slug((string)$slug);
+            if ($cat) {
+                $shortcuts[] = [
+                    'name'  => tf($cat, 'name'),
+                    'url'   => u('/kategori/' . $cat['slug']),
+                    'icons' => [['src' => '/assets/img/brand/icon-192.png', 'sizes' => '192x192']],
+                ];
+            }
+        }
+    } catch (Throwable) {
+    }
+    if (!$shortcuts) {
+        /* fallback = shortcut statis dari manifest bawaan */
+        $shortcuts = $base['shortcuts'] ?? [];
+    }
+    $base['shortcuts'] = $shortcuts;
+    return json_encode($base, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
 }
 
 /* ---------- Misc view helpers ---------- */

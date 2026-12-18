@@ -21,6 +21,10 @@ $availL = ['ready' => t('avail_ready'), 'preorder' => t('avail_preorder'), 'habi
             data-name="<?= e(tf($p, 'name')) ?>" data-img="<?= e($img) ?>"
             data-brand="<?= e($p['brand_name'] ?? '') ?>"
             aria-label="<?= e(t('fav_add')) ?>" title="<?= e(t('fav_add')) ?>">♥</button>
+    <button class="p-fav p-cmp" type="button" data-cmp
+            data-sku="<?= e($p['sku']) ?>" data-slug="<?= e($p['slug']) ?>"
+            data-name="<?= e(tf($p, 'name')) ?>"
+            aria-label="<?= e(t('cmp_add')) ?>" title="<?= e(t('cmp_add')) ?>">⚖</button>
     <div class="p-body">
         <h3 itemprop="name"><a href="<?= u('/produk/' . $p['slug']) ?>"><?= e(tf($p, 'name')) ?></a></h3>
         <p class="p-short"><?= e(excerpt_of(tf($p, 'short'), 70)) ?></p>

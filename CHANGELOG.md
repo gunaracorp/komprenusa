@@ -2,6 +2,40 @@
 
 Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer 2.0.0 · zona waktu Asia/Jakarta.
 
+## [1.5.0] — 2026-12-18 (NURI HIJAU)
+
+> Batch katalog & integrasi: 11 langkah roadmap baru (#31 #32 #34 #35 #53 #54 #80 #84 #85 #89 #98) + 10 bugfix yang ditemukan lewat pengujian runtime nyata (server PHP 8.3 + SQLite + smoke test 21 poin + uji admin 6 poin).
+
+### Added
+- **Filter facet spesifikasi (Roadmap #31)**: katalog kini bisa difilter per **Tipe** (scroll/piston/screw/split…) dan **Refrigerant** (R32/R410A/R134a…) langsung dari kolom `specs` JSON — nilai facet dihitung dari data nyata dengan jumlah produk, di-cache 60 menit (siap 20.000+ SKU), tersedia di sidebar katalog + API (`?tipe=` `?ref=`).
+- **Perbandingan produk (Roadmap #32)**: tombol ⚖ di setiap kartu produk (maks 3 SKU, localStorage) + bar mengambang "Bandingkan (n/3)" + halaman **/bandingkan** dengan tabel spesifikasi berdampingan (union semua kunci specs, badge stok, CTA WhatsApp per kolom). Tanpa harga, sesuai kebijakan.
+- **Import/Export CSV produk (Roadmap #34)**: tombol ⬇ CSV / ⬆ Import di daftar produk admin. Export seluruh kolom inti (UTF-8 BOM, aman Excel); import mode **upsert** (perbarui slug yang ada) atau **replace** (hanya baru), validasi per baris, **satu transaksi penuh dengan rollback** bila error fatal, laporan baris ditolak, maks 2.000 baris. Khusus super admin.
+- **Bulk edit produk (Roadmap #35)**: checkbox di daftar produk + panel aksi massal — publish/draft, set unggulan, ubah ketersediaan, pindah kategori/merek, hapus permanen (dengan konfirmasi). Khusus super admin; setiap aksi tercatat di audit log.
+- **Jadwal publikasi (Roadmap #54)**: kolom `products.published_at` (artikel sudah punya) — produk/artikel dengan tanggal masa depan **belum tampil** di katalog, detail, related, beranda, autocomplete, sitemap (index/produk/gambar), RSS, dan API sampai waktunya tiba. Form admin menyediakan input `datetime-local`. Baris lama (NULL/kosong) = selalu tampil.
+- **Migration system formal (Roadmap #80)**: tabel `migrations` sebagai ledger + `app/migrations.php` berisi 4 migrasi awal (baseline, jadwal publikasi + normalisasi tanggal artikel, kategori artikel, tabel api_rate). Dijalankan otomatis di bootstrap tiap request (idempoten) + CLI **`php migrate.php`** (`--status` untuk melihat saja).
+- **API publik read-only v1 (Roadmap #89)**: `GET /api/v1/produk.json` (pagination + filter katalog + facet), `/api/v1/produk/{slug}.json` (detail + fitur + kompatibel), `/api/v1/kategori.json`, `/api/v1/merek.json`. **Rate limit 60 req/menit per IP** (HTTP 429 + Retry-After + header X-RateLimit-*), **kunci opsional** `X-API-Key`/`?key=` diatur di Pengaturan admin, CORS terbuka, cache 5 menit, tanpa harga.
+- **Dokumentasi API (Roadmap #98)**: **/api-docs** (halaman manusia 3 bahasa) + **/openapi.yaml** (spec OpenAPI 3.1 lengkap: parameter, respons, error 401/404/429) + `docs/openapi.yaml` di repo.
+- **TOC otomatis artikel (Roadmap #53)**: heading `##`/`###` di konten markdown kini diberi anchor id stabil; artikel dengan ≥3 heading mendapat kotak **Daftar Isi** yang bisa diklik. Plus **kategori artikel** (kolom `articles.cat`) dengan chip filter di halaman /artikel.
+- **Splash iOS (Roadmap #84)**: 7 gambar `apple-touch-startup-image` per ukuran perangkat (iPhone SE–15 Pro Max + iPad Pro) dengan latar brand #0b1120 + logo, dibuat oleh `tools/build_splash.php` (GD, murni PHP).
+- **PWA shortcuts dinamis (Roadmap #85)**: `/manifest.webmanifest` kini dinamis — shortcut mengikuti **3 kategori terpopuler 30 hari** (dari view_stats) dengan fallback kategori sort + cache 1 jam; file statis `/assets/manifest.webmanifest` tetap ada untuk demo.
+- Pengaturan admin: field **Kunci API publik** + `robots.txt` kini Disallow `/api/`, `/bandingkan`, `/migrate.php`.
+
+### Fixed
+- **Dashboard admin 500 untuk SEMUA pengguna (bug v1.4.0)**: `max(1, ...array_slice($trend, -7, 7, true))` menyebarkan array berkunci string (tanggal) — PHP 8 menganggapnya named parameter (`max() does not accept unknown named parameters`). Kini dibungkus `array_values()`.
+- **3 sitemap 500 (bug v1.5.0-dev, tertangkap smoke test)**: `pub_sql('p')` dipakai pada query tanpa alias (`FROM products`) → `no such column: p.published_at`. `pub_sql()` kini mendukung dipanggil tanpa alias.
+- **Urutan artikel salah (bug lama)**: kolom `articles.published_at` campur format (seed = int timestamp, admin = ISO-8601) — `ORDER BY` varchar memberi urutan liar. Migrasi formal menormalkan semua nilai lama ke ISO + helper `art_ts()` dipakai di semua tampilan.
+- **RSS pubDate salah (bug lama)**: `feed_xml()` memakai `time()` untuk artikel berformat ISO — tanggal RSS kini dari `strtotime()` nilai asli.
+- **Smoke test gagal senyap (bug v1.3.0)**: mismatch status HTTP menaikkan `fail++` tanpa output — 3 sitemap 500 tak terlihat di laporan. Kini setiap gagal tercetak (`HTTP 500, harap 200`). Smoke test ditambah 6 pemeriksaan baru (API v1 ×3, api-docs, openapi, bandingkan) — total 21.
+- **Bulk edit ids tidak terbaca (bug v1.5.0-dev)**: JS mengirim `ids` sebagai JSON string, handler meng-cast langsung ke array → 0 produk terpilih. Kini json_decode dulu (form array biasa tetap diterima).
+- **Duplikat email user saat edit = 500 (bug lama)**: PDOException di UPDATE `/users/simpan` tidak tertangkap — kini flash "Email sudah dipakai pengguna lain".
+- **Filter katalog `min`/`max` mati (dead code)**: parameter harga diteruskan antar view namun tak pernah dipakai query (kebijakan tanpa harga) — dihapus dari `$f` dan `buildUrl`.
+- **Service worker manifest path**: precache kini menunjuk manifest dinamis `/manifest.webmanifest` (bukan `/assets/…`), cache name mengikuti rilis (kompresa-v1.5.0).
+- **Admin daftar artikel: tanggal non-numeric selalu tampil "hari ini"** — kini via `art_ts()`; baris tanpa tanggal tampil "—".
+
+### Notes
+- Roadmap: **37/99** selesai + 4 paket penjualan. Berikutnya (usulan): #37 riwayat harga, #38 tag produk, #40 QR per produk, #59 testimoni foto + aggregateRating, #68 laporan mingguan, #76 docker.
+- Migrasi DB dijalankan otomatis saat deploy pertama v1.5.0; ops dapat memverifikasi via `php migrate.php --status`.
+
 ## [1.4.0] — 2026-12-18 (JALAK BALI)
 
 > Batch keamanan & fondasi: Fase 1 Roadmap hampir tuntas, plus bugfix runtime yang ditemukan lewat pengujian nyata (server PHP + SQLite + smoke test 15 poin).

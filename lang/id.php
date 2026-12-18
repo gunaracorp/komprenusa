@@ -259,4 +259,14 @@ return [
     'zoom_open'         => 'Perbesar gambar',
     'zoom_hint'         => 'Scroll / cubit untuk zoom · seret untuk geser · klik dua kali untuk reset · Esc untuk tutup',
     'a_duplicate'       => 'Duplikat produk',
+
+    /* v1.5.0 (NURI HIJAU) — Roadmap #31 #32 #53 #98 */
+    'facet_tipe'        => 'Tipe Kompressor / Unit',
+    'facet_refrigerant' => 'Refrigerant',
+    'cmp_title'         => 'Perbandingan Produk',
+    'cmp_desc'          => 'Pilih hingga 3 produk (tombol ⚖ di kartu) lalu bandingkan spesifikasinya berdampingan — tanpa harga, penawaran tetap via WhatsApp.',
+    'cmp_add'           => 'Tambah ke Perbandingan',
+    'cmp_clear'         => 'Hapus semua',
+    'cmp_empty'         => 'Belum ada produk dibandingkan — tambahkan lewat tombol ⚖ di kartu produk.',
+    'toc_title'         => 'Daftar Isi',
 ];

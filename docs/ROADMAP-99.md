@@ -4,7 +4,9 @@
 >
 > **Cara pakai:** setiap langkah punya nomor, target file, dan status. ✅ = sudah live · ⬜ = belum. Status diperbarui di setiap rilis + CHANGELOG. Eksekusi per batch di setiap sesi kerja, diuji runtime sebelum push.
 >
-> **Batch terakhir — v1.4.0 «JALAK BALI» (2026-12-18):** #5 #6 #8 #9 (Fase 1 tinggal #7-OTP), #33 #36, #46, #61 #63 #64 #65 #66, #74 #75, #82 #87 #88 → **26/99 selesai**. Bugfix: `/en//zh/` 404, maintenance tak bisa dimatikan, whitelist Pengaturan, smoke test `break 2`, SW cache usang, dead code `/status.json`.
+> **Batch terakhir — v1.5.0 «NURI HIJAU» (2026-12-18):** #31, #32, #34, #35, #53, #54, #80, #84, #85, #89, #98 → **37/99 selesai**. Bugfix: dashboard admin 500 (spread kunci string), sitemap 500 (alias pub_sql), feed pubDate ISO, urutan tanggal artikel campur format, smoke test gagal senyap, bulk ids JSON, users duplikat email, dead filter min/max, SW manifest path.
+>
+> **Batch sebelumnya — v1.4.0 «JALAK BALI» (2026-12-18):** #5 #6 #8 #9 (Fase 1 tinggal #7-OTP), #33 #36, #46, #61 #63 #64 #65 #66, #74 #75, #82 #87 #88.
 >
 > **Baseline (v1.0.1 «GARUDA NUSANTARA»):** CMS PHP+MySQL trilingual, 151 produk × 3 gambar WebP, 42 merek, 47 artikel, SEO Center ala RankMath, 3 peran admin, autodeploy cPanel 3-tier, snapshot demo 276 halaman.
 
@@ -53,11 +55,11 @@
 
 ## FASE 4 — Katalog & Produk (31–40)
 
-- [ ] **31. Filter spesifikasi (facets)** — filter kapasitas PK, tipe (piston/scroll/screw), voltase dari kolom `specs` JSON. *(katalog.php + models)*
-- [ ] **32. Perbandingan produk** — pilih 2–3 produk → tabel spesifikasi berdampingan. *(views/compare.php baru)*
+- [x] **31. Filter spesifikasi (facets)** — filter kapasitas PK, tipe (piston/scroll/screw), voltase dari kolom `specs` JSON. *(katalog.php + models)* *(live sejak v1.5.0 — facet Tipe & Refrigerant dari data nyata + hitungan, cache 60 menit, filter ?tipe= ?ref=)*
+- [x] **32. Perbandingan produk** — pilih 2–3 produk → tabel spesifikasi berdampingan. *(views/compare.php baru)* *(live sejak v1.5.0 — tombol ⚖ di kartu, bar mengambang, /bandingkan via API v1, maks 3 SKU)*
 - [x] **33. Status ketersediaan** — In Stock / Tersedia Kirim / Pre-Order / Habis per SKU + badge warna. *(schema + views)* *(live sejak v1.4.0 — kolom availability: ready|preorder|habis + filter katalog ?avail=)*
-- [ ] **34. Import/Export CSV produk** — format 20.000 SKU: validasi per baris, preview, rollback transaksi. *(admin/tools.php baru)*
-- [ ] **35. Bulk edit harga & stok** — centang banyak produk → ubah harga/kategori/published sekali aksi. *(admin/produk list)*
+- [x] **34. Import/Export CSV produk** — format 20.000 SKU: validasi per baris, preview, rollback transaksi. *(admin/tools.php baru)* *(live sejak v1.5.0 — /admin/produk/export + /import, upsert/replace, transaksi + laporan baris ditolak, khusus super admin)*
+- [x] **35. Bulk edit harga & stok** — centang banyak produk → ubah harga/kategori/published sekali aksi. *(admin/produk list)* *(live sejak v1.5.0 — checkbox + panel aksi massal: publish/draft/featured/ketersediaan/kategori/merek/hapus; tanpa harga sesuai kebijakan)*
 - [x] **36. Duplikasi produk 1-klik** — copy SKU+ "-copy", tanpa gambar, langsung ke form edit. *(admin/produk/duplikat)* *(live sejak v1.4.0 — tombol ⧉ di daftar produk, salinan langsung draft)*
 - [ ] **37. Riwayat harga** — setiap perubahan harga tercatat `price_history` → grafik kecil di detail admin + "harga terakhir naik/turun". *(schema + admin)*
 - [ ] **38. Tag produk bebas** — many-to-many `product_tags`, filter di katalog, cluster di sitemap. *(schema + views)*
@@ -81,8 +83,8 @@
 
 - [x] **51. URL subbahasa `/en/` `/zh/`** — routing path-lang opsional (default tetap `?lang=`), canonical & hreflang mengikuti. *(index.php router + seo.php)*
 - [ ] **52. Media library upgrade** — folder album, alt-text per bahasa, pencarian, regenerasi watermark chip KOMPRESA. *(admin/media v2)*
-- [ ] **53. Kategori artikel + TOC otomatis** — kategori artikel, daftar isi dari heading `##` artikel panjang. *(schema + article.php)*
-- [ ] **54. Jadwal publikasi** — `published_at` masa depan tampil hanya setelah waktunya (cek saat render + cron). *(models + seo)*
+- [x] **53. Kategori artikel + TOC otomatis** — kategori artikel, daftar isi dari heading `##` artikel panjang. *(schema + article.php)* *(live sejak v1.5.0 — kolom articles.cat + filter chip /artikel?cat= + TOC otomatis ≥3 heading dengan anchor h-slug)*
+- [x] **54. Jadwal publikasi** — `published_at` masa depan tampil hanya setelah waktunya (cek saat render + cron). *(models + seo)* *(live sejak v1.5.0 — kolom products.published_at + artikel; katalog/detail/sitemap/feed/API semuanya menunggu jadwal; form datetime-local di admin)*
 - [x] **55. Workflow editor → reviewer** — editor (info@/cs@) simpan = draft, hanya super admin yang bisa Publish. *(kolom status + guard admin/index.php)*
 - [ ] **56. Revisi konten** — snapshot 5 terakhir per artikel/halaman, restore 1-klik. *(schema revisions + admin)*
 - [ ] **57. AI alt-text generator** — deskripsi produk → alt-text 3 bahasa via SDK AI (opsional API key), tombol di form produk. *(admin + z-ai sdk)*
@@ -114,22 +116,22 @@
 - [x] **77. CI GitHub Actions lint** — `php -l` seluruh repo + node --check JS + JSON validasi di setiap push. *(.github/workflows/lint.yml)* *(live sejak v1.3.0 — php -l + node --check + JSON)*
 - [x] **78. Monitoring uptime** — cron ping `/status.json` tiap 15 menit → email/Telegram alert saat down. *(scripts/uptime_monitor.py)* *(live sejak v1.3.0 — scripts/uptime_monitor.py + alert Telegram; aktif setelah cron dipasang di hosting)*
 - [x] **79. Error log terpusat** — handler Throwable → `data/logs/app.log` berisi JSON per event + viewer admin (khusus super admin). *(bootstrap shutdown + admin)* *(live sejak v1.3.0 — data/logs/app.log JSONL + viewer /admin/logs)*
-- [ ] **80. Migration system formal** — tabel `migrations` versi, jalankan berurutan, `php migrate.php` CLI. *(app/migrations.php)*
+- [x] **80. Migration system formal** — tabel `migrations` versi, jalankan berurutan, `php migrate.php` CLI. *(app/migrations.php)* *(live sejak v1.5.0 — 4 migrasi awal, auto-run di bootstrap + CLI migrate.php --status, idempoten)*
 
 ## FASE 9 — Mobile & PWA Lanjutan (81–88)
 
 - [x] **81. Bottom nav mobile** — bar bawah: Home · Katalog · WA · Favorit · Admin, aktif saat scroll. *(partials/bottom-nav.php + css)* *(live sejak v1.1.0)*
 - [x] **82. Halaman offline** — fallback cache service worker: "Kamu offline — katalog terakhir tetap bisa dilihat". *(assets/offline.html + sw.js)* *(live sejak v1.4.0 — offline.html trilingual + SW fallback HTML→cache→offline)*
 - [ ] **83. Web push notification** — promo/stok masuk (opsional, butuh VAPID key + consent). *(sw push + admin kirim)*
-- [ ] **84. Adaptive icon + splash** — icon maskable sudah ada → tambah splash iOS `apple-touch-startup-image` per ukuran. *(layout head)*
-- [ ] **85. PWA shortcuts dinamis** — shortcuts manifest mengikuti 3 kategori terpopuler. *(script build manifest)*
+- [x] **84. Adaptive icon + splash** — icon maskable sudah ada → tambah splash iOS `apple-touch-startup-image` per ukuran. *(layout head)* *(live sejak v1.5.0 — 7 splash per perangkat via tools/build_splash.php, latar brand #0b1120)*
+- [x] **85. PWA shortcuts dinamis** — shortcuts manifest mengikuti 3 kategori terpopuler. *(script build manifest)* *(live sejak v1.5.0 — /manifest.webmanifest dinamis dari view_stats 30 hari + fallback, cache 1 jam)*
 - [x] **86. Native share per produk** — `navigator.share()` dengan fallback copy-link. *(product.php + js)* *(live sejak v1.1.0)*
 - [x] **87. Zoom galeri produk** — lightbox pinch-zoom murni CSS/JS tanpa library. *(product.php + css)* *(live sejak v1.4.0 — wheel/drag/dblclick/pinch-dua-jari + Esc)*
 - [x] **88. Pull-to-refresh** — indikator halus di mobile untuk katalog. *(js kecil)* *(live sejak v1.4.0 — indikator di puncak halaman, refresh >70px, hormat reduced-motion)*
 
 ## FASE 10 — Ekosistem & Integrasi (89–99)
 
-- [ ] **89. API publik read-only** — `/api/produk.json`, `/api/kategori.json`, `/api/merek.json` + rate limit 60/menit + kunci opsional. *(index.php router + json endpoint)*
+- [x] **89. API publik read-only** — `/api/produk.json`, `/api/kategori.json`, `/api/merek.json` + rate limit 60/menit + kunci opsional. *(index.php router + json endpoint)* *(live sejak v1.5.0 — /api/v1/produk.json + detail + kategori + merek; rate limit 60/menit/IP tabel api_rate; kunci X-API-Key opsional dari Pengaturan; tanpa harga)*
 - [ ] **90. Webhook order** — POST draft order ke Google Sheets/Zapier endpoint kustom. *(hook cart)* *(⏸ TUNDA — butuh harga publik; kebijakan tanpa harga/checkout)*
 - [ ] **91. Feed marketplace** — CSV produk siap Tokopedia/Shopee (nama, harga, stok, berat, gambar). *(admin/tools export)* *(⏸ TUNDA — butuh harga publik; kebijakan tanpa harga/checkout)*
 - [ ] **92. Google Merchant Center feed** — XML produk dengan harga, ketersediaan, kategori Google, gtin bila ada. *(app/feed_merchant.php)* *(⏸ TUNDA — butuh harga publik; kebijakan tanpa harga/checkout)*
@@ -138,7 +140,7 @@
 - [ ] **95. Multi-gudang stok** — stok per lokasi (Glodok, gudang timur) → tampil di detail produk. *(schema stock_branches)*
 - [ ] **96. Harga grosir bertingkat** — min qty 5/10/50 → harga khusus otomatis di kartu & WA draft. *(schema price_tiers)* *(⏸ TUNDA — butuh harga publik; kebijakan tanpa harga/checkout)*
 - [ ] **97. Portal reseller** — login customer level harga khusus + riwayat order. *(schema customers + auth ringan)*
-- [ ] **98. Dokumentasi API OpenAPI** — spec YAML endpoint publik + halaman `/api-docs` statis. *(docs/openapi.yaml)*
+- [x] **98. Dokumentasi API OpenAPI** — spec YAML endpoint publik + halaman `/api-docs` statis. *(docs/openapi.yaml)* *(live sejak v1.5.0 — OpenAPI 3.1 lengkap + /openapi.yaml + /api-docs 3 bahasa)*
 - [ ] **99. KOMPRESA Copilot (AI admin)** — asisten di dashboard: tanya stok, buat draf deskripsi 3 bahasa, ide promo, ringkas pesan pelanggan. *(admin widget + z-ai sdk)*
 
 ---

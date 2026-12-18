@@ -166,8 +166,12 @@ if ($aroute === '/produk') {
             ['cat_name', 'Kategori'],
             ['price', 'Harga', 'money'],
             ['published', 'Status', 'bool'],
+            ['published_at', 'Publikasi', 'date'],
         ],
         'search' => $q,
+        /* Data utk bulk edit (Roadmap #35) */
+        'bulkCats'   => $pdo->query('SELECT id, name_id FROM categories ORDER BY sort')->fetchAll(),
+        'bulkBrands' => $pdo->query('SELECT id, name FROM brands ORDER BY sort')->fetchAll(),
     ]);
     exit;
 }
@@ -255,6 +259,10 @@ if ($aroute === '/produk/simpan' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         'video_url' => trim((string)($_POST['video_url'] ?? '')) ?: null,   /* Roadmap #24 */
         /* Status ketersediaan (Roadmap #33) */
         'availability' => in_array(($_POST['availability'] ?? 'ready'), ['ready', 'preorder', 'habis'], true) ? $_POST['availability'] : 'ready',
+        /* Jadwal publikasi (Roadmap #54) — datetime-local → ISO; kosong = langsung tampil */
+        'published_at' => trim((string)($_POST['published_at'] ?? '')) !== ''
+            ? date('c', strtotime((string)$_POST['published_at']) ?: time())
+            : null,
     ];
     if ($id) {
         $sets = implode(', ', array_map(fn($k) => "`$k` = ?", array_keys($vals)));
@@ -280,6 +288,198 @@ if (preg_match('~^/produk/hapus/(\d+)$~', $aroute, $m) && $_SERVER['REQUEST_METH
     audit('delete', 'product', (int)$m[1]);
     aflash(t('a_deleted_ok'));
     aback(u('/admin/produk'));
+}
+
+/* Bulk edit produk (Roadmap #35): centang banyak → satu aksi terpadu. */
+if ($aroute === '/produk/bulk' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_guard();
+    if (($GLOBALS['__admin_role'] ?? '') !== 'admin') {
+        http_response_code(403);
+        aview('403', ['title' => 'Akses Terbatas']);
+        exit;
+    }
+    /* ids dikirim JS sebagai JSON string; terima juga array form biasa */
+    $rawIds = $_POST['ids'] ?? [];
+    if (is_string($rawIds)) {
+        $dec = json_decode($rawIds, true);
+        $rawIds = is_array($dec) ? $dec : [$rawIds];
+    }
+    $ids  = array_values(array_filter(array_map('intval', (array)$rawIds), fn($v) => $v > 0));
+    $act  = (string)($_POST['bulk_action'] ?? '');
+    $done = 0;
+    if ($ids && $act !== '') {
+        $in  = implode(',', array_fill(0, count($ids), '?'));
+        try {
+            switch ($act) {
+                case 'publish':
+                    $done = $pdo->prepare("UPDATE products SET published = 1, updated_at = ? WHERE id IN ({$in})")->execute([date('c'), ...$ids]) ? count($ids) : 0;
+                    break;
+                case 'draft':
+                    $done = $pdo->prepare("UPDATE products SET published = 0, updated_at = ? WHERE id IN ({$in})")->execute([date('c'), ...$ids]) ? count($ids) : 0;
+                    break;
+                case 'featured':
+                    $done = $pdo->prepare("UPDATE products SET featured = 1, updated_at = ? WHERE id IN ({$in})")->execute([date('c'), ...$ids]) ? count($ids) : 0;
+                    break;
+                case 'unfeatured':
+                    $done = $pdo->prepare("UPDATE products SET featured = 0, updated_at = ? WHERE id IN ({$in})")->execute([date('c'), ...$ids]) ? count($ids) : 0;
+                    break;
+                case 'availability':
+                    $av = in_array(($_POST['bulk_avail'] ?? ''), ['ready', 'preorder', 'habis'], true) ? $_POST['bulk_avail'] : 'ready';
+                    $done = $pdo->prepare("UPDATE products SET availability = ?, updated_at = ? WHERE id IN ({$in})")->execute([$av, date('c'), ...$ids]) ? count($ids) : 0;
+                    break;
+                case 'category':
+                    $cid = (int)($_POST['bulk_category'] ?? 0);
+                    if ($cid > 0) {
+                        $done = $pdo->prepare("UPDATE products SET category_id = ?, updated_at = ? WHERE id IN ({$in})")->execute([$cid, date('c'), ...$ids]) ? count($ids) : 0;
+                    }
+                    break;
+                case 'brand':
+                    $bid = (int)($_POST['bulk_brand'] ?? 0);
+                    if ($bid > 0) {
+                        $done = $pdo->prepare("UPDATE products SET brand_id = ?, updated_at = ? WHERE id IN ({$in})")->execute([$bid, date('c'), ...$ids]) ? count($ids) : 0;
+                    }
+                    break;
+                case 'delete':
+                    $done = $pdo->prepare("DELETE FROM products WHERE id IN ({$in})")->execute($ids) ? count($ids) : 0;
+                    break;
+            }
+        } catch (Throwable $e) {
+            aflash('Bulk edit gagal: ' . $e->getMessage(), false);
+            aback(u('/admin/produk'));
+        }
+        audit('bulk-' . $act, 'product', null, count($ids) . ' produk');
+        aflash("Bulk edit selesai — {$done} produk diproses (aksi: {$act}).");
+    } else {
+        aflash('Pilih minimal 1 produk dan 1 aksi.', false);
+    }
+    aback(u('/admin/produk'));
+}
+
+/* Export CSV produk (Roadmap #34) — seluruh kolom inti, UTF-8 BOM agar Excel aman. */
+if ($aroute === '/produk/export') {
+    header('Content-Type: text/csv; charset=UTF-8');
+    header('Content-Disposition: attachment; filename="kompresa-produk-' . date('Ymd-His') . '.csv"');
+    echo "\xEF\xBB\xBF";   /* UTF-8 BOM */
+    $out = fopen('php://output', 'w');
+    fputcsv($out, ['sku', 'slug', 'name_id', 'name_en', 'name_zh', 'short_id', 'brand', 'category',
+        'availability', 'published', 'featured', 'is_new', 'published_at', 'stock', 'unit', 'min_order',
+        'badge', 'warranty', 'specs', 'features_id', 'images', 'meta_title', 'meta_description']);
+    foreach ($pdo->query('SELECT p.*, b.slug AS bslug, c.slug AS cslug FROM products p
+        LEFT JOIN brands b ON b.id = p.brand_id LEFT JOIN categories c ON c.id = p.category_id ORDER BY p.id') as $r) {
+        fputcsv($out, [
+            $r['sku'], $r['slug'], $r['name_id'], $r['name_en'], $r['name_zh'], $r['short_id'],
+            (string)$r['bslug'], (string)$r['cslug'], $r['availability'] ?: 'ready',
+            (int)$r['published'], (int)$r['featured'], (int)$r['is_new'], $r['published_at'] ?? '',
+            $r['stock'], $r['unit'], (int)$r['min_order'], $r['badge'], $r['warranty'],
+            $r['specs'], $r['features_id'], $r['images'], $r['meta_title'], $r['meta_description'],
+        ]);
+    }
+    fclose($out);
+    audit('export', 'product', null, 'CSV');
+    exit;
+}
+
+/* Import CSV produk (Roadmap #34) — validasi per baris, preview, transaksi. */
+if ($aroute === '/produk/import') {
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        csrf_guard();
+        if (($GLOBALS['__admin_role'] ?? '') !== 'admin') {
+            http_response_code(403);
+            aview('403', ['title' => 'Akses Terbatas']);
+            exit;
+        }
+        $raw = '';
+        if (!empty($_FILES['csv_file']['tmp_name']) && is_uploaded_file($_FILES['csv_file']['tmp_name'])) {
+            $raw = (string)file_get_contents($_FILES['csv_file']['tmp_name']);
+        } else {
+            $raw = (string)($_POST['csv_text'] ?? '');
+        }
+        $raw = ltrim($raw, "\xEF\xBB\xBF");   /* buang BOM */
+        $lines = preg_split('~\r?\n~', trim($raw)) ?: [];
+        $lines = array_values(array_filter($lines, fn($l) => trim($l) !== ''));
+        if (!$lines) {
+            aflash('CSV kosong — tempel teks atau unggah berkas.', false);
+            aback(u('/admin/produk/import'));
+        }
+        $header = array_map(fn($h) => strtolower(trim($h, " \t\"'")), str_getcsv(array_shift($lines)));
+        $idx = fn(string $k) => array_search($k, $header, true);
+        if ($idx('slug') === false || $idx('name_id') === false) {
+            aflash('Header CSV wajib memuat kolom slug dan name_id (unduh export dulu sebagai contoh).', false);
+            aback(u('/admin/produk/import'));
+        }
+        $catId = []; $brandId = [];
+        foreach ($pdo->query('SELECT id, slug FROM categories') as $r) { $catId[$r['slug']] = (int)$r['id']; }
+        foreach ($pdo->query('SELECT id, slug FROM brands') as $r)    { $brandId[$r['slug']] = (int)$r['id']; }
+        $mode   = ($_POST['import_mode'] ?? 'upsert') === 'replace' ? 'replace' : 'upsert';
+        $now    = date('c');
+        $rowsOk = $rowsBad = 0;
+        $errors = [];
+        $stCheck = $pdo->prepare('SELECT id FROM products WHERE slug = ?');
+        $pdo->beginTransaction();
+        try {
+            foreach (array_slice($lines, 0, 2000) as $i => $ln) {
+                $c = str_getcsv($ln);
+                $get = function (string $k) use ($header, $idx, $c): string { $i = $idx($k); return $i !== false ? trim((string)($c[$i] ?? '')) : ''; };
+                $slug = slugify($get('slug'));
+                if ($slug === '' || trim($get('name_id')) === '') {
+                    $rowsBad++;
+                    $errors[] = 'Baris ' . ($i + 2) . ': slug/name_id kosong';
+                    continue;
+                }
+                $avail = in_array(strtolower($get('availability')), ['ready', 'preorder', 'habis'], true) ? strtolower($get('availability')) : 'ready';
+                $pAt   = $get('published_at') !== '' ? date('c', strtotime($get('published_at')) ?: time()) : null;
+                $vals = [
+                    'sku' => mb_substr($get('sku'), 0, 80), 'slug' => $slug,
+                    'brand_id' => $brandId[$get('brand')] ?? null,
+                    'category_id' => $catId[$get('category')] ?? null,
+                    'name_id' => mb_substr($get('name_id'), 0, 255),
+                    'name_en' => mb_substr($get('name_en'), 0, 255),
+                    'name_zh' => mb_substr($get('name_zh'), 0, 255),
+                    'short_id' => mb_substr($get('short_id'), 0, 500),
+                    'specs' => $get('specs'), 'features_id' => $get('features_id'),
+                    'images' => $get('images'),
+                    'availability' => $avail,
+                    'badge' => mb_substr($get('badge'), 0, 60) ?: null,
+                    'warranty' => mb_substr($get('warranty'), 0, 120) ?: null,
+                    'stock' => $get('stock') !== '' ? (int)$get('stock') : null,
+                    'unit' => $get('unit') ?: 'unit',
+                    'min_order' => max(1, (int)$get('min_order') ?: 1),
+                    'published' => $get('published') !== '' ? (int)(bool)$get('published') : 1,
+                    'featured' => (int)(bool)$get('featured'), 'is_new' => (int)(bool)$get('is_new'),
+                    'published_at' => $pAt,
+                    'meta_title' => mb_substr($get('meta_title'), 0, 255) ?: null,
+                    'meta_description' => mb_substr($get('meta_description'), 0, 300) ?: null,
+                ];
+                $stCheck->execute([$slug]);
+                $exist = $stCheck->fetch();
+                if ($exist && $mode === 'upsert') {
+                    $sets = implode(', ', array_map(fn($k) => "`$k` = ?", array_keys($vals)));
+                    $pdo->prepare("UPDATE products SET {$sets}, updated_at = ? WHERE id = ?")
+                        ->execute([...array_values($vals), $now, (int)$exist['id']]);
+                } elseif (!$exist) {
+                    $cols = implode(', ', array_map(fn($k) => "`$k`", array_keys($vals)));
+                    $ph   = implode(', ', array_fill(0, count($vals), '?'));
+                    $pdo->prepare("INSERT INTO products ({$cols}, created_at, updated_at) VALUES ({$ph}, ?, ?)")
+                        ->execute([...array_values($vals), $now, $now]);
+                }
+                $rowsOk++;
+            }
+            $pdo->commit();
+        } catch (Throwable $e) {
+            $pdo->rollBack();
+            aflash('Import dibatalkan (rollback) — error: ' . $e->getMessage(), false);
+            aback(u('/admin/produk/import'));
+        }
+        audit('import', 'product', null, "CSV {$rowsOk} ok / {$rowsBad} invalid / mode {$mode}");
+        $msg = "Import CSV selesai — {$rowsOk} baris diproses, {$rowsBad} baris ditolak (mode: {$mode}).";
+        if ($errors) {
+            $msg .= ' Contoh penolakan: ' . implode(' | ', array_slice($errors, 0, 3));
+        }
+        aflash($msg, $rowsBad === 0);
+        aback(u('/admin/produk'));
+    }
+    aview('import-produk');
+    exit;
 }
 
 /* Duplikasi produk 1-klik (Roadmap #36): salin baris → draft, sku+slug diberi akhiran -copy */
@@ -697,6 +897,8 @@ if (preg_match('~^/(kategori|merek|artikel|halaman|faq|testimoni|redirect)/simpa
         $vals['tags'] = trim((string)($_POST['tags'] ?? ''));
         $vals['published_at'] = trim((string)($_POST['published_at'] ?? '')) ?: date('c');
         $vals['read_time'] = max(1, (int)($_POST['read_time'] ?? 5));
+        /* Kategori artikel (Roadmap #53) — label pendek bebas, filter di /artikel?cat= */
+        $vals['cat'] = mb_substr(trim((string)($_POST['cat'] ?? '')), 0, 80);
     }
     if ($key === 'halaman') {
         $vals['in_nav'] = isset($_POST['in_nav']) ? 1 : 0;
@@ -875,6 +1077,7 @@ if ($aroute === '/pengaturan') {
             'wa_name_1', 'wa_number_1', 'wa_name_2', 'wa_number_2', 'wa_name_3', 'wa_number_3', 'wa_number',
             'bank_name', 'bank_account', 'bank_holder',
             'instagram', 'facebook', 'tiktok', 'price_range', 'tg_bot_token', 'tg_chat_id', 'tokopedia', 'shopee',
+            'api_key',
             'seo_suffix', 'meta_default_id', 'meta_default_en', 'meta_default_zh', 'og_image', 'ga4_id', 'meta_pixel_id',
             'stat_year', 'stat_projects', 'stat_provinces', 'stat_products',
             'shipping_note_id', 'shipping_note_en', 'shipping_note_zh',
@@ -929,8 +1132,14 @@ if ($aroute === '/users/simpan' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         aback(u('/admin/users/baru'));
     }
     if ($id) {
-        $st = $pdo->prepare('UPDATE users SET name = ?, email = ?, role = ?, password_hash = ? WHERE id = ?');
-        $st->execute([$name, $email, $role, $hash, $id]);
+        try {
+            $st = $pdo->prepare('UPDATE users SET name = ?, email = ?, role = ?, password_hash = ? WHERE id = ?');
+            $st->execute([$name, $email, $role, $hash, $id]);
+        } catch (PDOException) {
+            /* BUG-7 v1.5.0: duplikat email saat UPDATE sebelumnya tak tertangkap → 500 */
+            aflash('Email sudah dipakai pengguna lain.', false);
+            aback(u('/admin/users/edit/' . $id));
+        }
     } else {
         try {
             $st = $pdo->prepare('INSERT INTO users (name, email, role, password_hash, created_at) VALUES (?,?,?,?,?)');

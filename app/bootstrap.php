@@ -15,9 +15,9 @@ declare(strict_types=1);
 date_default_timezone_set('Asia/Jakarta');
 
 define('KOMPRESA_ROOT', dirname(__DIR__));
-define('KOMPRESA_VERSION', '1.4.0');
-define('KOMPRESA_CODENAME', 'JALAK BALI');
-define('KOMPRESA_ASSET_VER', '1.4.0');
+define('KOMPRESA_VERSION', '1.5.0');
+define('KOMPRESA_CODENAME', 'NURI HIJAU');
+define('KOMPRESA_ASSET_VER', '1.5.0');
 define('KOMPRESA_LANGS', ['id', 'en', 'zh']);
 
 error_reporting(E_ALL);
@@ -217,6 +217,9 @@ function default_settings(): array
         'ga4_id'           => '',
         'meta_pixel_id'    => '',
         'gsc_verification' => '',
+
+        // API publik (Roadmap #89) — kunci opsional; kosong = API terbuka
+        'api_key'          => '',
 
         // Statistik resmi perusahaan (konsisten lintas i18n + JSON-LD)
         'stat_year'        => '2008',
@@ -431,6 +434,7 @@ if (!empty($GLOBALS['__KOMPRESA_CONFIG_MISSING'])) {
 }
 
 require_once __DIR__ . '/schema.php';
+require_once __DIR__ . '/migrations.php';
 require_once __DIR__ . '/helpers.php';
 
 /* DB setengah terpasang (mis. install terputus) tidak boleh bikin 500 —
@@ -449,6 +453,14 @@ try {
     migrate_light();
 } catch (Throwable $e) {
     error_log('[KOMPRESA] migrate_light gagal: ' . $e->getMessage());
+}
+
+/* Migration system formal (Roadmap #80) — migrasi tertunda dijalankan
+   otomatis & tercatat di tabel `migrations`; aman dipanggil tiap request. */
+try {
+    migrations_run();
+} catch (Throwable $e) {
+    error_log('[KOMPRESA] migrations_run gagal: ' . $e->getMessage());
 }
 
 /* ================= Self-heal seeding (v1.0.3) =================

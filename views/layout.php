@@ -56,8 +56,21 @@ $distJs  = is_file(KOMPRESA_ROOT . '/assets/dist/kompresa.min.js') ? '/assets/di
 
 <link rel="icon" type="image/png" href="/assets/img/brand/favicon-64.png">
 <link rel="apple-touch-icon" href="/assets/img/brand/apple-touch-icon.png">
-<link rel="manifest" href="/assets/manifest.webmanifest">
+<link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#0b1120">
+<?php /* Splash iOS (Roadmap #84) — file dibuat via php tools/build_splash.php */
+$splashes = [
+    ['1290x2796', '(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3)'],
+    ['1179x2556', '(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3)'],
+    ['1284x2778', '(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3)'],
+    ['1170x2532', '(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3)'],
+    ['828x1792',  '(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2)'],
+    ['750x1334',  '(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2)'],
+    ['2048x2732', '(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2)'],
+];
+foreach ($splashes as [$sz, $mq]): if (is_file(KOMPRESA_ROOT . "/assets/img/brand/splash-{$sz}.png")): ?>
+<link rel="apple-touch-startup-image" media="<?= e($mq) ?>" href="/assets/img/brand/splash-<?= e($sz) ?>.png">
+<?php endif; endforeach; ?>
 <link rel="alternate" type="application/rss+xml" title="<?= e($siteName) ?> RSS" href="/feed.xml">
 <?php /* Preload aset kritis (Roadmap #12): CSS, logo, dan gambar LCP beranda */ ?>
 <link rel="preload" as="style" href="<?= e($distCss) ?>?v=<?= KOMPRESA_ASSET_VER ?>">

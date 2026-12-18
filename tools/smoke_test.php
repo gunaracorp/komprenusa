@@ -69,8 +69,14 @@ $checks = [
     ['status.json', '/status.json', 200, ['"ok"']],
     ['Admin login', '/admin/login', 200, ['password']],   // dilewati bila --no-admin
     ['404 handler', '/__smoke-tidak-ada-' . random_int(1000, 9999), 404, []],
-    ['PWA manifest', '/assets/manifest.webmanifest', 200, ['name']],
-    ['Service worker', '/assets/sw.js', 200, []],
+    ['PWA manifest', '/manifest.webmanifest', 200, ['shortcuts']],   /* v1.5.0: manifest dinamis */
+    ['Service worker', '/assets/sw.js', 200, ['kompresa-v']],
+    ['API produk v1', '/api/v1/produk.json?per=2', 200, ['"meta"']],       /* Roadmap #89 */
+    ['API kategori v1', '/api/v1/kategori.json', 200, ['"items"']],
+    ['API endpoint 404', '/api/v1/tidak-ada.json', 404, []],
+    ['API docs', '/api-docs', 200, ['openapi']],
+    ['OpenAPI spec', '/openapi.yaml', 200, ['openapi: 3.1.0']],
+    ['Bandingkan', '/bandingkan', 200, ['cmpWrap']],
 ];
 
 $fail = 0;
@@ -95,7 +101,10 @@ foreach ($checks as [$nama, $path, $want, $markers]) {
             }
         }
     } else {
+        /* v1.5.0 bug fix: mismatch status HTTP sebelumnya GAGAL SENYAP
+           (fail++ tanpa echo) — 3 sitemap 500 tak terlihat di laporan. */
         $fail++;
+        echo "  ✘ {$nama} — HTTP {$code}, harap {$want}\n";
     }
     if ($ok) {
         echo ($ok ? "  ✔ " : "  ✘ ") . str_pad($nama, 16) . " [{$want}] → {$code}\n";

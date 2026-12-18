@@ -82,6 +82,9 @@ $compText = implode("\n", json_decode((string)($row['compatible'] ?? ''), true) 
             <label>Badge<input type="text" name="badge" value="<?= e((string)($row['badge'] ?? '')) ?>" placeholder="TERLARIS / PROMO"></label>
             <label><?= e(t('warranty')) ?><input type="text" name="warranty" value="<?= e((string)($row['warranty'] ?? '')) ?>"></label>
             <label>URL Video (opsional)<input type="url" name="video_url" value="<?= e((string)($row['video_url'] ?? '')) ?>" placeholder="https://www.youtube.com/watch?v=..."></label>
+            <?php $pAt = trim((string)($row['published_at'] ?? '')); ?>
+            <label>🕒 Jadwal publikasi (opsional — Roadmap #54)<input type="datetime-local" name="published_at" value="<?= $pAt !== '' ? e(date('Y-m-d\TH:i', strtotime($pAt) ?: time())) : '' ?>"></label>
+            <p class="muted small">Kosong = langsung tampil. Tanggal masa depan = produk baru muncul di katalog saat waktunya tiba (sitemap &amp; API ikut menunggu).</p>
             <div class="check-row">
                 <?php $isEditor = ($GLOBALS['__admin_role'] ?? '') === 'editor'; ?>
                 <label class="check"><input type="checkbox" name="published" <?= (int)($row['published'] ?? 1) ? 'checked' : '' ?><?= $isEditor ? ' disabled' : '' ?>> <?= e(t('a_published')) ?><?= $isEditor ? ' (editor = draft)' : '' ?></label>

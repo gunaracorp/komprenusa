@@ -8,7 +8,7 @@
 **PUSAT SPAREPART AC & KOMPRESOR AC**
 *« CMS PHP murni — ringan, futuristik, SEO penuh, 3 bahasa, jalan di shared hosting mana pun »*
 
-[![Versi](https://img.shields.io/badge/versi-v1.4.0_JALAK_BALI-0b83d1?style=for-the-badge&labelColor=042f2e)](#-riwayat-rilis)
+[![Versi](https://img.shields.io/badge/versi-v1.5.0_NURI_HIJAU-0b83d1?style=for-the-badge&labelColor=042f2e)](#-riwayat-rilis)
 [![PHP](https://img.shields.io/badge/PHP-8.0%2B-777bb3?style=for-the-badge&logo=php&logoColor=white)](#persyaratan)
 [![MySQL](https://img.shields.io/badge/DB-MySQL__utf8mb4-4479a1?style=for-the-badge&logo=mysql&logoColor=white)](#-instalasi-5-menit)
 [![Bahasa](https://img.shields.io/badge/i18n-ID_·_EN_·_中文-e4002b?style=for-the-badge)](#-tiga-bahasa)
@@ -236,6 +236,7 @@ Data & aset dipanen: **151 produk** unik, **42 logo merek** terverifikasi (manif
 
 | Versi | Codename | Tanggal | Ringkasan |
 |---|---|---|---|
+| v1.5.0 | 🦜 **NURI HIJAU** | 2026-12-18 | Katalog & integrasi: facet spesifikasi (tipe & refrigerant), perbandingan produk 3 SKU, import/export CSV, bulk edit, jadwal publikasi, migration system formal + CLI, API publik v1 (rate limit + kunci opsional), OpenAPI 3.1, TOC artikel, splash iOS, PWA shortcuts dinamis + 10 bugfix |
 | v1.4.0 | 🦜 **JALAK BALI** | 2026-12-18 | Keamanan & fondasi: viewer audit, session hardening, analitik internal SVG+CSV, status ketersediaan, duplikasi 1-klik, dark mode, offline PWA, zoom galeri, pull-to-refresh, UTM WA, robots anti-bot, secrets env, installer PHP 8 gate + 6 bugfix |
 | v1.3.0 | 🐦 **MURAI BATU** | 2026-12-17 | Paket Penjualan (penawaran/invoice/faktur jalan PDF murni-PHP), backup cron, smoke test, CI lint, uptime monitor, error log terpusat |
 | v1.2.0 | 🐦 **CENDERAWASIH** | 2026-12-17 | Batch 7 SEO dominan: sitemap index 20k, image sitemap, LocalBusiness, VideoObject, validator hreflang, redirect manager, title pattern, Telegram, check-links, minify, thumb WebP, cache beranda |
@@ -265,7 +266,7 @@ Rencana lengkap ada di **[docs/ROADMAP-99.md](docs/ROADMAP-99.md)** — 10 fase 
 | 9 | Mobile & PWA lanjutan (bottom nav, offline, push, share) | 81–88 |
 | 10 | Ekosistem (API publik, Merchant Center, Telegram bot, AI Copilot) | 89–99 |
 
-**✅ Selesai: 26/99 langkah + 4 paket penjualan** — terakhir **v1.4.0 «JALAK BALI»**: #5 #6 #8 #9 (Fase 1 tinggal #7-OTP), #33 #36, #46, #61 #63 #64 #65 #66, #74 #75, #82 #87 #88. Sebelumnya v1.0.1: security headers, health check, lazy loading + CLS, gzip, cache aset, index DB, PWA lite.
+**✅ Selesai: 37/99 langkah + 4 paket penjualan** — terakhir **v1.5.0 «NURI HIJAU»**: #31 (facet spesifikasi), #32 (perbandingan produk), #34 (CSV import/export), #35 (bulk edit), #53 (kategori + TOC artikel), #54 (jadwal publikasi), #80 (migrations formal), #84 (splash iOS), #85 (PWA shortcuts dinamis), #89 (API publik v1), #98 (OpenAPI). Sebelumnya v1.4.0 «JALAK BALI»: #5 #6 #8 #9, #33 #36, #46, #61 #63 #64 #65 #66, #74 #75, #82 #87 #88. Sebelumnya v1.0.1: security headers, health check, lazy loading + CLS, gzip, cache aset, index DB, PWA lite.
 
 ---
 
@@ -279,7 +280,7 @@ Rencana lengkap ada di **[docs/ROADMAP-99.md](docs/ROADMAP-99.md)** — 10 fase 
 
 <sub><b>KOMPRESA</b> · PUSAT SPAREPART AC & KOMPRESOR AC · Harco Glodok Lt.5 Blok F10, Jl. Hayam Wuruk, Jakarta Barat</sub><br>
 <sub>💬 <b>Gugun Gunara</b> 0813-1651-6524 · <b>Mr. Aceng Kurnia</b> 0821-8211-060 · <b>Mr. Jajang Sutiyana</b> 0811-900-857</sub><br>
-<sub><code>v1.4.0 «JALAK BALI»</code> · dibangun dengan ❄️ dinginnya refrigeran & ⚡ hangatnya pelayanan, di Jakarta</sub>
+<sub><code>v1.5.0 «NURI HIJAU»</code> · dibangun dengan ❄️ dinginnya refrigeran & ⚡ hangatnya pelayanan, di Jakarta</sub>
 
 <a href="#atas">⬆ kembali ke atas</a>
 

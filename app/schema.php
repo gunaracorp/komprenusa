@@ -44,6 +44,7 @@ function install_schema(): void
             price INT DEFAULT 0, compare_at INT NULL, stock INT NULL,
             unit VARCHAR(30) DEFAULT 'unit', min_order INT DEFAULT 1,
             availability VARCHAR(20) DEFAULT 'ready',   /* Roadmap #33: ready|preorder|habis */
+            published_at VARCHAR(30) NULL,              /* Roadmap #54: jadwal publikasi — masa depan = tampil saat waktunya */
             badge VARCHAR(60), warranty VARCHAR(120),
             rating REAL NULL, reviews INT DEFAULT 0, sold INT DEFAULT 0,
             featured INT DEFAULT 0, is_new INT DEFAULT 0, published INT DEFAULT 1, views INT DEFAULT 0,
@@ -55,6 +56,7 @@ function install_schema(): void
             excerpt_id VARCHAR(500), excerpt_en VARCHAR(500), excerpt_zh VARCHAR(500),
             content_id $text, content_en $text, content_zh $text,
             cover VARCHAR(255), author VARCHAR(120), tags VARCHAR(255),
+            cat VARCHAR(80) DEFAULT '',
             published INT DEFAULT 1, published_at VARCHAR(30), read_time INT DEFAULT 5,
             meta_title VARCHAR(255), meta_description VARCHAR(300),
             views INT DEFAULT 0, created_at VARCHAR(30))",

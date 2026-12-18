@@ -258,4 +258,14 @@ return [
     'zoom_open'         => '放大图片',
     'zoom_hint'         => '滚轮 / 双指缩放 · 拖动平移 · 双击复位 · Esc 关闭',
     'a_duplicate'       => '复制产品',
+
+    /* v1.5.0 (NURI HIJAU) — Roadmap #31 #32 #53 #98 */
+    'facet_tipe'        => '压缩机 / 机组类型',
+    'facet_refrigerant' => '制冷剂',
+    'cmp_title'         => '产品对比',
+    'cmp_desc'          => '选择最多 3 个产品（卡片上的 ⚖ 按钮）并排对比规格——不显示价格，报价请通过 WhatsApp。',
+    'cmp_add'           => '加入对比',
+    'cmp_clear'         => '全部清除',
+    'cmp_empty'         => '暂无对比产品——请在产品卡片上点 ⚖ 添加。',
+    'toc_title'         => '目录',
 ];

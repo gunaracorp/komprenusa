@@ -1,11 +1,16 @@
 <?php
 /** List generik admin. Variabel: entity, title, items, cols, total/page/pages, search */
 $editUrl = fn(int $id) => u('/admin/' . $entity . '/edit/' . $id);
+$isProd = $entity === 'produk';
 ?>
 <div class="panel">
     <div class="panel-head">
         <h2><?= e($title) ?></h2>
         <div class="panel-actions">
+            <?php if ($isProd): ?>
+            <a class="btn btn-ghost btn-sm" href="<?= u('/admin/produk/export') ?>" title="Unduh CSV seluruh produk (Roadmap #34)">⬇ CSV</a>
+            <a class="btn btn-ghost btn-sm" href="<?= u('/admin/produk/import') ?>" title="Import CSV produk (Roadmap #34)">⬆ Import</a>
+            <?php endif; ?>
             <?php if (isset($pages) && $pages > 1): ?>
             <form method="get" class="inline-search" action="<?= u('/admin/' . $entity) ?>">
                 <input type="search" name="q" value="<?= e($search ?? '') ?>" placeholder="Cari…">
@@ -21,6 +26,7 @@ $editUrl = fn(int $id) => u('/admin/' . $entity . '/edit/' . $id);
             <thead>
             <tr>
                 <th>#</th>
+                <?php if ($isProd): ?><th><input type="checkbox" id="bulkAll" title="Pilih semua"></th><?php endif; ?>
                 <?php foreach ($cols as $c): ?><th><?= e($c[1]) ?></th><?php endforeach; ?>
                 <th><?= e(t('a_actions')) ?></th>
             </tr>
@@ -29,6 +35,7 @@ $editUrl = fn(int $id) => u('/admin/' . $entity . '/edit/' . $id);
             <?php foreach ($items as $it): ?>
             <tr>
                 <td><?= (int)$it['id'] ?></td>
+                <?php if ($isProd): ?><td><input type="checkbox" class="bulk-check" value="<?= (int)$it['id'] ?>"></td><?php endif; ?>
                 <?php foreach ($cols as $c): $v = $it[$c[0]] ?? '';
                     $fmt = $c[2] ?? ''; ?>
                 <td>
@@ -39,7 +46,8 @@ $editUrl = fn(int $id) => u('/admin/' . $entity . '/edit/' . $id);
                     <?php elseif ($fmt === 'cat'): ?>
                     <span class="pill ok"><?= e(($catmap[(int)$v] ?? '') !== '' ? ($catmap[(int)$v] ?? '') : '🌐 Global') ?></span>
                     <?php elseif ($fmt === 'date'): ?>
-                    <?= e(date('d M Y', is_numeric($v) ? (int)$v : time())) ?>
+                    <?php /* BUG-4 fix v1.5.0: nilai non-numeric dulu selalu ditampilkan waktu sekarang; kosong = garis */ ?>
+                    <?= trim((string)$v) === '' ? '—' : e(date('d M Y', art_ts($v))) ?>
                     <?php else: ?>
                     <?= e(excerpt_of((string)$v, 60)) ?>
                     <?php endif; ?>
@@ -71,5 +79,74 @@ $editUrl = fn(int $id) => u('/admin/' . $entity . '/edit/' . $id);
         <a class="pg <?= $i === $page ? 'on' : '' ?>" href="<?= u('/admin/' . $entity, ['p' => $i, 'q' => $search ?? '']) ?>"><?= $i ?></a>
         <?php endfor; ?>
     </nav>
+    <?php endif; ?>
+
+    <?php if ($isProd): ?>
+    <?php /* Bulk edit produk (Roadmap #35) — form terpisah, id dikumpulkan JS dari checkbox */ ?>
+    <form method="post" id="bulkForm" action="<?= u('/admin/produk/bulk') ?>" style="margin-top:14px;border-top:1px solid rgba(255,255,255,.12);padding-top:14px">
+        <?= csrf_field() ?>
+        <input type="hidden" name="ids" id="bulkIds">
+        <div class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">
+            <label>Aksi
+                <select name="bulk_action" id="bulkAction">
+                    <option value="">— pilih aksi —</option>
+                    <option value="publish">Publish</option>
+                    <option value="draft">Jadikan draft</option>
+                    <option value="featured">Set unggulan</option>
+                    <option value="unfeatured">Cabut unggulan</option>
+                    <option value="availability">Set ketersediaan</option>
+                    <option value="category">Pindah kategori</option>
+                    <option value="brand">Pindah merek</option>
+                    <option value="delete">Hapus permanen</option>
+                </select>
+            </label>
+            <label>Ketersediaan
+                <select name="bulk_avail">
+                    <option value="ready">Ready</option>
+                    <option value="preorder">Pre-Order</option>
+                    <option value="habis">Habis</option>
+                </select>
+            </label>
+            <label>Kategori
+                <select name="bulk_category">
+                    <option value="">—</option>
+                    <?php foreach ($bulkCats ?? [] as $bc): ?>
+                    <option value="<?= (int)$bc['id'] ?>"><?= e($bc['name_id']) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </label>
+            <label>Merek
+                <select name="bulk_brand">
+                    <option value="">—</option>
+                    <?php foreach ($bulkBrands ?? [] as $bb): ?>
+                    <option value="<?= (int)$bb['id'] ?>"><?= e($bb['name']) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </label>
+            <label style="align-self:end">
+                <button class="btn btn-glow btn-sm" type="submit" data-bulk-confirm>⚡ Jalankan aksi massal</button>
+            </label>
+        </div>
+        <p class="muted small">Centang produk di tabel lalu pilih aksi. Hapus permanen minta konfirmasi.</p>
+    </form>
+    <script>
+    (function () {
+        var form = document.getElementById('bulkForm');
+        if (!form) return;
+        var all = document.getElementById('bulkAll');
+        var checks = Array.prototype.slice.call(document.querySelectorAll('.bulk-check'));
+        if (all) all.addEventListener('change', function () {
+            checks.forEach(function (c) { c.checked = all.checked; });
+        });
+        form.addEventListener('submit', function (ev) {
+            var ids = checks.filter(function (c) { return c.checked; }).map(function (c) { return c.value; });
+            if (!ids.length) { ev.preventDefault(); alert('Centang minimal 1 produk.'); return; }
+            var act = document.getElementById('bulkAction').value;
+            if (!act) { ev.preventDefault(); alert('Pilih aksi terlebih dulu.'); return; }
+            if (act === 'delete' && !confirm('HAPUS PERMANEN ' + ids.length + ' produk? Tidak bisa dibatalkan.')) { ev.preventDefault(); return; }
+            form.querySelector('#bulkIds').value = JSON.stringify(ids);
+        });
+    })();
+    </script>
     <?php endif; ?>
 </div>

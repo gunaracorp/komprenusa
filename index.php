@@ -107,6 +107,25 @@ if ($path === '/llms.txt') {
     exit;
 }
 
+/* ---------- PWA manifest dinamis (Roadmap #85) ----------
+   Shortcut PWA mengikuti 3 kategori terpopuler (view_stats 30 hari).
+   File statis /assets/manifest.webmanifest tetap ada sebagai fallback demo. */
+if ($path === '/manifest.webmanifest') {
+    header('Content-Type: application/manifest+json; charset=UTF-8');
+    echo pwa_manifest();
+    exit;
+}
+
+/* ---------- OpenAPI spec (Roadmap #98) ---------- */
+if ($path === '/openapi.yaml') {
+    header('Content-Type: text/yaml; charset=UTF-8');
+    header('X-Robots-Tag: noindex');
+    $spec = @file_get_contents(KOMPRESA_ROOT . '/docs/openapi.yaml');
+    http_response_code($spec !== false ? 200 : 404);
+    echo $spec !== false ? $spec : 'openapi.yaml tidak ditemukan';
+    exit;
+}
+
 /* ---------- Maintenance mode ---------- */
 if (setting('maintenance') === '1' && !admin_logged_in() && $path !== '/admin/login') {
     http_response_code(503);
@@ -210,22 +229,23 @@ switch (true) {
             'kategori' => (string)($_GET['kategori'] ?? ''),
             'merek'    => (string)($_GET['merek'] ?? ''),
             'sort'     => (string)($_GET['sort'] ?? 'terbaru'),
-            'min'      => $_GET['min'] ?? '',
-            'max'      => $_GET['max'] ?? '',
             'avail'    => (string)($_GET['avail'] ?? ''),   /* Roadmap #33 */
+            'tipe'     => (string)($_GET['tipe'] ?? ''),    /* Roadmap #31 */
+            'ref'      => (string)($_GET['ref'] ?? ''),     /* Roadmap #31 */
             'page'     => max(1, (int)($_GET['p'] ?? 1)),
         ];
         $result = catalog_query($f, 12);
         $cats   = all_categories();
         $brands = all_brands();
+        $facets = catalog_facets();
         $totalProducts = catalog_counts()['products'];
         seo_set([
             'title'       => $f['q'] !== '' ? t('nav_search') . ' "' . $f['q'] . '" — ' . t('catalog_title') : t('catalog_title'),
             'description' => t('catalog_title') . ' KOMPRESA — ' . $totalProducts . ' produk, 42 merek dunia. ' . t('hero_sub'),
             'jsonld'      => [jsonld_organization(), jsonld_itemlist(t('catalog_title'), $result['items'])],
-            'noindex'     => $f['q'] !== '' || $f['page'] > 1,
+            'noindex'     => $f['q'] !== '' || $f['page'] > 1 || $f['tipe'] !== '' || $f['ref'] !== '' || $f['avail'] !== '',
         ]);
-        view('catalog', array_merge(['f' => $f], $result, ['cats' => $cats, 'brands' => $brands]));
+        view('catalog', array_merge(['f' => $f], $result, ['cats' => $cats, 'brands' => $brands, 'facets' => $facets]));
         break;
 
     /* Detail produk */
@@ -309,14 +329,17 @@ switch (true) {
 
     /* Daftar artikel */
     case $path === '/artikel':
-        $list    = articles_list(max(1, (int)($_GET['p'] ?? 1)), 9);
+        $fcat    = trim((string)($_GET['cat'] ?? ''));          /* Roadmap #53 */
+        $list    = articles_list(max(1, (int)($_GET['p'] ?? 1)), 9, null, $fcat);
         $tags    = article_tags();
+        $artCats = article_cats();
         seo_set([
             'title'       => t('sec_articles'),
             'description' => t('sec_articles_sub') . ' KOMPRESA — kompresor AC, sparepart, refrigerant.',
             'jsonld'      => [jsonld_organization()],
+            'noindex'     => $fcat !== '',
         ]);
-        view('articles', ['list' => $list, 'tags' => $tags]);
+        view('articles', ['list' => $list, 'tags' => $tags, 'artCats' => $artCats, 'fcat' => $fcat]);
         break;
 
     /* Detail artikel */
@@ -469,6 +492,35 @@ switch (true) {
         view('favorit');
         break;
 
+    /* Perbandingan produk 2–3 SKU (Roadmap #32) — tabel spesifikasi berdampingan,
+       konten dirender klien dari localStorage + /api/v1 (noindex). */
+    case $path === '/bandingkan':
+        seo_set([
+            'title'       => t('cmp_title') . ' — ' . setting('site_name'),
+            'description' => t('cmp_desc'),
+            'noindex'     => true,
+            'jsonld'      => [jsonld_organization()],
+        ]);
+        view('compare');
+        break;
+
+    /* API publik read-only v1 (Roadmap #89) — JSON, rate limit 60/menit/IP,
+       kunci opsional via setting api_key (header X-API-Key / ?key=). */
+    case str_starts_with($path, '/api/v1/'):
+        api_v1_dispatch($path);
+        break;
+
+    /* Halaman dokumentasi API (Roadmap #98) */
+    case $path === '/api-docs':
+        seo_set([
+            'title'       => 'API ' . setting('site_name') . ' — Dokumentasi',
+            'description' => 'API publik read-only KOMPRESA: katalog produk, kategori, merek dalam JSON. Rate limit 60 req/menit.',
+            'noindex'     => true,
+            'jsonld'      => [],
+        ]);
+        view('api-docs');
+        break;
+
     /* Area layanan pengiriman — 38 provinsi + 514 kab/kota (data wilayah resmi) */
     case $path === '/area-layanan':
         seo_set([
@@ -538,4 +590,92 @@ function not_found_404(): void
     view_stats_hit($GLOBALS['__route_path'] ?? '/', '404');   /* Roadmap #64 */
     seo_log_404(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/');
     view('404');
+}
+
+/* ---------- Dispatcher API v1 (Roadmap #89) ---------- */
+
+function api_json(array $payload, int $code = 200): never
+{
+    http_response_code($code);
+    header('Content-Type: application/json; charset=UTF-8');
+    header('X-Robots-Tag: noindex');
+    header('Access-Control-Allow-Origin: *');
+    header('Cache-Control: public, max-age=300');
+    echo json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    exit;
+}
+
+function api_v1_dispatch(string $path): never
+{
+    if (!api_key_ok()) {
+        api_json(['error' => 'api_key_invalid', 'hint' => 'Kirim kunci via header X-API-Key atau ?key=.'], 401);
+    }
+    if (!api_rate_check()) {
+        header('Retry-After: 60');
+        api_json(['error' => 'rate_limited', 'message' => 'Maks 60 permintaan per menit per IP.'], 429);
+    }
+    header('X-RateLimit-Limit: ' . max(10, (int)(cfg()['api_rate_per_minute'] ?? 60)));
+    header('X-RateLimit-Remaining: ' . api_rate_remaining());
+
+    $rest = '/' . ltrim(substr($path, strlen('/api/v1')), '/');
+
+    if ($rest === '/produk.json') {
+        $f = [
+            'q'        => trim((string)($_GET['q'] ?? '')),
+            'kategori' => (string)($_GET['kategori'] ?? ''),
+            'merek'    => (string)($_GET['merek'] ?? ''),
+            'tipe'     => (string)($_GET['tipe'] ?? ''),
+            'ref'      => (string)($_GET['ref'] ?? ''),
+            'avail'    => (string)($_GET['avail'] ?? ''),
+            'sort'     => (string)($_GET['sort'] ?? 'terbaru'),
+            'page'     => max(1, (int)($_GET['p'] ?? 1)),
+        ];
+        api_json(api_products_list($f, $f['page'], (int)($_GET['per'] ?? 24)));
+    }
+
+    if (preg_match('~^/produk/([a-z0-9\x{4e00}-\x{9fa5}\-\.]+)\.json$~u', $rest, $mApi)) {
+        $dto = api_product_detail(urldecode($mApi[1]));
+        $dto === null
+            ? api_json(['error' => 'not_found', 'message' => 'Produk tidak ditemukan.'], 404)
+            : api_json($dto);
+    }
+
+    if ($rest === '/kategori.json') {
+        $out = [];
+        foreach (all_categories() as $c) {
+            $out[] = [
+                'slug' => $c['slug'],
+                'name' => tf($c, 'name'),
+                'icon' => (string)($c['icon'] ?? ''),
+                'products' => (int)$c['product_count'],
+                'url'  => base_url() . u('/kategori/' . $c['slug']),
+            ];
+        }
+        api_json(['meta' => ['total' => count($out)], 'items' => $out]);
+    }
+
+    if ($rest === '/merek.json') {
+        $out = [];
+        foreach (all_brands() as $b) {
+            $out[] = [
+                'slug' => $b['slug'],
+                'name' => (string)$b['name'],
+                'origin' => (string)($b['origin'] ?? ''),
+                'products' => (int)$b['product_count'],
+                'url'  => base_url() . u('/merek/' . $b['slug']),
+            ];
+        }
+        api_json(['meta' => ['total' => count($out)], 'items' => $out]);
+    }
+
+    api_json([
+        'error'  => 'not_found',
+        'message'=> 'Endpoint tidak dikenal.',
+        'endpoints' => [
+            '/api/v1/produk.json', '/api/v1/produk/{slug}.json',
+            '/api/v1/kategori.json', '/api/v1/merek.json',
+        ],
+        'docs'   => base_url() . '/api-docs',
+        'openapi'=> base_url() . '/openapi.yaml',
+    ], 404);
 }

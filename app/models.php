@@ -12,12 +12,27 @@ declare(strict_types=1);
 /* ================= Katalog ================= */
 
 /**
- * Query katalog dengan filter + pagination.
+ * Syarat SQL "sudah waktunya tampil" untuk jadwal publikasi (Roadmap #54).
+ * Kolom published_at VARCHAR ISO-8601; NULL/'' = selalu tampil (baris lama).
+ * Bandingkan string dengan nilai date('c') PHP — format sama, urutan konsisten.
+ * Alias opsional: pub_sql('p') → p.published_at…; pub_sql() → kolom polos
+ * (untuk query tanpa alias seperti sitemap).
+ */
+function pub_sql(string $alias = ''): string
+{
+    $col = ($alias !== '' ? $alias . '.' : '') . 'published_at';
+    $now = date('c');
+    return "({$col} IS NULL OR {$col} = '' OR {$col} <= '{$now}')";
+}
+
+/**
+ * Query katalog dengan filter + facet spesifikasi + pagination.
+ * Filter: q, kategori, merek, badge, avail, tipe, ref (facet specs, #31), sort, page.
  * return: ['items'=>rows, 'total'=>int, 'pages'=>int, 'page'=>int]
  */
 function catalog_query(array $f = [], int $perPage = 12): array
 {
-    $where  = ['p.published = 1'];
+    $where  = ['p.published = 1', pub_sql('p')];
     $params = [];
 
     if (!empty($f['q'])) {
@@ -42,6 +57,18 @@ function catalog_query(array $f = [], int $perPage = 12): array
         /* Status ketersediaan (Roadmap #33) — fallback baris lama: NULL/'' = ready */
         $where[]  = "(COALESCE(NULLIF(p.availability, ''), 'ready') = ?)";
         $params[] = (string)$f['avail'];
+    }
+    /* Facet spesifikasi (Roadmap #31): nilai facet diambil dari data nyata
+       (catalog_facets) sehingga pattern JSON pasti cocok; nilai dibersihkan
+       dari karakter JSON agar tak bisa menyuntik pattern liar. */
+    foreach ([['tipe', 'tipe'], ['ref', 'refrigerant']] as [$fk, $specKey]) {
+        if (!empty($f[$fk])) {
+            $val = str_replace(["\"", '\\', '%', '_'], '', mb_strtolower(mb_substr(trim((string)$f[$fk]), 0, 60)));
+            if ($val !== '') {
+                $where[]  = "LOWER(p.specs) LIKE ?";
+                $params[] = '%"' . $specKey . '":"' . $val . '"%';
+            }
+        }
     }
 
     $whereSql = implode(' AND ', $where);
@@ -85,7 +112,7 @@ function product_by_slug(string $slug): ?array
         FROM products p
         LEFT JOIN brands b ON b.id = p.brand_id
         LEFT JOIN categories c ON c.id = p.category_id
-        WHERE p.slug = ? AND p.published = 1 LIMIT 1'
+        WHERE p.slug = ? AND p.published = 1 AND ' . pub_sql('p') . ' LIMIT 1'
     );
     $st->execute([$slug]);
     $row = $st->fetch();
@@ -97,11 +124,50 @@ function product_related(array $p, int $limit = 4): array
     $st = db()->prepare(
         'SELECT p.*, b.slug AS brand_slug, b.name AS brand_name, b.logo AS brand_logo, c.slug AS category_slug
         FROM products p LEFT JOIN brands b ON b.id = p.brand_id LEFT JOIN categories c ON c.id = p.category_id
-        WHERE p.published = 1 AND p.id != ? AND (p.category_id = ? OR p.brand_id = ?)
+        WHERE p.published = 1 AND p.id != ? AND (p.category_id = ? OR p.brand_id = ?) AND ' . pub_sql('p') . '
         ORDER BY p.featured DESC, p.sold DESC LIMIT ' . $limit
     );
     $st->execute([(int)$p['id'], $p['category_id'], $p['brand_id']]);
     return $st->fetchAll();
+}
+
+/**
+ * Nilai facet spesifikasi katalog (Roadmap #31) — dari data nyata kolom specs
+ * JSON. Kunci yang difacetkan: tipe & refrigerant (paling konsisten di seed).
+ * Cache 60 menit via tabel settings agar siap 20.000+ SKU.
+ * return: ['tipe' => [nilai => jumlah], 'refrigerant' => [nilai => jumlah]]
+ */
+function catalog_facets(): array
+{
+    $key = 'facets_v1';
+    $hit = cache_get($key);
+    if (is_array($hit)) {
+        return $hit;
+    }
+    $out = ['tipe' => [], 'refrigerant' => []];
+    try {
+        $rows = db()->query('SELECT specs FROM products WHERE published = 1 AND ' . pub_sql('p'))->fetchAll();
+        foreach ($rows as $r) {
+            $sp = json_decode((string)$r['specs'], true);
+            if (!is_array($sp)) {
+                continue;
+            }
+            foreach (['tipe', 'refrigerant'] as $k) {
+                $v = trim((string)($sp[$k] ?? ''));
+                if ($v !== '') {
+                    $out[$k][$v] = ($out[$k][$v] ?? 0) + 1;
+                }
+            }
+        }
+        foreach ($out as $k => $vals) {
+            asort($out[$k]);
+            $out[$k] = array_reverse($out[$k], true);
+            $out[$k] = array_slice($out[$k], 0, 24, true); /* maks 24 nilai per facet */
+        }
+    } catch (Throwable) {
+    }
+    cache_set($key, $out, 3600);
+    return $out;
 }
 
 function bump_views(string $table, int $id): void
@@ -119,7 +185,7 @@ function home_featured(int $limit = 8): array
     return db()->query(
         "SELECT p.*, b.slug AS brand_slug, b.name AS brand_name, b.logo AS brand_logo, c.slug AS category_slug
         FROM products p LEFT JOIN brands b ON b.id = p.brand_id LEFT JOIN categories c ON c.id = p.category_id
-        WHERE p.published = 1 AND p.featured = 1 ORDER BY p.featured DESC, p.id ASC LIMIT {$limit}"
+        WHERE p.published = 1 AND p.featured = 1 AND " . pub_sql('p') . " ORDER BY p.featured DESC, p.id ASC LIMIT {$limit}"
     )->fetchAll();
 }
 
@@ -128,7 +194,7 @@ function home_newest(int $limit = 8): array
     return db()->query(
         "SELECT p.*, b.slug AS brand_slug, b.name AS brand_name, b.logo AS brand_logo, c.slug AS category_slug
         FROM products p LEFT JOIN brands b ON b.id = p.brand_id LEFT JOIN categories c ON c.id = p.category_id
-        WHERE p.published = 1 ORDER BY p.id DESC LIMIT {$limit}"
+        WHERE p.published = 1 AND " . pub_sql('p') . " ORDER BY p.id DESC LIMIT {$limit}"
     )->fetchAll();
 }
 
@@ -137,7 +203,7 @@ function home_bestsellers(int $limit = 4): array
     return db()->query(
         "SELECT p.*, b.slug AS brand_slug, b.name AS brand_name, b.logo AS brand_logo, c.slug AS category_slug
         FROM products p LEFT JOIN brands b ON b.id = p.brand_id LEFT JOIN categories c ON c.id = p.category_id
-        WHERE p.published = 1 ORDER BY p.sold DESC, p.rating DESC LIMIT {$limit}"
+        WHERE p.published = 1 AND " . pub_sql('p') . " ORDER BY p.sold DESC, p.rating DESC LIMIT {$limit}"
     )->fetchAll();
 }
 
@@ -185,22 +251,27 @@ function brand_by_slug(string $slug): ?array
 
 /* ================= Artikel & halaman ================= */
 
-function articles_list(int $page = 1, int $perPage = 9, ?string $tag = null): array
+function articles_list(int $page = 1, int $perPage = 9, ?string $tag = null, string $cat = ''): array
 {
-    $where  = 'published = 1';
+    $where  = ['published = 1', "(published_at IS NULL OR published_at = '' OR published_at <= '" . date('c') . "')"];
     $params = [];
     if ($tag) {
-        $where .= ' AND tags LIKE ?';
+        $where[] = 'tags LIKE ?';
         $params[] = "%{$tag}%";
     }
-    $st = db()->prepare("SELECT COUNT(*) AS n FROM articles WHERE {$where}");
+    if ($cat !== '') {
+        $where[] = 'cat = ?';
+        $params[] = $cat;
+    }
+    $whereSql = implode(' AND ', $where);
+    $st = db()->prepare("SELECT COUNT(*) AS n FROM articles WHERE {$whereSql}");
     $st->execute($params);
     $total = (int)($st->fetch()['n'] ?? 0);
     $pages = max(1, (int)ceil($total / $perPage));
     $page  = min(max(1, $page), $pages);
     $off   = ($page - 1) * $perPage;
 
-    $st = db()->prepare("SELECT * FROM articles WHERE {$where} ORDER BY published_at DESC LIMIT {$perPage} OFFSET {$off}");
+    $st = db()->prepare("SELECT * FROM articles WHERE {$whereSql} ORDER BY published_at DESC LIMIT {$perPage} OFFSET {$off}");
     $st->execute($params);
     return [
         'items' => $st->fetchAll(),
@@ -212,7 +283,8 @@ function articles_list(int $page = 1, int $perPage = 9, ?string $tag = null): ar
 
 function article_by_slug(string $slug): ?array
 {
-    $st = db()->prepare('SELECT * FROM articles WHERE slug = ? AND published = 1 LIMIT 1');
+    $st = db()->prepare("SELECT * FROM articles WHERE slug = ? AND published = 1
+        AND (published_at IS NULL OR published_at = '' OR published_at <= '" . date('c') . "') LIMIT 1");
     $st->execute([$slug]);
     $row = $st->fetch();
     return $row ?: null;
@@ -220,9 +292,28 @@ function article_by_slug(string $slug): ?array
 
 function article_related(array $a, int $limit = 3): array
 {
-    $st = db()->prepare('SELECT * FROM articles WHERE published = 1 AND id != ? ORDER BY published_at DESC LIMIT ' . $limit);
+    $st = db()->prepare("SELECT * FROM articles WHERE published = 1 AND id != ?
+        AND (published_at IS NULL OR published_at = '' OR published_at <= '" . date('c') . "')
+        ORDER BY published_at DESC LIMIT " . $limit);
     $st->execute([$a['id']]);
     return $st->fetchAll();
+}
+
+/** Kategori artikel yang benar-benar terpakai (Roadmap #53) — label => jumlah */
+function article_cats(): array
+{
+    try {
+        $rows = db()->query("SELECT cat, COUNT(*) n FROM articles
+            WHERE published = 1 AND cat != '' AND (published_at IS NULL OR published_at = '' OR published_at <= '" . date('c') . "')
+            GROUP BY cat ORDER BY n DESC LIMIT 10")->fetchAll();
+        $out = [];
+        foreach ($rows as $r) {
+            $out[$r['cat']] = (int)$r['n'];
+        }
+        return $out;
+    } catch (Throwable) {
+        return [];
+    }
 }
 
 function article_tags(): array
@@ -324,7 +415,7 @@ function search_suggest(string $q): array
     $like = '%' . $q . '%';
     $st = db()->prepare("SELECT p.sku, p.slug, p.images, p.name_id, p.name_en, p.name_zh, b.name AS brand_name
         FROM products p LEFT JOIN brands b ON b.id = p.brand_id
-        WHERE p.published = 1 AND (p.name_id LIKE ? OR p.name_en LIKE ? OR p.name_zh LIKE ? OR p.sku LIKE ?)
+        WHERE p.published = 1 AND " . pub_sql('p') . " AND (p.name_id LIKE ? OR p.name_en LIKE ? OR p.name_zh LIKE ? OR p.sku LIKE ?)
         ORDER BY p.featured DESC, p.sold DESC, p.id DESC LIMIT 8");
     $st->execute([$like, $like, $like, $like]);
     $products = $st->fetchAll();
@@ -515,4 +606,117 @@ function admin_audit_list(int $page = 1, int $perPage = 25, array $f = []): arra
     } catch (Throwable) {
     }
     return ['items' => $items, 'total' => $total, 'pages' => $pages, 'page' => $page];
+}
+
+/* ================= API publik read-only (Roadmap #89) ================= */
+
+/** Posisi query-API sederhana: DTO produk aman-publik (TANPA harga internal). */
+function api_product_dto(array $p): array
+{
+    return [
+        'slug'         => (string)$p['slug'],
+        'sku'          => (string)($p['sku'] ?? ''),
+        'name'         => tf($p, 'name'),
+        'name_id'      => (string)($p['name_id'] ?? ''),
+        'name_en'      => (string)($p['name_en'] ?? ''),
+        'name_zh'      => (string)($p['name_zh'] ?? ''),
+        'short'        => excerpt_of(tf($p, 'short'), 200),
+        'brand'        => (string)($p['brand_name'] ?? ''),
+        'category'     => (string)($p['category_slug'] ?? ''),
+        'category_name'=> tf(['name_id' => $p['category_name_id'] ?? '', 'name_en' => $p['category_name_en'] ?? '', 'name_zh' => $p['category_name_zh'] ?? ''], 'name'),
+        'availability' => (string)($p['availability'] ?? 'ready') ?: 'ready',
+        'image'        => image_url(product_first_image($p['images'] ?? null)),
+        'url'          => base_url() . u('/produk/' . $p['slug']),
+        'specs'        => product_specs($p),
+        'updated_at'   => (string)($p['updated_at'] ?? ''),
+    ];
+}
+
+/** Daftar produk utk API v1 — filter sama dengan katalog, max 100 halaman. */
+function api_products_list(array $f = [], int $page = 1, int $per = 24): array
+{
+    $per = max(1, min(100, $per));
+    $res = catalog_query($f, $per);
+    $items = array_map('api_product_dto', $res['items']);
+    return [
+        'meta' => [
+            'total' => $res['total'], 'page' => $res['page'],
+            'pages' => $res['pages'], 'per' => $per,
+        ],
+        'items' => $items,
+    ];
+}
+
+/** Detail 1 produk utk API v1 — termasuk fitur + kompatibilitas. */
+function api_product_detail(string $slug): ?array
+{
+    $p = product_by_slug($slug);
+    if (!$p) {
+        return null;
+    }
+    $dto            = api_product_dto($p);
+    $dto['desc']    = excerpt_of(tf($p, 'desc'), 2000);
+    $dto['features'] = product_features($p);
+    $dto['compatible'] = json_decode((string)($p['compatible'] ?? ''), true) ?: [];
+    $dto['images']  = json_decode((string)($p['images'] ?? ''), true) ?: [];
+    $dto['warranty'] = (string)($p['warranty'] ?? '');
+    return $dto;
+}
+
+/**
+ * Rate limit API publik (Roadmap #89): 60 req/menit per IP.
+ * true = masih ada jatah (dan 1 jatah terpakai); false = melewati batas.
+ * Slot menit date('YmdHi') + upsert; slot lama (>5 menit) dibersihkan sesekali.
+ */
+function api_rate_check(): bool
+{
+    try {
+        $ip   = mb_substr((string)($_SERVER['REMOTE_ADDR'] ?? '-'), 0, 60) ?: '-';
+        $slot = date('YmdHi');
+        $limit = max(10, (int)(cfg()['api_rate_per_minute'] ?? 60));
+        /* Bersihkan slot lama — 1/20 kemungkinan agar murah */
+        if (random_int(1, 20) === 1) {
+            db()->exec("DELETE FROM api_rate WHERE slot < '" . date('YmdHi', time() - 300) . "'");
+        }
+        if (db_driver() === 'mysql') {
+            $st = db()->prepare('INSERT INTO api_rate (ip, slot, hits) VALUES (?,?,1)
+                ON DUPLICATE KEY UPDATE hits = hits + 1');
+            $st->execute([$ip, $slot]);
+            $st = db()->prepare('SELECT hits FROM api_rate WHERE ip = ? AND slot = ?');
+            $st->execute([$ip, $slot]);
+        } else {
+            $st = db()->prepare('INSERT INTO api_rate (ip, slot, hits) VALUES (?,?,1)
+                ON CONFLICT(ip, slot) DO UPDATE SET hits = hits + 1');
+            $st->execute([$ip, $slot]);
+            $st = db()->prepare('SELECT hits FROM api_rate WHERE ip = ? AND slot = ?');
+            $st->execute([$ip, $slot]);
+        }
+        return (int)($st->fetch()['hits'] ?? 0) <= $limit;
+    } catch (Throwable) {
+        return true; /* rate table gagal → jangan blokir API */
+    }
+}
+
+/** Sisa jatah rate saat ini utk header X-RateLimit-Remaining */
+function api_rate_remaining(): int
+{
+    try {
+        $st = db()->prepare('SELECT hits FROM api_rate WHERE ip = ? AND slot = ?');
+        $st->execute([mb_substr((string)($_SERVER['REMOTE_ADDR'] ?? '-'), 0, 60) ?: '-', date('YmdHi')]);
+        $limit = max(10, (int)(cfg()['api_rate_per_minute'] ?? 60));
+        return max(0, $limit - (int)($st->fetch()['hits'] ?? 0));
+    } catch (Throwable) {
+        return 0;
+    }
+}
+
+/** Cek kunci API opsional (setting api_key) — header X-API-Key atau ?key= */
+function api_key_ok(): bool
+{
+    $key = trim((string)setting('api_key'));
+    if ($key === '') {
+        return true; /* kunci kosong = API terbuka */
+    }
+    $given = (string)($_SERVER['HTTP_X_API_KEY'] ?? ($_GET['key'] ?? ''));
+    return $given !== '' && hash_equals($key, $given);
 }

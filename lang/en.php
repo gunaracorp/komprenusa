@@ -259,4 +259,14 @@ return [
     'zoom_open'         => 'Zoom image',
     'zoom_hint'         => 'Scroll / pinch to zoom · drag to pan · double-click to reset · Esc to close',
     'a_duplicate'       => 'Duplicate product',
+
+    /* v1.5.0 (NURI HIJAU) — Roadmap #31 #32 #53 #98 */
+    'facet_tipe'        => 'Compressor / Unit Type',
+    'facet_refrigerant' => 'Refrigerant',
+    'cmp_title'         => 'Product Comparison',
+    'cmp_desc'          => 'Pick up to 3 products (the ⚖ button on each card) and compare specs side by side — no prices, quotations stay on WhatsApp.',
+    'cmp_add'           => 'Add to comparison',
+    'cmp_clear'         => 'Clear all',
+    'cmp_empty'         => 'Nothing to compare yet — add products with the ⚖ button on product cards.',
+    'toc_title'         => 'Table of Contents',
 ];

@@ -59,7 +59,10 @@
         <h2>📈 Tren 7 Hari <a class="btn btn-ghost btn-sm" style="float:right" href="<?= u('/admin/analitik') ?>">Analitik lengkap →</a></h2>
         <?php $trend = admin_trend_30();
              $last7 = array_slice($trend, -7, 7, true);
-             $maxPv = max(1, ...array_map(fn($r) => (int)$r['pv'], $last7)); ?>
+             /* BUG-10 fix v1.5.0: spread array_slice(..., true) membawa kunci string
+                (tanggal) → PHP menganggapnya named parameter → max() 500.
+                array_values() mengembalikan kunci numerik sebelum spread. */
+             $maxPv = max(1, ...array_values(array_map(fn($r) => (int)$r['pv'], $last7))); ?>
         <div class="bar-chart" aria-label="Pageview 7 hari terakhir">
             <?php foreach ($last7 as $d => $r): ?>
             <div class="bar-row">

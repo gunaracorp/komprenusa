@@ -786,3 +786,35 @@ html[data-theme="light"] .ptr-indicator { background: rgba(255, 255, 255, .92); 
 html[data-theme="light"] .sk-img, html[data-theme="light"] .sk-ln {
     background: linear-gradient(100deg, rgba(11, 131, 209, .07) 40%, rgba(11, 131, 209, .16) 50%, rgba(11, 131, 209, .07) 60%);
     background-size: 200% 100%; }
+
+/* ================= v1.5.0 — Perbandingan produk (#32) ================= */
+.p-cmp { top: 8px; right: 50px; font-size: 14px; }
+.p-cmp:hover { background: rgba(11, 131, 209, .85); }
+.p-cmp.on { background: #0b83d1; border-color: #0b83d1; }
+.cmp-bar { position: fixed; left: 50%; transform: translateX(-50%); bottom: 84px; z-index: 890;
+    display: none; gap: 8px; align-items: center; padding: 8px 12px; border-radius: 999px;
+    background: rgba(6, 14, 28, .94); border: 1px solid var(--line-strong); backdrop-filter: blur(12px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
+.cmp-bar .cmp-n { font-weight: 800; }
+@media (max-width: 900px) { .cmp-bar { bottom: 74px; } }
+.cmp-scroll { overflow-x: auto; }
+.cmp-scroll table { min-width: 640px; }
+.cmp-scroll td, .cmp-scroll th { padding: 10px 12px; vertical-align: middle; }
+
+/* ================= v1.5.0 — TOC otomatis artikel (#53) ================= */
+.toc-box { background: rgba(11, 131, 209, .06); border: 1px solid var(--line); border-radius: 14px;
+    padding: 16px 20px; margin: 18px 0 22px; }
+.toc-box .toc-title { margin: 0 0 8px; font-weight: 700; font-size: .95rem; }
+.toc-box ol { margin: 0; padding-left: 22px; }
+.toc-box li { margin: 4px 0; font-size: .93rem; }
+.toc-box a { color: var(--text); text-decoration: none; }
+.toc-box a:hover { color: #0b83d1; }
+.toc-l3 { margin-left: 14px; list-style: circle; }
+html[data-theme="light"] .toc-box { background: rgba(11, 131, 209, .05); }
+
+/* ================= v1.5.0 — API docs (#98) ================= */
+.panel-lite { border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; margin-bottom: 12px; }
+.panel-lite h2 { margin: 0 0 6px; font-size: 1.02rem; }
+.panel-lite p { margin: 0; font-size: .92rem; color: var(--text-muted); }
+.api-docs code { background: rgba(11, 131, 209, .12); border-radius: 6px; padding: 1px 6px; font-size: .9em; }
+@media (max-width: 640px) { .hide-m { display: none; } }

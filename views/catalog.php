@@ -7,16 +7,17 @@
    di semua halaman /produk (audit runtime 2026-12-11). */
 $cat   = $cat ?? null;
 $brand = $brand ?? null;
+$facets = $facets ?? ['tipe' => [], 'refrigerant' => []];
 $title = !empty($cat) ? tf($cat, 'name') : (!empty($brand) ? $brand['name'] : t('catalog_title'));
 $buildUrl = function (array $extra = []) use ($f, $cat, $brand): string {
     $q = array_filter([
         'q'        => $f['q'] ?? '',
         'kategori' => $f['kategori'] ?? ($cat['slug'] ?? ''),
         'merek'    => $f['merek'] ?? ($brand['slug'] ?? ''),
-        'sort'     => $f['sort'] ?? 'terbaru',
-        'min'      => $f['min'] ?? '',
-        'max'      => $f['max'] ?? '',
         'avail'    => $f['avail'] ?? '',
+        'tipe'     => $f['tipe'] ?? '',
+        'ref'      => $f['ref'] ?? '',
+        'sort'     => $f['sort'] ?? 'terbaru',
         'p'        => $extra['p'] ?? '',
         'lang'     => current_lang() !== 'id' ? current_lang() : '',
     ], fn($v) => $v !== '' && $v !== null);
@@ -82,6 +83,30 @@ $buildUrl = function (array $extra = []) use ($f, $cat, $brand): string {
                         <option value="habis" <?= ($f['avail'] ?? '') === 'habis' ? 'selected' : '' ?>><?= e(t('avail_out')) ?></option>
                     </select>
                 </div>
+
+                <?php /* Facet spesifikasi (Roadmap #31): tipe & refrigerant dari kolom specs */ ?>
+                <?php if (!empty($facets['tipe'])): ?>
+                <div class="f-group">
+                    <label><?= e(t('facet_tipe')) ?></label>
+                    <select name="tipe" onchange="this.form.submit()">
+                        <option value=""><?= e(t('filter_all')) ?></option>
+                        <?php foreach ($facets['tipe'] as $tv => $tn): ?>
+                        <option value="<?= e((string)$tv) ?>" <?= ($f['tipe'] ?? '') === (string)$tv ? 'selected' : '' ?>><?= e((string)$tv) ?> (<?= (int)$tn ?>)</option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <?php endif; ?>
+                <?php if (!empty($facets['refrigerant'])): ?>
+                <div class="f-group">
+                    <label><?= e(t('facet_refrigerant')) ?></label>
+                    <select name="ref" onchange="this.form.submit()">
+                        <option value=""><?= e(t('filter_all')) ?></option>
+                        <?php foreach ($facets['refrigerant'] as $rv => $rn): ?>
+                        <option value="<?= e((string)$rv) ?>" <?= ($f['ref'] ?? '') === (string)$rv ? 'selected' : '' ?>><?= e((string)$rv) ?> (<?= (int)$rn ?>)</option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <?php endif; ?>
 
                 <div class="f-group">
                     <label><?= e(t('filter_sort')) ?></label>

@@ -130,11 +130,14 @@ $isEditor = ($GLOBALS['__admin_role'] ?? '') === 'editor';
             <p class="muted small">Placeholder: {nama} = nama kategori, {site} = nama situs. Kosongkan untuk judul bawaan. (Roadmap #29)</p>
             <?php endif; ?>
             <?php if ($key === 'artikel'): ?>
+            <label>Kategori Artikel (Roadmap #53)<input type="text" name="cat" value="<?= $v('cat') ?>" placeholder="panduan / tips-trik / industri / berita"></label>
+            <p class="muted small">Terfilter di halaman /artikel?cat=. Kosong = Umum.</p>
             <label>Penulis<input type="text" name="author" value="<?= $v('author') ?>"></label>
             <label>Tag (pisah koma)<input type="text" name="tags" value="<?= $v('tags') ?>"></label>
             <label>Cover (upload)<input type="file" name="cover_upload" accept="image/*"></label>
             <label>Cover (URL)<input type="text" name="cover" value="<?= $v('cover') ?>"></label>
-            <label>Tanggal Publikasi<input type="datetime-local" name="published_at" value="<?= $v('published_at') ?>"></label>
+            <label>Tanggal Publikasi / Jadwal (Roadmap #54)<input type="datetime-local" name="published_at" value="<?= e(date('Y-m-d\TH:i', art_ts($row['published_at'] ?? ''))) ?>"></label>
+            <p class="muted small">Tanggal masa depan = artikel baru tampil di situs saat waktunya tiba.</p>
             <label>Menit Baca<input type="number" name="read_time" min="1" value="<?= (int)($row['read_time'] ?? 5) ?>"></label>
             <?php endif; ?>
             <?php if ($key === 'halaman'): ?>

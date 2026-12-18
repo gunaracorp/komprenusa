@@ -106,3 +106,120 @@ Role editor                → /audit /analitik /seo 403 OK; /produk 200 OK
 ```
 
 > Setiap commit WAJIB menyebut entri worklog yang relevan di pesan commitnya.
+
+---
+
+## Sesi 2026-12-18 07:20–08:35 — Batch v1.5.0 «NURI HIJAU» (v1.5.0)
+
+**Tujuan:** lanjutkan roadmap — katalog & integrasi (11 langkah) + semua bug yang tertangkap saat pengujian runtime. Perubahan terkecil pun dicatat di sini sesuai aturan pemilik.
+
+### 07:22 — Fondasi: migration system formal (#80)
+
+- `app/migrations.php` BARU — registry migrasi berbasis versi (`migrations_registry()`, `migrations_run()`, `migrations_status()`), tabel ledger `migrations (mid, ran_at, note)`, idempoten (sudah jalan → dilewati).
+- 4 migrasi awal: `202612180001-baseline` (penanda v1.4.0), `202612180002-published-at` (kolom products.published_at + NORMALISASI articles.published_at int→ISO), `202612180003-article-cat` (kolom articles.cat), `202612180004-api-rate` (tabel api_rate + unique index ip,slot).
+- `migrate.php` BARU (root) — CLI runner: `php migrate.php` / `--status`; keluaran status per migrasi.
+- `app/bootstrap.php` — require migrations.php + `migrations_run()` otomatis tiap request (try-catch, gagal tak bikin 500).
+
+### 07:25 — Jadwal publikasi (#54) + normalisasi tanggal
+
+- `app/models.php` — `pub_sql($alias)` (syarat published_at ≤ sekarang; NULL/'' = tampil); dipasang di `catalog_query()`, `product_by_slug()`, `product_related()`, `home_featured/newest/bestsellers()`, `search_suggest()`, `articles_list()` (+param $cat), `article_by_slug()`, `article_related()`, `article_cats()`.
+- `app/schema.php` — CREATE TABLE products kini memuat `published_at VARCHAR(30) NULL`; articles kini memuat `cat VARCHAR(80) DEFAULT ''` (instalasi fresh).
+- `admin/views/form-product.php` — field datetime-local "Jadwal publikasi" + penjelasan.
+- `admin/index.php` `/produk/simpan` — simpan `published_at` (datetime-local → date('c')).
+- `app/seo.php` — sitemap.xml (artikel), sitemap_product_files(), sitemap_products_xml(), sitemap_gambar_xml(), feed_xml() kini sadar jadwal.
+- `index.php` — katalog `noindex` juga saat filter facet aktif.
+
+### 07:30 — Facet spesifikasi (#31)
+
+- `app/models.php` — `catalog_facets()` (nilai + hitungan utk kunci tipe & refrigerant dari data nyata, cache 60 mnt via cache_set('facets_v1'), maks 24 nilai); `catalog_query()` terima filter `tipe` & `ref` (pattern JSON `%"refrigerant":"r32"%`, nilai dibersihkan dari `" \ % _` anti-injeksi pattern).
+- `index.php` route /produk — param `tipe`/`ref` + kirim `$facets` ke view.
+- `views/catalog.php` — 2 dropdown facet baru dgn hitungan; `buildUrl` mempertahankan facet; **BUG-8**: dead filter min/max dihapus dari `$f` & buildUrl.
+
+### 07:35 — Perbandingan produk (#32)
+
+- `views/partials/product-card.php` — tombol ⚖ `data-cmp` (sku/slug/name).
+- `views/compare.php` BARU — kerangka + #cmpWrap/#cmpTable/#cmpEmpty.
+- `assets/js/kompresa.js` — modul compare (CKEY2=kompresa_cmp_v1, maks 3, cmpBar mengambang, klik toggle, halaman /bandingkan fetch /api/v1/produk/{slug}.json → tabel union specs + stok + WA); fallback pesan di mode statis; teks 3 bahasa (CMPL).
+- `assets/css/kompresa.css` — `.p-cmp`, `.cmp-bar`, `.cmp-scroll`, responsif.
+
+### 07:40 — TOC + kategori artikel (#53)
+
+- `app/helpers.php` — `markdown()` heading kini beri `id="h-slug"`; `toc_items()` ekstrak ##/### dgn id konsisten; `art_ts()` (tanggal campur int/ISO → timestamp benar, BUG-1).
+- `views/article.php` — TOC box bila ≥3 heading + breadcrumb kategori; `views/articles.php` — chip filter kategori (+Semua), tanggal via art_ts.
+- `admin/index.php` simpan artikel — kolom `cat`; `admin/views/form-generic.php` — input cat + datetime-local jadwal (default now).
+
+### 07:45 — Import/Export CSV (#34)
+
+- `admin/index.php` — rute `/produk/export` (CSV 23 kolom, BOM UTF-8, audit) & `/produk/import` (GET form + POST: file/textarea, header wajib slug+name_id, mode upsert/replace, transaksi penuh + rollback, maks 2000 baris, laporan baris ditolak, khusus super admin). BUG fix saat coding: closure `$get` pakai isset()-ekspresi (syntax error PHP 8) → diganti fungsi biasa.
+- `admin/views/import-produk.php` BARU — form import 2 langkah + penjelasan mode.
+- `admin/views/list.php` — tombol ⬇ CSV & ⬆ Import di panel-head (entity produk).
+
+### 07:50 — Bulk edit (#35)
+
+- `admin/index.php` — rute POST `/produk/bulk`: 8 aksi (publish, draft, featured, unfeatured, availability, category, brand, delete), IN-placeholder parameterized, audit `bulk-<aksi>`; **BUG fix**: `ids` JSON string di-decode (dulu cast ke array → 0 produk); fix lain: `array_fill(0,n,null)` nyasar di execute() dihapus.
+- `admin/views/list.php` — kolom checkbox + pilih-semua + panel form bulk + JS kecil (kumpulkan id → JSON, konfirmasi delete); `$bulkCats`/`$bulkBrands` dikirim dari rute /produk (ditambah di admin/index.php + kolom list 'Publikasi').
+
+### 07:55 — API publik v1 (#89) + OpenAPI (#98)
+
+- `app/models.php` — `api_product_dto()` (TANPA harga), `api_products_list()`, `api_product_detail()`, `api_rate_check()` (60/menit/IP upsert slot menit + pembersihan 1/20), `api_rate_remaining()`, `api_key_ok()` (setting api_key; header X-API-Key atau ?key=; hash_equals).
+- `index.php` — `api_json()` (header JSON+noindex+CORS+cache 300) & `api_v1_dispatch()` — /api/v1/produk.json, /api/v1/produk/{slug}.json, /api/v1/kategori.json, /api/v1/merek.json, 404 terstruktur + docs.
+- `docs/openapi.yaml` BARU — OpenAPI 3.1 lengkap (4 path, schemas Product/Error, respons 401/404/429, parameter apiKey).
+- `views/api-docs.php` BARU — halaman dokumentasi 3 bahasa + tabel endpoint + link openapi.
+- `admin/views/settings.php` + whitelist — field Kunci API publik.
+- `app/seo.php` robots_txt — Disallow /api/, /bandingkan, /migrate.php.
+- **BUG-9 v1.5.0-dev (tertangkap uji)**: sitemap 500 `no such column: p.published_at` — pub_sql dipanggil dgn alias di query tanpa alias → `pub_sql()` kini alias opsional (default '').
+- **BUG-10 v1.4.0 (tertangkap uji)**: `admin/views/dashboard.php` max(1, ...array_slice(...,true)) → spread kunci string = named params = 500 SEMUA admin. array_values() ditambah.
+
+### 08:05 — PWA (#84 #85)
+
+- `tools/build_splash.php` BARU — generator 7 splash iOS (GD, latar #0b1120 + logo tengah); file `assets/img/brand/splash-<w>x<h>.png` digenerate & di-commit.
+- `views/layout.php` — 7 `<link rel="apple-touch-startup-image">` ber-media-query (is_file guard) + manifest href kini `/manifest.webmanifest`.
+- `index.php` — rute `/manifest.webmanifest` dinamis; `app/helpers.php` — `pwa_manifest()` (base statis + shortcuts 3 kategori terpopuler dari view_stats 30 hari, fallback kategori sort + cache 1 jam).
+- `assets/sw.js` — cache `kompresa-v1.5.0`, precache manifest dinamis (BUG-6: path lama /assets/…).
+
+### 08:15 — Smoke test & pengujian
+
+- `tools/smoke_test.php` — **BUG-5 fix**: mismatch HTTP dulu fail++ SENYAP (3 sitemap 500 tak terlihat) → kini tercetak; +6 pemeriksaan baru (API produk/kategori/404, api-docs, openapi, bandingkan) + manifest dinamis → total 21 poin.
+- Skrip uji BARU di luar repo: `scripts/uji-batch-15.sh` (14 cek kustom: API, facet, halaman baru, kebijakan tanpa harga di API, produk jadwal tak tampil), `scripts/uji-admin-15.sh` (6 cek: login, export 740 baris, import upsert + restore, bulk draft→publish, API key 401/200, rate limit 429 di req ke-61).
+
+### 08:30 — Aset & versi
+
+- `assets/img/brand/splash-*.png` — 7 file BARU (52–263 KB).
+- `assets/dist/kompresa.min.css|js` — regenerasi (CSS 61.5→56.7 KB, JS 39.9→29.4 KB).
+- `lang/id.php en.php zh.php` — 9 kunci baru × 3: facet_tipe, facet_refrigerant, cmp_title, cmp_desc, cmp_add, cmp_clear, cmp_empty, toc_title. **BUG fix**: penutup array `],` → `];`.
+- `VERSION` — `v1.5.0 (NURI HIJAU)`; `app/bootstrap.php` — 1.4.0→**1.5.0**, codename NURI HIJAU, ASSET_VER 1.5.0.
+
+### 08:32 — Dokumentasi
+
+- `CHANGELOG.md` — entri 1.5.0 (11 Added, 10 Fixed, Notes roadmap 37/99).
+- `docs/ROADMAP-99.md` — 11 langkah ditandai live sejak v1.5.0; header batch terakhir; total **37/99**.
+- `README.md` — badge v1.5.0 NURI HIJAU, baris riwayat rilis, hitungan roadmap 37/99, footer versi.
+- `docs/WORKLOG.md` — file ini.
+
+### 08:34 — Bukti pengujian (semua hijau)
+
+```
+php -l 69 file repo         → PHP_LINT_ALL_OK (PHP 8.3.13 statis)
+node --check kompresa.js    → JS_OK          node --check sw.js → SW_OK
+php migrate.php             → 4 migrasi jalan; run-2: 4 dilewati (idempoten)
+verifikasi DB               → products.published_at ✓ articles.cat ✓ api_rate ✓
+                              articles.published_at dinormalkan int→ISO ✓
+migrate.php --status        → [x] 4/4
+uji kustom 14 poin          → 14 pass / 0 fail
+  - API v1 5 endpoint (produk, detail, kategori, merek, 404 terstruktur)
+  - facet ?tipe=scroll & ?ref=R32 → 200
+  - /bandingkan /api-docs /openapi.yaml /manifest.webmanifest (shortcuts dinamis) → 200
+  - API bebas harga (grep '"price"' → kosong)
+  - produk jadwal +30 hari TIDAK tampil di katalog
+smoke_test resmi            → ✓ SEMUA LOLOS (21/21, termasuk 3 sitemap yang dulu 500)
+uji admin 6 poin            → 6 pass / 0 fail
+  - export CSV 740 baris; import upsert ubah nama+availability lalu dipulihkan
+  - bulk edit draft→publish #1 (0→1) dengan ids JSON
+  - API key: tanpa 401 / header 200 / ?key= 200; rate limit 429 tepat req ke-61
+role editor                 → bulk 403 ✓ import 403 ✓ dashboard 200 (setelah BUG-10 fix)
+TOC                         → toc_items & anchor markdown sinkron (h-slug sama)
+build splash                → 7 file ✓   minify → dist 1.5.0 ✓
+```
+
+**Status akhir sesi:** 37/99 langkah roadmap + 4 paket penjualan. Berikutnya (usulan): #37 riwayat harga, #38 tag produk, #40 QR per produk, #59 testimoni foto + aggregateRating, #68 laporan mingguan email, #76 docker dev.
+

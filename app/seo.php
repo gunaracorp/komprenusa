@@ -460,7 +460,8 @@ function sitemap_xml(): string
     foreach (all_brands() as $b) {
         $add('/merek/' . $b['slug'], 'weekly', 0.6, $alts('/merek/' . $b['slug']));
     }
-    $st = db()->query('SELECT slug FROM articles WHERE published = 1');
+    $st = db()->query("SELECT slug FROM articles WHERE published = 1
+        AND (published_at IS NULL OR published_at = '' OR published_at <= '" . date('c') . "')");
     foreach ($st as $r) {
         $add('/artikel/' . $r['slug'], 'monthly', 0.6, $alts('/artikel/' . $r['slug']));
     }
@@ -477,7 +478,7 @@ function sitemap_xml(): string
 /** Jumlah chunk sitemap produk — 1 berkas per 5.000 SKU (Roadmap #18) */
 function sitemap_product_files(): int
 {
-    $n = (int)db()->query('SELECT COUNT(*) AS n FROM products WHERE published = 1')->fetch()['n'];
+    $n = (int)db()->query('SELECT COUNT(*) AS n FROM products WHERE published = 1 AND ' . pub_sql())->fetch()['n'];
     return max(1, (int)ceil($n / 5000));
 }
 
@@ -488,7 +489,7 @@ function sitemap_products_xml(int $page = 1): string
     $per  = 5000;
     $off  = (max(1, $page) - 1) * $per;
     $urls = '';
-    $st = db()->query('SELECT slug, updated_at FROM products WHERE published = 1 ORDER BY id LIMIT ' . $per . ' OFFSET ' . $off);
+    $st = db()->query('SELECT slug, updated_at FROM products WHERE published = 1 AND ' . pub_sql() . ' ORDER BY id LIMIT ' . $per . ' OFFSET ' . $off);
     foreach ($st as $r) {
         $alts = seo_alternates('/produk/' . $r['slug']);
         $lastmod = $r['updated_at'] ? gmdate('Y-m-d', strtotime((string)$r['updated_at'])) : date('Y-m-d');
@@ -509,7 +510,7 @@ function sitemap_gambar_xml(): string
 {
     $base = base_url();
     $urls = '';
-    $st = db()->query('SELECT slug, name_id, short_id, images FROM products WHERE published = 1');
+    $st = db()->query('SELECT slug, name_id, short_id, images FROM products WHERE published = 1 AND ' . pub_sql());
     foreach ($st as $r) {
         $imgs = json_decode((string)$r['images'], true) ?: [];
         if (!$imgs) {
@@ -567,10 +568,13 @@ function robots_txt(): string
         'User-agent: *',
         'Allow: /',
         'Disallow: /admin/',
+        'Disallow: /api/',           /* API publik JSON (Roadmap #89) — tak relevan utk index */
+        'Disallow: /bandingkan',     /* utilitas klien, isinya localStorage */
         'Disallow: /data/',
         'Disallow: /install.php',
         'Disallow: /cek-kompresa.php',
         'Disallow: /fix-kompresa.php',
+        'Disallow: /migrate.php',
         'Disallow: /*?lang=',
     ];
     /* Crawl-delay opsional dari SEO Center (Roadmap #9) — detik */
@@ -612,13 +616,18 @@ function feed_xml(): string
 {
     $base = base_url();
     $items = '';
-    $st = db()->query('SELECT * FROM articles WHERE published = 1 ORDER BY published_at DESC LIMIT 20');
+    $st = db()->query("SELECT * FROM articles WHERE published = 1
+        AND (published_at IS NULL OR published_at = '' OR published_at <= '" . date('c') . "')
+        ORDER BY published_at DESC LIMIT 20");
     $lang = current_lang();
     foreach ($st as $a) {
+        /* BUG-5 fix v1.5.0: pubDate sebelumnya pakai time() untuk artikel ISO —
+           tanggal RSS kini dari strtotime() nilai asli (numeric/ISO sama-sama benar). */
+        $ts = strtotime((string)$a['published_at']) ?: time();
         $items .= "  <item>\n    <title>" . e(tf($a, 'title')) . "</title>\n" .
             '    <link>' . e($base . u('/artikel/' . $a['slug'])) . "</link>\n" .
             "    <guid isPermaLink=\"true\">" . e($base . u('/artikel/' . $a['slug'])) . "</guid>\n" .
-            '    <pubDate>' . date(DATE_RSS, is_numeric($a['published_at']) ? (int)$a['published_at'] : time()) . "</pubDate>\n" .
+            '    <pubDate>' . date(DATE_RSS, $ts) . "</pubDate>\n" .
             '    <description>' . e(excerpt_of(tf($a, 'excerpt'), 200)) . "</description>\n  </item>\n";
     }
     return '<?xml version="1.0" encoding="UTF-8"?>' . "\n" .

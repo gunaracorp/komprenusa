@@ -77,6 +77,8 @@ $s = fn(string $k) => e(setting($k));
             <label>Telegram Chat ID<input type="text" name="tg_chat_id" value="<?= $s('tg_chat_id') ?>" placeholder="-100123456789"></label>
             <label>Tokopedia<input type="url" name="tokopedia" value="<?= $s('tokopedia') ?>"></label>
             <label>Shopee<input type="url" name="shopee" value="<?= $s('shopee') ?>"></label>
+            <label>Kunci API publik (Roadmap #89 — kosong = API terbuka)<input type="text" name="api_key" value="<?= $s('api_key') ?>" placeholder="mis. kn_live_9f2c..."></label>
+            <p class="muted small">Bila diisi, semua endpoint /api/v1/* wajib mengirim header <code>X-API-Key</code> (atau <code>?key=</code>). Rate limit tetap 60 req/menit/IP.</p>
         </div>
 
         <div class="panel">

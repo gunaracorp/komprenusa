@@ -172,6 +172,54 @@ function migrations_registry(): array
                 }
             },
         ],
+
+        /* Multi-gudang stok (Roadmap #95): branches + product_stock per lokasi. */
+        '202612180010-multigudang' => [
+            'note' => 'Tabel branches + product_stock — stok per gudang (Roadmap #95), seed Glodok & Gudang Timur',
+            'fn'   => function (): void {
+                $auto = db_driver() === 'mysql' ? 'INT UNSIGNED AUTO_INCREMENT PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT';
+                db()->exec("CREATE TABLE IF NOT EXISTS branches (id $auto, code VARCHAR(20) UNIQUE NOT NULL,
+                    name VARCHAR(120) NOT NULL, address VARCHAR(255), active INT DEFAULT 1, sort INT DEFAULT 0)");
+                db()->exec("CREATE TABLE IF NOT EXISTS product_stock (product_id INT NOT NULL,
+                    branch_id INT NOT NULL, qty INT DEFAULT 0, updated_at VARCHAR(30))");
+                try {
+                    db()->exec('CREATE UNIQUE INDEX idx_prodstock_unique ON product_stock (product_id, branch_id)');
+                } catch (Throwable) {
+                }
+                try {
+                    db()->exec('CREATE INDEX idx_prodstock_branch ON product_stock (branch_id)');
+                } catch (Throwable) {
+                }
+                /* Seed 2 gudang bawaan sesuai operasi PT Sentra Indoklima —
+                   hanya bila tabel masih kosong (idempoten). */
+                try {
+                    if ((int)db()->query('SELECT COUNT(*) n FROM branches')->fetch()['n'] === 0) {
+                        $st = db()->prepare('INSERT INTO branches (code, name, address, active, sort) VALUES (?,?,?,?,?)');
+                        $st->execute(['GLO', 'Gudang Glodok', 'Harco Glodok Lt.5 Blok F10, Jakarta Barat', 1, 0]);
+                        $st->execute(['TIM', 'Gudang Timur', 'Cakung, Jakarta Timur', 1, 1]);
+                    }
+                } catch (Throwable) {
+                }
+            },
+        ],
+
+        /* Media library v2 (Roadmap #52): folder/album + alt-text per bahasa. */
+        '202612180011-media-v2' => [
+            'note' => 'Kolom media.folder + media.alt_id/_en/_zh — album & alt-text 3 bahasa (Roadmap #52)',
+            'fn'   => function (): void {
+                foreach ([
+                    ['folder', "VARCHAR(120) DEFAULT ''"],
+                    ['alt_id', 'VARCHAR(255)'],
+                    ['alt_en', 'VARCHAR(255)'],
+                    ['alt_zh', 'VARCHAR(255)'],
+                ] as [$col, $type]) {
+                    try {
+                        db()->exec("ALTER TABLE media ADD COLUMN $col $type");
+                    } catch (Throwable) {
+                    }
+                }
+            },
+        ],
     ];
 }
 

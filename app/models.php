@@ -790,6 +790,91 @@ function product_tags_of(int $productId): array
     }
 }
 
+/* ================= Multi-gudang stok (Roadmap #95) ================= */
+
+/** Semua gudang aktif (tampil storefront & form admin), urut sort */
+function branches_all(bool $onlyActive = true): array
+{
+    try {
+        $sql = 'SELECT id, code, name, address, active, sort FROM branches';
+        if ($onlyActive) {
+            $sql .= ' WHERE active = 1';
+        }
+        $sql .= ' ORDER BY sort, id';
+        return db()->query($sql)->fetchAll();
+    } catch (Throwable) {
+        return [];
+    }
+}
+
+/** Stok 1 produk per gudang: [branch_id => ['code','name','qty']] */
+function product_stock_of(int $productId, bool $onlyActive = false): array
+{
+    try {
+        $st = db()->prepare('SELECT ps.branch_id, ps.qty, b.code, b.name FROM product_stock ps
+            JOIN branches b ON b.id = ps.branch_id' . ($onlyActive ? ' AND b.active = 1' : '') . ' WHERE ps.product_id = ? ORDER BY b.sort, b.id');
+        $st->execute([$productId]);
+        $out = [];
+        foreach ($st->fetchAll() as $r) {
+            $out[(int)$r['branch_id']] = ['code' => $r['code'], 'name' => $r['name'], 'qty' => (int)$r['qty']];
+        }
+        return $out;
+    } catch (Throwable) {
+        return [];
+    }
+}
+
+/** Simpan stok per gudang utk 1 produk (upsert + hapus gudang yang tidak dikirim) */
+function product_stock_sync(int $productId, array $qtyByBranch): void
+{
+    try {
+        $pdo = db();
+        $stDel = $pdo->prepare('DELETE FROM product_stock WHERE product_id = ? AND branch_id = ?');
+        $existing = array_map('intval', array_keys(product_stock_of($productId)));
+        $now = date('c');
+        $keep = [];
+        foreach ($qtyByBranch as $bid => $qty) {
+            $bid = (int)$bid;
+            if ($bid <= 0) {
+                continue;
+            }
+            $keep[] = $bid;
+            $qty = max(0, min(999999, (int)$qty));
+            /* prepare WAJIB di dalam try — SQLite memvalidasi sintaks saat
+               prepare, bukan execute (bug ditemukan uji runtime v1.7.0) */
+            try {
+                $st = $pdo->prepare('INSERT INTO product_stock (product_id, branch_id, qty, updated_at)
+                    VALUES (?,?,?,?) ON DUPLICATE KEY UPDATE qty = VALUES(qty), updated_at = VALUES(updated_at)');
+                $st->execute([$productId, $bid, $qty, $now]);
+            } catch (PDOException) {
+                try {
+                    $st = $pdo->prepare('INSERT INTO product_stock (product_id, branch_id, qty, updated_at)
+                        VALUES (?,?,?,?) ON CONFLICT(product_id, branch_id) DO UPDATE SET qty = excluded.qty, updated_at = excluded.updated_at');
+                    $st->execute([$productId, $bid, $qty, $now]);
+                } catch (Throwable) {
+                }
+            }
+        }
+        foreach (array_diff($existing, $keep) as $gone) {
+            $stDel->execute([$productId, $gone]);
+        }
+    } catch (Throwable) {
+    }
+}
+
+/** Total stok tersedia lintas gudang aktif (0 bila tidak diatur) */
+function product_stock_total(int $productId): int
+{
+    try {
+        $st = db()->prepare('SELECT COALESCE(SUM(ps.qty), 0) n FROM product_stock ps
+            JOIN branches b ON b.id = ps.branch_id AND b.active = 1 WHERE ps.product_id = ?');
+        $st->execute([$productId]);
+        return (int)$st->fetch()['n'];
+    } catch (Throwable) {
+        return 0;
+    }
+}
+
 /** Semua tag + jumlah produk terbit (sitemap cluster & landing) — cache 10 menit */
 function tags_cloud(int $limit = 30): array
 {

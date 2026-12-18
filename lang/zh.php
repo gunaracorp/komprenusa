@@ -261,10 +261,15 @@ return [
     'tag_label'         => '标签',
     'tag_desc'          => '按标签浏览产品系列——实体库存、官方保修，WhatsApp 快速报价。',
     'banner_promo'      => '特别优惠',
-    /* v1.6.0 (MERAK EMAS) — Roadmap #37 #38 #56 #59 #69 #93 */
-    'tag_label'         => '标签',
-    'tag_desc'          => '按标签浏览产品系列——实体库存、官方保修，WhatsApp 快速报价。',
-    'banner_promo'      => '特别优惠',
+
+    /* v1.7.0 (RANGKONG EMAS) — Roadmap #40 #52 #95 */
+    'a_branches'        => '仓库',
+    'branch_intro'      => '按地点管理库存（Roadmap #95）。启用中的仓库会显示在产品页；各仓库存量在产品表单中设置。',
+    'branch_code'       => '代码',
+    'branch_name'       => '仓库名称',
+    'branch_add'        => '添加仓库',
+    'stock_branch'      => '各仓库库存',
+    'stock_branch_hint' => '输入每个仓库的数量——不存放此SKU的仓库留空。总量显示在公开的产品页。',
 
 
     'a_duplicate'       => '复制产品',

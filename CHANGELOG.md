@@ -2,6 +2,31 @@
 
 Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer 2.0.0 · zona waktu Asia/Jakarta.
 
+## [1.7.0] — 2026-12-18 (RANGKONG EMAS)
+
+> Batch 9 — Ops & Alat: 5 langkah roadmap baru (#40 #52 #68 #76 #95) + 5 perbaikan yang ditemukan lewat pengujian runtime nyata (PHP 8.2 + SQLite di sandbox, smoke test resmi 21 poin + uji fungsional admin 27 kasus + verifikasi QR dengan decoder standar ZXing).
+
+### Added
+- **QR code per produk (Roadmap #40)**: generator QR Model 2 **murni-PHP** baru (`app/qrcode.php`) — mode byte UTF-8, versi 1–20, level ECC L/M/Q/H dengan boost otomatis, pemilihan mask otomatis via skor penalti standar ISO 18004, Reed–Solomon GF(2⁸/0x11D). **Kebenaran diverifikasi end-to-end dengan decoder ZXing: 8/8 kasus lolos** (termasuk 中文 UTF-8, lompatan versi 9→10, interleave multi-blok v15). Rute `/admin/produk/qr/{id}` menyajikan PNG (isi = URL produk), tombol ▦ unduh di daftar produk, panel QR + unduh + label di form produk, dan **lembar label cetak 88×50 mm** (`/admin/produk/qr-label?ids=…`, 2 kolom per A4, QR + SKU + nama + merek + chip KOMPRESA, siap label rak gudang) dengan tombol "🏷 Cetak label QR terpilih" untuk produk tercentang.
+- **Media library v2 (Roadmap #52)**: kolom `media.folder` (album) + `media.alt_id/_en/_zh` (alt-text per bahasa). UI baru: **pencarian** (judul/path), **filter chip album** (termasuk "Tanpa album"), **edit metadata** per item (judul, album, alt-text 3 bahasa — dipakai pembaca layar & SEO gambar), **♻️ Regenerasi** WebP + thumbnail 400px per item, dan upload dengan **album** + **chip watermark KOMPRESA opsional** (badge kecil kanan-bawah). Pagination 48 item.
+- **Laporan mingguan email (Roadmap #68)**: `tools/weekly_report.php` untuk cron Senin 08:00 — pesan kontak + belum dibaca, produk baru, skor SEO rata-rata, SKU habis/pre-order, konten terpopuler 7 hari, 404 terbanyak (bahan redirect), backup terakhir. Kirim via `mail()`; **salinan HTML selalu tersimpan** `data/logs/weekly-last.html` + JSON ringkasan; **fallback Telegram** bila mail tidak terkirim. Panduan cron di `docs/PANDUAN-OPS.md §7a`.
+- **Docker dev environment (Roadmap #76)**: `docker/Dockerfile` (PHP 8.3-Apache + mod_rewrite + gd/webp + pdo_mysql + zip), `docker-compose.yml` (web + MySQL 8 + phpMyAdmin), `docker/php.ini`, dan panduan lengkap `docs/PANDUAN-DOCKER.md` (`docker compose up -d --build` → http://localhost:8080, host DB = `db`).
+- **Multi-gudang stok (Roadmap #95)**: tabel `branches` + `product_stock` (migrasi `202612180010-multigudang`, seed **Gudang Glodok** & **Gudang Timur**). Modul admin **🏬 Gudang** (CRUD + toggle aktif + jumlah SKU tercatat; kode gudang duplikat ditolak dengan pesan ramah). Form produk menyediakan **input qty per gudang**; halaman produk publik menampilkan **"Stok per Gudang: Gudang Glodok (12 unit) · Gudang Timur (5 unit)"** — hanya gudang aktif, i18n 3 bahasa.
+- Smoke test tak berubah (21 poin) — seluruh fitur baru diuji lewat suite fungsional khusus (27 kasus).
+
+### Fixed
+- **QR loss 1 codeword ECC (bug v1.7.0-dev)**: blok Reed–Solomon dibangun tanpa slot *pad* blok-pendek yang di-skip saat interleave → 1 codeword ECC hilang → kode tak terbaca. Konstruksi blok kini persis semantik ISO 18004 (`shortLen+1`, pad di indeks `shortLen-eccLen`) — terbukti terdekode ZXing `valid: True`.
+- **Upload media 500 di SQLite (BUG-5, warisan v1.4)**: `prepare('INSERT IGNORE …')` di LUAR `try` melempar exception saat `prepare()` (SQLite memvalidasi sintaks pada prepare, bukan execute) → upload media selalu gagal di mode demo/SQLite. Prepare dipindah ke dalam `try` (pola `save_setting`).
+- **Stok per gudang tak tersimpan (BUG-6, v1.7.0-dev)**: pola prepare-upfront yang sama di `product_stock_sync()` — kini prepare+execute berpasangan di dalam try dengan fallback `ON CONFLICT`.
+- **Upload 500 fatal di hosting GD tanpa WebP (BUG-7, portabilitas)**: tanpa `imagewebp`, upload selalu fatal. Kini fallback elegan: simpan JPG/PNG/GIF asli; regenerasi WebP memberi pesan jelas alih-alih 500.
+- **Kunci bahasa duplikat (BUG-8)**: blok `tag_label/tag_desc/banner_promo` v1.6.0 terduplikasi di `lang/id.php`, `lang/en.php`, `lang/zh.php` (duplicate array keys) — duplikat dihapus.
+
+### Notes
+- Roadmap: **48/99** selesai. Berikutnya (usulan Batch 10 — v1.8.0): #7 OTP email, #27 Search Console API, #39 bundling, #52 lanjutan (watermark massal), #57/#58 AI draf, #95 lanjutan (transfer stok antar gudang).
+- Migrasi `202612180010-multigudang` + `202612180011-media-v2` dijalankan otomatis saat deploy; verifikasi via `php migrate.php --status`.
+- Uji fungsional batch ini: **27/27 PASS** (login, produk baru + stok 2 gudang, storefront ID/EN/ZH, QR PNG + decode ZXing, label tunggal + batch, media upload folder+chip, metadata alt 3 bahasa, regen, pencarian/filter, modul Gudang CRUD + anti-duplikat, weekly report + arsip) + smoke test resmi **21/21** + fresh-install bersih (739 produk, 11 migrasi).
+- **QR encoder diuji independen**: 8 kasus (URL pendek/panjang, WA text, 中文, boundary versi 10/11, v15 multi-blok) didekode ZXing dengan `valid=True`.
+
 ## [1.6.0] — 2026-12-18 (MERAK EMAS)
 
 > Batch 8 — Konten Skala & Growth: 6 langkah roadmap baru (#37 #38 #56 #59 #69 #93) + 3 perbaikan yang ditemukan lewat pengujian runtime nyata (PHP 8.3.13 + SQLite, server `php -S router.php`, smoke test resmi 21 poin + uji fungsional admin 37 kasus).

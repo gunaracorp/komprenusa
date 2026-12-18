@@ -74,8 +74,27 @@ Layout otomatis memakai `assets/dist/*`; tanpa dist, sumber utuh tetap dipakai.
 | --- | --- | --- |
 | `0 2 * * *` | `tools/backup_cron.php` | backup DB harian, retensi 7 hari |
 | `*/15 * * * *` | `scripts/uptime_monitor.py` | uptime → alert Telegram |
+| `0 8 * * 1` | `tools/weekly_report.php` | laporan mingguan email admin (Roadmap #68 — sejak v1.7.0) |
 | `0 3 * * 1` | `tools/check_links.php` | broken-link mingguan |
 | `0 4 1 * *` | `php tools/minify.php` | minify ulang tiap awal bulan (opsional) |
+
+### 7a. Laporan mingguan email (Roadmap #68 — sejak v1.7.0)
+
+Cron cPanel **Senin 08:00**:
+
+```
+0 8 * * 1  php /home/<user>/kompresa/tools/weekly_report.php >> /home/<user>/kompresa/data/logs/weekly.log 2>&1
+```
+
+Isi laporan 7 hari: pesan kontak (dengan hitungan belum dibaca), produk baru,
+skor SEO rata-rata, SKU habis/pre-order, konten terpopuler, 404 terbanyak
+(bahan redirect), dan backup terakhir.
+
+- Penerima default = setting `email` (Pengaturan admin); override saat manual:
+  `php tools/weekly_report.php --email=alamat@tujuan.com`
+- Tanpa fungsi `mail()` di hosting? Salinan HTML selalu tersimpan di
+  `data/logs/weekly-last.html` + ringkasan dikirim via Telegram (jika diatur).
+- Uji manual: `php tools/weekly_report.php` lalu cek `data/logs/weekly-last.json`.
 
 ## 8. Keamanan dasar
 

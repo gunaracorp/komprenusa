@@ -262,10 +262,15 @@ return [
     'tag_label'         => 'Tags',
     'tag_desc'          => 'Product collection by tag — real stock, official warranty, fast quotation via WhatsApp.',
     'banner_promo'      => 'Special Offers',
-    /* v1.6.0 (MERAK EMAS) — Roadmap #37 #38 #56 #59 #69 #93 */
-    'tag_label'         => 'Tags',
-    'tag_desc'          => 'Product collection by tag — real stock, official warranty, fast quotation via WhatsApp.',
-    'banner_promo'      => 'Special Offers',
+
+    /* v1.7.0 (RANGKONG EMAS) — Roadmap #40 #52 #95 */
+    'a_branches'        => 'Warehouses',
+    'branch_intro'      => 'Manage stock per location (Roadmap #95). Active warehouses appear on product pages; per-warehouse stock is set in the product form.',
+    'branch_code'       => 'Code',
+    'branch_name'       => 'Warehouse name',
+    'branch_add'        => 'Add warehouse',
+    'stock_branch'      => 'Stock per warehouse',
+    'stock_branch_hint' => 'Enter quantity per warehouse — leave blank for warehouses not holding this SKU. Totals appear on the public product page.',
 
 
     'a_duplicate'       => 'Duplicate product',

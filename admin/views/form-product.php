@@ -44,6 +44,17 @@ $compText = implode("\n", json_decode((string)($row['compatible'] ?? ''), true) 
             <label><?= e(t('a_price')) ?> *<input type="text" name="price" value="<?= e((string)($row['price'] ?? '0')) ?>" required></label>
             <label><?= e(t('a_compare_at')) ?><input type="text" name="compare_at" value="<?= e((string)($row['compare_at'] ?? '')) ?>"></label>
             <label><?= e(t('a_stock')) ?><input type="number" name="stock" value="<?= e((string)($row['stock'] ?? '')) ?>"></label>
+            <?php /* Stok per gudang (Roadmap #95) — input qty per lokasi */ if (!empty($branches)): ?>
+            <div style="margin:4px 0 2px;font-size:12px;opacity:.75">🏬 <?= e(t('stock_branch')) ?>:</div>
+            <?php foreach ($branches as $br): ?>
+            <div class="row2">
+                <label><?= e($br['name']) ?> <small style="opacity:.6"><?= e($br['code']) ?><?= (int)$br['active'] === 0 ? ' (nonaktif)' : '' ?></small>
+                    <input type="number" min="0" name="branch_qty[<?= (int)$br['id'] ?>]" value="<?= e((string)($stockOf[(int)$br['id']]['qty'] ?? '')) ?>" placeholder="—">
+                </label>
+            </div>
+            <?php endforeach; ?>
+            <p class="muted small"><?= e(t('stock_branch_hint')) ?></p>
+            <?php endif; ?>
             <label><?= e(t('availability')) ?>
                 <select name="availability">
                     <?php $avNow = (string)($row['availability'] ?? 'ready') ?: 'ready'; ?>
@@ -115,6 +126,22 @@ $compText = implode("\n", json_decode((string)($row['compatible'] ?? ''), true) 
             <label>URL gambar (satu per baris, gambar pertama = cover)<textarea name="images" rows="4"><?= e($imagesText) ?></textarea></label>
         </div>
     </div>
+
+    <?php /* QR code produk (Roadmap #40) — preview, unduh PNG, label cetak */ if ($id > 0): ?>
+    <div class="panel">
+        <h2>▦ QR Code Produk</h2>
+        <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+            <img src="<?= u('/admin/produk/qr/' . $id, ['s' => 6]) ?>" alt="QR produk" width="120" height="120" style="border-radius:8px;background:#fff;padding:4px">
+            <div>
+                <p class="muted small">QR berisi URL halaman produk — hasil pemindaian pelanggan langsung membuka halaman ini (siap utk label rak gudang &amp; katalog cetak).</p>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
+                    <a class="btn btn-ghost btn-sm" href="<?= u('/admin/produk/qr/' . $id) ?>" download="qr-<?= e($row['sku'] ?: 'produk-' . $id) ?>.png">⬇ Unduh PNG</a>
+                    <a class="btn btn-ghost btn-sm" target="_blank" href="<?= u('/admin/produk/qr-label/' . $id) ?>">🏷 Cetak label 88×50 mm</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <?php endif; ?>
 
     <?php /* Riwayat harga internal (Roadmap #37) — hanya admin, TIDAK pernah tampil publik */
     if (!empty($priceHist)): ?>

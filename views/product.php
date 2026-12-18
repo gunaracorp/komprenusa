@@ -11,6 +11,7 @@ $specs   = product_specs($p);
 $feats   = product_features($p);
 $comp    = json_decode((string)($p['compatible'] ?? ''), true) ?: [];
 $ptags   = $ptags ?? [];   /* Roadmap #38 */
+$stockBr = $stockBr ?? []; /* Roadmap #95 — stok per gudang aktif */
 /* Status ketersediaan (Roadmap #33) */
 $avail   = (string)($p['availability'] ?? '') ?: 'ready';
 $availL  = ['ready' => t('avail_ready'), 'preorder' => t('avail_preorder'), 'habis' => t('avail_out')][$avail] ?? t('avail_ready');
@@ -92,6 +93,14 @@ $availL  = ['ready' => t('avail_ready'), 'preorder' => t('avail_preorder'), 'hab
                 <?php if (!empty($p['warranty'])): ?><div><dt><?= e(t('warranty')) ?></dt><dd><?= e($p['warranty']) ?></dd></div><?php endif; ?>
                 <div><dt><?= e(t('availability')) ?></dt><dd><?= e($availL) ?></dd></div>
                 <div><dt><?= e(t('min_order')) ?></dt><dd><?= (int)$p['min_order'] ?> <?= e(t('unit_' . ($p['unit'] ?: 'unit'))) ?></dd></div>
+                <?php if ($stockBr): ?>
+                <div><dt>🏬 <?= e(t('stock_branch')) ?></dt><dd class="pd-branches">
+                    <?php $sbOut = []; foreach ($stockBr as $sb) {
+                        $sbOut[] = e($sb['name']) . ' (' . ($sb['qty'] > 0 ? e((string)$sb['qty']) : '0') . ' ' . e(t('unit_' . ($p['unit'] ?: 'unit'))) . ')';
+                    } ?>
+                    <?= implode(' · ', $sbOut) ?>
+                </dd></div>
+                <?php endif; ?>
                 <?php if (!empty($p['category_name_id'])): ?>
                 <div><dt><?= e(t('category')) ?></dt><dd><a href="<?= u('/kategori/' . $p['category_slug']) ?>"><?= e(tf($p, 'category_name')) ?></a></dd></div>
                 <?php endif; ?>

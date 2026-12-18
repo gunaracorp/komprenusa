@@ -262,11 +262,15 @@ return [
     'tag_label'         => 'Tag',
     'tag_desc'          => 'Koleksi produk berdasar tag — semua stok riil, garansi resmi, penawaran cepat via WhatsApp.',
     'banner_promo'      => 'Promo Spesial',
-    /* v1.6.0 (MERAK EMAS) — Roadmap #37 #38 #56 #59 #69 #93 */
-    'tag_label'         => 'Tag',
-    'tag_desc'          => 'Koleksi produk berdasar tag — semua stok riil, garansi resmi, penawaran cepat via WhatsApp.',
-    'banner_promo'      => 'Promo Spesial',
 
+    /* v1.7.0 (RANGKONG EMAS) — Roadmap #40 #52 #95 */
+    'a_branches'        => 'Gudang',
+    'branch_intro'      => 'Kelola stok per lokasi (Roadmap #95). Gudang aktif tampil di halaman produk; stok per gudang diatur di form produk.',
+    'branch_code'       => 'Kode',
+    'branch_name'       => 'Nama Gudang',
+    'branch_add'        => 'Tambah Gudang',
+    'stock_branch'      => 'Stok per Gudang',
+    'stock_branch_hint' => 'Isi kuantitas per gudang — kosongkan untuk gudang yang tidak menyimpan SKU ini. Total muncul di halaman produk publik.',
 
     'a_duplicate'       => 'Duplikat produk',
 

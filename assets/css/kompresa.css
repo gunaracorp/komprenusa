@@ -839,3 +839,10 @@ html[data-theme="light"] .banner-card { background: linear-gradient(135deg, rgba
 .pd-tags-l { font-size: .8rem; color: var(--text-faint); font-weight: 600; }
 .pd-tags .chip { text-decoration: none; }
 .pd-tags .chip:hover { border-color: rgba(11,131,209,.6); color: #0b83d1; }
+
+/* ================= v1.7.0 «RANGKONG EMAS» — media library v2 (#52) ================= */
+.media-card.on { outline: 2px solid rgba(11,131,209,.7); outline-offset: 2px; border-radius: 12px; }
+.media-card figcaption { display: flex; flex-direction: column; gap: 2px; }
+
+/* ================= v1.7.0 — stok per gudang di detail produk (#95) ================= */
+.pd-meta dd .pd-branches { font-weight: 600; letter-spacing: .01em; }

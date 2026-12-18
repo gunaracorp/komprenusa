@@ -260,6 +260,7 @@ switch (true) {
         $related = product_related($p, 4);
         $waText  = wa_order_text($p);
         $ptags   = product_tags_of((int)$p['id']);   /* Roadmap #38 */
+        $stockBr = product_stock_of((int)$p['id'], true);  /* Roadmap #95 — stok per gudang aktif */
         seo_set([
             'title'       => tf($p, 'name') . ' — ' . ($p['brand_name'] ?: 'KOMPRESA') . ' | ' . t('nav_products'),
             'description' => excerpt_of(tf($p, 'short') ?: tf($p, 'desc'), 160),
@@ -271,7 +272,7 @@ switch (true) {
                 jsonld_product($p),
             ],
         ]);
-        view('product', ['p' => $p, 'related' => $related, 'waText' => $waText, 'ptags' => $ptags]);
+        view('product', ['p' => $p, 'related' => $related, 'waText' => $waText, 'ptags' => $ptags, 'stockBr' => $stockBr]);
         break;
 
     /* Landing tag produk (Roadmap #38) — kluster SEO indexable, ikut sitemap */

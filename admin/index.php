@@ -189,10 +189,13 @@ if ($aroute === '/produk/baru' || preg_match('~^/produk/edit/(\d+)$~', $aroute, 
     }
     $cats   = $pdo->query('SELECT id, slug, name_id, name_en, name_zh FROM categories ORDER BY sort')->fetchAll();
     $brands = $pdo->query('SELECT id, name FROM brands ORDER BY sort')->fetchAll();
-    /* Tag produk (Roadmap #38) + riwayat harga (Roadmap #37) utk form edit */
+    /* Tag produk (Roadmap #38) + riwayat harga (Roadmap #37) + gudang (Roadmap #95) utk form edit */
     $tagsText = implode(', ', array_column(product_tags_of($id), 'name'));
     $priceHist = $id ? product_price_history($id) : [];
-    aview('form-product', ['row' => $row, 'id' => $id, 'cats' => $cats, 'brands' => $brands, 'tagsText' => $tagsText, 'priceHist' => $priceHist]);
+    $branches = branches_all(false);
+    $stockOf  = $id ? product_stock_of($id) : [];
+    aview('form-product', ['row' => $row, 'id' => $id, 'cats' => $cats, 'brands' => $brands, 'tagsText' => $tagsText,
+        'priceHist' => $priceHist, 'branches' => $branches, 'stockOf' => $stockOf]);
     exit;
 }
 
@@ -301,6 +304,14 @@ if ($aroute === '/produk/simpan' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     /* Tag produk bebas (Roadmap #38) — sinkron relasi many-to-many */
     tags_sync($id, (string)($_POST['tags'] ?? ''));
+    /* Stok per gudang (Roadmap #95) — qty per branch dari form */
+    $branchQty = [];
+    foreach ((array)($_POST['branch_qty'] ?? []) as $bidQ => $qtyQ) {
+        if ((int)$bidQ > 0 && trim((string)$qtyQ) !== '') {
+            $branchQty[(int)$bidQ] = (int)$qtyQ;
+        }
+    }
+    product_stock_sync($id, $branchQty);
     aflash(t('a_saved_ok'));
     aback(u('/admin/produk/edit/' . $id));
 }
@@ -377,6 +388,108 @@ if ($aroute === '/produk/bulk' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         aflash('Pilih minimal 1 produk dan 1 aksi.', false);
     }
     aback(u('/admin/produk'));
+}
+
+/* QR code per produk (Roadmap #40) — PNG murni-PHP (app/qrcode.php), isi = URL produk.
+   ?s=ukuran modul px (default 8). Dilayani inline supaya tombol ber-atribut download. */
+if (preg_match('~^/produk/qr/(\d+)$~', $aroute, $mQr)) {
+    require_once KOMPRESA_ROOT . '/app/qrcode.php';
+    $st = $pdo->prepare('SELECT id, sku, slug FROM products WHERE id = ?');
+    $st->execute([(int)$mQr[1]]);
+    $pQr = $st->fetch();
+    if (!$pQr) {
+        http_response_code(404);
+        exit('Produk tidak ditemukan');
+    }
+    $urlQr = (trim((string)setting('site_url')) ?: base_url()) . u_plain('/produk/' . $pQr['slug']);
+    $scaleQr = max(4, min(24, (int)($_GET['s'] ?? 8)));
+    header('Content-Type: image/png');
+    header('Content-Disposition: inline; filename="qr-' . ($pQr['sku'] ?: 'produk-' . (int)$mQr[1]) . '.png"');
+    header('Cache-Control: private, max-age=86400');
+    echo qr_png($urlQr, $scaleQr, 4);
+    exit;
+}
+
+/* Label cetak QR (Roadmap #40): /produk/qr-label/{id} satu produk,
+   /produk/qr-label?ids=1,2,3 lembar label batch utk rak gudang. */
+if ($aroute === '/produk/qr-label' || preg_match('~^/produk/qr-label/(\d+)$~', $aroute, $mQrL)) {
+    require_once KOMPRESA_ROOT . '/app/qrcode.php';
+    $idsQrL = [];
+    if (!empty($mQrL[1])) {
+        $idsQrL = [(int)$mQrL[1]];
+    } else {
+        foreach (preg_split('~[,\s]+~', (string)($_GET['ids'] ?? '')) ?: [] as $v) {
+            if ((int)$v > 0) {
+                $idsQrL[] = (int)$v;
+            }
+        }
+    }
+    $idsQrL = array_slice(array_values(array_unique($idsQrL)), 0, 60);
+    $labels = [];
+    if ($idsQrL) {
+        $inQrL = implode(',', array_fill(0, count($idsQrL), '?'));
+        $st = $pdo->prepare("SELECT p.id, p.sku, p.slug, p.name_id, b.name AS brand_name FROM products p
+            LEFT JOIN brands b ON b.id = p.brand_id WHERE p.id IN ({$inQrL}) ORDER BY p.id");
+        $st->execute($idsQrL);
+        $baseUrlQr = trim((string)setting('site_url')) ?: base_url();
+        foreach ($st->fetchAll() as $r) {
+            $urlQrL = $baseUrlQr . u_plain('/produk/' . $r['slug']);
+            $pngQrL = 'data:image/png;base64,' . base64_encode(qr_png($urlQrL, 6, 3));
+            $labels[] = [
+                'sku'   => $r['sku'] ?: ('PROD-' . $r['id']),
+                'name'  => (string)$r['name_id'],
+                'brand' => (string)($r['brand_name'] ?? ''),
+                'url'   => $urlQrL,
+                'png'   => $pngQrL,
+            ];
+        }
+    }
+    header('Content-Type: text/html; charset=UTF-8');
+    ?><!DOCTYPE html><html lang="id"><head><meta charset="UTF-8">
+    <title>Label QR Gudang — KOMPRESA</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: Arial, Helvetica, sans-serif; background: #e8e8e8; padding: 16px; color: #111; }
+        .toolbar { margin-bottom: 14px; display: flex; gap: 10px; align-items: center; }
+        .toolbar button { padding: 8px 18px; border: 0; background: #0b83d1; color: #fff; font-weight: 700; border-radius: 6px; cursor: pointer; }
+        .sheet { display: grid; grid-template-columns: repeat(2, 88mm); gap: 4mm; justify-content: center; }
+        .label { width: 88mm; height: 50mm; background: #fff; border: 1px dashed #999; padding: 3mm 4mm;
+            display: flex; gap: 4mm; align-items: center; page-break-inside: avoid; }
+        .label img { width: 40mm; height: 40mm; }
+        .meta { flex: 1; min-width: 0; }
+        .sku { font-size: 15pt; font-weight: 800; letter-spacing: .5px; }
+        .nm { font-size: 8.5pt; line-height: 1.25; margin-top: 1.5mm; max-height: 12mm; overflow: hidden; }
+        .br { font-size: 8pt; color: #555; margin-top: 1mm; }
+        .url { font-size: 6pt; color: #888; margin-top: 1.5mm; word-break: break-all; }
+        .brandchip { display: inline-block; margin-top: 2mm; padding: 1mm 2.5mm; background: #0b1120; color: #fff; font-size: 7pt; font-weight: 700; letter-spacing: 1px; }
+        @media print {
+            body { background: #fff; padding: 0; }
+            .toolbar { display: none; }
+            .label { border: 0; }
+        }
+        @page { size: A4; margin: 8mm; }
+    </style></head><body>
+    <div class="toolbar">
+        <button onclick="window.print()">🖨️ Cetak</button>
+        <span style="font-size:12px;color:#555"><?= count($labels) ?> label · ukuran 88×50 mm (2 kolom per A4) · Roadmap #40</span>
+    </div>
+    <div class="sheet">
+        <?php foreach ($labels as $lb): ?>
+        <div class="label">
+            <img src="<?= $lb['png'] ?>" alt="QR <?= e($lb['sku']) ?>">
+            <div class="meta">
+                <div class="sku"><?= e($lb['sku']) ?></div>
+                <div class="nm"><?= e(excerpt_of($lb['name'], 110)) ?></div>
+                <div class="br"><?= e($lb['brand']) ?></div>
+                <span class="brandchip">KOMPRESA</span>
+                <div class="url"><?= e($lb['url']) ?></div>
+            </div>
+        </div>
+        <?php endforeach; ?>
+    </div>
+    <?php if (!$labels): ?><p style="padding:40px;font-family:sans-serif">Tidak ada produk — beri <code>?ids=1,2,3</code> atau path /produk/qr-label/{id}.</p><?php endif; ?>
+    </body></html><?php
+    exit;
 }
 
 /* Export CSV produk (Roadmap #34) — seluruh kolom inti, UTF-8 BOM agar Excel aman. */
@@ -1179,20 +1292,25 @@ if (preg_match('~^/pesan/hapus/(\d+)$~', $aroute, $m) && $_SERVER['REQUEST_METHO
     aback(u('/admin/pesan'));
 }
 
-/* ═════════════════ MEDIA ═════════════════ */
+/* ═════════════════ MEDIA (library v2, Roadmap #52) ═════════════════ */
 
 if ($aroute === '/media') {
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         csrf_guard();
-        $rel = handle_image_upload('file', 'media');
+        $rel = handle_image_upload('file', 'media', (string)($_POST['folder'] ?? ''), isset($_POST['chip']));
         if ($rel) {
-            $st = $pdo->prepare('INSERT IGNORE INTO media (path, title, size, mime, created_at) VALUES (?,?,?,?,?)');
+            /* BUG-5 v1.7.0 (warisan v1.4): prepare INSERT IGNORE di LUAR try
+               melempar exception di SQLite (validasi sintaks saat prepare) →
+               upload media selalu 500 di mode demo. prepare kini di dalam try. */
             try {
-                $st->execute([$rel, pathinfo($rel, PATHINFO_FILENAME), (int)(@filesize(KOMPRESA_ROOT . $rel) ?: 0), 'image/webp', date('c')]);
+                $st = $pdo->prepare('INSERT IGNORE INTO media (path, title, size, mime, folder, created_at) VALUES (?,?,?,?,?,?)');
+                $st->execute([$rel, pathinfo($rel, PATHINFO_FILENAME), (int)(@filesize(KOMPRESA_ROOT . $rel) ?: 0), 'image/webp',
+                    mb_substr(trim((string)($_POST['folder'] ?? '')), 0, 120), date('c')]);
             } catch (PDOException) {
                 try {
-                    $st = $pdo->prepare('INSERT OR IGNORE INTO media (path, title, size, mime, created_at) VALUES (?,?,?,?,?)');
-                    $st->execute([$rel, pathinfo($rel, PATHINFO_FILENAME), (int)(@filesize(KOMPRESA_ROOT . $rel) ?: 0), 'image/webp', date('c')]);
+                    $st = $pdo->prepare('INSERT OR IGNORE INTO media (path, title, size, mime, folder, created_at) VALUES (?,?,?,?,?,?)');
+                    $st->execute([$rel, pathinfo($rel, PATHINFO_FILENAME), (int)(@filesize(KOMPRESA_ROOT . $rel) ?: 0), 'image/webp',
+                        mb_substr(trim((string)($_POST['folder'] ?? '')), 0, 120), date('c')]);
                 } catch (Throwable) {
                 }
             }
@@ -1200,22 +1318,177 @@ if ($aroute === '/media') {
         } else {
             aflash('Upload gagal — format harus JPG/PNG/WebP.', false);
         }
-        aback(u('/admin/media'));
+        aback(u('/admin/media', ['q' => $_GET['q'] ?? '', 'folder' => $_GET['folder'] ?? '']));
     }
-    $items = $pdo->query('SELECT * FROM media ORDER BY id DESC LIMIT 100')->fetchAll();
-    aview('media', ['items' => $items]);
+    /* Media library v2: pencarian + filter folder (Roadmap #52) */
+    $qMed   = trim((string)($_GET['q'] ?? ''));
+    $fldMed = trim((string)($_GET['folder'] ?? ''));
+    $whereMed = '1=1';
+    $paramsMed = [];
+    if ($qMed !== '') {
+        $whereMed .= ' AND (title LIKE ? OR path LIKE ?)';
+        $likeMed = "%{$qMed}%";
+        $paramsMed = [$likeMed, $likeMed];
+    }
+    if ($fldMed === '__root__') {
+        $whereMed .= " AND (folder = '' OR folder IS NULL)";
+    } elseif ($fldMed !== '') {
+        $whereMed .= ' AND folder = ?';
+        $paramsMed[] = $fldMed;
+    }
+    $st = $pdo->prepare("SELECT COUNT(*) n FROM media WHERE {$whereMed}");
+    $st->execute($paramsMed);
+    $totalMed = (int)$st->fetch()['n'];
+    $pageMed = max(1, (int)($_GET['p'] ?? 1));
+    $perMed = 48;
+    $pagesMed = max(1, (int)ceil($totalMed / $perMed));
+    $pageMed = min($pageMed, $pagesMed);
+    $st = $pdo->prepare("SELECT * FROM media WHERE {$whereMed} ORDER BY id DESC LIMIT {$perMed} OFFSET " . (($pageMed - 1) * $perMed));
+    $st->execute($paramsMed);
+    $items = $st->fetchAll();
+    $folders = $pdo->query("SELECT COALESCE(NULLIF(folder, ''), '—') f, COUNT(*) n FROM media GROUP BY COALESCE(NULLIF(folder, ''), '—') ORDER BY f")->fetchAll();
+    aview('media', ['items' => $items, 'folders' => $folders, 'qMed' => $qMed, 'fldMed' => $fldMed,
+        'totalMed' => $totalMed, 'pageMed' => $pageMed, 'pagesMed' => $pagesMed]);
     exit;
 }
+
+/* Simpan metadata media (Roadmap #52): judul, folder/album, alt-text 3 bahasa. */
+if (preg_match('~^/media/simpan/(\d+)$~', $aroute, $m) && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_guard();
+    $id = (int)$m[1];
+    $st = $pdo->prepare('UPDATE media SET title = ?, folder = ?, alt_id = ?, alt_en = ?, alt_zh = ? WHERE id = ?');
+    $st->execute([
+        mb_substr(trim((string)($_POST['title'] ?? '')), 0, 190),
+        mb_substr(trim((string)($_POST['folder'] ?? '')), 0, 120),
+        mb_substr(trim((string)($_POST['alt_id'] ?? '')), 0, 255),
+        mb_substr(trim((string)($_POST['alt_en'] ?? '')), 0, 255),
+        mb_substr(trim((string)($_POST['alt_zh'] ?? '')), 0, 255),
+        $id,
+    ]);
+    audit('update', 'media', $id, (string)($_POST['title'] ?? ''));
+    aflash(t('a_saved_ok'));
+    aback(u('/admin/media', ['q' => $_GET['q'] ?? '', 'folder' => $_GET['folder'] ?? '', 'edit' => $id]));
+}
+
+/* Regenerasi WebP + thumbnail (Roadmap #52) — memperbaiki gambar lama yang
+   belum WebP / thumb-nya hilang, tanpa mengubah path (aman untuk produk). */
+if (preg_match('~^/media/regen/(\d+)$~', $aroute, $m) && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_guard();
+    if (!function_exists('imagewebp')) {
+        aflash('Regenerasi WebP tidak tersedia — GD hosting ini tidak mendukung WebP. File biarkan apa adanya.', false);
+        aback(u('/admin/media', ['q' => $_GET['q'] ?? '', 'folder' => $_GET['folder'] ?? '']));
+    }
+    $st = $pdo->prepare('SELECT * FROM media WHERE id = ?');
+    $st->execute([(int)$m[1]]);
+    $row = $st->fetch();
+    $ok = false;
+    if ($row && is_file(KOMPRESA_ROOT . $row['path'])) {
+        $src = KOMPRESA_ROOT . $row['path'];
+        $img = @imagecreatefromstring((string)file_get_contents($src));
+        if ($img) {
+            [$w, $h] = [imagesx($img), imagesy($img)];
+            if (max($w, $h) > 1600) {
+                $sc = 1600 / max($w, $h);
+                $nw = (int)round($w * $sc);
+                $nh = (int)round($h * $sc);
+                $dst = imagecreatetruecolor($nw, $nh);
+                imagecopyresampled($dst, $img, 0, 0, 0, 0, $nw, $nh, $w, $h);
+                imagedestroy($img);
+                $img = $dst;
+                [$w, $h] = [$nw, $nh];
+            }
+            $isWebp = str_ends_with((string)$row['path'], '.webp');
+            imagewebp($img, $src, 86);
+            if ($w > 400) {
+                $th = (int)round($h * 400 / $w);
+                $timg = imagecreatetruecolor(400, $th);
+                imagecopyresampled($timg, $img, 0, 0, 0, 0, 400, $th, $w, $h);
+                imagewebp($timg, KOMPRESA_ROOT . preg_replace('~\.[a-z]+$~i', '-thumb.webp', (string)$row['path']), 82);
+                imagedestroy($timg);
+            }
+            imagedestroy($img);
+            $pdo->prepare('UPDATE media SET size = ?, mime = ? WHERE id = ?')
+                ->execute([(int)(@filesize($src) ?: 0), 'image/webp', (int)$m[1]]);
+            $ok = true;
+        }
+    }
+    aflash($ok ? 'Gambar diregenerasi (WebP + thumbnail 400px).' : 'Regenerasi gagal — file tidak ada/tidak bisa dibaca.', $ok);
+    aback(u('/admin/media', ['q' => $_GET['q'] ?? '', 'folder' => $_GET['folder'] ?? '']));
+}
+
 if (preg_match('~^/media/hapus/(\d+)$~', $aroute, $m) && $_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_guard();
     $st = $pdo->prepare('SELECT * FROM media WHERE id = ?');
     $st->execute([(int)$m[1]]);
     if ($row = $st->fetch()) {
         @unlink(KOMPRESA_ROOT . $row['path']);
+        @unlink(KOMPRESA_ROOT . preg_replace('~\.[a-z]+$~i', '-thumb.webp', (string)$row['path']));
         $pdo->prepare('DELETE FROM media WHERE id = ?')->execute([(int)$m[1]]);
     }
     aflash(t('a_deleted_ok'));
     aback(u('/admin/media'));
+}
+
+/* ═════════════════ GUDANG (multi-gudang stok, Roadmap #95) ═════════════════ */
+
+if ($aroute === '/gudang') {
+    $items = $pdo->query('SELECT b.*, COUNT(ps.product_id) n_sku FROM branches b
+        LEFT JOIN product_stock ps ON ps.branch_id = b.id AND ps.qty > 0
+        GROUP BY b.id ORDER BY b.sort, b.id')->fetchAll();
+    aview('gudang', ['items' => $items]);
+    exit;
+}
+
+if ($aroute === '/gudang/simpan' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_guard();
+    $id   = (int)($_POST['id'] ?? 0);
+    $code = strtoupper(trim((string)$_POST['code']));
+    $code = preg_replace('~[^A-Z0-9\-]~', '', $code) ?? '';
+    $name = trim((string)$_POST['name']);
+    if ($code === '' || $name === '') {
+        aflash('Kode & nama gudang wajib diisi.', false);
+        aback(u('/admin/gudang'));
+    }
+    $vals = [
+        'code' => mb_substr($code, 0, 20),
+        'name' => mb_substr($name, 0, 120),
+        'address' => trim((string)$_POST['address']) ?: null,
+        'active' => isset($_POST['active']) ? 1 : 0,
+        'sort' => (int)$_POST['sort'],
+    ];
+    try {
+        if ($id) {
+            $st = $pdo->prepare('UPDATE branches SET code = ?, name = ?, address = ?, active = ?, sort = ? WHERE id = ?');
+            $st->execute([...array_values($vals), $id]);
+            audit('update', 'branch', $id, $vals['code']);
+        } else {
+            $st = $pdo->prepare('INSERT INTO branches (code, name, address, active, sort) VALUES (?,?,?,?,?)');
+            $st->execute(array_values($vals));
+            audit('create', 'branch', (int)$pdo->lastInsertId(), $vals['code']);
+        }
+        aflash(t('a_saved_ok'));
+    } catch (PDOException $e) {
+        /* kode gudang duplikat → pesan ramah, bukan 500 */
+        aflash('Kode gudang "' . $vals['code'] . '" sudah dipakai gudang lain.', false);
+    }
+    aback(u('/admin/gudang'));
+}
+
+if (preg_match('~^/gudang/status/(\d+)$~', $aroute, $m) && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_guard();
+    $pdo->prepare('UPDATE branches SET active = CASE WHEN active = 1 THEN 0 ELSE 1 END WHERE id = ?')->execute([(int)$m[1]]);
+    audit('toggle', 'branch', (int)$m[1]);
+    aback(u('/admin/gudang'));
+}
+
+if (preg_match('~^/gudang/hapus/(\d+)$~', $aroute, $m) && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_guard();
+    $id = (int)$m[1];
+    $pdo->prepare('DELETE FROM product_stock WHERE branch_id = ?')->execute([$id]);
+    $pdo->prepare('DELETE FROM branches WHERE id = ?')->execute([$id]);
+    audit('delete', 'branch', $id);
+    aflash(t('a_deleted_ok'));
+    aback(u('/admin/gudang'));
 }
 
 /* ═════════════════ PENGATURAN ═════════════════ */

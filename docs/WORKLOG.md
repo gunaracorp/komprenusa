@@ -4,6 +4,81 @@
 
 ---
 
+## Sesi 2026-12-18 — Rilis v1.7.0 «RANGKONG EMAS» (Batch 9: Ops & Alat)
+
+**Lingkup:** mengikuti rekomendasi ROADMAP Batch 9 — #40 (QR per produk), #52 (media library v2), #68 (laporan mingguan email), #76 (Docker dev), #95 (multi-gudang stok) — plus memperbaiki semua bug yang ditemukan lewat pengujian runtime sungguhan.
+
+**Metode pengujian:** `php -l` seluruh repo PHP (0 gagal) · `node --check` sw.js + kompresa.js · smoke test resmi 21/21 di server `php -S router.php` (PHP 8.2.13 + SQLite) · **suite fungsional admin 27/27 PASS** (login, produk+stok gudang, storefront ID/EN/ZH, QR+ZXing, label cetak, media v2, modul Gudang, weekly report) · **verifikasi QR independen 8/8 terdekode ZXing `valid=True`** (URL pendek/panjang, teks WA, 中文 UTF-8, boundary versi 9→10, v15 multi-blok interleave) · fresh-install bersih dari config-sample+sqlite (739 produk, 11 migrasi, seed gudang). Data demo SQLite lokal dipulihkan setelah uji (produk uji & media uji dihapus).
+
+### Penemuan & perbaikan bug saat pengembangan
+
+| Temuan | Bukti | Perbaikan |
+|---|---|---|
+| BUG-1: generator QR kehilangan 1 codeword ECC — blok Reed–Solomon dibangun `[data…,ecc…]` tanpa slot *pad* blok-pendek yang di-skip saat interleave → matriks tak terbaca decoder (ZXing gagal semua kasus) | uji runtime: `zxingcpp.read_barcodes()` kosong untuk semua PNG | konstruksi blok kini semantik ISO 18004 persis (`shortLen+1`, pad nol di indeks `shortLen-eccLen`, skip hanya utk blok pendek); setelah fix 8/8 kasus terdekode `valid=True` |
+| BUG-5 (warisan v1.4): upload media 500 di SQLite — `prepare('INSERT IGNORE …')` di LUAR try; SQLite memvalidasi sintaks saat **prepare** (bukan execute) → exception terlempar sebelum fallback `INSERT OR IGNORE` sempat jalan | uji fungsional: POST /admin/media selalu gagal; CLI: `INSERT IGNORE` prepare di SQLite → `syntax error near "IGNORE"` | prepare dipindah ke dalam try (pola `save_setting`); kini upload sukses di kedua driver |
+| BUG-6 (v1.7.0-dev): `product_stock_sync()` memakai pola prepare-upfront yang sama → stok per gudang tidak pernah tersimpan (silent fail) | uji fungsional: form disimpan tapi tabel `product_stock` kosong | prepare+execute berpasangan di dalam try per iterasi + fallback `ON CONFLICT`; teruji 1=12, 2=5 tersimpan |
+| BUG-7 (portabilitas): PHP/GD tanpa WebP → `imagewebp()` undefined → upload produk/media 500 fatal | sandbox PHP statis: `function_exists('imagewebp') === false` | fallback elegan di `handle_image_upload`: simpan JPG/PNG/GIF asli; thumb ikut aman; regen memberi pesan jelas alih-alih 500 |
+| BUG-8: blok kunci `tag_label/tag_desc/banner_promo` v1.6.0 terduplikasi di ketiga file `lang/*.php` (duplicate array keys, tidak fatal tapi kotor) | audit `rg` + Python: 3 duplikat per file | duplikat blok dihapus di id/en/zh |
+| Catatan kecil: skrip uji pertama me-fail storefront 404 — ternyata produk uji tersimpan **draft** (checkbox `published` tidak dikirim) → perilaku benar sesuai Roadmap #55; skrip uji diperbaiki. |
+
+### Detail perubahan per file
+
+**Baru:**
+- `app/qrcode.php` — generator QR Model 2 murni-PHP: mode byte UTF-8, versi 1–20, ECC L/M/Q/H + boost otomatis, mask otomatis via skor penalti (N1/N2/N3/N4 + finder-like pattern), tabel resmi ISO 18004 Tabel 13 (ECC-per-blok & jumlah blok), Reed–Solomon GF(2⁸/0x11D), zigzag placement, BCH format/version bits, renderer PNG via GD (quiet zone 4, scale param).
+- `tools/weekly_report.php` — laporan mingguan CLI: pesan+unread, produk baru, skor SEO rata-rata (meta+gambar), SKU habis/preorder, top konten 7 hari, 404 teratas, backup terakhir; mail() + arsip `weekly-last.html` + JSON + fallback Telegram; flag `--email=`.
+- `admin/views/gudang.php` — modul Gudang: tabel (kode, nama, alamat, jumlah SKU, status), edit inline JS, toggle aktif, hapus berkonfirmasi, form tambah.
+- `docker/Dockerfile` — php:8.3-apache + gd(freetype/jpeg/webp) + pdo_mysql + zip + mod_rewrite/expires/headers + AllowOverride All.
+- `docker/php.ini` — upload 6M, memory 256M, tz Asia/Jakarta, display_errors dev.
+- `docker-compose.yml` — service web (build ./docker, mount repo, 8080), db (mysql:8, volume dbdata), phpmyadmin (8081).
+- `docs/PANDUAN-DOCKER.md` — panduan dev lengkap (host DB = `db`, perintah harian, catatan keamanan).
+- `scripts/functest_v170.py` (repo tools sandbox, tidak di-push) — suite 27 kasus.
+
+**Migrasi & skema:**
+- `app/migrations.php` — 2 migrasi baru: `202612180010-multigudang` (tabel `branches` + `product_stock`, unique index pasangan, index branch, seed Glodok/Timur idempoten) & `202612180011-media-v2` (kolom media folder/alt_id/alt_en/alt_zh).
+- `app/schema.php` — tabel `branches` + `product_stock` di `install_schema` (fresh install) + index + seed gudang; kolom media v2 di `migrate_light`.
+
+**Model:**
+- `app/models.php` — fungsi baru `branches_all()`, `product_stock_of($id, $onlyActive)`, `product_stock_sync()` (upsert MySQL/SQLite + hapus yang tak dikirim — dgn BUG-6 fix), `product_stock_total()`.
+
+**Admin:**
+- `admin/index.php` — rute baru: `/produk/qr/{id}` (PNG inline, scale param), `/produk/qr-label/{id}` + `/produk/qr-label?ids=` (lembar label 88×50 mm, data-URI QR, print CSS), `/gudang` + `/gudang/simpan` + `/gudang/status/{id}` + `/gudang/hapus/{id}` (anti-duplikat kode dgn flash ramah); MEDIA v2: upload dgn folder+chip (BUG-5 fix), daftar dgn pencarian+filter folder+pagination, `/media/simpan/{id}` metadata 3 bahasa, `/media/regen/{id}` (guard tanpa-WebP), hapus ikut buang thumb; `/produk/edit` meneruskan branches+stockOf; `/produk/simpan` sinkron `branch_qty`; media/hapus kini juga menghapus thumbnail.
+- `admin/layout.php` — nav **🏬 Gudang** (admin saja; editor tetap terbatas dashboard/produk/media).
+- `admin/views/list.php` — tombol ▦ (unduh QR) & 🏷 (label) per baris produk + tombol "🏷 Cetak label QR terpilih" utk checkbox massal (+JS pengumpul ids).
+- `admin/views/form-product.php` — panel ▦ QR Code (preview + unduh PNG + cetak label, hanya saat edit); blok input qty per gudang di panel Harga & Stok.
+- `admin/views/media.php` — tulis ulang: search bar, chip filter album (Semua/Tanpa album/daftar), upload dgn album+chip KOMPRESA, form metadata (judul, album, alt 3 bahasa), tombol ✏️/♻️/🗑 per item, pagination.
+
+**Storefront:**
+- `index.php` — route produk meneruskan `stockBr = product_stock_of($id, true)`.
+- `views/product.php` — baris "🏬 Stok per Gudang" di `pd-meta` (hanya gudang aktif dgn stok tercatat, i18n).
+
+**Helpers:**
+- `app/helpers.php` — `handle_image_upload($field, $subdir, $folder, $chip)`: sanitasi folder, chip watermark KOMPRESA opsional (imagestring kanan-bawah), fallback tanpa-WebP (BUG-7), guard thumb.
+
+**i18n & aset:**
+- `lang/id.php` / `lang/en.php` / `lang/zh.php` — hapus duplikat blok v1.6.0 (BUG-8); kunci baru v1.7.0: `a_branches`, `branch_intro`, `branch_code`, `branch_name`, `branch_add`, `stock_branch`, `stock_branch_hint` (3 bahasa lengkap).
+- `assets/css/kompresa.css` — blok v1.7.0: `.media-card.on` outline terpilih, flex figcaption, `.pd-branches`.
+- `assets/sw.js` — cache name → `kompresa-v1.7.0`.
+
+**Versi & dokumen:**
+- `app/bootstrap.php` — KOMPRESA_VERSION/CODENAME/ASSET_VER → **1.7.0 / RANGKONG EMAS**.
+- `VERSION` → `v1.7.0 (RANGKONG EMAS)`.
+- `CHANGELOG.md` — entri [1.7.0] lengkap (6 Added, 5 Fixed, Notes uji).
+- `README.md` — badge v1.7.0, admin 21 modul (+Gudang, Media v2, QR), tabel DB, tabel modul, riwayat rilis + baris v1.7.0, roadmap 48/99, footer versi.
+- `docs/ROADMAP-99.md` — header batch v1.7.0; #40 #52 #68 #76 #95 → ✅ dgn keterangan live; prioritas batch 10 baru.
+- `docs/PANDUAN-OPS.md` — cron `0 8 * * 1` di tabel + subbab §7a laporan mingguan.
+- WORKLOG ini.
+
+### Verifikasi akhir
+
+- `php -l` seluruh repo: **0 error** · `node --check`: OK.
+- Smoke test resmi: **21/21 PASS** (`tools/smoke_test.php --base=http://127.0.0.1:8088 --no-admin`).
+- Uji fungsional: **27/27 PASS** (detail di atas; skrip `functest_v170.py`).
+- QR independen: **8/8 kasus terdekode ZXing** `valid=True` — "HELLO WORLD" v1-Q byte cocok 100% dgn referensi codeword yang dihitung terpisah (2B F5 24 … 9F).
+- Fresh install SQLite: branches seeded (GLO/TIM), kolom media lengkap, 11 migrasi, 739 produk.
+- `/status.json` → `version: 1.7.0, codename: RANGKONG EMAS`.
+
+---
+
 ## Sesi 2026-12-18 — Rilis v1.6.0 «MERAK EMAS» (Batch 8: Konten Skala & Growth)
 
 **Lingkup:** melanjutkan Roadmap yang belum selesai (#37 #38 #56 #59 #69 #93 — Fase 4/6/7/10) dan memperbaiki semua bug yang ditemukan lewat pengujian runtime sungguhan (PHP 8.3.13 + SQLite di sandbox, server `php -S router.php`, smoke test resmi 21 poin + uji fungsional admin 37 kasus).

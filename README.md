@@ -8,7 +8,7 @@
 **PUSAT SPAREPART AC & KOMPRESOR AC**
 *« CMS PHP murni — ringan, futuristik, SEO penuh, 3 bahasa, jalan di shared hosting mana pun »*
 
-[![Versi](https://img.shields.io/badge/versi-v1.6.0_MERAK_EMAS-0b83d1?style=for-the-badge&labelColor=042f2e)](#-riwayat-rilis)
+[![Versi](https://img.shields.io/badge/versi-v1.7.0_RANGKONG_EMAS-0b83d1?style=for-the-badge&labelColor=042f2e)](#-riwayat-rilis)
 [![PHP](https://img.shields.io/badge/PHP-8.0%2B-777bb3?style=for-the-badge&logo=php&logoColor=white)](#persyaratan)
 [![MySQL](https://img.shields.io/badge/DB-MySQL__utf8mb4-4479a1?style=for-the-badge&logo=mysql&logoColor=white)](#-instalasi-5-menit)
 [![Bahasa](https://img.shields.io/badge/i18n-ID_·_EN_·_中文-e4002b?style=for-the-badge)](#-tiga-bahasa)
@@ -74,8 +74,8 @@
 | **Dark / Light Mode** | Toggle 🌙/☀️ mengikuti `prefers-color-scheme`, persist localStorage (#46) |
 | **Zoom & Offline** | Lightbox pinch-zoom di galeri produk (#87) + halaman offline PWA trilingual (#82) |
 
-### 🛠️ Admin CMS (`/admin`) — 20 modul
-Dashboard (+grafik tren 30 hari) · Produk (duplikasi 1-klik, status ketersediaan, tag bebas, riwayat harga) · Kategori · Merek · Artikel · Halaman · FAQ · Testimoni (foto + moderasi) · Pesan Masuk · **Banner Promo** · Penjualan (penawaran/invoice/faktur PDF) · Analitik (SVG + CSV + funnel) · SEO Center · Log Aktivitas · Log Error · Media · Pengguna · Redirect · Pengaturan · Backup SQL. Semua editor konten punya **tab 3 bahasa** (kosong = fallback otomatis) + **riwayat revisi 5 terakhir** (artikel/halaman).
+### 🛠️ Admin CMS (`/admin`) — 21 modul
+Dashboard (+grafik tren 30 hari) · Produk (duplikasi 1-klik, status ketersediaan, tag bebas, riwayat harga, **QR & label cetak**) · Kategori · Merek · Artikel · Halaman · FAQ · Testimoni (foto + moderasi) · Pesan Masuk · **Banner Promo** · Penjualan (penawaran/invoice/faktur PDF) · **Gudang (stok per lokasi)** · Analitik (SVG + CSV + funnel) · SEO Center · Log Aktivitas · Log Error · **Media v2** (album, alt-text 3 bahasa, regenerasi, chip watermark) · Pengguna · Redirect · Pengaturan · Backup SQL. Semua editor konten punya **tab 3 bahasa** (kosong = fallback otomatis) + **riwayat revisi 5 terakhir** (artikel/halaman).
 
 ### ⚡ Kenapa Ringan?
 | Aspek | KOMPRESA CMS | WordPress |
@@ -237,6 +237,7 @@ Data & aset dipanen: **151 produk** unik, **42 logo merek** terverifikasi (manif
 
 | Versi | Codename | Tanggal | Ringkasan |
 |---|---|---|---|
+| v1.7.0 | 🦜 **RANGKONG EMAS** | 2026-12-18 | Batch 9 Ops & Alat: QR per produk murni-PHP (diverifikasi ZXing) + lembar label cetak 88×50 mm, media library v2 (album, alt-text 3 bahasa, regenerasi, chip watermark opsional), laporan mingguan email cron Senin, Docker dev environment (PHP 8.3+MySQL+phpMyAdmin), multi-gudang stok (Glodok & Timur, tampil di halaman produk) + 5 bugfix (QR ECC pad, upload SQLite, GD tanpa WebP, kunci bahasa duplikat) |
 | v1.6.0 | 🦚 **MERAK EMAS** | 2026-12-18 | Batch 8 Konten Skala & Growth: tag produk bebas + kluster `/tag/` di sitemap, riwayat revisi konten (5 terakhir + restore 1-klik), grafik riwayat harga internal (sparkline SVG), banner promo berperiode, testimoni foto + aggregateRating JSON-LD, notifikasi Telegram pesan kontak + 3 bugfix cache/restore |
 | v1.5.0 | 🦜 **NURI HIJAU** | 2026-12-18 | Katalog & integrasi: facet spesifikasi (tipe & refrigerant), perbandingan produk 3 SKU, import/export CSV, bulk edit, jadwal publikasi, migration system formal + CLI, API publik v1 (rate limit + kunci opsional), OpenAPI 3.1, TOC artikel, splash iOS, PWA shortcuts dinamis + 10 bugfix |
 | v1.4.0 | 🦜 **JALAK BALI** | 2026-12-18 | Keamanan & fondasi: viewer audit, session hardening, analitik internal SVG+CSV, status ketersediaan, duplikasi 1-klik, dark mode, offline PWA, zoom galeri, pull-to-refresh, UTM WA, robots anti-bot, secrets env, installer PHP 8 gate + 6 bugfix |
@@ -268,7 +269,7 @@ Rencana lengkap ada di **[docs/ROADMAP-99.md](docs/ROADMAP-99.md)** — 10 fase 
 | 9 | Mobile & PWA lanjutan (bottom nav, offline, push, share) | 81–88 |
 | 10 | Ekosistem (API publik, Merchant Center, Telegram bot, AI Copilot) | 89–99 |
 
-**✅ Selesai: 43/99 langkah + 4 paket penjualan** — terakhir **v1.6.0 «MERAK EMAS»**: #37 (riwayat harga internal + sparkline), #38 (tag produk bebas + kluster `/tag/` + sitemap), #56 (riwayat revisi + restore), #59 (testimoni foto + aggregateRating), #69 (banner promo manager), #93 (notifikasi Telegram pesan kontak). Sebelumnya v1.5.0 «NURI HIJAU»: #31 #32 #34 #35 #53 #54 #80 #84 #85 #89 #98. Sebelumnya v1.4.0 «JALAK BALI»: #5 #6 #8 #9, #33 #36, #46, #61 #63 #64 #65 #66, #74 #75, #82 #87 #88. Sebelumnya v1.0.1: security headers, health check, lazy loading + CLS, gzip, cache aset, index DB, PWA lite.
+**✅ Selesai: 48/99 langkah + 4 paket penjualan** — terakhir **v1.7.0 «RANGKONG EMAS»**: #40 (QR per produk murni-PHP + label cetak 88×50 mm, diverifikasi decoder ZXing), #52 (media library v2: album, alt-text 3 bahasa, regenerasi, chip watermark), #68 (laporan mingguan email cron Senin), #76 (Docker dev: PHP 8.3 + MySQL + phpMyAdmin), #95 (multi-gudang stok + tampil di halaman produk). Sebelumnya v1.6.0 «MERAK EMAS»: #37 (riwayat harga internal + sparkline), #38 (tag produk bebas + kluster `/tag/` + sitemap), #56 (riwayat revisi + restore), #59 (testimoni foto + aggregateRating), #69 (banner promo manager), #93 (notifikasi Telegram pesan kontak). Sebelumnya v1.5.0 «NURI HIJAU»: #31 #32 #34 #35 #53 #54 #80 #84 #85 #89 #98. Sebelumnya v1.4.0 «JALAK BALI»: #5 #6 #8 #9, #33 #36, #46, #61 #63 #64 #65 #66, #74 #75, #82 #87 #88. Sebelumnya v1.0.1: security headers, health check, lazy loading + CLS, gzip, cache aset, index DB, PWA lite.
 
 ---
 
@@ -282,7 +283,7 @@ Rencana lengkap ada di **[docs/ROADMAP-99.md](docs/ROADMAP-99.md)** — 10 fase 
 
 <sub><b>KOMPRESA</b> · PUSAT SPAREPART AC & KOMPRESOR AC · Harco Glodok Lt.5 Blok F10, Jl. Hayam Wuruk, Jakarta Barat</sub><br>
 <sub>💬 <b>Gugun Gunara</b> 0813-1651-6524 · <b>Mr. Aceng Kurnia</b> 0821-8211-060 · <b>Mr. Jajang Sutiyana</b> 0811-900-857</sub><br>
-<sub><code>v1.6.0 «MERAK EMAS»</code> · dibangun dengan ❄️ dinginnya refrigeran & ⚡ hangatnya pelayanan, di Jakarta</sub>
+<sub><code>v1.7.0 «RANGKONG EMAS»</code> · dibangun dengan ❄️ dinginnya refrigeran & ⚡ hangatnya pelayanan, di Jakarta</sub>
 
 <a href="#atas">⬆ kembali ke atas</a>
 

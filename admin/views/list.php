@@ -57,6 +57,8 @@ $isProd = $entity === 'produk';
                     <a class="btn btn-ghost btn-sm" href="<?= $editUrl((int)$it['id']) ?>"><?= e(t('a_edit')) ?></a>
                     <?php if ($entity === 'produk'): ?>
                     <a class="btn btn-ghost btn-sm" target="_blank" href="<?= u('/produk/' . $it['slug']) ?>">↗</a>
+                    <a class="btn btn-ghost btn-sm" href="<?= u('/admin/produk/qr/' . $it['id']) ?>" download="qr-<?= e($it['sku'] ?: 'produk-' . $it['id']) ?>.png" title="Unduh QR PNG (Roadmap #40)">▦</a>
+                    <a class="btn btn-ghost btn-sm" target="_blank" href="<?= u('/admin/produk/qr-label/' . $it['id']) ?>" title="Cetak label QR 88×50 mm (Roadmap #40)">🏷</a>
                     <form method="post" class="inline" action="<?= u('/admin/produk/duplikat/' . $it['id']) ?>" title="<?= e(t('a_duplicate')) ?>">
                         <?= csrf_field() ?>
                         <button class="btn btn-ghost btn-sm" type="submit">⧉</button>
@@ -129,6 +131,20 @@ $isProd = $entity === 'produk';
         </div>
         <p class="muted small">Centang produk di tabel lalu pilih aksi. Hapus permanen minta konfirmasi.</p>
     </form>
+    <?php /* Label QR batch (Roadmap #40) — buka lembar label utk produk tercentang */ ?>
+    <div style="margin-top:8px"><a class="btn btn-ghost btn-sm" id="qrLabelBatch" target="_blank" href="<?= u('/admin/produk/qr-label') ?>">🏷 Cetak label QR terpilih</a></div>
+    <script>
+    (function () {
+        var lb = document.getElementById('qrLabelBatch');
+        if (!lb) return;
+        lb.addEventListener('click', function (ev) {
+            var ids = Array.prototype.slice.call(document.querySelectorAll('.bulk-check'))
+                .filter(function (c) { return c.checked; }).map(function (c) { return c.value; });
+            if (!ids.length) { ev.preventDefault(); alert('Centang minimal 1 produk utk label QR.'); return; }
+            lb.href = <?= json_encode(u('/admin/produk/qr-label')) ?> + '?ids=' + ids.join(',');
+        });
+    })();
+    </script>
     <script>
     (function () {
         var form = document.getElementById('bulkForm');

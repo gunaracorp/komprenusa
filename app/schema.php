@@ -113,6 +113,12 @@ function install_schema(): void
            sesuai kebijakan tanpa harga publik — khusus admin) */
         "price_history (id $auto, product_id INT NOT NULL, price INT NOT NULL,
             changed_by VARCHAR(120), created_at VARCHAR(30))",
+
+        /* Roadmap #95 — multi-gudang stok */
+        "branches (id $auto, code VARCHAR(20) UNIQUE NOT NULL, name VARCHAR(120) NOT NULL,
+            address VARCHAR(255), active INT DEFAULT 1, sort INT DEFAULT 0)",
+        "product_stock (product_id INT NOT NULL, branch_id INT NOT NULL,
+            qty INT DEFAULT 0, updated_at VARCHAR(30))",
     ];
 
     foreach ($tables as $t) {
@@ -151,6 +157,26 @@ function install_schema(): void
             $pdo->exec("CREATE INDEX idx_{$tbl}_{$col} ON {$tbl} ({$col})");
         } catch (Throwable) {
         }
+    }
+
+    /* Index multi-gudang (Roadmap #95) — pasangan unik anti duplikat */
+    try {
+        $pdo->exec('CREATE UNIQUE INDEX idx_prodstock_unique ON product_stock (product_id, branch_id)');
+    } catch (Throwable) {
+    }
+    try {
+        $pdo->exec('CREATE INDEX idx_prodstock_branch ON product_stock (branch_id)');
+    } catch (Throwable) {
+    }
+
+    /* Seed 2 gudang bawaan (Roadmap #95) — idempoten, hanya bila kosong */
+    try {
+        if ((int)$pdo->query('SELECT COUNT(*) n FROM branches')->fetch()['n'] === 0) {
+            $stB = $pdo->prepare('INSERT INTO branches (code, name, address, active, sort) VALUES (?,?,?,?,?)');
+            $stB->execute(['GLO', 'Gudang Glodok', 'Harco Glodok Lt.5 Blok F10, Jakarta Barat', 1, 0]);
+            $stB->execute(['TIM', 'Gudang Timur', 'Cakung, Jakarta Timur', 1, 1]);
+        }
+    } catch (Throwable) {
     }
 
     seed_data();
@@ -197,6 +223,10 @@ function migrate_light(): void
         ['categories', 'title_pattern', 'VARCHAR(255)'],    /* Roadmap #29 */
         ['products', "availability VARCHAR(20) DEFAULT 'ready'", ''], /* Roadmap #33 */
         ['testimonials', 'photo', 'VARCHAR(255)'],          /* Roadmap #59 */
+        ['media', "folder VARCHAR(120) DEFAULT ''", ''],    /* Roadmap #52 */
+        ['media', 'alt_id', 'VARCHAR(255)'],                /* Roadmap #52 */
+        ['media', 'alt_en', 'VARCHAR(255)'],                /* Roadmap #52 */
+        ['media', 'alt_zh', 'VARCHAR(255)'],                /* Roadmap #52 */
     ] as [$tbl, $col, $type]) {
         try {
             db()->exec("ALTER TABLE $tbl ADD COLUMN $col" . ($type !== '' ? " $type" : ''));

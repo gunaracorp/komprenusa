@@ -210,7 +210,7 @@ function markdown(string $raw): string
 
 /* ---------- Upload gambar (GD, output WebP + thumbnail) ---------- */
 
-function handle_image_upload(string $field, string $subdir = 'media'): ?string
+function handle_image_upload(string $field, string $subdir = 'media', string $folder = '', bool $chip = false): ?string
 {
     if (empty($_FILES[$field]) || !is_array($_FILES[$field]) || ($_FILES[$field]['error'] ?? 4) === UPLOAD_ERR_NO_FILE) {
         return null;
@@ -229,6 +229,9 @@ function handle_image_upload(string $field, string $subdir = 'media'): ?string
     if (!in_array($mime, ['image/jpeg', 'image/png', 'image/webp', 'image/gif'], true)) {
         return null;
     }
+    /* Album/folder media (Roadmap #52): label logis di DB, file tetap di uploads */
+    $folder = trim(mb_substr(preg_replace('~[\x00/\\]~', '', $folder) ?? '', 0, 120));
+
     $dirAbs  = KOMPRESA_ROOT . "/data/uploads/{$subdir}/" . date('Ym');
     if (!is_dir($dirAbs)) {
         @mkdir($dirAbs, 0775, true);
@@ -257,10 +260,39 @@ function handle_image_upload(string $field, string $subdir = 'media'): ?string
         imagedestroy($img);
         $img = $dst;
     }
+    /* Chip watermark KOMPRESA opsional (Roadmap #52) — badge kecil kanan-bawah */
+    if ($chip) {
+        $txt = 'KOMPRESA';
+        $fw = imagefontwidth(3);
+        $fh = imagefontheight(3);
+        $pad = 4;
+        $bw = strlen($txt) * $fw + $pad * 2;
+        $bh = $fh + $pad * 2;
+        $bx = max(0, imagesx($img) - $bw - 6);
+        $by = max(0, imagesy($img) - $bh - 6);
+        $bg = imagecolorallocatealpha($img, 11, 17, 32, 45);
+        $fg = imagecolorallocate($img, 255, 255, 255);
+        imagefilledrectangle($img, $bx, $by, $bx + $bw, $by + $bh, $bg);
+        imagestring($img, 3, $bx + $pad, $by + $pad, $txt, $fg);
+    }
+    /* Fallback ramah hosting tanpa WebP (BUG-6 v1.7.0 — ditemukan uji runtime
+       di PHP tanpa GD-webp): tanpa imagewebp upload sebelumnya 500 fatal.
+       Sekarang simpan format asli JPG/PNG/GIF — situs tetap jalan. */
+    if (!function_exists('imagewebp')) {
+        $extFb = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/gif' => 'gif'][$mime] ?? 'jpg';
+        $relFb = "/data/uploads/{$subdir}/" . date('Ym') . "/{$name}.{$extFb}";
+        switch ($extFb) {
+            case 'png':  imagepng($img, KOMPRESA_ROOT . $relFb, 6); break;
+            case 'gif':  imagegif($img, KOMPRESA_ROOT . $relFb); break;
+            default:     imagejpeg($img, KOMPRESA_ROOT . $relFb, 86);
+        }
+        imagedestroy($img);
+        return $relFb;
+    }
     $rel = "/data/uploads/{$subdir}/" . date('Ym') . "/{$name}.webp";
     imagewebp($img, KOMPRESA_ROOT . $rel, 86);
     /* Thumbnail 400px untuk grid katalog (Roadmap #14) — $w/$h tetap dimensi asli */
-    if ($w > 400) {
+    if ($w > 400 && function_exists('imagewebp')) {
         $th = (int)round($h * 400 / $w);
         $timg = imagecreatetruecolor(400, $th);
         imagecopyresampled($timg, $img, 0, 0, 0, 0, 400, $th, $w, $h);

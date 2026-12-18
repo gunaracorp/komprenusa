@@ -129,7 +129,10 @@ if ($aroute === '/' || $aroute === '') {
     $byCat = $pdo->query('SELECT c.name_id AS name, COUNT(p.id) AS n FROM categories c
         LEFT JOIN products p ON p.category_id = c.id AND p.published = 1
         GROUP BY c.id ORDER BY c.sort LIMIT 10')->fetchAll();
-    aview('dashboard', ['stats' => $stats, 'byCat' => $byCat]);
+    /* Widget stok gudang (Roadmap #61 lanjutan): ringkasan per gudang + peringatan stok menipis */
+    $whSummary = warehouse_summary();
+    $whLow     = warehouse_low_stock(5, 8);
+    aview('dashboard', ['stats' => $stats, 'byCat' => $byCat, 'whSummary' => $whSummary, 'whLow' => $whLow]);
     exit;
 }
 
@@ -733,6 +736,142 @@ if ($aroute === '/banner/status' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         audit('toggle', 'banner', $id);
     }
     aback(u('/admin/banner'));
+}
+
+/* ═════════════════ BUNDLING — paket 2+ SKU (Roadmap #39) ═════════════════ */
+
+if ($aroute === '/bundling') {
+    $items = bundles_all(false);
+    aview('bundling', ['items' => $items]);
+    exit;
+}
+
+if ($aroute === '/bundling/baru' || preg_match('~^/bundling/edit/(\d+)$~', $aroute, $mBn)) {
+    $id  = (int)($mBn[1] ?? 0);
+    $row = [];
+    $existingItems = [];
+    if ($id) {
+        $st = $pdo->prepare('SELECT * FROM bundles WHERE id = ?');
+        $st->execute([$id]);
+        $row = $st->fetch() ?: [];
+        if (!$row) {
+            aback(u('/admin/bundling'));
+        }
+        /* Komponen tersimpan: id => qty — utk mengisi ulang baris picker
+           (bundle_items tanpa kolom id — ORDER BY sort, product_id) */
+        $stI = $pdo->prepare('SELECT bi.product_id, bi.qty, p.sku, p.name_id FROM bundle_items bi
+            JOIN products p ON p.id = bi.product_id WHERE bi.bundle_id = ? ORDER BY bi.sort, bi.product_id');
+        $stI->execute([$id]);
+        $existingItems = $stI->fetchAll();
+    }
+    /* Daftar SKU utk datalist picker — ratusan SKU tetap ringan (1 query, opsi datalist) */
+    $skus = $pdo->query('SELECT p.id, p.sku, p.name_id, p.name_en FROM products p
+        WHERE p.published = 1 ORDER BY p.sku LIMIT 2000')->fetchAll();
+    aview('bundling-form', ['row' => $row, 'id' => $id, 'skus' => $skus, 'existingItems' => $existingItems]);
+    exit;
+}
+
+if ($aroute === '/bundling/simpan' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_guard();
+    $id = (int)($_POST['id'] ?? 0);
+    $titleId = trim((string)$_POST['title_id']);
+    if ($titleId === '') {
+        aflash('Judul paket (ID) wajib diisi.', false);
+        aback(u('/admin/bundling/baru'));
+    }
+    $slug = slugify((string)($_POST['slug'] ?: $titleId));
+    $try  = $slug;
+    $n    = 1;
+    while (true) {
+        $st = $pdo->prepare('SELECT COUNT(*) n FROM bundles WHERE slug = ? AND id != ?');
+        $st->execute([$try, $id]);
+        if ((int)$st->fetch()['n'] === 0) {
+            break;
+        }
+        $try = $slug . '-' . (++$n);
+    }
+    $slug  = $try;
+    $image = trim((string)$_POST['image']);
+    $up    = handle_image_upload('image_upload', 'bundles');
+    if ($up) {
+        $image = $up;
+    }
+    $now = date('c');
+    $vals = [
+        'slug'      => $slug,
+        'title_id'  => mb_substr($titleId, 0, 190),
+        'title_en'  => mb_substr(trim((string)$_POST['title_en']), 0, 190),
+        'title_zh'  => mb_substr(trim((string)$_POST['title_zh']), 0, 190),
+        'short_id'  => trim((string)$_POST['short_id']),
+        'short_en'  => trim((string)$_POST['short_en']),
+        'short_zh'  => trim((string)$_POST['short_zh']),
+        'badge'     => mb_substr(trim((string)$_POST['badge']), 0, 60) ?: null,
+        'image'     => $image ?: null,
+        'active'    => isset($_POST['active']) ? 1 : 0,
+        'sort'      => (int)$_POST['sort'],
+    ];
+    try {
+        if ($id) {
+            $st = $pdo->prepare('UPDATE bundles SET slug=?, title_id=?, title_en=?, title_zh=?, short_id=?, short_en=?, short_zh=?,
+                badge=?, image=?, active=?, sort=?, updated_at=? WHERE id=?');
+            $st->execute([...array_values($vals), $now, $id]);
+        } else {
+            $st = $pdo->prepare('INSERT INTO bundles (slug, title_id, title_en, title_zh, short_id, short_en, short_zh,
+                badge, image, active, sort, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)');
+            $st->execute([...array_values($vals), $now, $now]);
+            $id = (int)$pdo->lastInsertId();
+        }
+        /* Komponen paket: pasangan SKU terpilih + qty dari picker dinamis */
+        $itemsIn = [];
+        $skusIn  = $_POST['item_sku'] ?? [];
+        $qtysIn  = $_POST['item_qty'] ?? [];
+        if (is_array($skusIn)) {
+            foreach ($skusIn as $i => $skuRaw) {
+                $sku = trim((string)$skuRaw);
+                if ($sku === '') {
+                    continue;
+                }
+                $stP = $pdo->prepare('SELECT id FROM products WHERE sku = ? LIMIT 1');
+                $stP->execute([$sku]);
+                if ($pRow = $stP->fetch()) {
+                    $qty = (int)($qtysIn[$i] ?? 1);
+                    $itemsIn[] = [(int)$pRow['id'], $qty >= 1 ? $qty : 1];
+                }
+            }
+        }
+        if (!$itemsIn) {
+            $pdo->prepare('UPDATE bundles SET active = 0 WHERE id = ?')->execute([$id]);
+            aflash('Paket disimpan tapi TIDAK aktif — komponen belum ada. Tambahkan minimal 2 SKU lalu aktifkan.', false);
+        } else {
+            bundle_items_sync($id, $itemsIn);
+            cache_clear('bundles_home');
+            aflash(t('a_saved_ok'));
+        }
+        audit($id ? 'update' : 'create', 'bundle', $id, $vals['title_id']);
+    } catch (PDOException $e) {
+        aflash('Gagal menyimpan paket (slug duplikat?). Periksa kembali.', false);
+    }
+    aback(u('/admin/bundling'));
+}
+
+if (preg_match('~^/bundling/hapus/(\d+)$~', $aroute, $m) && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_guard();
+    $id = (int)$m[1];
+    $pdo->prepare('DELETE FROM bundle_items WHERE bundle_id = ?')->execute([$id]);
+    $pdo->prepare('DELETE FROM bundles WHERE id = ?')->execute([$id]);
+    cache_clear('bundles_home');
+    audit('delete', 'bundle', $id);
+    aflash(t('a_deleted_ok'));
+    aback(u('/admin/bundling'));
+}
+
+if (preg_match('~^/bundling/status/(\d+)$~', $aroute, $m) && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_guard();
+    $pdo->prepare('UPDATE bundles SET active = CASE WHEN active = 1 THEN 0 ELSE 1 END, updated_at = ? WHERE id = ?')
+        ->execute([date('c'), (int)$m[1]]);
+    cache_clear('bundles_home');
+    audit('toggle', 'bundle', (int)$m[1]);
+    aback(u('/admin/bundling'));
 }
 
 /* ═════════════════ REVISI KONTEN — riwayat & restore (Roadmap #56) ═════════════════ */
@@ -1429,6 +1568,94 @@ if (preg_match('~^/media/hapus/(\d+)$~', $aroute, $m) && $_SERVER['REQUEST_METHO
     aback(u('/admin/media'));
 }
 
+/* Aksi massal media (Roadmap #52 lanjutan): regenerasi / pindah album / hapus
+   untuk banyak file sekaligus dari panel pilih-banyak. */
+if ($aroute === '/media/bulk' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_guard();
+    $idsRaw = json_decode((string)($_POST['ids'] ?? '[]'), true);
+    if (!is_array($idsRaw)) {
+        $idsRaw = [];
+    }
+    $ids = array_values(array_filter(array_map('intval', $idsRaw), fn($x) => $x > 0));
+    $act = (string)($_POST['bulk_act'] ?? '');
+    $back = fn() => aback(u('/admin/media', ['q' => $_GET['q'] ?? '', 'folder' => $_GET['folder'] ?? '']));
+    if (!$ids) {
+        aflash('Tidak ada file yang dicentang.', false);
+        $back();
+    }
+    $nOk = 0;
+    if ($act === 'regen') {
+        if (!function_exists('imagewebp')) {
+            aflash('Regenerasi WebP tidak tersedia — GD hosting ini tidak mendukung WebP.', false);
+            $back();
+        }
+        $stG = $pdo->prepare('SELECT * FROM media WHERE id = ?');
+        foreach ($ids as $mid) {
+            $stG->execute([$mid]);
+            $row = $stG->fetch();
+            if (!$row || !is_file(KOMPRESA_ROOT . $row['path'])) {
+                continue;
+            }
+            $src = KOMPRESA_ROOT . $row['path'];
+            $img = @imagecreatefromstring((string)file_get_contents($src));
+            if (!$img) {
+                continue;
+            }
+            [$w, $h] = [imagesx($img), imagesy($img)];
+            if (max($w, $h) > 1600) {
+                $sc  = 1600 / max($w, $h);
+                $nw  = (int)round($w * $sc);
+                $nh  = (int)round($h * $sc);
+                $dst = imagecreatetruecolor($nw, $nh);
+                imagecopyresampled($dst, $img, 0, 0, 0, 0, $nw, $nh, $w, $h);
+                imagedestroy($img);
+                $img = $dst;
+                [$w, $h] = [$nw, $nh];
+            }
+            imagewebp($img, $src, 86);
+            if ($w > 400) {
+                $th   = (int)round($h * 400 / $w);
+                $timg = imagecreatetruecolor(400, $th);
+                imagecopyresampled($timg, $img, 0, 0, 0, 0, 400, $th, $w, $h);
+                imagewebp($timg, KOMPRESA_ROOT . preg_replace('~\.[a-z]+$~i', '-thumb.webp', (string)$row['path']), 82);
+                imagedestroy($timg);
+            }
+            imagedestroy($img);
+            $pdo->prepare('UPDATE media SET size = ?, mime = ? WHERE id = ?')
+                ->execute([(int)(@filesize($src) ?: 0), 'image/webp', $mid]);
+            $nOk++;
+        }
+        audit('bulk-regen', 'media', null, $nOk . ' file');
+        aflash($nOk ? "Regenerasi WebP selesai untuk {$nOk} file." : 'Tidak ada file yang bisa diregenerasi.', $nOk > 0);
+    } elseif ($act === 'folder') {
+        $nf = mb_substr(trim((string)($_POST['bulk_folder'] ?? '')), 0, 120);
+        $stIn = $pdo->prepare('UPDATE media SET folder = ? WHERE id = ?');
+        foreach ($ids as $mid) {
+            $stIn->execute([$nf, $mid]);
+            $nOk++;
+        }
+        audit('bulk-folder', 'media', null, $nOk . ' file → ' . ($nf === '' ? '(tanpa album)' : $nf));
+        aflash($nOk . " file dipindah ke album \"" . ($nf === '' ? '—' : $nf) . "\".");
+    } elseif ($act === 'delete') {
+        $stG = $pdo->prepare('SELECT * FROM media WHERE id = ?');
+        $stD = $pdo->prepare('DELETE FROM media WHERE id = ?');
+        foreach ($ids as $mid) {
+            $stG->execute([$mid]);
+            if ($row = $stG->fetch()) {
+                @unlink(KOMPRESA_ROOT . $row['path']);
+                @unlink(KOMPRESA_ROOT . preg_replace('~\.[a-z]+$~i', '-thumb.webp', (string)$row['path']));
+                $stD->execute([$mid]);
+                $nOk++;
+            }
+        }
+        audit('bulk-delete', 'media', null, $nOk . ' file');
+        aflash($nOk . " file dihapus permanen.");
+    } else {
+        aflash('Aksi massal tidak dikenal.', false);
+    }
+    $back();
+}
+
 /* ═════════════════ GUDANG (multi-gudang stok, Roadmap #95) ═════════════════ */
 
 if ($aroute === '/gudang') {
@@ -1489,6 +1716,70 @@ if (preg_match('~^/gudang/hapus/(\d+)$~', $aroute, $m) && $_SERVER['REQUEST_METH
     audit('delete', 'branch', $id);
     aflash(t('a_deleted_ok'));
     aback(u('/admin/gudang'));
+}
+
+/* ---------- Transfer stok antar gudang + mutasi masuk/keluar (Roadmap #95 lanjutan) ---------- */
+
+if ($aroute === '/gudang/transfer') {
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        csrf_guard();
+        $sku   = trim((string)($_POST['sku'] ?? ''));
+        $kind  = $_POST['kind'] ?? 'transfer';
+        $qty   = (int)($_POST['qty'] ?? 0);
+        $from  = (int)($_POST['from_branch'] ?? 0);
+        $to    = (int)($_POST['to_branch'] ?? 0);
+        $note  = mb_substr(trim((string)($_POST['note'] ?? '')), 0, 255);
+        $by    = (string)($_SESSION['admin_name'] ?? 'admin');
+        $stP   = $pdo->prepare('SELECT id, name_id, sku FROM products WHERE sku = ? LIMIT 1');
+        $stP->execute([$sku]);
+        $prod  = $stP->fetch();
+        if (!$prod) {
+            aflash('SKU "' . $sku . '" tidak ditemukan. Salin SKU persis dari daftar produk.', false);
+            aback(u('/admin/gudang/transfer'));
+        }
+        if ($qty <= 0) {
+            aflash('Jumlah harus lebih dari 0.', false);
+            aback(u('/admin/gudang/transfer', ['sku' => $sku]));
+        }
+        if ($kind === 'transfer') {
+            if (!$from || !$to) {
+                aflash('Gudang asal & tujuan wajib dipilih.', false);
+                aback(u('/admin/gudang/transfer', ['sku' => $sku]));
+            }
+            $err = stock_transfer((int)$prod['id'], $from, $to, $qty, $note, $by);
+        } else {
+            if (!$from) {
+                aflash('Gudang wajib dipilih.', false);
+                aback(u('/admin/gudang/transfer', ['sku' => $sku]));
+            }
+            $err = stock_adjust((int)$prod['id'], $from, $qty, $kind === 'masuk' ? 'masuk' : 'keluar', $note, $by);
+        }
+        if ($err === []) {
+            audit('transfer', 'stock', (int)$prod['id'], strtoupper($kind) . " {$qty}x {$prod['sku']}" . ($note !== '' ? " — {$note}" : ''));
+            $okMsg = $kind === 'transfer' ? "Transfer {$qty} unit {$prod['sku']} berhasil dicatat." : "Mutasi {$kind} {$qty} unit {$prod['sku']} berhasil dicatat.";
+            aflash($okMsg);
+        } elseif ($err === 'same') {
+            aflash('Gudang asal dan tujuan tidak boleh sama.', false);
+        } elseif ($err === 'stock') {
+            aflash("Stok di gudang asal tidak cukup untuk {$qty} unit {$prod['sku']}.", false);
+        } else {
+            aflash('Mutasi gagal disimpan — coba lagi.', false);
+        }
+        aback(u('/admin/gudang/transfer'));
+    }
+    $branches = branches_all(false);
+    $moves    = stock_moves_list(10);
+    aview('gudang-transfer', ['branches' => $branches, 'moves' => $moves]);
+    exit;
+}
+
+if ($aroute === '/gudang/mutasi') {
+    $fBranch = (int)($_GET['branch'] ?? 0);
+    $fKind   = trim((string)($_GET['kind'] ?? ''));
+    $moves   = stock_moves_list(100, $fBranch, $fKind);
+    $branches = branches_all(false);
+    aview('gudang-mutasi', ['moves' => $moves, 'branches' => $branches, 'fBranch' => $fBranch, 'fKind' => $fKind]);
+    exit;
 }
 
 /* ═════════════════ PENGATURAN ═════════════════ */

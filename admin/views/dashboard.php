@@ -76,11 +76,53 @@
     </div>
 
     <div class="panel">
+        <h2>🏬 Stok Gudang <a class="btn btn-ghost btn-sm" style="float:right" href="<?= u('/admin/gudang/transfer') ?>">Transfer →</a></h2>
+        <?php if ($whSummary): ?>
+        <table class="a-table">
+            <tr><th><?= e(t('branch_name')) ?></th><th>Kode</th><th>SKU aktif</th><th>Total unit</th><th>Status</th></tr>
+            <?php foreach ($whSummary as $ws): ?>
+            <tr>
+                <td><?= e($ws['name']) ?></td>
+                <td><strong><?= e($ws['code']) ?></strong></td>
+                <td><?= (int)$ws['n_sku'] ?></td>
+                <td><strong><?= (int)$ws['total_qty'] ?></strong></td>
+                <td><span class="pill <?= (int)$ws['active'] ? 'ok' : 'off' ?>"><?= (int)$ws['active'] ? '✅' : '⚪' ?></span></td>
+            </tr>
+            <?php endforeach; ?>
+        </table>
+        <p class="muted small">Total lintas gudang: <strong><?= array_sum(array_map(fn($ws) => (int)$ws['total_qty'], $whSummary)) ?> unit</strong> — diperbarui otomatis setiap mutasi stok.</p>
+        <?php else: ?>
+        <p class="muted">Belum ada data gudang — buka modul Gudang untuk menambah lokasi.</p>
+        <?php endif; ?>
+    </div>
+
+    <div class="panel <?= $whLow ? 'attention' : '' ?>">
+        <h2>⚠️ Stok Menipis (≤ 5 unit)</h2>
+        <?php if ($whLow): ?>
+        <table class="a-table">
+            <tr><th>Produk</th><th>SKU</th><th>Total unit</th><th>Gudang</th></tr>
+            <?php foreach ($whLow as $wl): ?>
+            <tr>
+                <td><a href="<?= u('/admin/produk/edit/' . $wl['id']) ?>"><?= e(excerpt_of((string)$wl['name_id'], 36)) ?></a></td>
+                <td><small><?= e((string)$wl['sku']) ?></small></td>
+                <td><strong style="color:<?= (int)$wl['total_qty'] === 0 ? '#ef7c7c' : '#f5b56b' ?>"><?= (int)$wl['total_qty'] ?></strong></td>
+                <td><?= (int)$wl['n_branch'] ?> gudang</td>
+            </tr>
+            <?php endforeach; ?>
+        </table>
+        <p class="muted small">Perhatian otomatis: produk terbit dengan total stok gudang ≤ 5 unit — saatnya transfer/restock atau ubah status ketersediaan.</p>
+        <?php else: ?>
+        <p class="muted">Semua produk terbit masih punya stok aman. 👍</p>
+        <?php endif; ?>
+    </div>
+
+    <div class="panel">
         <h2>⚡ Aksi Cepat</h2>
         <div class="quick-actions">
             <a class="btn btn-glow" href="<?= u('/admin/produk/baru') ?>">+ <?= e(t('a_products')) ?></a>
             <a class="btn btn-outline" href="<?= u('/admin/artikel/baru') ?>">+ <?= e(t('a_articles')) ?></a>
             <a class="btn btn-outline" href="<?= u('/admin/halaman/baru') ?>">+ <?= e(t('a_pages')) ?></a>
+            <a class="btn btn-outline" href="<?= u('/admin/bundling/baru') ?>">+ 🎁 Paket Bundling</a>
             <a class="btn btn-outline" href="<?= u('/admin/pengaturan') ?>">⚙️ <?= e(t('a_settings')) ?></a>
             <a class="btn btn-outline" href="<?= u('/admin/backup') ?>">💾 <?= e(t('a_backup')) ?></a>
         </div>

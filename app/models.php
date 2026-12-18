@@ -875,6 +875,275 @@ function product_stock_total(int $productId): int
     }
 }
 
+/* ═══════════ Roadmap #95 lanjutan — transfer stok & riwayat mutasi ═══════════ */
+
+/**
+ * Transfer stok antar gudang (atomic) + catat riwayat.
+ * Return: [] bila sukses, atau string pesan galat (gudang sama, stok kurang, dll).
+ */
+function stock_transfer(int $productId, int $fromId, int $toId, int $qty, string $note = '', string $by = ''): array|string
+{
+    if ($qty <= 0) {
+        return 'qty';
+    }
+    if ($fromId === $toId) {
+        return 'same';
+    }
+    $pdo = db();
+    try {
+        $pdo->beginTransaction();
+        /* Kunci baris asal (FOR UPDATE di MySQL; SQLite transaksi serial) */
+        $st = $pdo->prepare('SELECT ps.qty FROM product_stock ps
+            JOIN branches b ON b.id = ps.branch_id AND b.active = 1
+            WHERE ps.product_id = ? AND ps.branch_id = ?');
+        $st->execute([$productId, $fromId]);
+        $row = $st->fetch();
+        if (!$row || (int)$row['qty'] < $qty) {
+            $pdo->rollBack();
+            return 'stock';
+        }
+        $pdo->prepare('UPDATE product_stock SET qty = qty - ?, updated_at = ? WHERE product_id = ? AND branch_id = ?')
+            ->execute([$qty, date('c'), $productId, $fromId]);
+        /* Pastikan baris tujuan ada (upsert) — pola MySQL dulu, fallback SQLite */
+        try {
+            $pdo->prepare('INSERT INTO product_stock (product_id, branch_id, qty, updated_at)
+                VALUES (?,?,?,?) ON DUPLICATE KEY UPDATE qty = qty + VALUES(qty), updated_at = VALUES(updated_at)')
+                ->execute([$productId, $toId, $qty, date('c')]);
+        } catch (PDOException) {
+            $pdo->prepare('INSERT INTO product_stock (product_id, branch_id, qty, updated_at)
+                VALUES (?,?,?,?) ON CONFLICT(product_id, branch_id)
+                DO UPDATE SET qty = qty + excluded.qty, updated_at = excluded.updated_at')
+                ->execute([$productId, $toId, $qty, date('c')]);
+        }
+        $pdo->prepare('INSERT INTO stock_moves (product_id, from_branch_id, to_branch_id, qty, kind, note, created_by, created_at)
+            VALUES (?,?,?,?,?,?,?,?)')
+            ->execute([$productId, $fromId, $toId, $qty, 'transfer',
+                mb_substr(trim($note), 0, 255), mb_substr($by, 0, 120), date('c')]);
+        $pdo->commit();
+        cache_clear('warehouse_summary');
+        return [];
+    } catch (Throwable) {
+        try {
+            $pdo->rollBack();
+        } catch (Throwable) {
+        }
+        return 'fail';
+    }
+}
+
+/**
+ * Catat mutasi masuk/keluar manual (tanpa transfer) — qty langsung disesuaikan.
+ * kind: 'masuk' (stok bertambah di gudang) | 'keluar' (stok berkurang).
+ */
+function stock_adjust(int $productId, int $branchId, int $qty, string $kind, string $note = '', string $by = ''): array|string
+{
+    if ($qty <= 0 || !in_array($kind, ['masuk', 'keluar'], true)) {
+        return 'qty';
+    }
+    $pdo = db();
+    try {
+        $pdo->beginTransaction();
+        $st = $pdo->prepare('SELECT ps.qty FROM product_stock ps
+            JOIN branches b ON b.id = ps.branch_id AND b.active = 1
+            WHERE ps.product_id = ? AND ps.branch_id = ?');
+        $st->execute([$productId, $branchId]);
+        $row = $st->fetch();
+        $cur = $row ? (int)$row['qty'] : 0;
+        if ($kind === 'keluar' && $cur < $qty) {
+            $pdo->rollBack();
+            return 'stock';
+        }
+        $delta = $kind === 'masuk' ? $qty : -$qty;
+        if ($row) {
+            $pdo->prepare('UPDATE product_stock SET qty = qty + ?, updated_at = ? WHERE product_id = ? AND branch_id = ?')
+                ->execute([$delta, date('c'), $productId, $branchId]);
+        } else {
+            try {
+                $pdo->prepare('INSERT INTO product_stock (product_id, branch_id, qty, updated_at)
+                    VALUES (?,?,?,?) ON DUPLICATE KEY UPDATE qty = qty + VALUES(qty), updated_at = VALUES(updated_at)')
+                    ->execute([$productId, $branchId, $delta, date('c')]);
+            } catch (PDOException) {
+                $pdo->prepare('INSERT INTO product_stock (product_id, branch_id, qty, updated_at)
+                    VALUES (?,?,?,?) ON CONFLICT(product_id, branch_id)
+                    DO UPDATE SET qty = qty + excluded.qty, updated_at = excluded.updated_at')
+                    ->execute([$productId, $branchId, $delta, date('c')]);
+            }
+        }
+        $pdo->prepare('INSERT INTO stock_moves (product_id, from_branch_id, to_branch_id, qty, kind, note, created_by, created_at)
+            VALUES (?,?,?,?,?,?,?,?)')
+            ->execute([$productId, $kind === 'keluar' ? $branchId : null,
+                $kind === 'masuk' ? $branchId : null, $qty, $kind,
+                mb_substr(trim($note), 0, 255), mb_substr($by, 0, 120), date('c')]);
+        $pdo->commit();
+        cache_clear('warehouse_summary');
+        return [];
+    } catch (Throwable) {
+        try {
+            $pdo->rollBack();
+        } catch (Throwable) {
+        }
+        return 'fail';
+    }
+}
+
+/** Riwayat mutasi stok terbaru + filter gudang/kind — untuk halaman admin */
+function stock_moves_list(int $limit = 50, int $branchId = 0, string $kind = ''): array
+{
+    try {
+        $where = '1=1';
+        $par   = [];
+        if ($branchId > 0) {
+            $where .= ' AND (sm.from_branch_id = ? OR sm.to_branch_id = ?)';
+            $par[] = $branchId;
+            $par[] = $branchId;
+        }
+        if ($kind !== '' && in_array($kind, ['transfer', 'masuk', 'keluar'], true)) {
+            $where .= ' AND sm.kind = ?';
+            $par[] = $kind;
+        }
+        $st = db()->prepare("SELECT sm.*, p.sku, p.name_id AS p_name,
+                bf.name AS from_name, bt.name AS to_name
+            FROM stock_moves sm
+            LEFT JOIN products p ON p.id = sm.product_id
+            LEFT JOIN branches bf ON bf.id = sm.from_branch_id
+            LEFT JOIN branches bt ON bt.id = sm.to_branch_id
+            WHERE {$where} ORDER BY sm.id DESC LIMIT " . max(1, min(200, $limit)));
+        $st->execute($par);
+        return $st->fetchAll();
+    } catch (Throwable) {
+        return [];
+    }
+}
+
+/** Ringkasan stok per gudang utk dashboard (cache 5 menit, invalidasi saat mutasi) */
+function warehouse_summary(): array
+{
+    $hit = cache_get('warehouse_summary');
+    if (is_array($hit)) {
+        return $hit;
+    }
+    try {
+        $rows = db()->query('SELECT b.id, b.code, b.name, b.active,
+                COUNT(DISTINCT CASE WHEN ps.qty > 0 THEN ps.product_id END) n_sku,
+                COALESCE(SUM(ps.qty), 0) total_qty
+            FROM branches b
+            LEFT JOIN product_stock ps ON ps.branch_id = b.id
+            GROUP BY b.id ORDER BY b.sort, b.id')->fetchAll();
+        foreach ($rows as &$r) {
+            $r['n_sku']     = (int)$r['n_sku'];
+            $r['total_qty'] = (int)$r['total_qty'];
+        }
+        cache_set('warehouse_summary', $rows, 300);
+        return $rows;
+    } catch (Throwable) {
+        return [];
+    }
+}
+
+/** Produk dengan stok gudang paling menipis (≤ ambang) — peringatan dashboard */
+function warehouse_low_stock(int $threshold = 5, int $limit = 8): array
+{
+    try {
+        $st = db()->prepare('SELECT p.id, p.sku, p.name_id, p.slug, p.availability,
+                COALESCE(SUM(ps.qty), 0) total_qty, COUNT(ps.branch_id) n_branch
+            FROM products p
+            LEFT JOIN product_stock ps ON ps.product_id = p.id
+            WHERE p.published = 1
+            GROUP BY p.id HAVING COALESCE(SUM(ps.qty), 0) <= ?
+            ORDER BY COALESCE(SUM(ps.qty), 0) ASC, p.id ASC LIMIT ' . max(1, min(20, $limit)));
+        $st->execute([$threshold]);
+        return $st->fetchAll();
+    } catch (Throwable) {
+        return [];
+    }
+}
+
+/* ═══════════ Roadmap #39 — produk bundling (paket 2+ SKU) ═══════════ */
+
+/** Daftar bundle (opsional hanya aktif) + jumlah komponen */
+function bundles_all(bool $onlyActive = false, int $limit = 60): array
+{
+    try {
+        $st = db()->prepare('SELECT b.*, COUNT(bi.product_id) n_items
+            FROM bundles b LEFT JOIN bundle_items bi ON bi.bundle_id = b.id
+            ' . ($onlyActive ? 'WHERE b.active = 1 ' : '') . '
+            GROUP BY b.id ORDER BY b.sort, b.id DESC LIMIT ' . max(1, min(120, $limit)));
+        $st->execute();
+        return $st->fetchAll();
+    } catch (Throwable) {
+        return [];
+    }
+}
+
+/** 1 bundle berdasarkan slug (aktif saja utk publik) */
+function bundle_by_slug(string $slug, bool $onlyActive = true): ?array
+{
+    try {
+        $st = db()->prepare('SELECT * FROM bundles WHERE slug = ?' . ($onlyActive ? ' AND active = 1' : '') . ' LIMIT 1');
+        $st->execute([$slug]);
+        $r = $st->fetch();
+        return $r ?: null;
+    } catch (Throwable) {
+        return null;
+    }
+}
+
+/** Komponen bundle: produk lengkap + qty (urut sort, produk terbit saja utk publik) */
+function bundle_items_of(int $bundleId, bool $onlyPublished = true): array
+{
+    try {
+        /* CATATAN: bundle_items TANPA kolom id (komposit) — jangan ORDER BY bi.id
+           (bug tertangkap uji runtime v1.8.0: detail paket kosong tanpa pesan) */
+        $st = db()->prepare('SELECT bi.qty AS item_qty, p.id, p.sku, p.slug, p.images, p.name_id, p.name_en, p.name_zh,
+                p.short_id, p.short_en, p.short_zh, p.availability, p.unit, p.min_order,
+                b.name AS brand_name, b.slug AS brand_slug, b.logo AS brand_logo
+            FROM bundle_items bi
+            JOIN products p ON p.id = bi.product_id AND p.published = 1 AND ' . pub_sql('p') . '
+            LEFT JOIN brands b ON b.id = p.brand_id
+            WHERE bi.bundle_id = ? ORDER BY bi.sort, bi.product_id');
+        $st->execute([$bundleId]);
+        return $st->fetchAll();
+    } catch (Throwable) {
+        return [];
+    }
+}
+
+/** Bundle yang memuat produk ini — cross-sell "Paket Hemat" di detail produk */
+function bundles_for_product(int $productId, int $limit = 2): array
+{
+    try {
+        $st = db()->prepare('SELECT b.*, COUNT(bi2.product_id) n_items FROM bundles b
+            JOIN bundle_items bi ON bi.bundle_id = b.id AND bi.product_id = ?
+            JOIN bundle_items bi2 ON bi2.bundle_id = b.id
+            WHERE b.active = 1 GROUP BY b.id ORDER BY b.sort, b.id DESC LIMIT ' . max(1, min(4, $limit)));
+        $st->execute([$productId]);
+        return $st->fetchAll();
+    } catch (Throwable) {
+        return [];
+    }
+}
+
+/** Simpan komponen bundle: [[product_id, qty], ...] — replace semua baris */
+function bundle_items_sync(int $bundleId, array $items): void
+{
+    try {
+        $pdo = db();
+        $pdo->prepare('DELETE FROM bundle_items WHERE bundle_id = ?')->execute([$bundleId]);
+        $st = $pdo->prepare('INSERT INTO bundle_items (bundle_id, product_id, qty, sort) VALUES (?,?,?,?)');
+        $i  = 0;
+        foreach ($items as [$pid, $qty]) {
+            $pid = (int)$pid;
+            $qty = max(1, min(999, (int)$qty));
+            if ($pid <= 0) {
+                continue;
+            }
+            $st->execute([$bundleId, $pid, $qty, $i++]);
+        }
+    } catch (Throwable) {
+    }
+}
+
+
 /** Semua tag + jumlah produk terbit (sitemap cluster & landing) — cache 10 menit */
 function tags_cloud(int $limit = 30): array
 {

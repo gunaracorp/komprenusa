@@ -56,6 +56,32 @@ Uji manual: tab **Actions** → pilih *cPanel Autodeploy* → **Run workflow**.
 
 ---
 
+---
+
+## Rollback 1-klik (BARU v1.8.0 — Roadmap #73)
+
+Mulai v1.8.0, **setiap deploy otomatis mengarsipkan** isi `public_html` yang sedang aktif ke
+`~/kompresa-releases/<YYYYMMDD-HHMMSS>/` (retensi 5 rilis terakhir). `config.php`, database,
+`data/uploads/`, `data/logs/` dan `data/backup/` **tidak pernah ikut diarsip/dipulihkan** —
+instalasi produksi selalu utuh.
+
+Kembali ke rilis sebelumnya — satu perintah di Terminal cPanel:
+
+```bash
+/bin/bash ~/repositories/komprenusa/.cpanel/rollback.sh          # daftar arsip, pilih nomor
+/bin/bash ~/repositories/komprenusa/.cpanel/rollback.sh --ya     # langsung restore TERBARU
+/bin/bash ~/repositories/komprenusa/.cpanel/rollback.sh 20261218-101500   # restore rilis spesifik
+```
+
+Yang terjadi saat rollback:
+1. Keadaan `public_html` **saat ini** disimpan dulu sebagai arsip `…-pre-rollback` (bisa maju lagi nanti).
+2. Isi arsip terpilih disalin balik ke `public_html` (tanpa menyentuh config & data).
+3. Penanda `public_html/.last-rollback.txt` dibuat.
+4. **Uji sehat**: buka `https://domain-anda/status.json` — pastikan `"database":"ok"`.
+5. Selesai rollback, klik **Update from Remote** tanpa *Deploy* jika tidak ingin GitHub menimpa lagi (cron Tier 2 bisa menimpa kembali — matikan sementara bila perlu investigasi).
+
+---
+
 ## Lampiran — apa saja yang di-deploy & dilindungi
 
 - **Di-deploy**: `index.php`, `install.php`, `.htaccess`, `app/`, `admin/`, `assets/`, `data/` (termasuk `data/seed/` untuk installer), `lang/`.

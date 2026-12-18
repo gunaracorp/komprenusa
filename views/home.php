@@ -115,6 +115,37 @@ $banners = $banners ?? [];
 </section>
 <?php endif; ?>
 
+<!-- ═══════════ PAKET BUNDLING (Roadmap #39) ═══════════ -->
+<?php if (!empty($bundles)): ?>
+<section class="section" id="bundling">
+    <div class="wrap">
+        <header class="sec-head reveal">
+            <h2>🎁 <?= e(t('bundle_home_title')) ?></h2>
+            <p><?= e(t('bundle_home_sub')) ?></p>
+        </header>
+        <div class="p-grid">
+            <?php foreach ($bundles as $b): $bImg = $b['image'] ? image_url((string)$b['image']) : '/assets/img/placeholder.webp'; ?>
+            <article class="p-card bundle-card reveal tilt">
+                <a class="p-media" href="<?= u('/bundling/' . $b['slug']) ?>">
+                    <img src="<?= e($bImg) ?>" alt="<?= e(tf($b, 'title')) ?> — paket bundling KOMPRESA" loading="lazy" decoding="async" width="400" height="300">
+                    <?php if (!empty($b['badge'])): ?><span class="p-badge b-hot"><?= e($b['badge']) ?></span><?php endif; ?>
+                    <span class="p-brand">🎁 <?= e(sprintf(t('bundle_n_items'), (int)$b['n_items'])) ?></span>
+                </a>
+                <div class="p-body">
+                    <h3><a href="<?= u('/bundling/' . $b['slug']) ?>"><?= e(tf($b, 'title')) ?></a></h3>
+                    <p class="p-short"><?= e(excerpt_of(tf($b, 'short'), 70)) ?></p>
+                    <div class="p-actions">
+                        <a class="btn btn-glow btn-sm" href="<?= u('/bundling/' . $b['slug']) ?>"><?= e(t('bundle_see')) ?></a>
+                    </div>
+                </div>
+            </article>
+            <?php endforeach; ?>
+        </div>
+        <div class="sec-more reveal"><a class="btn btn-outline" href="<?= u('/bundling') ?>"><?= e(t('bundle_view_all')) ?> →</a></div>
+    </div>
+</section>
+<?php endif; ?>
+
 <!-- ═══════════ MEREK ═══════════ -->
 <section class="section alt" id="brands">
     <div class="wrap">

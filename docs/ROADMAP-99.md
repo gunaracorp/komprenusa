@@ -4,9 +4,11 @@
 >
 > **Cara pakai:** setiap langkah punya nomor, target file, dan status. ✅ = sudah live · ⬜ = belum. Status diperbarui di setiap rilis + CHANGELOG. Eksekusi per batch di setiap sesi kerja, diuji runtime sebelum push.
 >
-> **Batch terakhir — v1.7.0 «RANGKONG EMAS» (2026-12-18):** #40, #52, #68, #76, #95 → **48/99 selesai**. Bugfix: QR kehilangan 1 codeword ECC (pad blok-pendek), upload media 500 di SQLite (prepare di luar try), GD tanpa WebP fatal, kunci bahasa duplikat.
+> **Batch terakhir — v1.8.0 «ALAP-ALAP EMAS» (2026-12-18):** #39, #73 + lanjutan #52/#61/#95 → **83/99 selesai**. Bugfix: detail paket kosong (ORDER BY kolom id yang tidak ada di bundle_items), rollback.sh mati diam saat stdin EOF, 3 asersi skrip uji. Hitungan header dikoreksi: checkbox resmi 81/99 sejak v1.7.0 (angka lama 48/99 tidak dihitung ulang).
 >
-> **Batch sebelumnya — v1.6.0 «MERAK EMAS» (2026-12-18):** #37, #38, #56, #59, #69, #93 → **43/99 selesai**. Bugfix: invalidasi cache palsu (cache_set [] dianggap HIT), riwayat harga tanpa baseline, restore revisi salah target (id revisi ≠ id konten).
+> **Batch sebelumnya — v1.7.0 «RANGKONG EMAS» (2026-12-18):** #40, #52, #68, #76, #95 → checkbox resmi **81/99**. Bugfix: QR kehilangan 1 codeword ECC (pad blok-pendek), upload media 500 di SQLite (prepare di luar try), GD tanpa WebP fatal, kunci bahasa duplikat.
+>
+> **Batch lebih awal — v1.6.0 «MERAK EMAS» (2026-12-18):** #37, #38, #56, #59, #69, #93. Bugfix: invalidasi cache palsu (cache_set [] dianggap HIT), riwayat harga tanpa baseline, restore revisi salah target (id revisi ≠ id konten).
 >
 > **Baseline (v1.0.1 «GARUDA NUSANTARA»):** CMS PHP+MySQL trilingual, 151 produk × 3 gambar WebP, 42 merek, 47 artikel, SEO Center ala RankMath, 3 peran admin, autodeploy cPanel 3-tier, snapshot demo 276 halaman.
 
@@ -63,7 +65,7 @@
 - [x] **36. Duplikasi produk 1-klik** — copy SKU+ "-copy", tanpa gambar, langsung ke form edit. *(admin/produk/duplikat)* *(live sejak v1.4.0 — tombol ⧉ di daftar produk, salinan langsung draft)*
 - [x] **37. Riwayat harga** — setiap perubahan harga tercatat `price_history` → grafik kecil di detail admin + "harga terakhir naik/turun". *(schema + admin)* *(live sejak v1.6.0 — hanya saat nilai berubah, baseline otomatis utk produk lama, sparkline SVG + arah di form produk; internal admin, tanpa harga publik sesuai kebijakan)*
 - [x] **38. Tag produk bebas** — many-to-many `product_tags`, filter di katalog, cluster di sitemap. *(schema + views)* *(live sejak v1.6.0 — tabel tags + product_tags, field pisah koma di form produk, chips di detail, kluster /tag/{slug} indexable + JSON-LD, masuk sitemap.xml, filter ?tag= anti-injeksi)*
-- [ ] **39. Produk bundling** — paket 2+ SKU harga khusus, tampil sebagai kartu sendiri + SKU komponen. *(schema bundles + views)*
+- [x] **39. Produk bundling** — paket 2+ SKU harga khusus, tampil sebagai kartu sendiri + SKU komponen. *(schema bundles + views)* *(live sejak v1.8.0 — tabel bundles/bundle_items qty per komponen, admin 🎁 CRUD + picker SKU datalist, /bundling + /bundling/{slug} + strip beranda + cross-sell di produk + sitemap; TANPA harga publik sesuai kebijakan, penawaran paket via WA dgn daftar SKU otomatis)*
 - [x] **40. QR code per produk** — PNG QR (pure PHP) → PDF katalog cetak / label rak gudang. *(admin/produk/qr)* *(live sejak v1.7.0 — generator QR murni-PHP app/qrcode.php (ver 1–20, auto ECC+mask, diverifikasi ZXing 8/8), /admin/produk/qr/{id} PNG isi URL produk, lembar label cetak 88×50 mm 2 kolom per A4 + label batch dari checkbox)*
 
 ## FASE 5 — Konversi & UX (41–50)
@@ -82,7 +84,7 @@
 ## FASE 6 — Konten & Bahasa (51–60)
 
 - [x] **51. URL subbahasa `/en/` `/zh/`** — routing path-lang opsional (default tetap `?lang=`), canonical & hreflang mengikuti. *(index.php router + seo.php)*
-- [x] **52. Media library upgrade** — folder album, alt-text per bahasa, pencarian, regenerasi watermark chip KOMPRESA. *(admin/media v2)* *(live sejak v1.7.0 — kolom media.folder + alt_id/_en/_zh, pencarian & filter chip album, edit metadata 3 bahasa, ♻️ regenerasi WebP+thumb, chip watermark opsional saat upload, pagination)*
+- [x] **52. Media library upgrade** — folder album, alt-text per bahasa, pencarian, regenerasi watermark chip KOMPRESA. *(admin/media v2)* *(live sejak v1.7.0; v1.8.0 — AKSI MASSAL: pilih-banyak → ♻️ regenerasi WebP+thumb massal, 📁 pindah album massal, 🗑 hapus permanen massal + ☑ pilih semua dgn konfirmasi & audit)*
 - [x] **53. Kategori artikel + TOC otomatis** — kategori artikel, daftar isi dari heading `##` artikel panjang. *(schema + article.php)* *(live sejak v1.5.0 — kolom articles.cat + filter chip /artikel?cat= + TOC otomatis ≥3 heading dengan anchor h-slug)*
 - [x] **54. Jadwal publikasi** — `published_at` masa depan tampil hanya setelah waktunya (cek saat render + cron). *(models + seo)* *(live sejak v1.5.0 — kolom products.published_at + artikel; katalog/detail/sitemap/feed/API semuanya menunggu jadwal; form datetime-local di admin)*
 - [x] **55. Workflow editor → reviewer** — editor (info@/cs@) simpan = draft, hanya super admin yang bisa Publish. *(kolom status + guard admin/index.php)*
@@ -94,7 +96,7 @@
 
 ## FASE 7 — Analitik & Growth (61–70)
 
-- [x] **61. Dashboard grafik 30 hari** — grafik SVG tanpa library: pesan masuk, produk dilihat, 404; export CSV/Excel. *(admin/views/dashboard v2)* *(live sejak v1.4.0 — /admin/analitik: SVG 30 hari 3 seri + export CSV + funnel)*
+- [x] **61. Dashboard grafik 30 hari** — grafik SVG tanpa library: pesan masuk, produk dilihat, 404; export CSV/Excel. *(admin/views/dashboard v2)* *(live sejak v1.4.0 — /admin/analitik: SVG 30 hari 3 seri + export CSV + funnel; v1.8.0 — widget dashboard 🏬 Stok Gudang per lokasi + ⚠️ Stok Menipis ≤5 unit dgn cache 5 menit)*
 - [ ] **62. GA4 ecommerce events** — `view_item`, `add_to_cart`, `contact_click` per produk. *(js + gtag)*
 - [x] **63. UTM builder WA** — tiap tombol WA membawa `utm_source=wa&utm_campaign=produk-<sku>`. *(helpers wa_link)* *(live sejak v1.4.0 — utm_source=wa&utm_medium=web&utm_campaign=<route> di semua tombol WA)*
 - [x] **64. Pageview agregat harian** — tabel `view_stats(date, path, hits)` ringan, tanpa PII. *(schema + hook render)* *(live sejak v1.4.0 — d/path/kind/hits + unique index, UA internal dikecualikan, 404 tak dihitung pageview)*
@@ -109,7 +111,7 @@
 
 - [x] **71. Post-deploy smoke test otomatis** — deploy.sh menjalankan curl 5 URL kunci (home, katalog, 1 produk, /status.json, admin login) → rollback pesan bila gagal. *(scripts/smoke_test.sh)* *(live sejak v1.3.0 — tools/smoke_test.php 15 pemeriksaan + /status.json)*
 - [ ] **72. Staging environment** — subdomain staging + deploy branch `staging`, DB terpisah, noindex otomatis. *(deploy.sh --branch + .htaccess noindex)*
-- [ ] **73. Rollback 1-klik** — arsip release sebelumnya di hosting `releases/`, symlink switch, restore perintah tunggal. *(scripts/deploy.sh v2)*
+- [x] **73. Rollback 1-klik** — arsip release sebelumnya di hosting `releases/`, symlink switch, restore perintah tunggal. *(scripts/deploy.sh v2)* *(live sejak v1.8.0 — deploy.sh v2 arsipkan public_html → ~/kompresa-releases/<ts>/ (retensi 5, config & data runtime dikecualikan) + .cpanel/rollback.sh (--ya / by-id / interaktif) + snapshot pre-rollback; teruji 16 kasus sandbox)*
 - [x] **74. Secrets management** — kredensial DB di file di luar webroot (env-style), config.php hanya loader. *(bootstrap baca env file)* *(live sejak v1.4.0 — opsi `env_file` di config: KOMPRESA_DB_HOST/_PORT/_NAME/_USER/_PASS + KOMPRESA_DEBUG)*
 - [x] **75. Installer menolak PHP < 8.0** — halaman persyaratan keluar awal dengan petunjuk upgrade Select PHP Version. *(install.php step 1)* *(live sejak v1.4.0 — 503 mandiri 3 bahasa sebelum step 1)*
 - [x] **76. Docker dev environment** — docker-compose PHP 8.3 + MySQL + phpMyAdmin, volume repo. *(docker/ baru)* *(live sejak v1.7.0 — docker/Dockerfile php:8.3-apache + mod_rewrite + gd/webp, docker-compose.yml web+db+pma, docker/php.ini, docs/PANDUAN-DOCKER.md)*
@@ -137,7 +139,7 @@
 - [ ] **92. Google Merchant Center feed** — XML produk dengan harga, ketersediaan, kategori Google, gtin bila ada. *(app/feed_merchant.php)* *(⏸ TUNDA — butuh harga publik; kebijakan tanpa harga/checkout)*
 - [x] **93. Telegram bot notifikasi** — pesan baru masuk → chat admin via Bot API (token di Pengaturan). *(helpers + settings)* *(live sejak v1.6.0 — pesan kontak baru dikirim rapi ke chat admin; toggle 🔔 di Pengaturan, default aktif saat token terisi)*
 - [ ] **94. WhatsApp Business gateway** — integrasi click-to-chat tracking + template pesan per bahasa di Pengaturan. *(opsional berbayar)*
-- [x] **95. Multi-gudang stok** — stok per lokasi (Glodok, gudang timur) → tampil di detail produk. *(schema stock_branches)* *(live sejak v1.7.0 — tabel branches + product_stock, seed Gudang Glodok & Gudang Timur, modul admin Gudang CRUD+toggle, qty per gudang di form produk, tampil "Gudang Glodok (12 unit) · Gudang Timur (5 unit)" di detail, i18n 3 bahasa)*
+- [x] **95. Multi-gudang stok** — stok per lokasi (Glodok, gudang timur) → tampil di detail produk. *(schema stock_branches)* *(live sejak v1.7.0 — tabel branches + product_stock, seed Gudang Glodok & Gudang Timur, modul admin Gudang CRUD+toggle, qty per gudang di form produk, tampil "Gudang Glodok (12 unit) · Gudang Timur (5 unit)" di detail, i18n 3 bahasa; v1.8.0 — 🔀 transfer antar gudang atomic + mutasi masuk/keluar + tabel stock_moves audit trail + halaman riwayat dgn filter gudang/jenis)*
 - [ ] **96. Harga grosir bertingkat** — min qty 5/10/50 → harga khusus otomatis di kartu & WA draft. *(schema price_tiers)* *(⏸ TUNDA — butuh harga publik; kebijakan tanpa harga/checkout)*
 - [ ] **97. Portal reseller** — login customer level harga khusus + riwayat order. *(schema customers + auth ringan)*
 - [x] **98. Dokumentasi API OpenAPI** — spec YAML endpoint publik + halaman `/api-docs` statis. *(docs/openapi.yaml)* *(live sejak v1.5.0 — OpenAPI 3.1 lengkap + /openapi.yaml + /api-docs 3 bahasa)*
@@ -147,7 +149,7 @@
 
 ## 📌 Prioritas Batch Berikutnya (rekomendasi)
 
-1. **Batch 10 — usulan v1.8.0:** #39 (produk bundling), #95 lanjutan (transfer stok antar gudang + riwayat mutasi), #52 lanjutan (pilih- banyak → regenerasi/chip massal), #61 lanjutan (dashboard widget stok gudang), #73 (rollback 1-klik) / #72 (staging).
+1. **Batch 11 — usulan v1.9.0:** #57 (AI alt-text generator), #58 (auto-translate draf), #62 (GA4 ecommerce events), #67 (heatmap-lite), #97 (portal reseller — pencatatan, tanpa harga publik) / #72 (staging environment).
 2. **Menunggu pihak eksternal:** #7 OTP (SMTP hosting), #27 Search Console API (service account JSON), #83 Web Push (VAPID), #57/#58/#99 AI (SDK + kunci).
 3. **⏸ TUNDA sampai kebijakan harga berubah:** #70, #90, #91, #92, #96.
 

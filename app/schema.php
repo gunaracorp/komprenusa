@@ -119,6 +119,21 @@ function install_schema(): void
             address VARCHAR(255), active INT DEFAULT 1, sort INT DEFAULT 0)",
         "product_stock (product_id INT NOT NULL, branch_id INT NOT NULL,
             qty INT DEFAULT 0, updated_at VARCHAR(30))",
+
+        /* Roadmap #39 — produk bundling (paket 2+ SKU, tanpa harga publik) */
+        "bundles (id $auto, slug VARCHAR(190) UNIQUE NOT NULL,
+            title_id VARCHAR(190), title_en VARCHAR(190), title_zh VARCHAR(190),
+            short_id $text, short_en $text, short_zh $text,
+            badge VARCHAR(60), image VARCHAR(255), active INT DEFAULT 1, sort INT DEFAULT 0,
+            created_at VARCHAR(30), updated_at VARCHAR(30))",
+        "bundle_items (bundle_id INT NOT NULL, product_id INT NOT NULL,
+            qty INT DEFAULT 1, sort INT DEFAULT 0)",
+
+        /* Roadmap #95 lanjutan — riwayat mutasi stok antar gudang */
+        "stock_moves (id $auto, product_id INT NOT NULL, from_branch_id INT NULL,
+            to_branch_id INT NULL, qty INT NOT NULL DEFAULT 0,
+            kind VARCHAR(12) DEFAULT 'transfer', note VARCHAR(255),
+            created_by VARCHAR(120), created_at VARCHAR(30))",
     ];
 
     foreach ($tables as $t) {
@@ -166,6 +181,20 @@ function install_schema(): void
     }
     try {
         $pdo->exec('CREATE INDEX idx_prodstock_branch ON product_stock (branch_id)');
+    } catch (Throwable) {
+    }
+
+    /* Index bundling (Roadmap #39) + riwayat mutasi stok */
+    try {
+        $pdo->exec('CREATE UNIQUE INDEX idx_bundleitems_unique ON bundle_items (bundle_id, product_id)');
+    } catch (Throwable) {
+    }
+    try {
+        $pdo->exec('CREATE INDEX idx_bundleitems_bundle ON bundle_items (bundle_id)');
+    } catch (Throwable) {
+    }
+    try {
+        $pdo->exec('CREATE INDEX idx_stockmoves_prod ON stock_moves (product_id, created_at)');
     } catch (Throwable) {
     }
 

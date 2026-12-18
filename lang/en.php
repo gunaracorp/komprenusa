@@ -284,4 +284,21 @@ return [
     'cmp_clear'         => 'Clear all',
     'cmp_empty'         => 'Nothing to compare yet — add products with the ⚖ button on product cards.',
     'toc_title'         => 'Table of Contents',
+
+    /* v1.8.0 (ALAP-ALAP EMAS) — Roadmap #39 bundle packages */
+    'bundling_title'    => 'Bundle Packages',
+    'bundling_desc'     => 'Curated product combinations: unit + sparepart + accessories in one ready-to-install package — more practical than buying items separately.',
+    'bundle_n_items'    => 'Bundle · %d SKUs',
+    'bundle_see'        => 'View Bundle',
+    'bundle_ready'      => 'Bundle Ready',
+    'bundle_empty'      => 'No active bundle yet — our team is preparing value packages. Please check back soon.',
+    'bundle_view_all'   => 'All Bundles',
+    'bundle_home_title' => 'Value Bundle Packages',
+    'bundle_home_sub'   => 'One order, complete components — curated by our technician team.',
+    'bundle_quote_sub'  => 'The WhatsApp message is pre-filled with the bundle SKU list — we reply with the best package quotation.',
+    'bundle_btn_wa'     => 'Request Bundle Quote',
+    'bundle_b3'         => 'Bundle components are adjustable — swap or add via WhatsApp.',
+    'bundle_items_l'    => 'Package Contents',
+    'bundle_components' => 'Components in This Bundle',
+    'bundle_cross_title'=> 'Also available as a value bundle',
 ];

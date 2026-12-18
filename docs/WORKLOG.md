@@ -4,6 +4,89 @@
 
 ---
 
+## Sesi 2026-12-18 — Rilis v1.8.0 «ALAP-ALAP EMAS» (Batch 10: Bundling & Gudang Lanjutan)
+
+**Lingkup:** mengikuti usulan ROADMAP Batch 10 — #39 (produk bundling), #95 lanjutan (transfer stok antar gudang + riwayat mutasi), #52 lanjutan (aksi massal media), #61 lanjutan (widget stok gudang di dashboard), #73 (rollback 1-klik) — plus memperbaiki semua bug yang ditemukan lewat pengujian runtime sungguhan (PHP 8.2 + SQLite sandbox, smoke test resmi 21 poin + uji fungsional 41 kasus + uji siklus deploy/rollback 16 kasus).
+
+**Semua perubahan (file per file):**
+
+### Tabel migrasi & skema
+- `app/migrations.php` — migrasi baru **202612180012-bundling** (tabel `bundles` + `bundle_items` + index unik pasangan) dan **202612180013-stock-moves** (tabel `stock_moves` + 3 index). Idempoten, tanpa mengubah id lama.
+- `app/schema.php` — baseline instalasi baru: tabel `bundles` (slug unik, title/short 3 bahasa, badge, image, active, sort), `bundle_items` (komposit tanpa kolom id), `stock_moves` + index `idx_bundleitems_unique`, `idx_bundleitems_bundle`, `idx_stockmoves_prod`.
+
+### Model (app/models.php)
+- Fungsi baru transfer/mutasi: `stock_transfer()` (atomic beginTransaction; validasi stok asal; UPDATE −qty; upsert MySQL dulu → fallback SQLite `ON CONFLICT`; INSERT stock_moves; cache_clear warehouse_summary), `stock_adjust()` (masuk/keluar), `stock_moves_list()` (join produk + nama gudang asal/tujuan, filter branch/kind), `warehouse_summary()` (cache 5 menit), `warehouse_low_stock()` (produk terbit total stok ≤ ambang).
+- Fungsi baru bundling: `bundles_all()`, `bundle_by_slug()`, `bundle_items_of()` (join produk terbit + pub_sql + merek), `bundles_for_product()` (cross-sell), `bundle_items_sync()` (replace komponen).
+- **BUG-1 v1.8.0-dev (tertangkap uji)**: `bundle_items_of()` & query edit admin memakai `ORDER BY bi.id` — tabel `bundle_items` TANPA kolom id → exception tertelan try/catch → detail paket kosong tanpa pesan. Diganti `ORDER BY bi.sort, bi.product_id` + komentar penjaga.
+
+### Helper (app/helpers.php)
+- `bundle_wa_text($bundle, $items)` — pesan WA paket 3 bahasa berisi daftar `- Nama (SKU xxxx) xqty`.
+
+### Admin (admin/index.php, admin/layout.php, admin/views/*)
+- Rute baru modul Bundling: `/bundling` (list + n_items), `/bundling/baru` & `/bundling/edit/{id}` (form + datalist SKU dari produk terbit + baris komponen dinamis), POST `/bundling/simpan` (slug unik auto-suffix, upload gambar, parse item_sku[]/item_qty[] → bundle_items_sync; **tanpa komponen otomatis nonaktif** + pesan), POST `/bundling/hapus/{id}` (items ikut), POST `/bundling/status/{id}`; audit create/update/toggle/delete bundle; cache_clear bundles_home.
+- Rute baru gudang: `/gudang/transfer` GET form + POST (kind transfer|masuk|keluar; validasi SKU, qty, branch; pesan sukses/galat granular) dan `/gudang/mutasi` (riwayat 100 + filter branch/kind GET).
+- Rute baru media: POST `/media/bulk` — act=regen (loop per id: resize 1600 + WebP 86 + thumb 400, guard GD WebP), act=folder (pindah album massal), act=delete (hapus file + thumb + baris); ids JSON + CSRF + audit bulk-*; pesan flash jumlah file.
+- Rute dashboard kini kirim `whSummary` + `whLow` (widget #61-lanjutan).
+- `admin/layout.php` — nav: + **🎁 Bundling** (posisi setelah Produk) → 22 modul.
+- `admin/views/bundling.php` BARU (tabel paket + status pill + aksi), `admin/views/bundling-form.php` BARU (tab 3 bahasa + picker SKU datalist + baris dinamis + JS biAdd/biDel), `admin/views/gudang-transfer.php` BARU (form mutasi + datalist SKU + JS sembunyikan gudang tujuan utk masuk/keluar + tabel mutasi 10 terakhir), `admin/views/gudang-mutasi.php` BARU (riwayat + filter).
+- `admin/views/media.php` — panel aksi massal (form + ☑ pilih semua + counter + 3 tombol disabled bila kosong), checkbox per kartu (`.media-check`), JS kumpulkan id → JSON.
+- `admin/views/dashboard.php` — panel **🏬 Stok Gudang** (per gudang: SKU aktif, total unit, status) + panel **⚠️ Stok Menipis ≤ 5** (angka merah 0/kuning ≤5, tautan edit) + tombol + 🎁 Paket Bundling di Aksi Cepat.
+- **BUG-2 v1.8.0-dev**: `.cpanel/rollback.sh` — `read` gagal saat stdin EOF → `set -euo pipefail` mematikan skrip tanpa pesan batal. Fix: `pick=""` + `read … || true`.
+
+### Publik (index.php, views/*, app/seo.php)
+- `index.php` — rute `/bundling` (daftar aktif) & `/bundling/{slug}` (detail + komponen + `bundle_wa_text` + SEO set breadcrumbs); home kini kirim `$bundles = bundles_all(true, 3)`; detail produk kirim `$pdBundles = bundles_for_product()`.
+- `views/bundling.php` BARU & `views/bundle.php` BARU (ProductCollection markup, komponen dgn qty ×N, CTA WA); `views/home.php` — strip "🎁 Paket Bundling Hemat" setelah DEALS; `views/product.php` — chip cross-sell `chip-bundle` di pd-info.
+- `app/seo.php` sitemap_xml — URL `/bundling` + tiap paket aktif (weekly, 0.5–0.6).
+
+### Bahasa & aset
+- `lang/id.php`, `lang/en.php`, `lang/zh.php` — **15 kunci baru × 3**: bundling_title, bundling_desc, bundle_n_items (%d), bundle_see, bundle_ready, bundle_empty, bundle_view_all, bundle_home_title, bundle_home_sub, bundle_quote_sub, bundle_btn_wa, bundle_b3, bundle_items_l, bundle_components, bundle_cross_title. Verifikasi: 262 kunci per file, 0 duplikat, 0 selisih antar bahasa.
+- `assets/css/kompresa.css` — blok v1.8.0: `.bundle-card`, `.pd-bundles`, `.chip-bundle`. `assets/css/admin.css` — `.media-check`, `.bi-row`.
+- `assets/dist/kompresa.min.css|js` — regenerasi (CSS 64.3→59.0 KB, JS 39.9→29.4 KB).
+- `assets/sw.js` — cache name `kompresa-v1.8.0`.
+
+### Ops & deploy (Roadmap #73)
+- `.cpanel/deploy.sh` v2 — SEBELUM deploy: public_html diarsipkan ke `~/kompresa-releases/<YYYYMMDD-HHMMSS>/` (rsync dgn exclude config/data runtime; fallback cp eksplisit tanpa wildcard), retensi 5 arsip, `.release-info.txt` per arsip; fallback list ditambah migrate.php + cek/fix-kompresa.
+- `.cpanel/rollback.sh` BARU — daftar arsip terurut; mode `--ya` (terbaru), by-id, interaktif (read aman EOF); snapshot `…-pre-rollback` sebelum restore (bisa maju lagi); exclude config & data runtime; penanda `.last-rollback.txt`; hint uji `/status.json`.
+- `.cpanel.yml` — komentar v2 (petunjuk rollback 1-klik).
+- `docs/PANDUAN-AUTODEPLOY-CPANEL.md` — bab baru "Rollback 1-klik (BARU v1.8.0 — Roadmap #73)" + alur 5 langkah + catatan cron.
+
+### Versi & dokumentasi
+- `app/bootstrap.php` — 1.7.0→**1.8.0**, codename **ALAP-ALAP EMAS**, ASSET_VER 1.8.0.
+- `VERSION` → `v1.8.0 (ALAP-ALAP EMAS)`.
+- `CHANGELOG.md` — entri 1.8.0 (5 Added, 4 Fixed, Notes roadmap 83/99).
+- `docs/ROADMAP-99.md` — header batch v1.8.0; #39 #73 → ✅ dgn keterangan live; #52 #61 #95 naik catatan lanjutan; prioritas Batch 11 (v1.9.0); **hitungan dikoreksi 48/99 → 83/99** (checkbox resmi; angka header lama tidak dihitung ulang sejak v1.6.0).
+- `README.md` — badge v1.8.0, admin 22 modul (+Bundling; gudang + transfer/mutasi; media + aksi massal; dashboard + widget), baris tabel storefront Paket Bundling, tabel DB 27 tabel, riwayat rilis + baris v1.8.0, progres 83/99, footer versi.
+- `docs/WORKLOG.md` — file ini.
+
+### Skrip uji (di luar repo, scripts/)
+- `scripts/uji-v180.sh` BARU — 41 kasus: login/CSRF, modul bundling (create/edit/toggle/hapus/auto-nonaktif/403 editor/anti-CSRF), publik (list/detail 3 bahasa/sitemap/beranda/cross-sell), transfer & mutasi (3 jenis + 4 galat + atomicity + filter + widget dashboard + 403 editor), media massal (upload 2, pindah album, regen dgn guard GD-tanpa-WebP, hapus file+thumb, kosong ditolak, editor), smoke test resmi.
+- `scripts/uji-deploy-v2.sh` BARU — 16 kasus siklus deploy/rollback di sandbox HOME tiruan (arsip sebelum deploy, isi arsip benar, config & uploads aman, retensi, rollback --ya/by-id/interaktif-EOF-batal).
+
+### Bukti pengujian (semua hijau)
+
+```
+php -l seluruh file repo        → PHP_LINT_ALL_OK (PHP 8.2.13 portabel)
+node --check kompresa.js/sw.js  → JS_OK
+bash -n deploy.sh & rollback.sh → SHELL_SYNTAX_OK
+php migrate.php                 → 13 migrasi jalan; run-2: 13 dilewati (idempoten)
+verifikasi DB                   → bundles ✓ bundle_items ✓ stock_moves ✓
+uji fungsional 41 kasus         → 41 pass / 0 fail
+  - bundling: create 2 SKU → qty edit 1→3 → auto-nonaktif tanpa komponen → hapus bersih
+  - publik: /bundling, detail ×2 + wa.me, EN/ZH, sitemap, beranda, cross-sell chip
+  - transfer 3 unit GLO→TIM (12→9 / 0→3), masuk +5, keluar −2; riwayat + filter
+  - galat: gudang sama / stok kurang / SKU ngaco → stok tak berubah (atomic ✓)
+  - media: pindah album 2 file, regen guard WebP, hapus file+thumb, tanpa pilihan ditolak
+  - editor: bundling 403 ✓ transfer 403 ✓ media bulk diizinkan (desain role guard)
+smoke test resmi                → ✓ SEMUA LOLOS (21/21)
+uji deploy/rollback 16 kasus    → 16 pass / 0 fail (arsip, retensi, 3 mode rollback,
+                                  config.php & data/uploads tak tersentuh)
+audit bahasa                    → 262 kunci ×3 sinkron, 0 duplikat
+```
+
+**Status akhir sesi:** **83/99** langkah roadmap + 4 paket penjualan. Berikutnya (usulan Batch 11): #57 AI alt-text, #58 auto-translate draf, #62 GA4 ecommerce events, #67 heatmap-lite, #97 portal reseller (pencatatan) / #72 staging.
+
+---
+
 ## Sesi 2026-12-18 — Rilis v1.7.0 «RANGKONG EMAS» (Batch 9: Ops & Alat)
 
 **Lingkup:** mengikuti rekomendasi ROADMAP Batch 9 — #40 (QR per produk), #52 (media library v2), #68 (laporan mingguan email), #76 (Docker dev), #95 (multi-gudang stok) — plus memperbaiki semua bug yang ditemukan lewat pengujian runtime sungguhan.

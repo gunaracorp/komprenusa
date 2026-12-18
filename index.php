@@ -215,12 +215,13 @@ switch (true) {
         $testis      = approved_testimonials(6);
         $articles    = articles_list(1, 3)['items'];
         $banners     = banners_active('home', 3);   /* Roadmap #69 */
+        $bundles     = bundles_all(true, 3);        /* Roadmap #39 — strip Paket Hemat */
         seo_set([
             'title'       => setting('site_name') . ' — ' . t('hero_title_1') . ' ' . t('hero_title_2'),
             'description' => setting('meta_default_' . $lang),
             'jsonld'      => [jsonld_organization(), jsonld_website(), jsonld_faq($faqs)],
         ]);
-        view('home', compact('stats', 'cats', 'featured', 'newest', 'deals', 'bestsellers', 'brands', 'faqs', 'testis', 'articles', 'banners'));
+        view('home', compact('stats', 'cats', 'featured', 'newest', 'deals', 'bestsellers', 'brands', 'faqs', 'testis', 'articles', 'banners', 'bundles'));
         break;
 
     /* Katalog */
@@ -261,6 +262,7 @@ switch (true) {
         $waText  = wa_order_text($p);
         $ptags   = product_tags_of((int)$p['id']);   /* Roadmap #38 */
         $stockBr = product_stock_of((int)$p['id'], true);  /* Roadmap #95 — stok per gudang aktif */
+        $pdBundles = bundles_for_product((int)$p['id'], 2); /* Roadmap #39 — paket yang memuat produk ini */
         seo_set([
             'title'       => tf($p, 'name') . ' — ' . ($p['brand_name'] ?: 'KOMPRESA') . ' | ' . t('nav_products'),
             'description' => excerpt_of(tf($p, 'short') ?: tf($p, 'desc'), 160),
@@ -272,7 +274,38 @@ switch (true) {
                 jsonld_product($p),
             ],
         ]);
-        view('product', ['p' => $p, 'related' => $related, 'waText' => $waText, 'ptags' => $ptags, 'stockBr' => $stockBr]);
+        view('product', ['p' => $p, 'related' => $related, 'waText' => $waText, 'ptags' => $ptags, 'stockBr' => $stockBr, 'pdBundles' => $pdBundles]);
+        break;
+
+    /* Paket bundling — daftar (Roadmap #39) */
+    case $path === '/bundling':
+        $bList = bundles_all(true, 60);
+        seo_set([
+            'title'       => t('bundling_title') . ' | ' . t('nav_products'),
+            'description' => t('bundling_desc') . ' KOMPRESA — sparepart AC & kompresor ready stok.',
+            'jsonld'      => [jsonld_organization()],
+        ]);
+        view('bundling', ['bList' => $bList]);
+        break;
+
+    /* Detail paket bundling (Roadmap #39) — komponen SKU + CTA WhatsApp */
+    case count($seg) === 2 && $seg[0] === 'bundling' && $seg[1] !== '':
+        $bnd = bundle_by_slug(urldecode($seg[1]));
+        if (!$bnd) {
+            not_found_404();
+            break;
+        }
+        $bItems = bundle_items_of((int)$bnd['id']);
+        $bWa    = bundle_wa_text($bnd, $bItems);
+        seo_set([
+            'title'       => tf($bnd, 'title') . ' | ' . t('bundling_title'),
+            'description' => excerpt_of(tf($bnd, 'short') ?: t('bundling_desc'), 160),
+            'jsonld'      => [
+                jsonld_organization(),
+                jsonld_breadcrumbs([t('home') => '/', t('bundling_title') => u('/bundling'), tf($bnd, 'title') => null]),
+            ],
+        ]);
+        view('bundle', ['bnd' => $bnd, 'bItems' => $bItems, 'bWa' => $bWa]);
         break;
 
     /* Landing tag produk (Roadmap #38) — kluster SEO indexable, ikut sitemap */

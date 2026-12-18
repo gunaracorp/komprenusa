@@ -106,6 +106,16 @@ $availL  = ['ready' => t('avail_ready'), 'preorder' => t('avail_preorder'), 'hab
                 <?php endif; ?>
             </dl>
             <p class="pd-ship-note"><?= e(setting('shipping_note_' . current_lang())) ?></p>
+            <?php /* Paket bundling yang memuat produk ini (Roadmap #39) — cross-sell hemat */ if (!empty($pdBundles)): ?>
+            <div class="pd-bundles">
+                <span class="pd-tags-l">🎁 <?= e(t('bundle_cross_title')) ?>:</span>
+                <?php foreach ($pdBundles as $pb): ?>
+                <a class="chip chip-bundle" href="<?= u('/bundling/' . $pb['slug']) ?>">
+                    🎁 <?= e(tf($pb, 'title')) ?> · <?= e(sprintf(t('bundle_n_items'), (int)$pb['n_items'])) ?>
+                </a>
+                <?php endforeach; ?>
+            </div>
+            <?php endif; ?>
             <?php /* Tag produk bebas (Roadmap #38) — chip → kluster /tag/<slug> */ if ($ptags): ?>
             <div class="pd-tags">
                 <span class="pd-tags-l"><?= e(t('tag_label')) ?>:</span>

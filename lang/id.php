@@ -283,4 +283,21 @@ return [
     'cmp_clear'         => 'Hapus semua',
     'cmp_empty'         => 'Belum ada produk dibandingkan — tambahkan lewat tombol ⚖ di kartu produk.',
     'toc_title'         => 'Daftar Isi',
+
+    /* v1.8.0 (ALAP-ALAP EMAS) — Roadmap #39 paket bundling */
+    'bundling_title'    => 'Paket Bundling',
+    'bundling_desc'     => 'Kombinasi produk terkurasi: unit + sparepart + aksesori dalam satu paket siap pasang — lebih praktis dibanding beli satu-satu.',
+    'bundle_n_items'    => 'Paket · %d SKU',
+    'bundle_see'        => 'Lihat Paket',
+    'bundle_ready'      => 'Paket Ready',
+    'bundle_empty'      => 'Belum ada paket bundling aktif — mohon tunggu, tim kami sedang menyusun paket hemat.',
+    'bundle_view_all'   => 'Semua Paket',
+    'bundle_home_title' => 'Paket Bundling Hemat',
+    'bundle_home_sub'   => 'Satu pesanan, semua komponen lengkap — disusun tim teknisi kami.',
+    'bundle_quote_sub'  => 'Isi formulir WA otomatis berisi daftar SKU paket — tim kami balas dengan penawaran terbaik.',
+    'bundle_btn_wa'     => 'Minta Penawaran Paket',
+    'bundle_b3'         => 'Komponen paket bisa disesuaikan — ganti/tambah via WhatsApp.',
+    'bundle_items_l'    => 'Isi Paket',
+    'bundle_components' => 'Komponen dalam Paket',
+    'bundle_cross_title'=> 'Tersedia juga dalam paket hemat',
 ];

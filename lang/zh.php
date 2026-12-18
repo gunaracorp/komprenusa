@@ -283,4 +283,21 @@ return [
     'cmp_clear'         => '全部清除',
     'cmp_empty'         => '暂无对比产品——请在产品卡片上点 ⚖ 添加。',
     'toc_title'         => '目录',
+
+    /* v1.8.0 (ALAP-ALAP EMAS) — Roadmap #39 打包套餐 */
+    'bundling_title'    => '打包套餐',
+    'bundling_desc'     => '精心搭配的产品组合：主机 + 配件 + 安装辅件，一套齐全，比单独购买更省心。',
+    'bundle_n_items'    => '套餐 · %d 个SKU',
+    'bundle_see'        => '查看套餐',
+    'bundle_ready'      => '套餐现货',
+    'bundle_empty'      => '暂无有效套餐——我们正在筹备超值组合，敬请期待。',
+    'bundle_view_all'   => '全部套餐',
+    'bundle_home_title' => '超值打包套餐',
+    'bundle_home_sub'   => '一次下单，配件齐全——技术团队精心搭配。',
+    'bundle_quote_sub'  => 'WhatsApp 消息自动附上套餐 SKU 清单——我们将回复最优惠的套餐报价。',
+    'bundle_btn_wa'     => '索取套餐报价',
+    'bundle_b3'         => '套餐组成可调整——通过 WhatsApp 更换或加购。',
+    'bundle_items_l'    => '套餐内容',
+    'bundle_components' => '套餐内产品',
+    'bundle_cross_title'=> '该产品也有超值套餐',
 ];

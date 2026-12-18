@@ -58,10 +58,28 @@ foreach ($items as $md0) {
     </div>
     <?php endif; ?>
 
+    <?php /* Aksi massal (Roadmap #52 lanjutan): regenerasi / pindah album / hapus pilih-banyak */ ?>
+    <div class="panel" style="margin:10px 0">
+        <form method="post" action="<?= u('/admin/media/bulk', ['q' => $qMed, 'folder' => $fldMed]) ?>" id="mediaBulkForm" class="a-form">
+            <?= csrf_field() ?>
+            <input type="hidden" name="ids" id="mediaBulkIds" value="[]">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                <button class="btn btn-ghost btn-sm" type="button" id="mediaSelAll">☑ Pilih semua</button>
+                <span class="muted small" id="mediaSelCount">0 dipilih</span>
+                <span style="width:1px;height:20px;background:rgba(255,255,255,.15)"></span>
+                <button class="btn btn-outline btn-sm" type="button" id="mediaActRegen" disabled>♻️ Regenerasi WebP</button>
+                <input type="text" name="bulk_folder" id="mediaBulkFolder" placeholder="Album tujuan (kosong = tanpa album)" maxlength="120" style="max-width:220px">
+                <button class="btn btn-outline btn-sm" type="button" id="mediaActFolder" disabled>📁 Pindah Album</button>
+                <button class="btn btn-danger btn-sm" type="button" id="mediaActDelete" disabled>🗑 Hapus Terpilih</button>
+            </div>
+        </form>
+    </div>
+
     <?php if ($items): ?>
-    <div class="media-grid">
+    <div class="media-grid" id="mediaGrid">
         <?php foreach ($items as $md): ?>
-        <figure class="media-card <?= (int)$md['id'] === $editId ? 'on' : '' ?>">
+        <figure class="media-card <?= (int)$md['id'] === $editId ? 'on' : '' ?>" data-id="<?= (int)$md['id'] ?>">
+            <label class="media-check" title="Pilih utk aksi massal"><input type="checkbox" class="media-cb" value="<?= (int)$md['id'] ?>"></label>
             <img src="<?= e(image_url((string)$md['path'])) ?>" alt="<?= e((string)($md['alt_id'] ?? '') !== '' ? $md['alt_id'] : $md['title']) ?>" loading="lazy">
             <figcaption>
                 <small><?= e(excerpt_of((string)$md['path'], 34)) ?></small>
@@ -93,3 +111,37 @@ foreach ($items as $md0) {
     </nav>
     <?php endif; ?>
 </div>
+<script>
+/* Aksi massal media (Roadmap #52 lanjutan): kumpulkan id tercentang → JSON */
+(function () {
+    const form = document.getElementById('mediaBulkForm');
+    if (!form) return;
+    const idsField = document.getElementById('mediaBulkIds');
+    const counter  = document.getElementById('mediaSelCount');
+    const btnAll   = document.getElementById('mediaSelAll');
+    const btnRegen = document.getElementById('mediaActRegen');
+    const btnMove  = document.getElementById('mediaActFolder');
+    const btnDel   = document.getElementById('mediaActDelete');
+    function selected() { return Array.from(document.querySelectorAll('.media-cb:checked')).map(cb => parseInt(cb.value, 10)); }
+    function sync() {
+        const ids = selected();
+        idsField.value = JSON.stringify(ids);
+        counter.textContent = ids.length + ' dipilih';
+        btnRegen.disabled = btnMove.disabled = btnDel.disabled = ids.length === 0;
+        btnAll.textContent = ids.length && ids.length === document.querySelectorAll('.media-cb').length ? '☐ Batal pilih' : '☑ Pilih semua';
+    }
+    document.getElementById('mediaGrid').addEventListener('change', sync);
+    btnAll.addEventListener('click', function () {
+        const boxes = Array.from(document.querySelectorAll('.media-cb'));
+        const allOn = boxes.length && boxes.every(cb => cb.checked);
+        boxes.forEach(cb => cb.checked = !allOn);
+        sync();
+    });
+    btnRegen.addEventListener('click', function () { if (confirm('Regenerasi WebP + thumbnail untuk file terpilih?')) form.submit(); });
+    btnMove.addEventListener('click', function () { form.submit(); });
+    btnDel.addEventListener('click', function () {
+        if (confirm('HAPUS PERMANEN file terpilih beserta thumbnail? Tindakan ini tidak bisa dibatalkan.')) form.submit();
+    });
+    sync();
+})();
+</script>

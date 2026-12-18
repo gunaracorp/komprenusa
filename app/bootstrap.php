@@ -15,9 +15,9 @@ declare(strict_types=1);
 date_default_timezone_set('Asia/Jakarta');
 
 define('KOMPRESA_ROOT', dirname(__DIR__));
-define('KOMPRESA_VERSION', '1.7.0');
-define('KOMPRESA_CODENAME', 'RANGKONG EMAS');
-define('KOMPRESA_ASSET_VER', '1.7.0');
+define('KOMPRESA_VERSION', '1.8.0');
+define('KOMPRESA_CODENAME', 'ALAP-ALAP EMAS');
+define('KOMPRESA_ASSET_VER', '1.8.0');
 define('KOMPRESA_LANGS', ['id', 'en', 'zh']);
 
 error_reporting(E_ALL);

@@ -5,6 +5,7 @@ $ar    = $GLOBALS['__aroute'] ?? '/';
 $navItems = [
     ['/', '📊', t('a_dashboard')],
     ['/produk', '📦', t('a_products')],
+    ['/bundling', '🎁', 'Bundling'],
     ['/kategori', '🗂️', t('a_categories')],
     ['/merek', '🏷️', t('a_brands')],
     ['/artikel', '📰', t('a_articles')],

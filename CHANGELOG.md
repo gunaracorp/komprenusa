@@ -2,6 +2,28 @@
 
 Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer 2.0.0 · zona waktu Asia/Jakarta.
 
+## [1.8.0] — 2026-12-18 (ALAP-ALAP EMAS)
+
+> Batch 10 — Bundling & Gudang Lanjutan: 5 langkah roadmap baru (#39 bundling, #95-lanjutan transfer/mutasi stok, #52-lanjutan aksi massal media, #61-lanjutan widget stok gudang, #73 rollback 1-klik) + 4 perbaikan yang ditemukan lewat pengujian runtime nyata (smoke test resmi 21 poin + uji fungsional 41 kasus + uji siklus deploy/rollback 16 kasus — semuanya hijau).
+
+### Added
+- **Produk bundling (Roadmap #39)**: paket 2+ SKU sebagai kartu tersendiri — tabel `bundles` + `bundle_items` (qty per komponen), modul admin **🎁 Bundling** (CRUD penuh + picker SKU ber-datalist dengan baris dinamis + qty per komponen + upload gambar + badge), halaman publik **/bundling** (daftar) & **/bundling/{slug}** (detail: komponen SKU + qty, CTA WhatsApp dengan daftar paket otomatis via `bundle_wa_text()`), strip "Paket Bundling Hemat" di beranda, chip cross-sell "Tersedia juga dalam paket hemat" di detail produk komponen, semua masuk **sitemap** + hreflang 3 bahasa, i18n lengkap 15 kunci × 3 bahasa. Sesuai kebijakan: **tanpa harga publik** — penawaran paket tetap via WhatsApp.
+- **Transfer stok antar gudang + riwayat mutasi (Roadmap #95 lanjutan)**: modul admin **🔀 Transfer & Mutasi** — transfer antar gudang (atomic: transaksi DB + validasi stok asal, upsert baris tujuan), mutasi **masuk** (barang datang/retur) & **keluar** (pemakaian/rusak), tabel `stock_moves` sebagai audit trail lengkap (SKU, alur gudang asal→tujuan, qty, jenis, catatan, operator, waktu), halaman **riwayat mutasi** 100 entri terakhir dengan filter gudang & jenis, widget "Mutasi Terbaru (10)" di form transfer, invalidasi cache ringkasan otomatis tiap mutasi.
+- **Aksi massal media (Roadmap #52 lanjutan)**: panel pilih-banyak di library media — ☑ pilih semua / per file, **♻️ regenerasi WebP + thumbnail** massal, **📁 pindah album** massal (kosong = tanpa album), **🗑 hapus permanen** massal (file + thumbnail ikut) — semua dengan konfirmasi, jumlah terpilih realtime, dan pesan flash ringkasan; POST `/admin/media/bulk` dgn guard CSRF + audit log.
+- **Widget stok gudang di dashboard (Roadmap #61 lanjutan)**: panel **🏬 Stok Gudang** (per gudang: SKU aktif + total unit + status, total lintas gudang) dan panel **⚠️ Stok Menipis ≤ 5 unit** (produk terbit dengan stok terendah, angka merah/kuning, tautan langsung ke form produk) — query hemat via `warehouse_summary()` cache 5 menit.
+- **Rollback 1-klik (Roadmap #73)**: `.cpanel/deploy.sh` v2 kini **mengarsipkan rilis aktif** ke `~/kompresa-releases/<timestamp>/` sebelum setiap deploy (retensi 5, tanpa config/data runtime) + `.cpanel/rollback.sh` baru — restore perintah tunggal (daftar arsip, `--ya` untuk terbaru, atau id spesifik), snapshot `pre-rollback` otomatis agar bisa maju lagi, penanda `.last-rollback.txt`, panduan lengkap di `docs/PANDUAN-AUTODEPLOY-CPANEL.md`. Teruji end-to-end di sandbox (2 deploy + rollback ×3 mode).
+
+### Fixed
+- **Detail paket kosong tanpa pesan (bug v1.8.0-dev, tertangkap uji runtime)**: `bundle_items_of()` & query form edit memakai `ORDER BY bi.id` — tabel `bundle_items` **tidak punya kolom id** (komposit) → exception diam-diam tertelan try/catch → halaman paket tampil tanpa komponen. Kini `ORDER BY bi.sort, bi.product_id`.
+- **rollback.sh mati diam saat input ditutup (bug v1.8.0-dev)**: `read` mengembalikan gagal saat EOF → `set -euo pipefail` mematikan skrip sebelum opsi batal dievaluasi. Kini `read … || true` + inisialisasi eksplisit `pick=""`.
+- **Skrip uji**: 3 asersi diperbaiki (flash admin muncul SETELAH redirect → uji kini ikut `-L`; POST media wajib menyertakan field `_csrf`; editor pakai token CSRF sendiri) — bukan bug aplikasi, tapi benar-benar diverifikasi perilaku sebenarnya.
+- **Guard WebP tanpa dukungan**: lingkungan GD tanpa WebP kini diuji eksplisit untuk aksi massal — pesan ramah (bukan 500) dan file biarkan apa adanya, konsisten dengan guard regenerasi tunggal v1.7.0.
+
+### Notes
+- Roadmap: **53/99 selesai** (#39 #73 baru; #52 #61 #95 naik level). Item ⏸ TUNDA tetap menunggu kebijakan harga/checkout.
+- Uji runtime Batch 10: **57 poin hijau** (41 fungsional + 16 deploy/rollback) — smoke test resmi 21/21 tetap hijau.
+- Berikutnya (usulan Batch 11): #57 AI alt-text generator, #58 auto-translate draf, #62 GA4 ecommerce events, #97 portal reseller (tanpa harga publik — tahap pencatatan), #72 staging environment.
+
 ## [1.7.0] — 2026-12-18 (RANGKONG EMAS)
 
 > Batch 9 — Ops & Alat: 5 langkah roadmap baru (#40 #52 #68 #76 #95) + 5 perbaikan yang ditemukan lewat pengujian runtime nyata (PHP 8.2 + SQLite di sandbox, smoke test resmi 21 poin + uji fungsional admin 27 kasus + verifikasi QR dengan decoder standar ZXing).

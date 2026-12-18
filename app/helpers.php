@@ -340,6 +340,25 @@ function wa_order_text(array $product): string
     return "Halo KOMPRESA, saya tertarik produk: {$name} (SKU " . ($product['sku'] ?? '-') . "). Apakah ready stok? Mohon penawaran terbaiknya.";
 }
 
+/** Pesan WA untuk paket bundling (Roadmap #39) — daftar SKU + qty komponen */
+function bundle_wa_text(array $bundle, array $items): string
+{
+    $lang = current_lang();
+    $name = tf($bundle, 'title');
+    $rows = [];
+    foreach ($items as $it) {
+        $rows[] = '- ' . tf($it, 'name') . ' (SKU ' . ($it['sku'] ?: '-') . ') x' . (int)$it['item_qty'];
+    }
+    $list = implode("\n", $rows);
+    if ($lang === 'en') {
+        return "Hello KOMPRESA, I am interested in the BUNDLE package: {$name}.\nComponents:\n{$list}\nPlease send me the best bundle quotation.";
+    }
+    if ($lang === 'zh') {
+        return "您好 KOMPRESA，我对打包套餐感兴趣：{$name}。\n组成：\n{$list}\n请给我套餐最优惠报价。";
+    }
+    return "Halo KOMPRESA, saya tertarik paket BUNDLING: {$name}.\nKomponen:\n{$list}\nMohon penawaran terbaik untuk paket ini.";
+}
+
 /** Pesan WA kontekstual untuk widget mengambang (per halaman, per bahasa) */
 function wa_context_text(): string
 {

@@ -459,11 +459,20 @@ function sitemap_xml(): string
     $alts = fn(string $p) => seo_alternates($p);
     $add('/', 'daily', 1.0, $alts('/'));
     $add('/produk', 'daily', 0.9, $alts('/produk'));
+    $add('/bundling', 'weekly', 0.6, $alts('/bundling'));
     $add('/artikel', 'daily', 0.8, $alts('/artikel'));
     $add('/kontak', 'monthly', 0.6, $alts('/kontak'));
     $add('/area-layanan', 'monthly', 0.6, $alts('/area-layanan'));
     $add('/tentang-kami', 'monthly', 0.6, $alts('/tentang-kami'));
     $add('/favorit', 'monthly', 0.3, $alts('/favorit'));
+
+    /* Paket bundling (Roadmap #39) — halaman paket ikut sitemap */
+    try {
+        foreach (bundles_all(true) as $bn) {
+            $add('/bundling/' . $bn['slug'], 'weekly', 0.5, $alts('/bundling/' . $bn['slug']));
+        }
+    } catch (Throwable) {
+    }
 
     foreach (all_categories() as $c) {
         $add('/kategori/' . $c['slug'], 'weekly', 0.7, $alts('/kategori/' . $c['slug']));

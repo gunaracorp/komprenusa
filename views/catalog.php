@@ -7,13 +7,15 @@
    di semua halaman /produk (audit runtime 2026-12-11). */
 $cat   = $cat ?? null;
 $brand = $brand ?? null;
+$tag   = $tag ?? null;   /* Roadmap #38 — landing /tag/<slug> */
 $facets = $facets ?? ['tipe' => [], 'refrigerant' => []];
-$title = !empty($cat) ? tf($cat, 'name') : (!empty($brand) ? $brand['name'] : t('catalog_title'));
-$buildUrl = function (array $extra = []) use ($f, $cat, $brand): string {
+$title = !empty($cat) ? tf($cat, 'name') : (!empty($brand) ? $brand['name'] : (!empty($tag) ? 'Koleksi ' . $tag['name'] : t('catalog_title')));
+$buildUrl = function (array $extra = []) use ($f, $cat, $brand, $tag): string {
     $q = array_filter([
         'q'        => $f['q'] ?? '',
         'kategori' => $f['kategori'] ?? ($cat['slug'] ?? ''),
         'merek'    => $f['merek'] ?? ($brand['slug'] ?? ''),
+        'tag'      => $f['tag'] ?? ($tag['slug'] ?? ''),
         'avail'    => $f['avail'] ?? '',
         'tipe'     => $f['tipe'] ?? '',
         'ref'      => $f['ref'] ?? '',
@@ -34,11 +36,12 @@ $buildUrl = function (array $extra = []) use ($f, $cat, $brand): string {
         <nav class="crumbs" aria-label="Breadcrumb">
             <a href="<?= u('/') ?>"><?= e(t('home')) ?></a> ›
             <a href="<?= u('/produk') ?>"><?= e(t('nav_products')) ?></a>
-            <?php if (!empty($cat) || !empty($brand)): ?> › <span><?= e($title) ?></span><?php endif; ?>
+            <?php if (!empty($cat) || !empty($brand) || !empty($tag)): ?> › <span><?= e($title) ?></span><?php endif; ?>
         </nav>
         <h1 class="page-title reveal"><?= e($title) ?></h1>
         <?php if (!empty($cat) && tf($cat, 'desc')): ?><p class="page-sub reveal"><?= e(tf($cat, 'desc')) ?></p><?php endif; ?>
         <?php if (!empty($brand) && tf($brand, 'desc')): ?><p class="page-sub reveal"><?= e(tf($brand, 'desc')) ?></p><?php endif; ?>
+        <?php if (!empty($tag)): ?><p class="page-sub reveal"><?= e(t('tag_desc')) ?></p><?php endif; ?>
         <p class="show-count"><?= e(sprintf(t('showing'), count($items), $total)) ?></p>
     </div>
 </section>
@@ -126,6 +129,16 @@ $buildUrl = function (array $extra = []) use ($f, $cat, $brand): string {
 
         <!-- Grid produk -->
         <div class="catalog-main">
+            <?php /* Banner promo posisi katalog (Roadmap #69) */ $kbanners = banners_active('katalog', 2); if ($kbanners): ?>
+            <div class="banner-strip">
+                <?php foreach ($kbanners as $bn): ?>
+                <a class="banner-card" href="<?= e((string)$bn['url'] !== '' ? u((string)$bn['url']) : u('/produk')) ?>">
+                    <?php if (!empty($bn['image'])): ?><img src="<?= e(image_url((string)$bn['image'])) ?>" alt="<?= e((string)$bn['title']) ?>" loading="lazy" decoding="async" width="1200" height="220"><?php endif; ?>
+                    <span class="banner-t"><?= e((string)$bn['title']) ?></span>
+                </a>
+                <?php endforeach; ?>
+            </div>
+            <?php endif; ?>
             <?php if ($items): ?>
             <div class="p-grid">
                 <?php foreach ($items as $p) {

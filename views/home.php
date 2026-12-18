@@ -1,5 +1,6 @@
 <?php
 /** Home — hero futuristik, kategori, unggulan, merek, artikel, testimoni, FAQ, CTA */
+$banners = $banners ?? [];
 ?>
 
 <!-- ═══════════ HERO ═══════════ -->
@@ -44,6 +45,21 @@
         </div>
     </div>
 </section>
+
+<?php /* Banner promo aktif (Roadmap #69) — strip langsung di bawah hero */ if ($banners): ?>
+<section class="section promo-strip" id="promo">
+    <div class="wrap">
+        <div class="banner-strip">
+            <?php foreach ($banners as $bn): ?>
+            <a class="banner-card" href="<?= e((string)$bn['url'] !== '' ? u((string)$bn['url']) : u('/produk')) ?>">
+                <?php if (!empty($bn['image'])): ?><img src="<?= e(image_url((string)$bn['image'])) ?>" alt="<?= e((string)$bn['title']) ?>" loading="lazy" decoding="async" width="1200" height="220"><?php endif; ?>
+                <span class="banner-t"><?= e((string)$bn['title']) ?></span>
+            </a>
+            <?php endforeach; ?>
+        </div>
+    </div>
+</section>
+<?php endif; ?>
 
 <!-- ═══════════ KATEGORI ═══════════ -->
 <section class="section" id="kategori">
@@ -173,7 +189,10 @@
             <figure class="tst-card reveal tilt">
                 <div class="tst-stars"><?= str_repeat('★', (int)$ts['rating']) . str_repeat('☆', 5 - (int)$ts['rating']) ?></div>
                 <blockquote>“<?= e(tf($ts, 'content')) ?>”</blockquote>
-                <figcaption><strong><?= e($ts['name']) ?></strong><span><?= e($ts['role']) ?></span></figcaption>
+                <figcaption>
+                    <?php if (!empty($ts['photo'])): ?><img class="tst-photo" src="<?= e(image_url((string)$ts['photo'])) ?>" alt="Foto <?= e($ts['name']) ?>" loading="lazy" decoding="async" width="44" height="44"><?php endif; ?>
+                    <span><strong><?= e($ts['name']) ?></strong><span><?= e($ts['role']) ?></span></span>
+                </figcaption>
             </figure>
             <?php endforeach; ?>
         </div>

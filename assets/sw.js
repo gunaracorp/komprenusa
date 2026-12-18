@@ -1,7 +1,7 @@
 /* KOMPRESA CMS — Service Worker (PWA lite, Roadmap #45 + #82)
    Cache-first untuk aset statis & gambar; halaman HTML network-first
    dengan fallback cache → halaman offline. Panel /admin & /api tak pernah di-cache. */
-const CACHE   = 'kompresa-v1.5.0';
+const CACHE   = 'kompresa-v1.6.0';
 const STATIC  = [
   '/manifest.webmanifest',
   '/assets/img/brand/icon-192.png',

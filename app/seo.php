@@ -293,6 +293,17 @@ function jsonld_organization(): array
     if ($pr !== '') {
         $out['priceRange'] = $pr;
     }
+    /* Rating agregat testimoni (Roadmap #59) — hanya bila ada ≥1 testimoni disetujui */
+    $agg = testimonials_aggregate();
+    if ($agg['count'] > 0 && $agg['avg'] > 0) {
+        $out['aggregateRating'] = [
+            '@type'       => 'AggregateRating',
+            'ratingValue' => (string)$agg['avg'],
+            'reviewCount' => $agg['count'],
+            'bestRating'  => '5',
+            'worstRating' => '1',
+        ];
+    }
     return $out;
 }
 
@@ -459,6 +470,10 @@ function sitemap_xml(): string
     }
     foreach (all_brands() as $b) {
         $add('/merek/' . $b['slug'], 'weekly', 0.6, $alts('/merek/' . $b['slug']));
+    }
+    /* Kluster tag produk (Roadmap #38) — halaman /tag/<slug> masuk sitemap */
+    foreach (tags_cloud(50) as $tRow) {
+        $add('/tag/' . $tRow['slug'], 'weekly', 0.5, $alts('/tag/' . $tRow['slug']));
     }
     $st = db()->query("SELECT slug FROM articles WHERE published = 1
         AND (published_at IS NULL OR published_at = '' OR published_at <= '" . date('c') . "')");

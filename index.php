@@ -214,12 +214,13 @@ switch (true) {
         $faqs        = all_faqs();
         $testis      = approved_testimonials(6);
         $articles    = articles_list(1, 3)['items'];
+        $banners     = banners_active('home', 3);   /* Roadmap #69 */
         seo_set([
             'title'       => setting('site_name') . ' — ' . t('hero_title_1') . ' ' . t('hero_title_2'),
             'description' => setting('meta_default_' . $lang),
             'jsonld'      => [jsonld_organization(), jsonld_website(), jsonld_faq($faqs)],
         ]);
-        view('home', compact('stats', 'cats', 'featured', 'newest', 'deals', 'bestsellers', 'brands', 'faqs', 'testis', 'articles'));
+        view('home', compact('stats', 'cats', 'featured', 'newest', 'deals', 'bestsellers', 'brands', 'faqs', 'testis', 'articles', 'banners'));
         break;
 
     /* Katalog */
@@ -258,6 +259,7 @@ switch (true) {
         bump_views('products', (int)$p['id']);
         $related = product_related($p, 4);
         $waText  = wa_order_text($p);
+        $ptags   = product_tags_of((int)$p['id']);   /* Roadmap #38 */
         seo_set([
             'title'       => tf($p, 'name') . ' — ' . ($p['brand_name'] ?: 'KOMPRESA') . ' | ' . t('nav_products'),
             'description' => excerpt_of(tf($p, 'short') ?: tf($p, 'desc'), 160),
@@ -269,7 +271,29 @@ switch (true) {
                 jsonld_product($p),
             ],
         ]);
-        view('product', ['p' => $p, 'related' => $related, 'waText' => $waText]);
+        view('product', ['p' => $p, 'related' => $related, 'waText' => $waText, 'ptags' => $ptags]);
+        break;
+
+    /* Landing tag produk (Roadmap #38) — kluster SEO indexable, ikut sitemap */
+    case count($seg) === 2 && $seg[0] === 'tag' && $seg[1] !== '':
+        $tg = tag_by_slug(urldecode($seg[1]));
+        if (!$tg) {
+            not_found_404();
+            break;
+        }
+        $f      = ['tag' => $tg['slug'], 'sort' => (string)($_GET['sort'] ?? 'terbaru'), 'page' => max(1, (int)($_GET['p'] ?? 1))];
+        $result = catalog_query($f, 12);
+        seo_set([
+            'title'       => 'Koleksi ' . $tg['name'] . ' — ' . t('catalog_title'),
+            'description' => excerpt_of(t('tag_desc') . ' ' . $tg['name'] . ' — sparepart AC & kompresor asli KOMPRESA, garansi resmi, kirim se-Indonesia.', 160),
+            'jsonld'      => [
+                jsonld_organization(),
+                jsonld_breadcrumbs([t('home') => '/', t('nav_products') => '/produk', $tg['name'] => null]),
+                jsonld_itemlist('Koleksi ' . $tg['name'], $result['items']),
+            ],
+            'noindex'     => $f['page'] > 1 || $f['sort'] !== 'terbaru',
+        ]);
+        view('catalog', array_merge(['f' => $f, 'tag' => $tg], $result, ['cats' => all_categories(), 'brands' => all_brands()]));
         break;
 
     /* Landing kategori */
@@ -556,6 +580,15 @@ switch (true) {
                         ]);
                         contact_rate_hit();
                         $_SESSION['contact_flash'] = ['ok' => true, 'msg' => t('success_msg')];
+                        /* Notifikasi Telegram pesan kontak baru (Roadmap #93) —
+                           default aktif saat token terisi; matikan via Pengaturan. */
+                        if (setting('tg_notify_messages') !== '0') {
+                            tg_notify('✉️ Pesan baru di ' . setting('site_name') . "\n"
+                                . 'Nama: ' . trim((string)($_POST['name'] ?? '')) . "\n"
+                                . 'Kontak: ' . trim((string)($_POST['email'] ?? '')) . ' / ' . trim((string)($_POST['phone'] ?? '')) . "\n"
+                                . 'Subjek: ' . trim((string)($_POST['subject'] ?? '')) . "\n"
+                                . mb_substr(trim((string)($_POST['message'] ?? '')), 0, 300));
+                        }
                     } catch (Throwable) {
                         $_SESSION['contact_flash'] = ['ok' => false, 'msg' => t('error_msg')];
                     }

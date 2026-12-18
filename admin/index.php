@@ -189,7 +189,10 @@ if ($aroute === '/produk/baru' || preg_match('~^/produk/edit/(\d+)$~', $aroute, 
     }
     $cats   = $pdo->query('SELECT id, slug, name_id, name_en, name_zh FROM categories ORDER BY sort')->fetchAll();
     $brands = $pdo->query('SELECT id, name FROM brands ORDER BY sort')->fetchAll();
-    aview('form-product', ['row' => $row, 'id' => $id, 'cats' => $cats, 'brands' => $brands]);
+    /* Tag produk (Roadmap #38) + riwayat harga (Roadmap #37) utk form edit */
+    $tagsText = implode(', ', array_column(product_tags_of($id), 'name'));
+    $priceHist = $id ? product_price_history($id) : [];
+    aview('form-product', ['row' => $row, 'id' => $id, 'cats' => $cats, 'brands' => $brands, 'tagsText' => $tagsText, 'priceHist' => $priceHist]);
     exit;
 }
 
@@ -265,6 +268,25 @@ if ($aroute === '/produk/simpan' && $_SERVER['REQUEST_METHOD'] === 'POST') {
             : null,
     ];
     if ($id) {
+        /* Riwayat harga (Roadmap #37): catat SAAT nilai berubah, khusus internal admin.
+           Produk lama (sebelum v1.6.0) belum punya titik awal → baseline harga lama
+           disematkan sekali agar arah "naik/turun" di grafik bermakna. */
+        try {
+            $stOld = $pdo->prepare('SELECT price, created_at FROM products WHERE id = ?');
+            $stOld->execute([$id]);
+            $oldRowP = $stOld->fetch();
+            $oldPrice = (int)($oldRowP['price'] ?? 0);
+            if ($oldPrice !== (int)$vals['price']) {
+                $stCnt = $pdo->prepare('SELECT COUNT(*) n FROM price_history WHERE product_id = ?');
+                $stCnt->execute([$id]);
+                if ((int)$stCnt->fetch()['n'] === 0) {
+                    $pdo->prepare('INSERT INTO price_history (product_id, price, changed_by, created_at) VALUES (?,?,?,?)')
+                        ->execute([$id, $oldPrice, 'baseline', ($oldRowP['created_at'] ?? '') !== '' ? $oldRowP['created_at'] : $now]);
+                }
+                price_history_log($id, (int)$vals['price'], ($_SESSION['admin_name'] ?? 'admin'));
+            }
+        } catch (Throwable) {
+        }
         $sets = implode(', ', array_map(fn($k) => "`$k` = ?", array_keys($vals)));
         $st = $pdo->prepare("UPDATE products SET {$sets}, updated_at = ? WHERE id = ?");
         $st->execute([...array_values($vals), $now, $id]);
@@ -277,6 +299,8 @@ if ($aroute === '/produk/simpan' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         $id = (int)$pdo->lastInsertId();
         audit('create', 'product', $id, $vals['name_id']);
     }
+    /* Tag produk bebas (Roadmap #38) — sinkron relasi many-to-many */
+    tags_sync($id, (string)($_POST['tags'] ?? ''));
     aflash(t('a_saved_ok'));
     aback(u('/admin/produk/edit/' . $id));
 }
@@ -522,6 +546,119 @@ if (preg_match('~^/produk/duplikat/(\d+)$~', $aroute, $mDup) && $_SERVER['REQUES
         aback(u('/admin/produk/edit/' . $newId));
     }
     aback(u('/admin/produk'));
+}
+
+/* ═════════════════ BANNER PROMO (Roadmap #69) ═════════════════ */
+
+if ($aroute === '/banner') {
+    $items = $pdo->query('SELECT * FROM banners ORDER BY sort ASC, id DESC LIMIT 100')->fetchAll();
+    aview('banner', ['items' => $items]);
+    exit;
+}
+if ($aroute === '/banner/baru' || preg_match('~^/banner/edit/(\d+)$~', $aroute, $mB)) {
+    $row = [];
+    if (isset($mB[1])) {
+        $st = $pdo->prepare('SELECT * FROM banners WHERE id = ?');
+        $st->execute([(int)$mB[1]]);
+        $row = $st->fetch() ?: [];
+        if (!$row) {
+            aback(u('/admin/banner'));
+        }
+    }
+    aview('banner-form', ['row' => $row, 'id' => (int)($mB[1] ?? 0)]);
+    exit;
+}
+if ($aroute === '/banner/simpan' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_guard();
+    $id = (int)($_POST['id'] ?? 0);
+    $vals = [
+        'title'    => mb_substr(trim((string)($_POST['title'] ?? '')), 0, 190),
+        'url'      => mb_substr(trim((string)($_POST['url'] ?? '')), 0, 500),
+        'place'    => in_array(($_POST['place'] ?? 'home'), ['home', 'katalog'], true) ? $_POST['place'] : 'home',
+        'start_at' => trim((string)($_POST['start_at'] ?? '')) !== '' ? date('c', strtotime((string)$_POST['start_at']) ?: time()) : null,
+        'end_at'   => trim((string)($_POST['end_at'] ?? '')) !== '' ? date('c', strtotime((string)$_POST['end_at']) ?: time()) : null,
+        'sort'     => (int)($_POST['sort'] ?? 0),
+        'active'   => isset($_POST['active']) ? 1 : 0,
+    ];
+    $up = handle_image_upload('image_upload', 'banners');
+    if ($up) {
+        $vals['image'] = $up;
+    } elseif (!empty($_POST['image'])) {
+        $vals['image'] = trim((string)$_POST['image']);
+    }
+    if ($id) {
+        $sets = implode(', ', array_map(fn($k) => "`$k` = ?", array_keys($vals)));
+        $pdo->prepare("UPDATE banners SET {$sets} WHERE id = ?")->execute([...array_values($vals), $id]);
+        audit('update', 'banner', $id, $vals['title']);
+    } else {
+        $cols = implode(', ', array_map(fn($k) => "`$k`", array_keys($vals)));
+        $ph   = implode(', ', array_fill(0, count($vals), '?'));
+        $pdo->prepare("INSERT INTO banners ({$cols}) VALUES ({$ph})")->execute(array_values($vals));
+        audit('create', 'banner', null, $vals['title']);
+    }
+    cache_clear('banners_home');   /* refresh cache banner (v1.6.0) */
+    cache_clear('banners_katalog');
+    aflash(t('a_saved_ok'));
+    aback(u('/admin/banner'));
+}
+if (preg_match('~^/banner/hapus/(\d+)$~', $aroute, $m) && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_guard();
+    $pdo->prepare('DELETE FROM banners WHERE id = ?')->execute([(int)$m[1]]);
+    cache_clear('banners_home');
+    cache_clear('banners_katalog');
+    audit('delete', 'banner', (int)$m[1]);
+    aflash(t('a_deleted_ok'));
+    aback(u('/admin/banner'));
+}
+if ($aroute === '/banner/status' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_guard();
+    $id = (int)($_POST['id'] ?? 0);
+    if ($id) {
+        $pdo->prepare('UPDATE banners SET active = CASE active WHEN 1 THEN 0 ELSE 1 END WHERE id = ?')->execute([$id]);
+        cache_clear('banners_home');
+        cache_clear('banners_katalog');
+        audit('toggle', 'banner', $id);
+    }
+    aback(u('/admin/banner'));
+}
+
+/* ═════════════════ REVISI KONTEN — riwayat & restore (Roadmap #56) ═════════════════ */
+
+if (preg_match('~^/(artikel|halaman)/riwayat/(\d+)$~', $aroute, $mR)) {
+    $entity = $mR[1] === 'artikel' ? 'article' : 'page';
+    $table  = $mR[1] === 'artikel' ? 'articles' : 'pages';
+    $rid    = (int)$mR[2];
+    $title  = '';
+    $st = $pdo->prepare("SELECT title_id FROM {$table} WHERE id = ?");
+    $st->execute([$rid]);
+    $title = (string)($st->fetch()['title_id'] ?? '');
+    aview('riwayat', ['revisi' => revisions_list($entity, $rid), 'entity' => $entity, 'rid' => $rid, 'judul' => $title]);
+    exit;
+}
+if (preg_match('~^/(artikel|halaman)/restore/(\d+)$~', $aroute, $mRst) && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_guard();
+    $entity = $mRst[1] === 'artikel' ? 'article' : 'page';
+    $table  = $mRst[1] === 'artikel' ? 'articles' : 'pages';
+    $rid    = (int)$mRst[2];
+    $data   = revision_get($rid);
+    $ownId  = (int)($data['__entity_id'] ?? 0);
+    if ($data && $ownId > 0) {
+        /* Snapshot keadaan SAAT INI sebelum ditimpa — restore tidak pernah menghapus sejarah */
+        $stCur = $pdo->prepare("SELECT * FROM {$table} WHERE id = ?");
+        $stCur->execute([$ownId]);
+        $cur = $stCur->fetch();
+        if ($cur) {
+            revision_capture($entity, $ownId, $cur, ($_SESSION['admin_name'] ?? 'admin'));
+            unset($data['__rid'], $data['__entity_id'], $data['__when']);
+            $sets = implode(', ', array_map(fn($k) => "`$k` = ?", array_keys($data)));
+            $pdo->prepare("UPDATE {$table} SET {$sets} WHERE id = ?")->execute([...array_values($data), $ownId]);
+            audit('restore', $table, $ownId, 'revisi #' . $rid);
+            aflash('Revisi #' . $rid . ' dipulihkan ke ' . $mRst[1] . ' #' . $ownId . '.');
+            aback(u('/admin/' . $mRst[1] . '/edit/' . $ownId));
+        }
+    }
+    aflash('Revisi tidak ditemukan / tidak dapat dipulihkan.', false);
+    aback(u('/admin/' . $mRst[1]));
 }
 
 /* ═════════════════ SEO CENTER (khusus super admin) ═════════════════ */
@@ -908,6 +1045,13 @@ if (preg_match('~^/(kategori|merek|artikel|halaman|faq|testimoni|redirect)/simpa
         $vals['name'] = trim((string)($_POST['name'] ?? ''));
         $vals['role'] = trim((string)($_POST['role'] ?? ''));
         $vals['rating'] = min(5, max(1, (int)($_POST['rating'] ?? 5)));
+        /* Foto pelanggan (Roadmap #59) + gerbang moderasi approve */
+        $upT = handle_image_upload('photo_upload', 'testimonials');
+        if ($upT) {
+            $vals['photo'] = $upT;
+        }
+        $vals['approved'] = isset($_POST['approved']) ? 1 : 0;
+        cache_clear('testi_agg');   /* refresh agregat rating (v1.6.0) */
     }
     if ($key === 'redirect') {
         $vals['from_path'] = '/' . ltrim(trim((string)($_POST['from_path'] ?? '')), '/');
@@ -926,6 +1070,18 @@ if (preg_match('~^/(kategori|merek|artikel|halaman|faq|testimoni|redirect)/simpa
     $hasCreated = in_array($e['table'], ['articles', 'pages'], true);
     $hasUpdated = $e['table'] === 'pages';
     if ($id) {
+        /* Revisi konten (Roadmap #56): snapshot SEBELUM update artikel/halaman */
+        if (in_array($e['table'], ['articles', 'pages'], true)) {
+            try {
+                $stRev = $pdo->prepare("SELECT * FROM {$e['table']} WHERE id = ?");
+                $stRev->execute([$id]);
+                $oldRow = $stRev->fetch();
+                if ($oldRow) {
+                    revision_capture($e['table'] === 'articles' ? 'article' : 'page', $id, $oldRow, ($_SESSION['admin_name'] ?? 'admin'));
+                }
+            } catch (Throwable) {
+            }
+        }
         $sets = implode(', ', array_map(fn($k) => "`$k` = ?", array_keys($vals)));
         $sql  = "UPDATE {$e['table']} SET {$sets}" . ($hasUpdated ? ', updated_at = ?' : '') . ' WHERE id = ?';
         $st   = $pdo->prepare($sql);
@@ -1077,7 +1233,7 @@ if ($aroute === '/pengaturan') {
             'wa_name_1', 'wa_number_1', 'wa_name_2', 'wa_number_2', 'wa_name_3', 'wa_number_3', 'wa_number',
             'bank_name', 'bank_account', 'bank_holder',
             'instagram', 'facebook', 'tiktok', 'price_range', 'tg_bot_token', 'tg_chat_id', 'tokopedia', 'shopee',
-            'api_key',
+            'api_key', 'tg_notify_messages',
             'seo_suffix', 'meta_default_id', 'meta_default_en', 'meta_default_zh', 'og_image', 'ga4_id', 'meta_pixel_id',
             'stat_year', 'stat_projects', 'stat_provinces', 'stat_products',
             'shipping_note_id', 'shipping_note_en', 'shipping_note_zh',
@@ -1089,6 +1245,8 @@ if ($aroute === '/pengaturan') {
             save_setting($k, is_string($_POST[$k]) ? trim($_POST[$k]) : '');
         }
         save_setting('maintenance', isset($_POST['maintenance']) ? '1' : '0');
+        /* Toggle TG #93: checkbox tak dicentang tidak terkirim → simpan eksplisit (pola sama dgn maintenance) */
+        save_setting('tg_notify_messages', isset($_POST['tg_notify_messages']) ? '1' : '0');
         audit('update', 'settings');
         aflash(t('a_saved_ok'));
         aback(u('/admin/pengaturan'));

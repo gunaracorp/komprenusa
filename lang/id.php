@@ -258,6 +258,16 @@ return [
     'filter_availability' => 'Ketersediaan',
     'zoom_open'         => 'Perbesar gambar',
     'zoom_hint'         => 'Scroll / cubit untuk zoom · seret untuk geser · klik dua kali untuk reset · Esc untuk tutup',
+    /* v1.6.0 (MERAK EMAS) — Roadmap #37 #38 #56 #59 #69 #93 */
+    'tag_label'         => 'Tag',
+    'tag_desc'          => 'Koleksi produk berdasar tag — semua stok riil, garansi resmi, penawaran cepat via WhatsApp.',
+    'banner_promo'      => 'Promo Spesial',
+    /* v1.6.0 (MERAK EMAS) — Roadmap #37 #38 #56 #59 #69 #93 */
+    'tag_label'         => 'Tag',
+    'tag_desc'          => 'Koleksi produk berdasar tag — semua stok riil, garansi resmi, penawaran cepat via WhatsApp.',
+    'banner_promo'      => 'Promo Spesial',
+
+
     'a_duplicate'       => 'Duplikat produk',
 
     /* v1.5.0 (NURI HIJAU) — Roadmap #31 #32 #53 #98 */

@@ -71,6 +71,16 @@ function catalog_query(array $f = [], int $perPage = 12): array
         }
     }
 
+    /* Tag produk bebas (Roadmap #38): filter ?tag= via EXISTS many-to-many.
+       Nilai tag dibersihkan dari karakter liar (slug selalu normal). */
+    if (!empty($f['tag'])) {
+        $slug = preg_replace('~[^a-z0-9\-]~', '', mb_strtolower(mb_substr(trim((string)$f['tag']), 0, 190)));
+        if ($slug !== '') {
+            $where[] = "EXISTS (SELECT 1 FROM product_tags pt JOIN tags t ON t.id = pt.tag_id
+                WHERE pt.product_id = p.id AND t.slug = '{$slug}')";
+        }
+    }
+
     $whereSql = implode(' AND ', $where);
     $base = 'FROM products p
         LEFT JOIN brands b ON b.id = p.brand_id
@@ -719,4 +729,247 @@ function api_key_ok(): bool
     }
     $given = (string)($_SERVER['HTTP_X_API_KEY'] ?? ($_GET['key'] ?? ''));
     return $given !== '' && hash_equals($key, $given);
+}
+
+/* ================= Tag produk bebas (Roadmap #38) ================= */
+
+/**
+ * Sinkronisasi tag satu produk dari input CSV (dipisah koma).
+ * Tag baru dibuat otomatis (slug dari nama); relasi lama diganti total.
+ */
+function tags_sync(int $productId, string $csv): void
+{
+    $names = [];
+    foreach (explode(',', $csv) as $tg) {
+        $tg = trim(mb_substr($tg, 0, 190));
+        if ($tg !== '') {
+            $names[$tg] = true;
+        }
+    }
+    if (count($names) > 20) {
+        $names = array_slice($names, 0, 20, true); /* maks 20 tag per produk */
+    }
+    try {
+        $pdo = db();
+        $pdo->prepare('DELETE FROM product_tags WHERE product_id = ?')->execute([$productId]);
+        $stSel = $pdo->prepare('SELECT id FROM tags WHERE slug = ? LIMIT 1');
+        $stIns = $pdo->prepare('INSERT INTO tags (slug, name) VALUES (?,?)');
+        $stRel = $pdo->prepare('INSERT INTO product_tags (product_id, tag_id) VALUES (?,?)');
+        foreach (array_keys($names) as $nm) {
+            $sl = slugify($nm);
+            if ($sl === '') {
+                continue;
+            }
+            $stSel->execute([$sl]);
+            $tid = $stSel->fetch()['id'] ?? null;
+            if (!$tid) {
+                $stIns->execute([$sl, $nm]);
+                $tid = (int)$pdo->lastInsertId();
+            }
+            try {
+                $stRel->execute([$productId, (int)$tid]);
+            } catch (Throwable) {
+            }
+        }
+        /* Invalidasi cache kluster tag + sitemap agar /tag/ langsung terdaftar */
+        cache_clear('tags_cloud');
+    } catch (Throwable) {
+    }
+}
+
+/** Tag milik 1 produk (untuk chip di detail produk & form admin) */
+function product_tags_of(int $productId): array
+{
+    try {
+        $st = db()->prepare('SELECT t.name, t.slug FROM product_tags pt
+            JOIN tags t ON t.id = pt.tag_id WHERE pt.product_id = ? ORDER BY t.name');
+        $st->execute([$productId]);
+        return $st->fetchAll();
+    } catch (Throwable) {
+        return [];
+    }
+}
+
+/** Semua tag + jumlah produk terbit (sitemap cluster & landing) — cache 10 menit */
+function tags_cloud(int $limit = 30): array
+{
+    $hit = cache_get('tags_cloud');
+    if (is_array($hit)) {
+        return array_slice($hit, 0, $limit);
+    }
+    try {
+        $rows = db()->query("SELECT t.slug, t.name, COUNT(pt.product_id) n
+            FROM tags t JOIN product_tags pt ON pt.tag_id = t.id
+            JOIN products p ON p.id = pt.product_id AND p.published = 1 AND " . pub_sql('p') . "
+            GROUP BY t.id ORDER BY n DESC, t.name LIMIT 100")->fetchAll();
+        cache_set('tags_cloud', $rows, 600);
+        return array_slice($rows, 0, $limit);
+    } catch (Throwable) {
+        return [];
+    }
+}
+
+function tag_by_slug(string $slug): ?array
+{
+    try {
+        $st = db()->prepare('SELECT * FROM tags WHERE slug = ? LIMIT 1');
+        $st->execute([$slug]);
+        $row = $st->fetch();
+        return $row ?: null;
+    } catch (Throwable) {
+        return null;
+    }
+}
+
+/* ================= Banner promo manager (Roadmap #69) ================= */
+
+/**
+ * Banner aktif untuk satu posisi. Aktif = active=1 DAN hari ini di dalam
+ * periode (start_at/end_at kosong = tanpa batas). Cache 10 menit.
+ */
+function banners_active(string $place = 'home', int $limit = 5): array
+{
+    $key = 'banners_' . $place;
+    $hit = cache_get($key);
+    if (is_array($hit)) {
+        return $hit;
+    }
+    try {
+        $now = date('c');
+        $st = db()->prepare("SELECT * FROM banners WHERE active = 1 AND place = ?
+            AND (start_at IS NULL OR start_at = '' OR start_at <= ?)
+            AND (end_at IS NULL OR end_at = '' OR end_at >= ?)
+            ORDER BY sort ASC, id DESC LIMIT " . $limit);
+        $st->execute([$place, $now, $now]);
+        $rows = $st->fetchAll();
+        cache_set($key, $rows, 600);
+        return $rows;
+    } catch (Throwable) {
+        return [];
+    }
+}
+
+/* ================= Revisi konten (Roadmap #56) ================= */
+
+/**
+ * Snapshot sebelum UPDATE artikel/halaman. Simpan hanya kolom konten penting.
+ * Retensi 5 revisi terakhir per entity+id.
+ */
+function revision_capture(string $entity, int $id, array $row, string $by): void
+{
+    if (!$id || !$row) {
+        return;
+    }
+    $keep = [];
+    foreach (['title_id', 'title_en', 'title_zh', 'content_id', 'content_en', 'content_zh',
+        'excerpt_id', 'excerpt_en', 'excerpt_zh', 'meta_title', 'meta_description', 'cat'] as $k) {
+        if (array_key_exists($k, $row)) {
+            $keep[$k] = $row[$k];
+        }
+    }
+    if (!$keep) {
+        return;
+    }
+    try {
+        $pdo = db();
+        $pdo->prepare('INSERT INTO revisions (entity, entity_id, data, created_by, created_at) VALUES (?,?,?,?,?)')
+            ->execute([$entity, $id, json_encode($keep, JSON_UNESCAPED_UNICODE), mb_substr($by, 0, 120), date('c')]);
+        /* Prune: sisakan 5 terakhir */
+        $st = $pdo->prepare("SELECT id FROM revisions WHERE entity = ? AND entity_id = ?
+            ORDER BY id DESC LIMIT 5 OFFSET 5");
+        $st->execute([$entity, $id]);
+        $stDel = $pdo->prepare('DELETE FROM revisions WHERE id = ?');
+        foreach ($st->fetchAll(PDO::FETCH_COLUMN) as $oldId) {
+            $stDel->execute([(int)$oldId]);
+        }
+    } catch (Throwable) {
+    }
+}
+
+/** Daftar revisi terbaru satu konten (terbaru dulu) */
+function revisions_list(string $entity, int $id, int $limit = 5): array
+{
+    try {
+        $st = db()->prepare("SELECT id, created_by, created_at FROM revisions
+            WHERE entity = ? AND entity_id = ? ORDER BY id DESC LIMIT " . $limit);
+        $st->execute([$entity, $id]);
+        return $st->fetchAll();
+    } catch (Throwable) {
+        return [];
+    }
+}
+
+/** Satu revisi lengkap (payload JSON) untuk restore.
+ * return: payload kolom + metadata __rid / __entity_id / __when (tidak ikut di-UPDATE). */
+function revision_get(int $rid): ?array
+{
+    try {
+        $st = db()->prepare('SELECT * FROM revisions WHERE id = ? LIMIT 1');
+        $st->execute([$rid]);
+        $row = $st->fetch();
+        if (!$row) {
+            return null;
+        }
+        $data = json_decode((string)$row['data'], true);
+        if (!is_array($data)) {
+            return null;
+        }
+        return $data + ['__rid' => (int)$row['id'], '__entity_id' => (int)$row['entity_id'], '__when' => (string)$row['created_at']];
+    } catch (Throwable) {
+        return null;
+    }
+}
+
+/* ================= Riwayat harga internal (Roadmap #37) ================= */
+
+/** Catat harga saat nilai berubah (hanya dari admin; TIDAK pernah tampil publik) */
+function price_history_log(int $productId, int $price, string $by): void
+{
+    try {
+        db()->prepare('INSERT INTO price_history (product_id, price, changed_by, created_at) VALUES (?,?,?,?)')
+            ->execute([$productId, max(0, $price), mb_substr($by, 0, 120), date('c')]);
+    } catch (Throwable) {
+    }
+}
+
+/** Harga unik terakhir (maks 12 titik, urut lama→baru) untuk sparkline admin */
+function product_price_history(int $productId): array
+{
+    try {
+        $st = db()->prepare("SELECT price, created_at FROM price_history
+            WHERE product_id = ? ORDER BY id DESC LIMIT 60");
+        $st->execute([$productId]);
+        $rows = $st->fetchAll();
+        /* Dedup harga berurutan sama, sisakan titik perubahan */
+        $out = [];
+        $prev = null;
+        foreach ($rows as $r) {
+            if ($prev === null || (int)$r['price'] !== $prev) {
+                $out[] = ['price' => (int)$r['price'], 'at' => (string)$r['created_at']];
+            }
+            $prev = (int)$r['price'];
+        }
+        return array_slice(array_reverse($out), -12);
+    } catch (Throwable) {
+        return [];
+    }
+}
+
+/* ================= Rating agregat testimoni (Roadmap #59) ================= */
+
+/** Jumlah + rata-rata rating testimoni disetujui — utk aggregateRating JSON-LD */
+function testimonials_aggregate(): array
+{
+    $hit = cache_get('testi_agg');
+    if (is_array($hit)) {
+        return $hit;
+    }
+    $out = ['count' => 0, 'avg' => 0.0];
+    try {
+        $r = db()->query('SELECT COUNT(*) n, COALESCE(AVG(rating),0) a FROM testimonials WHERE approved = 1 AND rating > 0')->fetch();
+        $out = ['count' => (int)$r['n'], 'avg' => round((float)$r['a'], 1)];
+        cache_set('testi_agg', $out, 600);
+    } catch (Throwable) {
+    }
+    return $out;
 }

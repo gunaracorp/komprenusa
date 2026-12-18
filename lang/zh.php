@@ -257,6 +257,16 @@ return [
     'filter_availability' => '库存状态',
     'zoom_open'         => '放大图片',
     'zoom_hint'         => '滚轮 / 双指缩放 · 拖动平移 · 双击复位 · Esc 关闭',
+    /* v1.6.0 (MERAK EMAS) — Roadmap #37 #38 #56 #59 #69 #93 */
+    'tag_label'         => '标签',
+    'tag_desc'          => '按标签浏览产品系列——实体库存、官方保修，WhatsApp 快速报价。',
+    'banner_promo'      => '特别优惠',
+    /* v1.6.0 (MERAK EMAS) — Roadmap #37 #38 #56 #59 #69 #93 */
+    'tag_label'         => '标签',
+    'tag_desc'          => '按标签浏览产品系列——实体库存、官方保修，WhatsApp 快速报价。',
+    'banner_promo'      => '特别优惠',
+
+
     'a_duplicate'       => '复制产品',
 
     /* v1.5.0 (NURI HIJAU) — Roadmap #31 #32 #53 #98 */

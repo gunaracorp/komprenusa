@@ -10,6 +10,7 @@ if (!$imgs) {
 $specs   = product_specs($p);
 $feats   = product_features($p);
 $comp    = json_decode((string)($p['compatible'] ?? ''), true) ?: [];
+$ptags   = $ptags ?? [];   /* Roadmap #38 */
 /* Status ketersediaan (Roadmap #33) */
 $avail   = (string)($p['availability'] ?? '') ?: 'ready';
 $availL  = ['ready' => t('avail_ready'), 'preorder' => t('avail_preorder'), 'habis' => t('avail_out')][$avail] ?? t('avail_ready');
@@ -96,6 +97,14 @@ $availL  = ['ready' => t('avail_ready'), 'preorder' => t('avail_preorder'), 'hab
                 <?php endif; ?>
             </dl>
             <p class="pd-ship-note"><?= e(setting('shipping_note_' . current_lang())) ?></p>
+            <?php /* Tag produk bebas (Roadmap #38) — chip → kluster /tag/<slug> */ if ($ptags): ?>
+            <div class="pd-tags">
+                <span class="pd-tags-l"><?= e(t('tag_label')) ?>:</span>
+                <?php foreach ($ptags as $tg): ?>
+                <a class="chip" href="<?= u('/tag/' . $tg['slug']) ?>">#<?= e($tg['name']) ?></a>
+                <?php endforeach; ?>
+            </div>
+            <?php endif; ?>
         </div>
     </div>
 </section>

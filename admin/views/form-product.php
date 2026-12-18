@@ -76,6 +76,8 @@ $compText = implode("\n", json_decode((string)($row['compatible'] ?? ''), true) 
                     <?php endforeach; ?>
                 </select>
             </label>
+            <label>Tag bebas (pisah koma — Roadmap #38)<input type="text" name="tags" value="<?= e($tagsText ?? '') ?>" placeholder="inverter, hemat listrik, untuk kantor"></label>
+            <p class="muted small">Tag muncul di detail produk &amp; halaman kluster <code>/tag/{slug}</code> yang ikut sitemap. Maks 20 tag.</p>
         </div>
         <div class="panel">
             <h2>📌 Badge & Status</h2>
@@ -113,6 +115,45 @@ $compText = implode("\n", json_decode((string)($row['compatible'] ?? ''), true) 
             <label>URL gambar (satu per baris, gambar pertama = cover)<textarea name="images" rows="4"><?= e($imagesText) ?></textarea></label>
         </div>
     </div>
+
+    <?php /* Riwayat harga internal (Roadmap #37) — hanya admin, TIDAK pernah tampil publik */
+    if (!empty($priceHist)): ?>
+    <?php
+    $hist = $priceHist;
+    $nH   = count($hist);
+    $minH = min(array_column($hist, 'price'));
+    $maxH = max(array_column($hist, 'price'));
+    $spanH = max(1, $maxH - $minH);
+    $pts = [];
+    foreach ($hist as $i => $h) {
+        $x = $nH > 1 ? round($i * 640 / ($nH - 1), 1) : 320;
+        $y = round(70 - (($h['price'] - $minH) / $spanH) * 56, 1);
+        $pts[] = "{$x},{$y}";
+    }
+    $firstH = (int)$hist[0]['price'];
+    $lastH  = (int)$hist[$nH - 1]['price'];
+    $delta  = $lastH - $firstH;
+    $dirTxt = $delta > 0 ? 'naik' : ($delta < 0 ? 'turun' : 'tetap');
+    $dirIco = $delta > 0 ? '📈' : ($delta < 0 ? '📉' : '➖');
+    $dirCol = $delta > 0 ? '#ef7c7c' : ($delta < 0 ? '#5ddba0' : '#8fa3bf');
+    ?>
+    <div class="panel">
+        <h2>📉 Riwayat Harga (internal admin)</h2>
+        <p class="muted small"><?= $dirIco ?> Harga <strong style="color:<?= $dirCol ?>"><?= $dirTxt ?></strong>
+            sejak snapshot pertama — <?= e(number_format($firstH, 0, ',', '.')) ?> → <?= e(number_format($lastH, 0, ',', '.')) ?>
+            (<?= $delta === 0 ? 'tidak berubah' : ($delta > 0 ? '+' : '') . e(number_format($delta, 0, ',', '.')) ?>).
+            Sesuai kebijakan: harga TIDAK pernah tampil di website publik — hanya di dokumen penjualan per-pelanggan.</p>
+        <svg width="660" height="90" viewBox="0 0 660 90" role="img" aria-label="Grafik riwayat harga" style="max-width:100%">
+            <polyline points="<?= e(implode(' ', $pts)) ?>" fill="none" stroke="<?= $dirCol ?>" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+            <?php foreach ($pts as $i => $pt): [$px, $py] = explode(',', $pt); ?>
+            <circle cx="<?= (float)$px ?>" cy="<?= (float)$py ?>" r="3.2" fill="<?= $dirCol ?>">
+                <title><?= e(date('d M Y', strtotime($hist[$i]['at']))) ?> — <?= e(number_format((int)$hist[$i]['price'], 0, ',', '.')) ?></title>
+            </circle>
+            <?php endforeach; ?>
+        </svg>
+        <p class="muted small">Titik terakhir: <?= e(date('d M Y H:i', strtotime($hist[$nH - 1]['at']))) ?> · catatan otomatis hanya saat nilai harga berubah.</p>
+    </div>
+    <?php endif; ?>
 
     <div class="panel">
         <h2>📈 <?= e(t('a_seo_tab')) ?></h2>

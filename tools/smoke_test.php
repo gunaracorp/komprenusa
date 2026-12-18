@@ -79,6 +79,14 @@ $checks = [
     ['Bandingkan', '/bandingkan', 200, ['cmpWrap']],
 ];
 
+/* Landing tag pertama dari sitemap core (Roadmap #38) — hanya dicek bila ada tag aktif */
+$tagPath = '';
+$smCore = $fetch('/sitemap.xml');
+if ($smCore[0] === 200 && preg_match('~<loc>' . preg_quote($base, '~') . '(/tag/[^<]+)</loc>~', $smCore[1], $mTag)) {
+    $checks[] = ['Landing tag', $mTag[1], 200, ['KOMPRESA']];
+    $checks[] = ['Sitemap tag cluster', '/sitemap.xml', 200, ['/tag/']];
+}
+
 $fail = 0;
 echo "Smoke test → {$base}\n";
 foreach ($checks as [$nama, $path, $want, $markers]) {

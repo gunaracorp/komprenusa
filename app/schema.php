@@ -95,6 +95,24 @@ function install_schema(): void
 
         "view_stats (id $auto, d VARCHAR(10) NOT NULL, path VARCHAR(190) NOT NULL,
             kind VARCHAR(12) DEFAULT 'page', hits INT DEFAULT 1)",   /* Roadmap #64 */
+
+        /* Roadmap #38 — tag produk bebas (many-to-many) */
+        "tags (id $auto, slug VARCHAR(190) UNIQUE NOT NULL, name VARCHAR(190) NOT NULL)",
+        "product_tags (product_id INT NOT NULL, tag_id INT NOT NULL)",
+
+        /* Roadmap #56 — revisi konten: snapshot 5 terakhir per artikel/halaman */
+        "revisions (id $auto, entity VARCHAR(20) NOT NULL, entity_id INT NOT NULL,
+            data $text NOT NULL, created_by VARCHAR(120), created_at VARCHAR(30))",
+
+        /* Roadmap #69 — banner promo manager */
+        "banners (id $auto, title VARCHAR(190), image VARCHAR(255), url VARCHAR(500),
+            place VARCHAR(30) DEFAULT 'home', start_at VARCHAR(30) NULL, end_at VARCHAR(30) NULL,
+            sort INT DEFAULT 0, active INT DEFAULT 1)",
+
+        /* Roadmap #37 — riwayat harga internal (TIDAK tampil di publik,
+           sesuai kebijakan tanpa harga publik — khusus admin) */
+        "price_history (id $auto, product_id INT NOT NULL, price INT NOT NULL,
+            changed_by VARCHAR(120), created_at VARCHAR(30))",
     ];
 
     foreach ($tables as $t) {
@@ -121,6 +139,18 @@ function install_schema(): void
     try {
         $pdo->exec('CREATE UNIQUE INDEX idx_viewstats_unique ON view_stats (d, path, kind)');
     } catch (Throwable) {
+    }
+
+    /* Index tag produk (Roadmap #38) — pasangan unik anti duplikat */
+    try {
+        $pdo->exec('CREATE UNIQUE INDEX idx_producttags_unique ON product_tags (product_id, tag_id)');
+    } catch (Throwable) {
+    }
+    foreach ([['product_tags', 'tag_id'], ['revisions', 'entity_id'], ['price_history', 'product_id']] as [$tbl, $col]) {
+        try {
+            $pdo->exec("CREATE INDEX idx_{$tbl}_{$col} ON {$tbl} ({$col})");
+        } catch (Throwable) {
+        }
     }
 
     seed_data();
@@ -166,6 +196,7 @@ function migrate_light(): void
         ['products', 'video_url', 'VARCHAR(500)'],          /* Roadmap #24 */
         ['categories', 'title_pattern', 'VARCHAR(255)'],    /* Roadmap #29 */
         ['products', "availability VARCHAR(20) DEFAULT 'ready'", ''], /* Roadmap #33 */
+        ['testimonials', 'photo', 'VARCHAR(255)'],          /* Roadmap #59 */
     ] as [$tbl, $col, $type]) {
         try {
             db()->exec("ALTER TABLE $tbl ADD COLUMN $col" . ($type !== '' ? " $type" : ''));

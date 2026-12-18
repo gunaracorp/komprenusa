@@ -345,6 +345,19 @@ function cache_set(string $key, mixed $v, int $ttl = 600): void
     save_setting('cache_' . $key, json_encode(['v' => $v, 'exp' => time() + $ttl], JSON_UNESCAPED_UNICODE));
 }
 
+/**
+ * Hapus kunci cache (invalidasi). Lebih benar daripada cache_set($k, [], 1) —
+ * nilai [] masih dianggap HIT valid selama TTL berjalan, sehingga pemanggil
+ * berikutnya mendapat hasil kosong palsu (bug v1.6.0 saat pengujian runtime).
+ */
+function cache_clear(string $key): void
+{
+    try {
+        db()->prepare("DELETE FROM settings WHERE `key` = ?")->execute(['cache_' . $key]);
+    } catch (Throwable) {
+    }
+}
+
 /* ---------- Notifikasi Telegram (Roadmap #30) ---------- */
 
 /** Kirim pesan ke chat Telegram; no-op bila token/chat belum diatur */

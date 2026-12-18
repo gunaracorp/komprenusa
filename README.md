@@ -8,7 +8,7 @@
 **PUSAT SPAREPART AC & KOMPRESOR AC**
 *« CMS PHP murni — ringan, futuristik, SEO penuh, 3 bahasa, jalan di shared hosting mana pun »*
 
-[![Versi](https://img.shields.io/badge/versi-v1.5.0_NURI_HIJAU-0b83d1?style=for-the-badge&labelColor=042f2e)](#-riwayat-rilis)
+[![Versi](https://img.shields.io/badge/versi-v1.6.0_MERAK_EMAS-0b83d1?style=for-the-badge&labelColor=042f2e)](#-riwayat-rilis)
 [![PHP](https://img.shields.io/badge/PHP-8.0%2B-777bb3?style=for-the-badge&logo=php&logoColor=white)](#persyaratan)
 [![MySQL](https://img.shields.io/badge/DB-MySQL__utf8mb4-4479a1?style=for-the-badge&logo=mysql&logoColor=white)](#-instalasi-5-menit)
 [![Bahasa](https://img.shields.io/badge/i18n-ID_·_EN_·_中文-e4002b?style=for-the-badge)](#-tiga-bahasa)
@@ -74,8 +74,8 @@
 | **Dark / Light Mode** | Toggle 🌙/☀️ mengikuti `prefers-color-scheme`, persist localStorage (#46) |
 | **Zoom & Offline** | Lightbox pinch-zoom di galeri produk (#87) + halaman offline PWA trilingual (#82) |
 
-### 🛠️ Admin CMS (`/admin`) — 19 modul
-Dashboard (+grafik tren 30 hari) · Produk (duplikasi 1-klik, status ketersediaan) · Kategori · Merek · Artikel · Halaman · FAQ · Testimoni · Pesan Masuk · Penjualan (penawaran/invoice/faktur PDF) · Analitik (SVG + CSV + funnel) · SEO Center · Log Aktivitas · Log Error · Media · Pengguna · Redirect · Pengaturan · Backup SQL. Semua editor konten punya **tab 3 bahasa** (kosong = fallback otomatis).
+### 🛠️ Admin CMS (`/admin`) — 20 modul
+Dashboard (+grafik tren 30 hari) · Produk (duplikasi 1-klik, status ketersediaan, tag bebas, riwayat harga) · Kategori · Merek · Artikel · Halaman · FAQ · Testimoni (foto + moderasi) · Pesan Masuk · **Banner Promo** · Penjualan (penawaran/invoice/faktur PDF) · Analitik (SVG + CSV + funnel) · SEO Center · Log Aktivitas · Log Error · Media · Pengguna · Redirect · Pengaturan · Backup SQL. Semua editor konten punya **tab 3 bahasa** (kosong = fallback otomatis) + **riwayat revisi 5 terakhir** (artikel/halaman).
 
 ### ⚡ Kenapa Ringan?
 | Aspek | KOMPRESA CMS | WordPress |
@@ -176,17 +176,18 @@ Login di `/admin` — sesi `httponly` + regenerasi ID saat login + *throttle* an
 | Modul | Kemampuan |
 |---|---|
 | 📊 **Dashboard** | Statistik konten, pesan belum dibaca, produk terpopuler, grafik produk per kategori, aksi cepat |
-| 📦 **Produk** | CRUD + tab 3 bahasa + spesifikasi `kunci = nilai` + fitur + galeri gambar (upload → WebP otomatis) + harga diskon + badge + meta SEO + **status ketersediaan** (ready/pre-order/habis) + **duplikasi 1-klik** ⧉ |
+| 📦 **Produk** | CRUD + tab 3 bahasa + spesifikasi `kunci = nilai` + fitur + galeri gambar (upload → WebP otomatis) + harga diskon + badge + meta SEO + **status ketersediaan** (ready/pre-order/habis) + **duplikasi 1-klik** ⧉ + **tag bebas** (many-to-many → kluster `/tag/{slug}`) + **grafik riwayat harga internal** 📉 (sparkline SVG, arah naik/turun) |
 | 🗂️ **Kategori / 🏷️ Merek** | CRUD trilingual + icon emoji + logo upload |
-| 📰 **Artikel / 📄 Halaman** | Editor markdown trilingual + tag + cover + penjadwalan + `in_nav` |
-| ❓ **FAQ / ⭐ Testimoni** | CRUD trilingual (FAQPage JSON-LD otomatis di beranda) |
-| ✉️ **Pesan Masuk** | Inbox dari form kontak + tombol langsung WhatsApp ke pengirim + baca/hapus |
+| 📰 **Artikel / 📄 Halaman** | Editor markdown trilingual + tag + cover + penjadwalan + `in_nav` + **🕓 riwayat revisi 5 terakhir dengan restore 1-klik** (Roadmap #56) |
+| ❓ **FAQ / ⭐ Testimoni** | CRUD trilingual (FAQPage JSON-LD otomatis di beranda) + **foto pelanggan** + gerbang moderasi disetujui → `aggregateRating` JSON-LD |
+| ✉️ **Pesan Masuk** | Inbox dari form kontak + tombol langsung WhatsApp ke pengirim + baca/hapus + **notifikasi otomatis ke Telegram** (dapat dimatikan) |
+| 📢 **Banner Promo** | Banner berperiode untuk beranda & katalog: gambar/URL, tautan, rentang tanggal, urutan, toggle aktif (Roadmap #69) |
 | 💰 **Penjualan** | Surat Penawaran / Invoice / Faktur Jalan PDF (nomor KN-PEN/INV/SJ otomatis) |
 | 📈 **Analitik** | Grafik SVG 30 hari (pageview/pesan/404), export CSV, konten terpopuler 7 hari, funnel internal |
 | 🖼️ **Media** | Upload JPG/PNG → otomatis WebP max 1600px + galeri |
 | 👥 **Pengguna** | Admin/Editor, `password_hash`, proteksi hapus akun sendiri |
 | ↪️ **Redirect** | 301/302 manager — penting saat migrasi dari situs lama |
-| ⚙️ **Pengaturan** | Identitas trilingual, 3 kontak WhatsApp, sosial/marketplace, GA4/Meta Pixel, statistik resmi, maintenance mode |
+| ⚙️ **Pengaturan** | Identitas trilingual, 3 kontak WhatsApp, sosial/marketplace, GA4/Meta Pixel, statistik resmi, maintenance mode, **toggle notifikasi Telegram** |
 | 🧭 **Log Aktivitas** | Audit trail semua aksi admin/editor + filter aksi/entitas/tanggal (Roadmap #6) |
 | 🚀 **SEO Center** | Skor on-page ala RankMath, verifikasi GSC/Bing/Yandex, robots.txt anti-bot + crawl-delay, ping sitemap, monitor 404, validator hreflang |
 | 💾 **Backup** | Export dump SQL semua tabel, siap import via phpMyAdmin |
@@ -213,7 +214,7 @@ Login di `/admin` — sesi `httponly` + regenerasi ID saat login + *throttle* an
 
 ## 🗄️ Database
 
-12 tabel MySQL InnoDB `utf8mb4_unicode_ci` (kompatibel penuh 中文): `settings`, `users`, `categories`, `brands`, `products`, `articles`, `pages`, `faqs`, `testimonials`, `contact_messages`, `redirects`, `media`, `audit_log`. Kolom konten memakai pasangan `*_id / *_en / *_zh`. Index performa di katalog siap tumbuh 20.000+ produk. **Migrasi ringan** berjalan tiap request — DB lama otomatis dapat kolom baru saat update kode.
+24 tabel MySQL InnoDB `utf8mb4_unicode_ci` (kompatibel penuh 中文): `settings`, `users`, `categories`, `brands`, `products`, `articles`, `pages`, `faqs`, `testimonials`, `contact_messages`, `contact_rate`, `redirects`, `media`, `audit_log`, `view_stats`, `seo_404s`, `documents` (penjualan), `api_rate`, `migrations`, `tags` + `product_tags` (Roadmap #38), `revisions` (Roadmap #56), `banners` (Roadmap #69), `price_history` (Roadmap #37). Kolom konten memakai pasangan `*_id / *_en / *_zh`. Index performa di katalog siap tumbuh 20.000+ produk. **Migrasi formal** (`app/migrations.php` + `php migrate.php`) berjalan otomatis tiap request — DB lama otomatis dapat tabel & kolom baru saat update kode.
 
 ---
 
@@ -236,6 +237,7 @@ Data & aset dipanen: **151 produk** unik, **42 logo merek** terverifikasi (manif
 
 | Versi | Codename | Tanggal | Ringkasan |
 |---|---|---|---|
+| v1.6.0 | 🦚 **MERAK EMAS** | 2026-12-18 | Batch 8 Konten Skala & Growth: tag produk bebas + kluster `/tag/` di sitemap, riwayat revisi konten (5 terakhir + restore 1-klik), grafik riwayat harga internal (sparkline SVG), banner promo berperiode, testimoni foto + aggregateRating JSON-LD, notifikasi Telegram pesan kontak + 3 bugfix cache/restore |
 | v1.5.0 | 🦜 **NURI HIJAU** | 2026-12-18 | Katalog & integrasi: facet spesifikasi (tipe & refrigerant), perbandingan produk 3 SKU, import/export CSV, bulk edit, jadwal publikasi, migration system formal + CLI, API publik v1 (rate limit + kunci opsional), OpenAPI 3.1, TOC artikel, splash iOS, PWA shortcuts dinamis + 10 bugfix |
 | v1.4.0 | 🦜 **JALAK BALI** | 2026-12-18 | Keamanan & fondasi: viewer audit, session hardening, analitik internal SVG+CSV, status ketersediaan, duplikasi 1-klik, dark mode, offline PWA, zoom galeri, pull-to-refresh, UTM WA, robots anti-bot, secrets env, installer PHP 8 gate + 6 bugfix |
 | v1.3.0 | 🐦 **MURAI BATU** | 2026-12-17 | Paket Penjualan (penawaran/invoice/faktur jalan PDF murni-PHP), backup cron, smoke test, CI lint, uptime monitor, error log terpusat |
@@ -266,7 +268,7 @@ Rencana lengkap ada di **[docs/ROADMAP-99.md](docs/ROADMAP-99.md)** — 10 fase 
 | 9 | Mobile & PWA lanjutan (bottom nav, offline, push, share) | 81–88 |
 | 10 | Ekosistem (API publik, Merchant Center, Telegram bot, AI Copilot) | 89–99 |
 
-**✅ Selesai: 37/99 langkah + 4 paket penjualan** — terakhir **v1.5.0 «NURI HIJAU»**: #31 (facet spesifikasi), #32 (perbandingan produk), #34 (CSV import/export), #35 (bulk edit), #53 (kategori + TOC artikel), #54 (jadwal publikasi), #80 (migrations formal), #84 (splash iOS), #85 (PWA shortcuts dinamis), #89 (API publik v1), #98 (OpenAPI). Sebelumnya v1.4.0 «JALAK BALI»: #5 #6 #8 #9, #33 #36, #46, #61 #63 #64 #65 #66, #74 #75, #82 #87 #88. Sebelumnya v1.0.1: security headers, health check, lazy loading + CLS, gzip, cache aset, index DB, PWA lite.
+**✅ Selesai: 43/99 langkah + 4 paket penjualan** — terakhir **v1.6.0 «MERAK EMAS»**: #37 (riwayat harga internal + sparkline), #38 (tag produk bebas + kluster `/tag/` + sitemap), #56 (riwayat revisi + restore), #59 (testimoni foto + aggregateRating), #69 (banner promo manager), #93 (notifikasi Telegram pesan kontak). Sebelumnya v1.5.0 «NURI HIJAU»: #31 #32 #34 #35 #53 #54 #80 #84 #85 #89 #98. Sebelumnya v1.4.0 «JALAK BALI»: #5 #6 #8 #9, #33 #36, #46, #61 #63 #64 #65 #66, #74 #75, #82 #87 #88. Sebelumnya v1.0.1: security headers, health check, lazy loading + CLS, gzip, cache aset, index DB, PWA lite.
 
 ---
 
@@ -280,7 +282,7 @@ Rencana lengkap ada di **[docs/ROADMAP-99.md](docs/ROADMAP-99.md)** — 10 fase 
 
 <sub><b>KOMPRESA</b> · PUSAT SPAREPART AC & KOMPRESOR AC · Harco Glodok Lt.5 Blok F10, Jl. Hayam Wuruk, Jakarta Barat</sub><br>
 <sub>💬 <b>Gugun Gunara</b> 0813-1651-6524 · <b>Mr. Aceng Kurnia</b> 0821-8211-060 · <b>Mr. Jajang Sutiyana</b> 0811-900-857</sub><br>
-<sub><code>v1.5.0 «NURI HIJAU»</code> · dibangun dengan ❄️ dinginnya refrigeran & ⚡ hangatnya pelayanan, di Jakarta</sub>
+<sub><code>v1.6.0 «MERAK EMAS»</code> · dibangun dengan ❄️ dinginnya refrigeran & ⚡ hangatnya pelayanan, di Jakarta</sub>
 
 <a href="#atas">⬆ kembali ke atas</a>
 

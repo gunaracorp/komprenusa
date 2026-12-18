@@ -15,9 +15,9 @@ declare(strict_types=1);
 date_default_timezone_set('Asia/Jakarta');
 
 define('KOMPRESA_ROOT', dirname(__DIR__));
-define('KOMPRESA_VERSION', '1.5.0');
-define('KOMPRESA_CODENAME', 'NURI HIJAU');
-define('KOMPRESA_ASSET_VER', '1.5.0');
+define('KOMPRESA_VERSION', '1.6.0');
+define('KOMPRESA_CODENAME', 'MERAK EMAS');
+define('KOMPRESA_ASSET_VER', '1.6.0');
 define('KOMPRESA_LANGS', ['id', 'en', 'zh']);
 
 error_reporting(E_ALL);

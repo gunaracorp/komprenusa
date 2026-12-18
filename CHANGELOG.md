@@ -2,6 +2,29 @@
 
 Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer 2.0.0 · zona waktu Asia/Jakarta.
 
+## [1.6.0] — 2026-12-18 (MERAK EMAS)
+
+> Batch 8 — Konten Skala & Growth: 6 langkah roadmap baru (#37 #38 #56 #59 #69 #93) + 3 perbaikan yang ditemukan lewat pengujian runtime nyata (PHP 8.3.13 + SQLite, server `php -S router.php`, smoke test resmi 21 poin + uji fungsional admin 37 kasus).
+
+### Added
+- **Tag produk bebas (Roadmap #38)**: tabel `tags` + `product_tags` (many-to-many, maks 20 tag per produk). Field **Tag bebas (pisah koma)** di form produk admin — tag baru dibuat otomatis. Chip `#tag` di detail produk → halaman **kluster `/tag/{slug}`** (indexable, JSON-LD ItemList + breadcrumb) yang juga masuk **sitemap.xml**. Filter katalog `?tag=` berjalan lewat `EXISTS` anti-injeksi (slug dibersihkan `[^a-z0-9\-]`). Cache kluster otomatis di-invalidate saat tag produk berubah.
+- **Riwayat konten / revisi (Roadmap #56)**: tabel `revisions` — **setiap simpan artikel/halaman otomatis menyimpan snapshot** keadaan sebelumnya (judul, excerpt, konten, meta, kategori — 3 bahasa), retensi **5 terakhir per konten**. Halaman **🕓 Riwayat Revisi** di editor dengan tombol **↩️ Pulihkan** 1-klik; restore juga menyimpan snapshot keadaan saat ini dulu, jadi tidak ada sejarah yang hilang.
+- **Riwayat harga internal (Roadmap #37)**: tabel `price_history` — tercatat **hanya saat nilai harga berubah** (khusus admin, TIDAK pernah tampil publik, sesuai kebijakan tanpa harga). Panel **📉 Riwayat Harga** di form produk menampilkan **sparkline SVG** (maks 12 titik, tooltip tanggal+nominal) + ringkasan arah **naik/turun/tetap** sejak snapshot pertama. Produk lama otomatis dapat titik *baseline* harga semula sekali saja.
+- **Banner promo manager (Roadmap #69)**: modul admin baru **📢 Banner** — gambar (upload/URL), judul/alt, tautan, posisi (**Beranda** di bawah hero / **Katalog** di atas grid), **periode mulai–selesai** (kosong = selalu aktif), urutan, toggle aktif/nonaktif. Periode di luar rentang otomatis disembunyikan; cache banner di-invalidate saat simpan/hapus/toggle.
+- **Testimoni foto + rating agregat (Roadmap #59)**: kolom `testimonials.photo` — upload **foto pelanggan** (avatar bulat) di kartu testimoni beranda + gerbang moderasi **✅ Disetujui** di form admin. JSON-LD Organization kini membawa **`aggregateRating`** (rata-rata + jumlah testimoni disetujui) untuk rich result Google.
+- **Notifikasi Telegram pesan kontak (Roadmap #93)**: setiap pesan kontak baru masuk → dikirim ke chat Telegram admin (format rapi: nama, kontak, subjek, cuplikan isi). Toggle **🔔 Notifikasi pesan kontak baru** di Pengaturan (default **aktif** saat token terisi; simpan eksplisit saat tidak dicentang — pola anti-bug maintenance v1.4.0).
+- Smoke test resmi +2 pemeriksaan dinamis: **Landing tag** (slug pertama dari sitemap) & **Sitemap tag cluster** — hanya jalan bila sudah ada tag aktif.
+
+### Fixed
+- **Invalidasi cache palsu (bug v1.6.0-dev, tertangkap uji runtime)**: pola `cache_set($k, [], 1)` untuk "menghapus" cache malah mengembalikan **array kosong sebagai HIT valid** selama TTL berjalan → aggregateRating & kluster tag kosong sesaat. Kini ada helper **`cache_clear($key)`** (DELETE baris) dipakai di banner, agregat testimoni, dan kluster tag.
+- **Riwayat harga tanpa titik awal (bug v1.6.0-dev)**: produk lama yang baru pertama kali diubah harganya hanya punya 1 titik → arah grafik selalu "tetap". Kini baseline harga semula disematkan otomatis (sekali) sebelum titik perubahan pertama.
+- **Restore revisi salah target (bug v1.6.0-dev)**: `revision_get()` mengembalikan `id` tabel revisi, bukan ID konten — handler restore kini memakai metadata `__entity_id` dan membuang kunci `__rid/__entity_id/__when` sebelum UPDATE.
+
+### Notes
+- Roadmap: **43/99** selesai + 4 paket penjualan. Berikutnya (usulan): #40 QR per produk, #52 media library v2, #59 lanjutan (foto galeri), #68 laporan mingguan email, #76 docker dev, #95 multi-gudang.
+- Migrasi 202612180005–202612180009 dijalankan otomatis saat deploy; verifikasi via `php migrate.php --status`.
+- Uji fungsional batch ini: **37/37 PASS** (banner CRUD+toggle+periode, tag sync+landing+sitemap+filter, revisi capture+restore, riwayat harga baseline, testimoni+aggregateRating) + smoke test resmi 21/21.
+
 ## [1.5.0] — 2026-12-18 (NURI HIJAU)
 
 > Batch katalog & integrasi: 11 langkah roadmap baru (#31 #32 #34 #35 #53 #54 #80 #84 #85 #89 #98) + 10 bugfix yang ditemukan lewat pengujian runtime nyata (server PHP 8.3 + SQLite + smoke test 21 poin + uji admin 6 poin).

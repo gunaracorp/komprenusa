@@ -103,6 +103,75 @@ function migrations_registry(): array
                 }
             },
         ],
+
+        /* Tag produk bebas (Roadmap #38): tags + product_tags many-to-many. */
+        '202612180005-product-tags' => [
+            'note' => 'Tabel tags + product_tags (tag bebas many-to-many, filter katalog & landing /tag/)',
+            'fn'   => function (): void {
+                $auto = db_driver() === 'mysql' ? 'INT UNSIGNED AUTO_INCREMENT PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT';
+                db()->exec("CREATE TABLE IF NOT EXISTS tags (id $auto, slug VARCHAR(190) UNIQUE NOT NULL, name VARCHAR(190) NOT NULL)");
+                db()->exec('CREATE TABLE IF NOT EXISTS product_tags (product_id INT NOT NULL, tag_id INT NOT NULL)');
+                try {
+                    db()->exec('CREATE UNIQUE INDEX idx_producttags_unique ON product_tags (product_id, tag_id)');
+                } catch (Throwable) {
+                }
+                try {
+                    db()->exec('CREATE INDEX idx_producttags_tag ON product_tags (tag_id)');
+                } catch (Throwable) {
+                }
+            },
+        ],
+
+        /* Revisi konten (Roadmap #56): snapshot 5 terakhir per artikel/halaman. */
+        '202612180006-revisions' => [
+            'note' => 'Tabel revisions — snapshot konten artikel/halaman, restore 1-klik',
+            'fn'   => function (): void {
+                $auto  = db_driver() === 'mysql' ? 'INT UNSIGNED AUTO_INCREMENT PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT';
+                $text  = db_driver() === 'mysql' ? 'LONGTEXT' : 'TEXT';
+                db()->exec("CREATE TABLE IF NOT EXISTS revisions (id $auto, entity VARCHAR(20) NOT NULL,
+                    entity_id INT NOT NULL, data $text NOT NULL, created_by VARCHAR(120), created_at VARCHAR(30))");
+                try {
+                    db()->exec('CREATE INDEX idx_revisions_entity ON revisions (entity, entity_id)');
+                } catch (Throwable) {
+                }
+            },
+        ],
+
+        /* Banner promo manager (Roadmap #69). */
+        '202612180007-banners' => [
+            'note' => 'Tabel banners — banner promo berperiode untuk beranda (Roadmap #69)',
+            'fn'   => function (): void {
+                $auto = db_driver() === 'mysql' ? 'INT UNSIGNED AUTO_INCREMENT PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT';
+                db()->exec("CREATE TABLE IF NOT EXISTS banners (id $auto, title VARCHAR(190), image VARCHAR(255),
+                    url VARCHAR(500), place VARCHAR(30) DEFAULT 'home', start_at VARCHAR(30) NULL,
+                    end_at VARCHAR(30) NULL, sort INT DEFAULT 0, active INT DEFAULT 1)");
+            },
+        ],
+
+        /* Riwayat harga internal (Roadmap #37) — khusus admin, tanpa harga publik. */
+        '202612180008-price-history' => [
+            'note' => 'Tabel price_history — log perubahan harga internal admin + grafik (Roadmap #37)',
+            'fn'   => function (): void {
+                $auto = db_driver() === 'mysql' ? 'INT UNSIGNED AUTO_INCREMENT PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT';
+                db()->exec("CREATE TABLE IF NOT EXISTS price_history (id $auto, product_id INT NOT NULL,
+                    price INT NOT NULL, changed_by VARCHAR(120), created_at VARCHAR(30))");
+                try {
+                    db()->exec('CREATE INDEX idx_pricehistory_prod ON price_history (product_id, created_at)');
+                } catch (Throwable) {
+                }
+            },
+        ],
+
+        /* Testimoni foto (Roadmap #59): kolom testimonials.photo. */
+        '202612180009-testimonial-photo' => [
+            'note' => 'Kolom testimonials.photo + aggregateRating JSON-LD (Roadmap #59)',
+            'fn'   => function (): void {
+                try {
+                    db()->exec('ALTER TABLE testimonials ADD COLUMN photo VARCHAR(255)');
+                } catch (Throwable) {
+                }
+            },
+        ],
     ];
 }
 

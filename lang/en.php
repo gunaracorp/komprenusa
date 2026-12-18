@@ -258,6 +258,16 @@ return [
     'filter_availability' => 'Availability',
     'zoom_open'         => 'Zoom image',
     'zoom_hint'         => 'Scroll / pinch to zoom · drag to pan · double-click to reset · Esc to close',
+    /* v1.6.0 (MERAK EMAS) — Roadmap #37 #38 #56 #59 #69 #93 */
+    'tag_label'         => 'Tags',
+    'tag_desc'          => 'Product collection by tag — real stock, official warranty, fast quotation via WhatsApp.',
+    'banner_promo'      => 'Special Offers',
+    /* v1.6.0 (MERAK EMAS) — Roadmap #37 #38 #56 #59 #69 #93 */
+    'tag_label'         => 'Tags',
+    'tag_desc'          => 'Product collection by tag — real stock, official warranty, fast quotation via WhatsApp.',
+    'banner_promo'      => 'Special Offers',
+
+
     'a_duplicate'       => 'Duplicate product',
 
     /* v1.5.0 (NURI HIJAU) — Roadmap #31 #32 #53 #98 */

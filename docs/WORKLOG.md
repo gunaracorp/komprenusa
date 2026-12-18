@@ -4,6 +4,67 @@
 
 ---
 
+## Sesi 2026-12-18 — Rilis v1.6.0 «MERAK EMAS» (Batch 8: Konten Skala & Growth)
+
+**Lingkup:** melanjutkan Roadmap yang belum selesai (#37 #38 #56 #59 #69 #93 — Fase 4/6/7/10) dan memperbaiki semua bug yang ditemukan lewat pengujian runtime sungguhan (PHP 8.3.13 + SQLite di sandbox, server `php -S router.php`, smoke test resmi 21 poin + uji fungsional admin 37 kasus).
+
+**Metode pengujian:** `php -l` seluruh repo PHP (0 gagal) · `node --check` sw.js + kompresa.js · validasi JSON seed · migrasi `202612180005-009` dijalankan di SQLite demo (9/9 OK, 0 error) · uji fungsional end-to-end via curl + cookie CSRF: login admin, CRUD banner (simpan/toggle/hapus/posisi katalog), tag produk (sync form → chip detail → landing /tag/ → sitemap → filter ?tag= → uji injeksi), revisi (snapshot otomatis → restore → sejarah bertambah), riwayat harga (baseline → naik terdeteksi → sparkline), testimoni (approve → beranda → aggregateRating JSON-LD), trilingual `/en/` `/zh/` 200, smoke test resmi 21/21. Data demo dipulihkan dari seed setelah uji (produk #739, testimoni #13).
+
+### Penemuan & perbaikan bug saat pengembangan
+
+| Temuan | Bukti | Perbaikan |
+|---|---|---|
+| BUG-1: invalidasi cache `cache_set($k, [], 1)` mengembalikan array kosong sebagai HIT valid selama TTL → aggregateRating & kluster tag kosong sesaat setelah perubahan | uji runtime: aggregateRating hilang tepat setelah simpan testimoni; sitemap tanpa /tag/ setelah simpan tag | helper baru `cache_clear($key)` (DELETE baris settings) di `app/helpers.php`; dipakai di banner (3 titik), agregat testimoni, kluster tag |
+| BUG-2: restore revisi salah target — `revision_get()` mengembalikan `id` tabel revisi, bukan ID konten | audit kode sebelum uji | `revision_get()` kini mengembalikan metadata `__rid/__entity_id/__when`; handler restore memakai `__entity_id` + buang kunci metadata sebelum UPDATE |
+| BUG-3: produk lama baru pertama diubah harganya → hanya 1 titik riwayat → arah grafik selalu "tetap" | uji runtime: "Arah harga naik" gagal | baseline harga semula disematkan otomatis (sekali, `changed_by='baseline'`, `created_at` produk) sebelum titik perubahan pertama |
+| BUG-4 (hardening): checkbox `tg_notify_messages` tidak dicentang tidak terkirim POST → toggle tak bisa dimatikan (pola BUG-2 v1.4.0) | audit kode | disimpan eksplisit `save_setting('tg_notify_messages', isset(...))` di handler Pengaturan |
+
+### 09:30 — Skema & migrasi (Roadmap #37 #38 #56 #59 #69)
+
+- `app/schema.php` — 5 tabel baru di `install_schema`: `tags`, `product_tags` (+ unique index pasangan), `revisions`, `banners`, `price_history`; kolom `testimonials.photo` di `migrate_light`; index tambahan (`product_tags.tag_id`, `revisions.entity_id`, `price_history.product_id`).
+- `app/migrations.php` — 5 migrasi idempoten baru: `202612180005-product-tags`, `202612180006-revisions`, `202612180007-banners`, `202612180008-price-history`, `202612180009-testimonial-photo`.
+
+### 09:45 — Model layer
+
+- `app/models.php` — `catalog_query()` filter `?tag=` via EXISTS (slug dibersihkan `[^a-z0-9\-]`, anti-injeksi); fungsi baru: `tags_sync()` (maks 20 tag, upsert + invalidasi cache), `product_tags_of()`, `tags_cloud()` (cache 10 menit), `tag_by_slug()`, `banners_active()` (periode mulai–selesai, cache 10 menit), `revision_capture()` (retensi 5 terakhir), `revisions_list()`, `revision_get()`, `price_history_log()`, `product_price_history()` (dedup berurutan, maks 12 titik), `testimonials_aggregate()` (cache).
+
+### 10:00 — Admin
+
+- `admin/index.php` — modul baru **Banner** (`/banner`, `/banner/baru`, `/banner/edit/{id}`, `/banner/simpan`, `/banner/status`, `/banner/hapus/{id}` + invalidasi cache); rute **riwayat revisi** `/artikel|halaman/riwayat/{id}` + **restore** `/artikel|halaman/restore/{rid}` (restore menyimpan snapshot keadaan saat ini dulu); `produk/simpan` kini sinkron tag + log riwayat harga (dengan baseline); `testimoni/simpan` upload foto + checkbox approve + refresh agregat; Pengaturan whitelist `tg_notify_messages` + simpan eksplisit; form edit produk meneruskan `tagsText` + `priceHist`.
+- `admin/layout.php` — nav sidebar + item **📢 Banner**.
+- `admin/views/banner.php` BARU (daftar + toggle + hapus), `admin/views/banner-form.php` BARU (gambar/URL, posisi, periode datetime-local, urutan, aktif), `admin/views/riwayat.php` BARU (tabel 5 snapshot + tombol pulihkan), `form-product.php` (field tag bebas + panel 📉 Riwayat Harga sparkline SVG + arah naik/turun), `form-generic.php` (foto + approve testimoni; link 🕓 Riwayat revisi utk artikel/halaman), `settings.php` (checkbox 🔔 notifikasi Telegram).
+
+### 10:20 — Storefront & SEO
+
+- `index.php` — route **kluster `/tag/{slug}`** (indexable, ItemList + breadcrumb JSON-LD, noindex saat sort/pagination); beranda memuat `banners_active('home')`; detail produk meneruskan `product_tags_of()`; handler kontak POST → **tg_notify** pesan baru (hormati toggle `tg_notify_messages !== '0'`).
+- `app/seo.php` — `sitemap_xml()` + kluster `/tag/` (maks 50); `jsonld_organization()` + `aggregateRating` (rata-rata + reviewCount, hanya bila ada testimoni disetujui).
+- `views/home.php` — strip **banner promo** di bawah hero + foto testimoni (avatar bulat); `views/catalog.php` — banner posisi katalog di atas grid + dukungan variabel `$tag` (judul, breadcrumb, `buildUrl` mempertahankan tag); `views/product.php` — chips `#tag` → `/tag/{slug}`.
+- `assets/css/kompresa.css` — blok v1.6.0: `.banner-strip/.banner-card`, `.tst-photo`, `.pd-tags`.
+
+### 10:40 — i18n, PWA, alat uji
+
+- `lang/id.php`, `lang/en.php`, `lang/zh.php` — kunci baru `tag_label`, `tag_desc`, `banner_promo` (3 bahasa).
+- `assets/sw.js` — cache name `kompresa-v1.6.0`.
+- `tools/smoke_test.php` — +2 pemeriksaan dinamis (Landing tag + Sitemap tag cluster, hanya bila ada tag di sitemap).
+- `app/bootstrap.php` — versi **1.6.0 «MERAK EMAS»**, ASSET_VER 1.6.0; `VERSION` → `v1.6.0 (MERAK EMAS)`.
+
+### Dokumentasi
+
+- `CHANGELOG.md` — entri [1.6.0] lengkap (6 Added, 3 Fixed, Notes uji 37/37 + smoke 21/21).
+- `README.md` — badge v1.6.0, admin 20 modul, tabel DB 24, tabel modul (produk/artikel/testimoni/pesan/banner/pengaturan), riwayat rilis + baris v1.6.0, roadmap 43/99, footer.
+- `docs/ROADMAP-99.md` — header batch v1.6.0, #37 #38 #56 #59 #69 #93 → ✅ dengan keterangan *live sejak v1.6.0*, prioritas batch 9 diperbarui.
+- WORKLOG ini.
+
+### Verifikasi akhir
+
+- `php -l` seluruh repo: **0 error** · `node --check`: OK · JSON seed: valid.
+- Uji fungsional v1.6.0: **37 PASS / 0 FAIL** · smoke test resmi: **21/21 OK** (`✓ SEMUA LOLOS — deploy sehat`).
+- Migrasi SQLite demo: 9/9 `skipped` (sudah terpasang) + 5 tabel & kolom `photo` terverifikasi.
+- `/status.json`: `{"version":"1.6.0","codename":"MERAK EMAS","database":"ok"}`.
+- Data demo dipulihkan pasca-uji (produk #739 Evaporator Samsung, testimoni #13 Lina Kartika, artefak uji dihapus).
+
+---
+
 ## Sesi 2026-12-18 — Rilis v1.4.0 «JALAK BALI»
 
 **Lingkup:** melanjutkan phase Roadmap yang belum selesai (Fase 1 Keamanan + quick win Fase 4/5/7/8/9) dan memperbaiki semua bug yang ditemukan lewat pengujian runtime sungguhan (PHP 8.3.14 + SQLite di sandbox, server `php -S router.php`, smoke test 15 poin).

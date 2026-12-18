@@ -12,6 +12,7 @@ $navItems = [
     ['/faq', '❓', t('a_faqs')],
     ['/testimoni', '⭐', t('a_testimonials')],
     ['/pesan', '✉️', t('a_messages')],
+    ['/banner', '📢', 'Banner'],
     ['/penjualan', '💰', 'Penjualan'],
     ['/analitik', '📈', 'Analitik'],
     ['/seo', '🚀', 'SEO Center'],

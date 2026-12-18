@@ -107,6 +107,11 @@ $isEditor = ($GLOBALS['__admin_role'] ?? '') === 'editor';
                     <?php endfor; ?>
                 </select>
             </label>
+            <?php if (!empty($row['photo'])): ?>
+            <div class="thumb-row"><img src="<?= e(image_url((string)$row['photo'])) ?>" alt="" style="height:56px;width:56px;border-radius:50%;object-fit:cover"></div>
+            <?php endif; ?>
+            <label>Foto pelanggan (opsional — Roadmap #59)<input type="file" name="photo_upload" accept="image/*"></label>
+            <label class="check"><input type="checkbox" name="approved" <?= (int)($row['approved'] ?? 1) ? 'checked' : '' ?>> ✅ Disetujui (tampil di beranda + masuk aggregateRating)</label>
         </div>
         <?php else: ?>
         <div class="panel">
@@ -148,6 +153,9 @@ $isEditor = ($GLOBALS['__admin_role'] ?? '') === 'editor';
             <label><?= e(t('a_meta_title')) ?><input type="text" name="meta_title" value="<?= $v('meta_title') ?>"></label>
             <label><?= e(t('a_meta_desc')) ?><textarea name="meta_description" rows="2"><?= $v('meta_description') ?></textarea></label>
             <label class="check"><input type="checkbox" name="published" <?= (int)($row['published'] ?? 1) ? 'checked' : '' ?><?= $isEditor ? ' disabled' : '' ?>> 🌐 Publish<?= $isEditor ? ' (editor = draft, publish oleh admin)' : '' ?></label>
+            <?php if ($id): ?>
+            <a class="btn btn-ghost btn-sm" href="<?= u('/admin/' . $key . '/riwayat/' . $id) ?>">🕓 Riwayat revisi (5 terakhir — Roadmap #56)</a>
+            <?php endif; ?>
             <?php endif; ?>
         </div>
         <?php endif; ?>

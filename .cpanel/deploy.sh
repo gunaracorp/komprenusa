@@ -81,7 +81,8 @@ if [ "$STAGING" != "1" ] && [ -d "$DEST/app" ] && [ -f "$DEST/index.php" ]; then
             "$DEST/" "$SNAP/"
     else
         # Fallback tanpa rsync — salin eksplisit per item (tanpa wildcard)
-        for item in index.php install.php .htaccess app admin assets data lang migrate.php; do
+        # views/ + router.php WAJIB (template & router app) — jangan dihapus
+        for item in index.php install.php .htaccess app admin assets data lang views router.php migrate.php cek-kompresa.php fix-kompresa.php; do
             [ -e "$DEST/$item" ] || continue
             if [ -d "$DEST/$item" ]; then
                 mkdir -p "$SNAP/$item"
@@ -112,15 +113,17 @@ if command -v rsync >/dev/null 2>&1; then
         --exclude='*.sqlite-journal' \
         --exclude='*.sqlite-wal' \
         --exclude='*.sqlite-shm' \
-        --exclude='data/uploads/' \
-        --exclude='data/logs/' \
-        --exclude='data/backup/' \
-        --exclude='data/*.log' \
-        "$REPO/" "$DEST/"
+            --exclude='data/uploads/' \
+            --exclude='data/logs/' \
+            --exclude='data/backup/' \
+            --exclude='data/*.log' \
+            --exclude='backups/' \
+            "$REPO/" "$DEST/"
     MODE="rsync"
 else
     # Fallback tanpa rsync: salin EKSPLISIT per item (tanpa wildcard!)
-    for item in index.php install.php .htaccess app admin assets data lang migrate.php cek-kompresa.php fix-kompresa.php; do
+    # views/ + router.php WAJIB (template & router app) — jangan dihapus
+    for item in index.php install.php .htaccess app admin assets data lang views router.php migrate.php cek-kompresa.php fix-kompresa.php; do
         [ -e "$item" ] || continue
         if [ -d "$item" ]; then
             mkdir -p "$DEST/$item"

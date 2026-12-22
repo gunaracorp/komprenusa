@@ -118,9 +118,9 @@ Uji: buka `https://staging.domain-anda/status.json` → `"version":"1.9.0"`, dan
 
 ## Lampiran — apa saja yang di-deploy & dilindungi
 
-- **Di-deploy**: `index.php`, `install.php`, `.htaccess`, `app/`, `admin/`, `assets/`, `data/` (termasuk `data/seed/` untuk installer), `lang/`.
+- **Di-deploy**: `index.php`, `install.php`, `.htaccess`, `app/`, `admin/`, `assets/`, `data/` (termasuk `data/seed/` untuk installer), `lang/`, `views/`, `router.php` (mode cp-fallback tanpa rsync juga menyertakan `views/` + `router.php` sejak v1.9.1).
 - **Dilindungi (tidak pernah ditimpa/hapus)**: `config.php`, `data/kompresa.sqlite*`, `data/uploads/`, `data/logs/`, `data/backup/`, `.git/`.
-- **Tidak di-deploy** (tidak relevan di produksi): `docs/`, `.github/`, `.cpanel/`, `README.md`.
+- **Tidak di-deploy** (tidak relevan/berisiko di produksi): `docs/`, `.github/`, `.cpanel/`, `backups/` (backup DB tetap di repo, tidak ikut ke webroot).
 - **Tanda deploy sukses**: file tersembunyi `public_html/.last-deploy.txt`.
 
 ## Lampiran — troubleshooting

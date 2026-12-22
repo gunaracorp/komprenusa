@@ -68,7 +68,8 @@ if [ -d "$DEST/app" ]; then
     if command -v rsync >/dev/null 2>&1; then
         rsync -a --exclude='.git/' --exclude='config.php' --exclude='*.sqlite' --exclude='*.sqlite-journal' \
             --exclude='*.sqlite-wal' --exclude='*.sqlite-shm' --exclude='data/uploads/' --exclude='data/logs/' \
-            --exclude='data/backup/' --exclude='data/*.log' --exclude='.last-deploy.txt' --exclude='.last-rollback.txt' \
+            --exclude='data/backup/' --exclude='data/*.log' --exclude='backups/' --exclude='.last-deploy.txt' \
+            --exclude='.last-rollback.txt' \
             "$DEST/" "$PRE/" && printf 'KOMPRESA snapshot pre-rollback %s\n' "$NOWTS" > "$PRE/.release-info.txt"
     fi
 fi
@@ -84,11 +85,12 @@ if command -v rsync >/dev/null 2>&1; then
         --exclude='data/logs/' \
         --exclude='data/backup/' \
         --exclude='data/*.log' \
+        --exclude='backups/' \
         --exclude='.last-deploy.txt' \
         --exclude='.last-rollback.txt' \
         "$TARGET/" "$DEST/"
 else
-    for item in index.php install.php .htaccess app admin assets data lang migrate.php cek-kompresa.php fix-kompresa.php; do
+    for item in index.php install.php .htaccess app admin assets data lang views router.php migrate.php cek-kompresa.php fix-kompresa.php; do
         [ -e "$TARGET/$item" ] || continue
         if [ -d "$TARGET/$item" ]; then
             mkdir -p "$DEST/$item"

@@ -132,3 +132,26 @@ Uji: buka `https://staging.domain-anda/status.json` → `"version":"1.9.0"`, dan
 | Halaman error 500 setelah deploy | `config.php` belum ada (CMS belum di-install) | Buka `install.php` dulu, atau pakai mode SQLite |
 | Cron tidak jalan | Path salah / Repository Path berubah | Salin ulang Repository Path dari Git Version Control |
 | Actions gagal `cPanel menolak trigger` | Token expired / Repo Root salah / port bukan 2083 | Buat token baru, cek Repository Path & port |
+
+### Produk tidak muncul / 0 produk setelah deploy
+
+Produk **bukan file** — produk adalah baris di database MySQL. File yang di-upload/deploy
+hanyalah "mesinnya"; isi 739 produk disemai ke database oleh **`install.php`** (installer web)
+dari `data/seed/products.json`. Website hidup tapi 0 produk = installer belum sukses dijalankan
+di hosting, atau file seed hilang saat upload manual lama.
+
+Diagnosa 1 halaman (buka di browser):
+
+```
+https://domainanda.com/cek-kompresa.php?kunci=BUAYA2026
+```
+
+| Hasil di layar cek-kompresa | Arti | Solusi |
+|---|---|---|
+| Koneksi DB gagal / Access denied | `config.php` salah kredensial | Perbaiki `config.php` via File Manager (user/pass MySQL cPanel) |
+| File seed `HILANG ❌` | Folder `data/seed/` tidak lengkap di public_html | Deploy ulang lewat Git (repo berisi 9 file seed) |
+| `0 produk di database` | DB kosong / seeding gagal | Buka `cek-kompresa.php?kunci=BUAYA2026&reseed=1` (aman, tanpa duplikat) |
+| Semua ✅ tapi homepage kosong | Cache/URL base salah | Hard-refresh (Ctrl+Shift+R); cek `base_url` di `config.php` |
+
+Setelah produk tampil, **hapus `fix-kompresa.php` dan `cek-kompresa.php` dari `public_html`**
+(File Manager → delete) — kunci `BUAYA2026` bersifat publik, dua file ini hanya alat diagnostik.

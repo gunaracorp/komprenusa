@@ -4,6 +4,28 @@
 
 ---
 
+## Sesi 2026-12-24 (VI) — v1.9.5 «RAJAWALI EMAS»: pemilih 3 akun WA di semua CTA + nama gelar lengkap + FAQ "ganti 2x lipat" dihapus
+
+**Lingkup:** permintaan pemilik (god mode tier max): (1) setiap klik WA menampilkan pilihan 3 akun resmi — Gugun dengan gelar lengkap, (2) klik penawaran juga muncul pilihan 3 WA, (3) hapus FAQ "Apakah semua produk di KOMPRESA original?" + janji "ganti 2x lipat" karena terlalu berat. Push ke GitHub dilakukan.
+
+**Perubahan file:**
+- `views/partials/wa-widget.php` — **intercept global**: klik link `a[href*="wa.me"]` mana pun di storefront mencegah default, menyalin pesan asli CTA ke link ketiga kontak panel widget, lalu membuka panel (3 akun). Pengecualian: link dalam panel sendiri, `#cartWaList` (keranjang punya pemilih akun sendiri), dan `data-wa-direct`.
+- `app/bootstrap.php` — versi → **1.9.5 «RAJAWALI EMAS»**, `KOMPRESA_ASSET_VER` → 1.9.5; default `wa_name_1` → 'Tn. H. Gugun Gunara, S.E.'.
+- `app/migrations.php` — migrasi baru **`202612240001-wa-name-faq-original`**: (a) normalkan `wa_name_1/2/3` di DB bila masih bentuk pendek ('Gugun'/'Aceng'/'Jajang'/'Gugun Gunara'/'Aceng Kurnia'/'Jajang Sutiyana'/kosong) → gelar lengkap; (b) `DELETE FROM faqs` untuk pertanyaan 'Apakah semua produk di KOMPRESA original%'.
+- `data/seed/faqs.json` — entri FAQ "original / ganti 2x lipat" dihapus (8 → 7 entri).
+- `assets/dist/kompresa.min.css|js` — di-build ulang (`php tools/minify.php`).
+- `CHANGELOG.md`, `README.md` (badge, riwayat rilis, footer), `docs/WORKLOG.md` — entri v1.9.5.
+
+**Pengujian (PHP 8.2.27 statis + SQLite lokal):**
+- `php -l` bersih untuk 3 file yang berubah + dist JS; `faqs.json` valid (7 entri, pertama kini "Bagaimana cara tahu…").
+- Server lokal: `/status.json` → v1.9.5 «RAJAWALI EMAS», database ok; beranda 200.
+- DB: setelah migrasi `wa_name_1='Tn. H. Gugun Gunara, S.E.'`, `wa_name_2='Mr. Aceng Kurnia'`, `wa_name_3='Mr. Jajang Sutiyana'`; FAQ original = 0 baris; ketiga nama tampil di beranda (masing-masing 3× — widget, kontak, JSON-LD).
+- **Uji browser headless di lokal**: buka `/produk/evaporator-ac-cassette-4-way-daikin`, klik CTA WA (pesan "Halo KOMPRESA, saya tertarik produk: … (SKU …)") → panel `waPanel` terbuka (`hidden=false`) dan ketiga link kontak membawa **pesan produk yang sama** ke nomor masing-masing (6281316516524 / 628218211060 / 62811900857).
+
+**Hasil:** permintaan 1 & 2 terpenuhi oleh satu mekanisme intercept yang sama (semua CTA WA/penawaran → pemilih 3 akun); permintaan 3 terpenuhi via migrasi DB live + seed. Siap push — cron cPanel akan men-deploy ≤ 15 menit.
+
+---
+
 ## Sesi 2026-12-24 (V) — Diagnosa laporan "tampilan tidak berubah-ubah" di situs live
 
 **Lingkup:** pemilik melaporkan tampilan live tidak berubah meski sudah push. Diagnosa end-to-end dari sandbox + verifikasi situs live, tanpa perubahan kode storefront.

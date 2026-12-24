@@ -15,9 +15,9 @@ declare(strict_types=1);
 date_default_timezone_set('Asia/Jakarta');
 
 define('KOMPRESA_ROOT', dirname(__DIR__));
-define('KOMPRESA_VERSION', '1.9.4');
-define('KOMPRESA_CODENAME', 'ELANG EMAS');
-define('KOMPRESA_ASSET_VER', '1.9.4');
+define('KOMPRESA_VERSION', '1.9.5');
+define('KOMPRESA_CODENAME', 'RAJAWALI EMAS');
+define('KOMPRESA_ASSET_VER', '1.9.5');
 define('KOMPRESA_LANGS', ['id', 'en', 'zh']);
 
 error_reporting(E_ALL);
@@ -206,7 +206,7 @@ function default_settings(): array
         'address'          => 'Harco Glodok Lt.5 Blok F10, Jl. Hayam Wuruk, Jakarta Barat, DKI Jakarta',
         'phone'            => '+62 813-1651-6524',
         'wa_number'        => '6281316516524',
-        'wa_name_1'        => 'Gugun Gunara',
+        'wa_name_1'        => 'Tn. H. Gugun Gunara, S.E.',
         'wa_number_1'      => '6281316516524',
         'wa_name_2'        => 'Mr. Aceng Kurnia',
         'wa_number_2'      => '628218211060',

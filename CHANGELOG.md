@@ -2,6 +2,22 @@
 
 Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer 2.0.0 · zona waktu Asia/Jakarta.
 
+## [1.9.5] — 2026-12-24 (RAJAWALI EMAS)
+
+> Pemilih 3 akun WhatsApp resmi untuk SEMUA CTA WA & penawaran, nama kontak digelar lengkap, dan janji garansi "ganti 2x lipat" dihapus karena terlalu berat.
+
+### Added
+- **Semua klik link wa.me membuka pemilih 3 akun resmi** — intercept di `views/partials/wa-widget.php`: CTA WhatsApp/penawaran mana pun (hero, halaman produk, bundling, tentang, kontak, dll.) tidak lagi langsung ke 1 nomor, tetapi **membuka panel widget WhatsApp berisi 3 kontak resmi**. Pesan asli CTA dipertahankan untuk tiap akun (mis. CTA produk "Halo KOMPRESA, saya tertarik produk: … (SKU …)" terkirim sama ke ketiganya). Pengecualian: link di dalam panel itu sendiri, keranjang penawaran (`#cartWaList` — sudah punya pemilih akunnya sendiri), dan link ber-atribut `data-wa-direct`.
+
+### Changed
+- **Nama kontak WA digelar lengkap** (permintaan pemilik): `wa_name_1` → **Tn. H. Gugun Gunara, S.E.**, `wa_name_2` → **Mr. Aceng Kurnia**, `wa_name_3` → **Mr. Jajang Sutiyana**. Default bootstrap di-update; migrasi `202612240001-wa-name-faq-original` menormalkan nilai DB yang masih bentuk pendek ('Gugun'/'Aceng'/'Jajang') tanpa menimpa kustomisasi lain.
+
+### Removed
+- **FAQ "Apakah semua produk di KOMPRESA original?" dihapus** dari DB live (migrasi) & seed `data/seed/faqs.json` — janji "kami ganti 2x lipat" dinilai terlalu berat/mengikat secara hukum (permintaan pemilik).
+
+### Verification
+- `php -l` bersih (PHP 8.2.27) · dist di-build ulang (CSS 72.557→66.539 B, JS 44.481→32.146 B) · server lokal PHP 8.2+SQLite: `/status.json` v1.9.5 «RAJAWALI EMAS», beranda 200, FAQ original = 0 (bagian FAQ & JSON-LD), ketiga nama muncul di beranda · uji browser: klik CTA WA produk → panel terbuka, 3 kontak membawa pesan produk yang sama ke nomor masing-masing (6281316516524 / 628218211060 / 62811900857).
+
 ## [1.9.4] — 2026-12-24 (UNGU BIRU)
 
 > Fix tampilan menyeluruh: ikon SVG raksasa & layout kacau akibat aset dist usang akhirnya beres — dist kini di-build ulang dari source v1.9.3.

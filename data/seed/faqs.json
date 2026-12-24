@@ -1,18 +1,6 @@
 [
  {
   "q": {
-   "id": "Apakah semua produk di KOMPRESA original?",
-   "en": "Are all products at KOMPRESA genuine?",
-   "zh": "KOMPRESA的所有产品都是原装正品吗？"
-  },
-  "a": {
-   "id": "Ya, 100% original dari distributor resmi. Kami menyimpan faktur pembelian dan garansi resmi untuk setiap unit. Jika Anda menemukan produk tidak original, kami ganti 2x lipat.",
-   "en": "Yes, 100% genuine from official distributors. We keep purchase invoices and official warranty for every unit. If you find a non-genuine product, we replace it at double the value.",
-   "zh": "是的，全部为官方经销商100%原装正品。每台设备均保留采购发票及官方保修凭证。如发现非原装产品，我们按双倍价值赔付。"
-  }
- },
- {
-  "q": {
    "id": "Bagaimana cara tahu kompresor mana yang cocok untuk AC saya?",
    "en": "How do I know which compressor fits my AC?",
    "zh": "如何知道哪款压缩机适合我的空调？"

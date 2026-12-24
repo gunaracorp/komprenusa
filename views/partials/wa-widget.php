@@ -59,5 +59,31 @@ $hours = setting('business_hours');
     fab.addEventListener('click', function () { toggle(panel.hidden); });
     if (close) close.addEventListener('click', function () { toggle(false); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') toggle(false); });
+
+    /* v1.9.5 — Semua klik link wa.me di storefront membuka pemilih 3 akun resmi
+       (panel widget ini), pesan asli CTA dipertahankan untuk tiap akun.
+       Kecualikan: link di dalam panel itu sendiri, keranjang penawaran
+       (#cartWaList — sudah punya pemilih akunnya sendiri), dan link
+       ber-attr data-wa-direct. */
+    var contacts = panel.querySelectorAll('a.wa-contact');
+    document.addEventListener('click', function (ev) {
+        if (!ev.target || !ev.target.closest) return;
+        var a = ev.target.closest('a[href*="wa.me"]');
+        if (!a) return;
+        if (a.closest('.wa-widget') || a.closest('#cartWaList') || a.hasAttribute('data-wa-direct')) return;
+        ev.preventDefault();
+        var msg = '';
+        try { msg = new URL(a.href).searchParams.get('text') || ''; } catch (e) { msg = ''; }
+        contacts.forEach(function (c) {
+            if (!msg) return; /* tanpa pesan khusus → pakai pesan kontekstual bawaan panel */
+            try {
+                var cu = new URL(c.href);
+                cu.searchParams.set('text', msg);
+                c.href = cu.toString();
+            } catch (e) { /* abaikan */ }
+        });
+        toggle(true);
+        panel.scrollIntoView({ block: 'nearest' });
+    });
 })();
 </script>

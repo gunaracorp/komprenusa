@@ -8,7 +8,7 @@
 **PUSAT SPAREPART AC & KOMPRESOR AC**
 *« CMS PHP murni — ringan, elegan, SEO penuh, 3 bahasa, jalan di shared hosting mana pun »*
 
-[![Versi](https://img.shields.io/badge/versi-v1.9.4_ELANG_EMAS-4f46e5?style=for-the-badge&labelColor=1e1b4b)](#-riwayat-rilis)
+[![Versi](https://img.shields.io/badge/versi-v1.9.5_RAJAWALI_EMAS-4f46e5?style=for-the-badge&labelColor=1e1b4b)](#-riwayat-rilis)
 [![PHP](https://img.shields.io/badge/PHP-8.2-777bb3?style=for-the-badge&logo=php&logoColor=white)](#persyaratan)
 [![MySQL](https://img.shields.io/badge/DB-MySQL__utf8mb4-4479a1?style=for-the-badge&logo=mysql&logoColor=white)](#-instalasi-5-menit)
 [![Bahasa](https://img.shields.io/badge/i18n-ID_·_EN_·_中文-e4002b?style=for-the-badge)](#-tiga-bahasa)
@@ -279,6 +279,7 @@ Data & aset dipanen lalu diperluas terus-menerus: kini **739 produk**, **85 logo
 
 | Versi | Codename | Tanggal | Ringkasan |
 |---|---|---|---|
+| v1.9.5 | 🪁 **RAJAWALI EMAS** | 2026-12-24 | Semua klik wa.me (CTA WA & penawaran) membuka **pemilih 3 akun WhatsApp resmi** dengan pesan asli dipertahankan; nama kontak digelar lengkap (**Tn. H. Gugun Gunara, S.E. · Mr. Aceng Kurnia · Mr. Jajang Sutiyana**); FAQ janji "ganti 2x lipat" dihapus (terlalu berat) — via migrasi DB + seed |
 | v1.9.4 | 🦅 **ELANG EMAS** | 2026-12-24 | Fix tampilan menyeluruh: dist CSS/JS usang di-build ulang (akar masalah ikon SVG raksasa & layout kacau), header 1 baris s/d 1600px, deskripsi produk render markdown, kontras badge merek, bottom-nav 1 baris; README/WORKLOG di-refresh penuh; **standarisasi PHP 8.2** (Docker, CI, semua panduan) |
 | v1.9.3 | 💜 **UNGU BIRU** | 2026-12-24 | Footer «deep violet» + band Legalitas & Kemitraan 4 entitas (PT Sentra Indoklima sejak 2007 · digiman.id · juraganwebsite.web.id · pusatperizinan.com) + branding Kompresor Nusa di JSON-LD & llms.txt + audit SEO penuh |
 | v1.9.2 | 💜 **UNGU BIRU** | 2026-12-24 | Rebrand 1 tema terang ungu-biru (#4F46E5) — mode gelap dihapus; sistem ikon SVG anti-"??"; header v2 satu baris; 19 kombinasi kontras lulus WCAG AA; fix tombol kartu & token CSS |
@@ -343,7 +344,7 @@ Panduan lengkap: [docs/PANDUAN-DOCKER.md](docs/PANDUAN-DOCKER.md) · instalasi M
 
 <sub><b>KOMPRESA</b> · PUSAT SPAREPART AC & KOMPRESOR AC · Harco Glodok Lt.5 Blok F10, Jl. Hayam Wuruk, Jakarta Barat</sub><br>
 <sub>💬 <b>Gugun Gunara</b> 0813-1651-6524 · <b>Mr. Aceng Kurnia</b> 0821-8211-060 · <b>Mr. Jajang Sutiyana</b> 0811-900-857</sub><br>
-<sub><code>v1.9.4 «ELANG EMAS»</code> · PHP 8.2 · dibangun dengan ❄️ dinginnya refrigeran & ⚡ hangatnya pelayanan, di Jakarta</sub>
+<sub><code>v1.9.5 «RAJAWALI EMAS»</code> · PHP 8.2 · dibangun dengan ❄️ dinginnya refrigeran & ⚡ hangatnya pelayanan, di Jakarta</sub>
 
 <a href="#atas">⬆ kembali ke atas</a>
 

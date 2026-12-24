@@ -318,6 +318,42 @@ function migrations_registry(): array
                 }
             },
         ],
+
+        /* v1.9.5 — (a) Nama kontak WA #1 memakai gelar lengkap pemilik.
+           (b) Hapus FAQ janji "ganti 2x lipat" — klaim kompensasi dianggap
+           terlalu berat/mengikat secara hukum (permintaan pemilik). */
+        '202612240001-wa-name-faq-original' => [
+            'note' => 'wa_name_1 → Tn. H. Gugun Gunara, S.E. + hapus FAQ janji ganti 2x lipat',
+            'fn'   => function (): void {
+                // (a) Normalkan nama kontak WA (hanya bila masih bentuk
+                //     pendek/bawaan lama — tidak menimpa kustomisasi lain).
+                $waMap = [
+                    'wa_name_1' => ['Gugun Gunara', 'Gugun', ''],
+                    'wa_name_2' => ['Aceng Kurnia', 'Aceng', ''],
+                    'wa_name_3' => ['Jajang Sutiyana', 'Jajang', ''],
+                ];
+                $targets = [
+                    'wa_name_1' => 'Tn. H. Gugun Gunara, S.E.',
+                    'wa_name_2' => 'Mr. Aceng Kurnia',
+                    'wa_name_3' => 'Mr. Jajang Sutiyana',
+                ];
+                foreach ($waMap as $key => $olds) {
+                    try {
+                        $ph = implode(', ', array_fill(0, count($olds), '?'));
+                        $st = db()->prepare("UPDATE settings SET value = ? WHERE `key` = ? AND value IN ($ph)");
+                        $st->execute(array_merge([$targets[$key]], [$key], $olds));
+                    } catch (Throwable $e) {
+                        error_log('[KOMPRESA] migrasi ' . $key . ': ' . $e->getMessage());
+                    }
+                }
+                // (b) Faq janji 2x lipat dihapus dari situs (DB live).
+                try {
+                    db()->exec("DELETE FROM faqs WHERE question_id LIKE 'Apakah semua produk di KOMPRESA original%'");
+                } catch (Throwable $e) {
+                    error_log('[KOMPRESA] migrasi hapus faq original: ' . $e->getMessage());
+                }
+            },
+        ],
     ];
 }
 

@@ -11,9 +11,9 @@
 
 | Butuh | Nilai |
 |---|---|
-| PHP | ≥ 8.0 (ekstensi `pdo_mysql`, `gd`, `mbstring`) |
+| PHP | **8.2** (standar yang diuji; ekstensi `pdo_mysql`, `gd`, `mbstring`) |
 | MySQL | 5.7+ / MariaDB 10.3+, charset `utf8mb4` (wajib untuk 中文) |
-| Ruang | ± 60 MB (termasuk 1.000+ gambar WebP) |
+| Ruang | ± 64 MB (termasuk 1.052 gambar WebP) |
 | Hosting | cPanel / direct admin / Apache shared hosting biasa |
 
 ## Langkah 1 — Upload CMS ke hosting

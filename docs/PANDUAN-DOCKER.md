@@ -1,6 +1,6 @@
 # 🐳 Panduan Docker — Lingkungan Dev KOMPRESA (Roadmap #76)
 
-> Satu perintah untuk punya lingkungan dev lengkap: **PHP 8.3 + Apache + mod_rewrite**, **MySQL 8**, dan **phpMyAdmin** — tanpa menginstall apa pun langsung ke komputer Anda.
+> Satu perintah untuk punya lingkungan dev lengkap: **PHP 8.2 + Apache + mod_rewrite**, **MySQL 8**, dan **phpMyAdmin** — tanpa menginstall apa pun langsung ke komputer Anda.
 
 ## Prasyarat
 
@@ -22,7 +22,7 @@ docker compose up -d --build
 
 ## Installer pertama kali
 
-1. Buka http://localhost:8080 → wizard installer tampil (PHP 8.3 lolos syarat).
+1. Buka http://localhost:8080 → wizard installer tampil (PHP 8.2 lolos syarat).
 2. Isi koneksi MySQL: **host `db`** (nama service, bukan `localhost`!), db `kompresa`, user `kompresa`, password `kompresa_dev`.
 3. Buat akun super admin → selesai, CMS siap.
 

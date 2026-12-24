@@ -13,6 +13,11 @@ Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer
 - **Kontras badge merek di foto produk** — `.p-brand` dari indigo-di-indigo → teks #E0E7FF di atas rgba(30,27,75,.82).
 - **Label bottom-nav mobile membungkus 2 baris** — kunci terjemahan baru `nav_cart` (Keranjang / Cart / 清单) dipakai bottom-nav, bukan `cart_title` yang panjang.
 
+### Docs & Changed
+- **Standarisasi PHP 8.2** di seluruh repo: `docker/Dockerfile` (`php:8.2-apache`), `docs/PANDUAN-DOCKER.md`, `docs/DEPLOY-CPANEL.md`, `docs/PANDUAN-MYSQL-INSTALL.md`, `docs/TUTORIAL-LENGKAP.md`, `PANDUAN-DEPLOY-cPanel.txt` — CI lint.yml sudah 8.2. Verifikasi: **`php -l` 86/86 file di PHP 8.2.27 — semua OK**, scan fitur PHP 8.3+ (`json_validate`, `#[\Override]`, dll) bersih, smoke test 17/17 rute di server PHP 8.2 + SQLite, log error bersih.
+- **README.md ditulis ulang penuh** dengan fakta terverifikasi dari DB & filesystem: v1.9.4 «ELANG EMAS», PHP 8.2, 739 produk · 58 merek · 10 kategori · 47 artikel · 32 tabel · 1.052 foto WebP · 85 logo · 325 kunci bahasa · 86 file PHP; tabel Design System «UNGU BIRU»; riwayat rilis v1.9.2–v1.9.4; seksi baru Persyaratan / Pengujian / Docker Dev; admin table lengkap 24 modul.
+- **docs/WORKLOG.md** — entri sesi v1.9.2, v1.9.3, v1.9.4, dan sesi dokumentasi ditambahkan (sebelumnya hilang sejak v1.9.2).
+
 ## [1.9.3] — 2026-12-24 (UNGU BIRU)
 
 > Footer standar internasional dengan band legal 4 entitas + branding penuh KOMPRESA (Kompresor Nusa) sejak 2007. Engine SEO per halaman diaudit penuh & dikonfirmasi aktif di semua rute.

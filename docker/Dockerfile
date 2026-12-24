@@ -1,6 +1,6 @@
 # KOMPRESA CMS — Docker dev environment (Roadmap #76)
-# PHP 8.3 + Apache + mod_rewrite + ekstensi CMS (pdo_mysql, gd/webp, zip)
-FROM php:8.3-apache
+# PHP 8.2 + Apache + mod_rewrite + ekstensi CMS (pdo_mysql, gd/webp, zip)
+FROM php:8.2-apache
 
 # Ekstensi PHP yang dipakai CMS
 RUN apt-get update && apt-get install -y --no-install-recommends \

@@ -27,13 +27,13 @@
 | Kebutuhan | Keterangan | Cara dapat |
 |---|---|---|
 | 🌐 **Domain** | `kompresornusa.web.id` (sudah dimiliki) | — |
-| 🏠 **Hosting** | Shared hosting cPanel dengan **PHP ≥ 8.0** + **MySQL** | Niagahoster/Domaiq/Rumahweb/dll — paket termurah (bronze/starter) sudah cukup |
+| 🏠 **Hosting** | Shared hosting cPanel dengan **PHP 8.2** + **MySQL** | Niagahoster/Domaiq/Rumahweb/dll — paket termurah (bronze/starter) sudah cukup |
 | 📦 **File CMS** | `kompresa-cms-v1.0.0.zip` | Dari paket ini / rilis GitHub |
 | 🔐 **Akun admin** | Email + password kuat (min. 8 karakter) | Anda tentukan sendiri saat instalasi |
 
 ### Cek PHP versi hosting
 
-cPanel → cari **"Select PHP Version"** atau **"MultiPHP Manager"** → pilih **PHP 8.0, 8.1, 8.2, atau 8.3**. Ekstensi yang wajib aktif (sudah default di hampir semua hosting): `pdo_mysql`, `mbstring`, `gd`. Installer akan mengecek semua ini di Langkah 1 dan memberi tahu kalau ada yang kurang.
+cPanel → cari **"Select PHP Version"** atau **"MultiPHP Manager"** → pilih **PHP 8.2** (8.1–8.3 juga lolos). Ekstensi yang wajib aktif (sudah default di hampir semua hosting): `pdo_mysql`, `mbstring`, `gd`. Installer akan mengecek semua ini di Langkah 1 dan memberi tahu kalau ada yang kurang.
 
 ---
 
@@ -92,7 +92,7 @@ cPanel → cari **"Select PHP Version"** atau **"MultiPHP Manager"** → pilih *
 
 **Laragon (rekomendasi) / XAMPP:**
 1. Salin folder `kompresa-cms` ke `C:\laragon\www\` (Laragon) atau `C:\xampp\htdocs\` (XAMPP).
-2. Pastikan PHP ≥ 8.0 aktif.
+2. Pastikan PHP 8.2 aktif (≥ 8.0 lolos, 8.2 = standar yang diuji).
 3. Buka `http://localhost/kompresa-cms/install.php`.
 4. Di Langkah 2, MySQL lokal: host `localhost`, user `root`, password kosong (default XAMPP), buat dulu DB `kompresa` via phpMyAdmin.
 5. Selesai — admin di `http://localhost/kompresa-cms/admin`.
@@ -232,7 +232,7 @@ git pull origin main          # kode update; data/ & config.php di .gitignore
 | Gejala | Penyebab | Solusi |
 |---|---|---|
 | Halaman `/produk` **404** | mod_rewrite tidak aktif | Ulang instalasi dengan centang *"tanpa mod_rewrite"*, **atau** di `config.php` set `'force_no_rewrite' => true` |
-| **500 Internal Server Error** | PHP versi lama / `.htaccess` tidak didukung | Cek PHP ≥ 8.0; sementara nonaktifkan isi `.htaccess` blok `<IfModule mod_headers.c>` |
+| **500 Internal Server Error** | PHP versi lama / `.htaccess` tidak didukung | Cek PHP 8.2 (MultiPHP Manager); sementara nonaktifkan isi `.htaccess` blok `<IfModule mod_headers.c>` |
 | Installer: *"Gagal menulis config.php"* | Permission folder | cPanel File Manager → folder situs → Permissions → **755** |
 | **Koneksi MySQL gagal** | kredensial salah | Nama DB/user harus **lengkap dengan prefix cPanel** (`usercp_kompresa`); cek lagi Langkah 2.1 |
 | 中文 tampil **kotak/karakter aneh** | DB bukan utf8mb4 | Pastikan tabel charset `utf8mb4` (otomatis via installer); untuk DB manual: phpMyAdmin → Operations → Collation `utf8mb4_unicode_ci` |

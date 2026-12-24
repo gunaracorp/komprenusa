@@ -4,6 +4,63 @@
 
 ---
 
+## Sesi 2026-12-24 (IV) — Dokumentasi penuh + standarisasi PHP 8.2
+
+**Lingkup:** refresh seluruh dokumentasi agar konsisten dengan kondisi repo aktual (v1.9.4), sesuai permintaan pemilik: README terlengkap, worklog terekam semua, dan **PHP 8.2 sebagai standar resmi di semua dokumen & tooling**.
+
+**Semua perubahan (file per file):**
+- `README.md` — **ditulis ulang penuh** (294 → ±290 baris, semua fakta diverifikasi dari DB & filesystem): badge versi → v1.9.4 «ELANG EMAS»; badge PHP → **8.2**; seksi **⚙️ Persyaratan** baru (PHP 8.2 standar yang diuji, 86/86 lint OK); angka konten di-update ke data sebenarnya — **739 produk · 58 merek · 10 kategori · 47 artikel · 32 tabel · 1.052 foto WebP · 85 logo · 325 kunci bahasa · 86 file PHP · 31 view admin** (angka lama usang: 151 produk, 42 merek, 581 foto, 230 kunci, 12 tabel); row fitur "Dark/Light Mode" (dihapus sejak v1.9.2) diganti **Ikon SVG + footer band legal**; tabel **Design System «UNGU BIRU»** menggantikan token deep-space lama; JSON-LD Store `foundingDate 2007` + angka resmi 2007·7.439·38·739; tabel riwayat rilis ditambah v1.9.2 / v1.9.3 / v1.9.4; seksi baru **🧪 Pengujian** & **🐳 Docker Dev**; peta kode di-update (dist/, migrate.php, admin 31 view, docs lengkap); admin CMS table ditambah modul Bundling, Reseller & Pelanggan, Gudang, Heatmap; footer versi v1.9.4.
+- `docs/WORKLOG.md` — entri sesi **v1.9.2 «UNGU BIRU»**, **v1.9.3 «UNGU BIRU»**, **v1.9.4 «ELANG EMAS»**, dan sesi dokumen ini ditambahkan (sebelumnya hilang); format mengikuti aturan resmi di header.
+- `CHANGELOG.md` — entri 1.9.4 ditambah seksi dokumentasi + standarisasi PHP 8.2.
+- `docker/Dockerfile` — `FROM php:8.3-apache` → **`php:8.2-apache`** (+ komentar).
+- `docs/PANDUAN-DOCKER.md` — "PHP 8.3" → **PHP 8.2** (2 tempat).
+- `docs/DEPLOY-CPANEL.md` — persyaratan PHP **8.2** standar yang diuji; ukuran disk ±64 MB (1.052 gambar).
+- `docs/PANDUAN-MYSQL-INSTALL.md` — PHP **8.2**; disk 64 MB.
+- `docs/TUTORIAL-LENGKAP.md` — 4 titik: hosting PHP 8.2, pilihan MultiPHP "pilih 8.2 (8.1–8.3 juga lolos)", Laragon/XAMPP PHP 8.2, troubleshooting 500.
+- `PANDUAN-DEPLOY-cPanel.txt` — catatan lint "(86 file PHP di-lint di PHP 8.2 — semua OK.)" menggantikan "di-lint di PHP 8.4".
+
+**Metode pengujian:** `php -l` **86/86 file** di **PHP 8.2.27** (static binary) — 0 gagal · scan fitur PHP 8.3+ (`json_validate`, `#[\Override]`, `#[\Deprecated]`, `getBytesFromString`, `mb_str_pad`, dll) — **0 temuan** · smoke test server `php -S router.php` di **PHP 8.2.27 + SQLite**: 17/17 rute 200/302 benar (`/`, `/produk`, `/kategori/kompresor`, `/merek/daikin`, detail produk, `/artikel`, artikel detail, `/reseller`, `/keranjang`, `/favorit`, `/kontak`, `/admin`→302 login, `/sitemap.xml`, `/robots.txt`, `/feed.xml`, `/llms.txt`, `/api/produk`, `/api/v1/produk.json`) · log error bersih (0 fatal/warning) · fakta konten diverifikasi langsung dari SQLite (`data/kompresa.sqlite`) & filesystem.
+
+**Hasil:** dokumentasi kini 100% konsisten dengan kode & data aktual; target PHP tunggal **8.2** di README, semua panduan, Docker, dan CI (lint.yml memang sudah 8.2).
+
+---
+
+## Sesi 2026-12-24 (III) — Rilis v1.9.4 «ELANG EMAS» — Fix tampilan: ikon raksasa & layout kacau
+
+**Lingkup:** laporan pemilik "banyak icon tiba-tiba terlalu besar, tampilan berantakan". Diagnosa akar masalah: **`assets/dist/kompresa.min.css` yang diload browser masih tema lama «Deep Space Aurora» (navy gelap, tanpa sistem ikon `.ic` v1.9.2)**, sedangkan seluruh HTML/views sudah v1.9.2–1.9.3 «UNGU BIRU» — semua ikon SVG dirender pada ukuran aslinya (ratusan px) dan warna/layout tidak cocok.
+
+**Semua perubahan (file per file):**
+- `assets/dist/kompresa.min.css` — **di-build ulang penuh** dengan esbuild dari `assets/css/kompresa.css` (v1.9.3) — sistem `.ic`, header v2, footer band legal, dsb kini benar di browser.
+- `assets/dist/kompresa.min.js` — ikut di-build ulang dari `assets/js/kompresa.js` (esbuild, 24,1 KB).
+- `assets/css/kompresa.css` — header adaptif diperluas **1500 → 1600px**: nav 0.86rem/padding 7px, pencarian 132px, gap dirapatkan — menu "Kontak" tidak lagi terpotong "Kor…" di 1440px; `.p-brand` kontras diperbaiki (teks `#E0E7FF` di atas `rgba(30,27,75,.82)`, sebelumnya indigo-di-indigo).
+- `views/product.php` — deskripsi produk kini `markdown()` + class `.markdown` (sebelumnya `nl2br(e(...))` sehingga `##` & `**` tampil mentah).
+- `views/partials/bottom-nav.php` — label memakai kunci baru `t('nav_cart')` (bukan `cart_title` yang membungkus 2 baris di mobile).
+- `lang/id.php` / `lang/en.php` / `lang/zh.php` — kunci baru `nav_cart` (Keranjang / Cart / 清单).
+- `app/bootstrap.php` — versi **1.9.4**, codename **ELANG EMAS**, `KOMPRESA_ASSET_VER` 1.9.4 (cache-busting).
+- `VERSION` — `v1.9.4 (UNGU BIRU)` · `CHANGELOG.md` — entri 1.9.4.
+
+**Metode pengujian:** situs dijalankan lokal (SQLite + seed asli 739 produk) lalu **QA visual browser sungguhan** — beranda/katalog/detail/artikel/admin/footer di 1440px & 390px, sebelum-vs-sesudah: ikon normal, tema ungu-biru tampil benar, nav muat 1 baris, markdown deskripsi rapi, bottom-nav 1 baris.
+
+**Hasil:** tampilan storefront & admin sesuai desain v1.9.2–1.9.3; tidak ada perubahan DB/skema.
+
+---
+
+## Sesi 2026-12-24 (II) — Rilis v1.9.3 «UNGU BIRU» — Footer deep-violet + band legal 4 entitas
+
+**Lingkup:** footer standar internasional + band Legalitas & Kemitraan; branding "Kompresor Nusa" di JSON-LD & llms.txt; audit SEO penuh per halaman (konfirmasi aktif di semua rute). Detail lengkap: [CHANGELOG.md §1.9.3](../CHANGELOG.md).
+
+- `views/partials/footer.php` — footer baru: identitas + tautan cepat + kontak & alamat + kontak tim (3 WA), lalu band legal 4 kartu entitas (PT Sentra Indoklima · digiman.id · juraganwebsite.web.id · pusatperizinan.com) dengan ikon SVG; `app/seo.php` — JSON-LD Organization `alternateName` "Kompresor Nusa" + foundingDate 2007; `llms.txt` + meta default 3 bahasa; warna lulus WCAG AA (7,7–16,0:1).
+
+---
+
+## Sesi 2026-12-24 (I) — Rilis v1.9.2 «UNGU BIRU» — Rebrand 1 tema terang + ikon SVG
+
+**Lingkup:** rebrand visual menyeluruh — identitas ungu-biru (#4F46E5) pada satu tema terang; mode gelap dihapus penuh; sistem ikon SVG inline anti-karakter "??"; header v2 satu baris (nav penuh ≥1367px, burger di bawahnya); 19 kombinasi kontras diuji numerik — lulus WCAG 2.2 AA. Detail lengkap: [CHANGELOG.md §1.9.2](../CHANGELOG.md).
+
+- `assets/css/kompresa.css` — token tema baru ungu-biru, sistem `.ic` + `.ic-fill`, header v2, footer awal, header adaptif; `assets/js/kompresa.js` — bersih-blok tema gelap; semua `views/*` — ikon SVG menggantikan emoji; `lang/*` — kunci ikon/header; `app/bootstrap.php` — versi 1.9.2.
+
+---
+
 ## Sesi 2026-12-18 — Rilis v1.9.0 «CAMAR EMAS» (Batch 11: Portal Reseller, Analitik & Staging)
 
 **Lingkup:** mengikuti usulan ROADMAP Batch 11 — #97 (portal reseller tahap pencatatan, tanpa harga publik), #67 (heatmap-lite self-hosted), #62 (GA4 ecommerce events), #72 (staging environment) — plus memperbaiki 4 bug yang ditemukan lewat pengujian runtime sungguhan (PHP 8.2.28 + SQLite sandbox, smoke test resmi 21 poin + uji fungsional 32 kasus).

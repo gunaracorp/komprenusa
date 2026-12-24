@@ -49,7 +49,7 @@ support dengan kalimat: "Tolong chown -R ke user cPanel saya di public_html".
 ■ PASTIKAN PHP 8.2 (atau lebih baru)
 
  1. cPanel → MultiPHP Manager → pilih domain → PHP 8.2 / 8.3.
-    (45 file PHP di-lint di PHP 8.4 — semua OK; 8.2 aman.)
+    (86 file PHP di-lint di PHP 8.2 — semua OK.)
  2. Ekstensi: pdo_sqlite/pdo_mysql, mbstring, json, gd — installer
     memeriksa semuanya dan menampilkan status hijau/merah sebelum lanjut.
  3. .htaccess v1.0.2 sudah tanpa php_flag → aman mod_php/LiteSpeed/FPM.

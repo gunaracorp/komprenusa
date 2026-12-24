@@ -15,9 +15,9 @@ declare(strict_types=1);
 date_default_timezone_set('Asia/Jakarta');
 
 define('KOMPRESA_ROOT', dirname(__DIR__));
-define('KOMPRESA_VERSION', '1.9.5');
-define('KOMPRESA_CODENAME', 'RAJAWALI EMAS');
-define('KOMPRESA_ASSET_VER', '1.9.5');
+define('KOMPRESA_VERSION', '1.9.6');
+define('KOMPRESA_CODENAME', 'WALET EMAS');
+define('KOMPRESA_ASSET_VER', '1.9.6');
 define('KOMPRESA_LANGS', ['id', 'en', 'zh']);
 
 error_reporting(E_ALL);

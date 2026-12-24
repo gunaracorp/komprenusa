@@ -1310,6 +1310,14 @@ if (preg_match('~^/(kategori|merek|artikel|halaman|faq|testimoni|redirect)/simpa
         $vals['to_path'] = '/' . ltrim(trim((string)($_POST['to_path'] ?? '')), '/');
         $vals['type'] = (int)($_POST['type'] ?? 301);
         $vals['active'] = 1;
+        /* Bug fix: from_path unik — duplikat dulu bikin PDOException mentah
+           (halaman 500). Sekarang: pesan ramah + balik ke daftar. */
+        $stCk = $pdo->prepare('SELECT id FROM redirects WHERE from_path = ? AND id != ? LIMIT 1');
+        $stCk->execute([$vals['from_path'], $id]);
+        if ($stCk->fetch()) {
+            aflash('⚠ Redirect dari "' . $vals['from_path'] . '" sudah terdaftar — edit yang lama atau pakai path lain.', false);
+            aback(u('/admin/redirect'));
+        }
     }
     /* Workflow editor → reviewer (Roadmap #55): editor menyimpan = draft,
        super admin publish/unpublish via checkbox */
@@ -1321,6 +1329,25 @@ if (preg_match('~^/(kategori|merek|artikel|halaman|faq|testimoni|redirect)/simpa
     $now = date('c');
     $hasCreated = in_array($e['table'], ['articles', 'pages'], true);
     $hasUpdated = $e['table'] === 'pages';
+    /* Filter kolom sesuai skema tabel (bug fix: field form yang tidak ada
+       kolomnya di tabel — mis. slug di faqs — membuat INSERT/UPDATE gagal
+       500). Kolom liar dibuang; kolom tabel tidak pernah hilang karena semua
+       nilai berasal dari $e['cols'] + field khusus per entity. */
+    try {
+        $rsCols = $pdo->query("SELECT * FROM {$e['table']} LIMIT 0");
+        $realCols = [];
+        for ($iC = 0; $iC < $rsCols->columnCount(); $iC++) {
+            $metaC = $rsCols->getColumnMeta($iC);
+            if (!empty($metaC['name'])) {
+                $realCols[$metaC['name']] = true;
+            }
+        }
+        if ($realCols) {
+            $vals = array_intersect_key($vals, $realCols);
+        }
+    } catch (Throwable) {
+        /* getColumnMeta tidak tersedia/bermasalah → biarkan $vals apa adanya */
+    }
     if ($id) {
         /* Revisi konten (Roadmap #56): snapshot SEBELUM update artikel/halaman */
         if (in_array($e['table'], ['articles', 'pages'], true)) {
@@ -1343,7 +1370,15 @@ if (preg_match('~^/(kategori|merek|artikel|halaman|faq|testimoni|redirect)/simpa
         $sql  = "INSERT INTO {$e['table']} ({$cols}" . ($hasCreated ? ', created_at' : '') . ')
             VALUES (' . implode(', ', array_fill(0, count($vals) + ($hasCreated ? 1 : 0), '?')) . ')';
         $st   = $pdo->prepare($sql);
-        $st->execute($hasCreated ? [...array_values($vals), $now] : array_values($vals));
+        try {
+            $st->execute($hasCreated ? [...array_values($vals), $now] : array_values($vals));
+        } catch (Throwable $eSave) {
+            /* Jaring pengaman terakhir: semua kegagalan simpan → pesan ramah,
+               bukan halaman 500 mentah (bug fix). */
+            error_log('[KOMPRESA] simpan ' . $e['table'] . ': ' . $eSave->getMessage());
+            aflash('⚠ Gagal menyimpan: ' . $eSave->getMessage() . ' — periksa isian atau duplikasi data.', false);
+            aback(u('/admin/' . $key));
+        }
     }
     audit($id ? 'update' : 'create', $e['table'], $id ?: null);
     /* Auto-post ke Telegram saat artikel transisi ke publish (Roadmap #30) */

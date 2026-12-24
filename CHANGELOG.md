@@ -2,6 +2,19 @@
 
 Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer 2.0.0 · zona waktu Asia/Jakarta.
 
+## [1.9.6] — 2026-12-24 (WALET EMAS)
+
+> Audit CMS menyeluruh (permintaan pemilik: "tidak ada fitur yang tidak bisa diklik di dalam admin") — 2 bug nyata ditemukan & diperbaiki, semua rute & alur simpan diverifikasi runtime.
+
+### Fixed
+- **Simpan FAQ → 500** — form FAQ (form-generic) selalu merender input **Slug**, padahal tabel `faqs` tidak punya kolom `slug`. Begitu admin mengisi kolom itu, INSERT gagal: `table faqs has no column named slug` → halaman 500. Fix: input slug kini hanya tampil untuk entitas yang benar-benar punya kolom slug (kategori/artikel/halaman) **+ jaring pengaman di handler**: nilai simpan difilter terhadap kolom riil tabel (`getColumnMeta`), sehingga field form liar tidak pernah masuk SQL lagi.
+- **Redirect duplikat → 500 mentah** — menambah redirect dengan `from_path` yang sudah terdaftar melempar `UNIQUE constraint failed: redirects.from_path` (halaman "500 — Terjadi kesalahan"). Fix: cek duplikat dulu → flash ramah «Redirect dari "…" sudah terdaftar — edit yang lama atau pakai path lain» + kembali ke daftar; plus catch terakhir di INSERT → semua kegagalan simpan kini jadi pesan flash, bukan 500.
+
+### Verified (audit runtime penuh)
+- **60+ rute GET admin** (24 modul menu + semua sub-rute baru/edit/riwayat/QR/label/import/export) → semua 200, tanpa fatal/warning.
+- **12 alur POST** (simpan FAQ/kategori/merek/redirect/banner/bundling/users/gudang/pengaturan, bulk produk, kosongkan heatmap, bersihkan 404) → **12/12 OK** setelah fix; skenario asli kedua bug diverifikasi langsung: FAQ dengan slug terisi → 302 ✓; redirect duplikat → 302 + flash peringatan ✓.
+- Audit JS admin: 4 handler `onclick` (biAdd/biDel/brEdit/brReset) semuanya terdefinisi; semua `getElementById` (bulkForm/bulkAction/bulkAll/qrLabelBatch) punya elemen nyata.
+
 ## [1.9.5] — 2026-12-24 (RAJAWALI EMAS)
 
 > Pemilih 3 akun WhatsApp resmi untuk SEMUA CTA WA & penawaran, nama kontak digelar lengkap, dan janji garansi "ganti 2x lipat" dihapus karena terlalu berat.

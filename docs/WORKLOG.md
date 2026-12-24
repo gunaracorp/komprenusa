@@ -4,6 +4,36 @@
 
 ---
 
+## Sesi 2026-12-24 (VIII) — v1.9.6 «WALET EMAS»: audit CMS "tidak ada fitur yang tidak bisa diklik" — 2 bug 500 diperbaiki, semua alur diverifikasi runtime
+
+**Lingkup:** permintaan pemilik (god mode tier max) — perbaiki bug di dalam CMS admin agar tidak ada fitur yang mati/tidak bisa diklik, lalu push ke GitHub.
+
+**Metode audit (berlapis):**
+1. **Statik**: ekstrak 24 item menu sidebar (admin/layout.php) + SEMUA `u('/admin/...')` di 31 view + semua form `action` → dicocokkan satu per satu ke handler `admin/index.php` (literal + regex). **Hasil: 100% rute punya handler.**
+2. **Runtime GET**: skrip `scripts/admin-smoke.py` — login admin (bcrypt + CSRF) → 60+ rute GET (menu + sub-rute baru/edit/riwayat/QR/label/import/export/pagination) → **semua 200, tanpa fatal**. (Dua 404 = `/produk/bulk` & `/redirect/import` — memang POST-only, bukan bug.)
+3. **Runtime POST**: skrip `scripts/admin-smoke-post.py` — ambil form nyata dari tiap halaman (parse field + token), submit → **2 dari 12 gagal 500** → didiagnosa dari `data/logs/app.log`:
+   - **Bug #1**: `POST /admin/faq/simpan` → `table faqs has no column named slug`. Penyebab: form-generic cabang `else` selalu merender input Slug (termasuk untuk FAQ), tabel `faqs` tak punya kolom itu.
+   - **Bug #2**: `POST /admin/redirect/simpan` → `UNIQUE constraint failed: redirects.from_path` saat admin menambah path yang sudah ada → halaman 500 mentah.
+   (Catatan: satu false positive "faq 500" di run pertama ternyata server dev statis yang degradasi — diverifikasi 302 di server segar; kedua bug di atas deterministik & nyata.)
+4. **JS audit**: 4 handler `onclick` (biAdd/biDel/brEdit/brReset) semuanya terdefinisi; semua `getElementById` (bulkForm/bulkAction/bulkAll/qrLabelBatch) punya elemen nyata di view-nya.
+
+**Perbaikan file:**
+- `admin/views/form-generic.php` — input Slug kini hanya untuk entitas berkolem slug (`kategori`/`artikel`/`halaman`); FAQ tidak lagi menampilkan field yang bisa membunuh simpan.
+- `admin/index.php` (handler simpan generik) — (a) **filter kolom sesuai skema**: `$vals` disaring via `getColumnMeta` sebelum INSERT/UPDATE → field form liar tidak pernah masuk SQL lagi (jaring pengaman untuk semua 7 entitas); (b) **redirect duplikat** → pre-check `from_path` (kecuali id sendiri) → flash ramah + balik ke daftar; (c) **catch terakhir** di INSERT → semua kegagalan simpan jadi flash «⚠ Gagal menyimpan: …», bukan halaman 500.
+- `app/bootstrap.php` — versi **1.9.6 «WALET EMAS»** + `KOMPRESA_ASSET_VER` 1.9.6.
+- `CHANGELOG.md`, `README.md` (badge, riwayat rilis, roadmap, footer), `docs/WORKLOG.md` — entri v1.9.6.
+
+**Pengujian setelah fix:**
+- `php -l` bersih (PHP 8.2.27).
+- POST smoke: **12/12 OK** (FAQ, kategori, merek, redirect, banner, bundling, users, bulk produk, kosongkan heatmap, bersihkan 404, gudang, pengaturan).
+- Skenario bug asli direplay langsung: FAQ dengan slug **diisi** → 302 ✓; redirect duplikat → 302 + flash «sudah terdaftar» ✓ (terverifikasi flash tampil di halaman daftar).
+- GET smoke ulang: semua 200 (kecuali 2 POST-only yang memang 404 untuk GET).
+- Dashboard, katalog, detail produk, artikel, kontak storefront ikut dicek cepat — tidak terdampak (perubahan admin-only).
+
+**Hasil:** tidak ada lagi tombol/fitur admin yang menghasilkan halaman 500; semua rute & alur simpan terverifikasi hidup. Push ke GitHub (cron cPanel deploy ≤15 menit).
+
+---
+
 ## Sesi 2026-12-24 (VII) — README ditulis ulang penuh v1.9.5: fitur hulu→hilir super detail + seksi animasi lengkap + 4 diagram mermaid
 
 **Lingkup:** permintaan pemilik — "updates readme buatkan full animasi full fitur dan updateskan dengan sekarang yang sudah di update keseluruhan dari hulu ke hilir dengan super sangat detail". Dokumentasi saja (tanpa perubahan kode/runtime).

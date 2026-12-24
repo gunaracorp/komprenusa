@@ -8,7 +8,7 @@
 **PUSAT SPAREPART AC & KOMPRESOR AC**
 *« CMS PHP murni — ringan, elegan, animasi penuh, SEO penuh, 3 bahasa, jalan di shared hosting mana pun »*
 
-[![Versi](https://img.shields.io/badge/versi-v1.9.5_RAJAWALI_EMAS-4f46e5?style=for-the-badge&labelColor=1e1b4b)](#-riwayat-rilis)
+[![Versi](https://img.shields.io/badge/versi-v1.9.6_WALET_EMAS-4f46e5?style=for-the-badge&labelColor=1e1b4b)](#-riwayat-rilis)
 [![PHP](https://img.shields.io/badge/PHP-8.2-777bb3?style=for-the-badge&logo=php&logoColor=white)](#persyaratan)
 [![MySQL](https://img.shields.io/badge/DB-MySQL__utf8mb4-4479a1?style=for-the-badge&logo=mysql&logoColor=white)](#-instalasi-5-menit)
 [![Bahasa](https://img.shields.io/badge/i18n-ID_·_EN_·_中文-e4002b?style=for-the-badge)](#-tiga-bahasa)
@@ -424,6 +424,7 @@ Data & aset dipanen lalu diperluas terus-menerus: kini **739 produk**, **86 logo
 
 | Versi | Codename | Tanggal | Ringkasan |
 |---|---|---|---|
+| v1.9.6 | 🐦 **WALET EMAS** | 2026-12-24 | Audit CMS "tidak ada fitur yang tidak bisa diklik": fix **Simpan FAQ → 500** (input slug pada tabel tanpa kolom slug — kini hanya tampil untuk entitas berkolem slug + filter kolom sesuai skema di handler) dan **redirect duplikat → 500** (kini flash ramah + catch terakhir semua kegagalan simpan); 60+ rute GET & 12 alur POST diverifikasi runtime — 100% OK |
 | v1.9.5 | 🪁 **RAJAWALI EMAS** | 2026-12-24 | Semua klik wa.me (CTA WA & penawaran) membuka **pemilih 3 akun WhatsApp resmi** dengan pesan asli dipertahankan; nama kontak digelar lengkap (**Tn. H. Gugun Gunara, S.E. · Mr. Aceng Kurnia · Mr. Jajang Sutiyana**); FAQ janji "ganti 2x lipat" dihapus (terlalu berat) — via migrasi DB + seed |
 | v1.9.4 | 🦅 **ELANG EMAS** | 2026-12-24 | Fix tampilan menyeluruh: dist CSS/JS usang di-build ulang (akar masalah ikon SVG raksasa & layout kacau), header 1 baris s/d 1600px, deskripsi produk render markdown, kontras badge merek, bottom-nav 1 baris; README/WORKLOG di-refresh penuh; **standarisasi PHP 8.2** (Docker, CI, semua panduan) |
 | v1.9.3 | 💜 **UNGU BIRU** | 2026-12-24 | Footer «deep violet» + band Legalitas & Kemitraan 4 entitas (PT Sentra Indoklima sejak 2007 · digiman.id · juraganwebsite.web.id · pusatperizinan.com) + branding Kompresor Nusa di JSON-LD & llms.txt + audit SEO penuh |
@@ -462,7 +463,7 @@ Rencana lengkap ada di **[docs/ROADMAP-99.md](docs/ROADMAP-99.md)** — 10 fase 
 | 9 | Mobile & PWA lanjutan (bottom nav, offline, push, share) | 81–88 |
 | 10 | Ekosistem (API publik, Merchant Center, Telegram bot, AI Copilot) | 89–99 |
 
-**✅ Selesai: 87/99 langkah + 4 paket penjualan** — terakhir **v1.9.5 «RAJAWALI EMAS»**: penyempurnaan alur konversi WhatsApp (pemilih 3 akun resmi di semua CTA + nama gelar lengkap) sesuai arahan pemilik. Sebelumnya **v1.9.0 «CAMAR EMAS»**: #97 (portal reseller pencatatan tanpa harga publik), #67 (heatmap-lite self-hosted tanpa PII), #62 (GA4 ecommerce events tanpa harga), #72 (staging environment). Sebelumnya v1.8.0 «ALAP-ALAP EMAS»: #39 (paket bundling 2+ SKU end-to-end), #73 (rollback 1-klik), lanjutan #52 (aksi massal media), #61 (widget stok gudang di dashboard), #95 (transfer antar gudang + riwayat mutasi). Sebelumnya v1.7.0 «RANGKONG EMAS»: #40 (QR per produk + label cetak, diverifikasi ZXing), #52 (media library v2), #68 (laporan mingguan email), #76 (Docker dev), #95 (multi-gudang stok). Sebelumnya v1.6.0 «MERAK EMAS»: #37 (riwayat harga internal + sparkline), #38 (tag produk bebas + kluster `/tag/`), #56 (riwayat revisi + restore), #59 (testimoni foto + aggregateRating), #69 (banner promo manager), #93 (notifikasi Telegram). Sebelumnya v1.5.0 «NURI HIJAU»: #31 #32 #34 #35 #53 #54 #80 #84 #85 #89 #98. Sebelumnya v1.4.0 «JALAK BALI»: #5 #6 #8 #9, #33 #36, #46, #61 #63 #64 #65 #66, #74 #75, #82 #87 #88. Sebelumnya v1.0.1: security headers, health check, lazy loading + CLS, gzip, cache aset, index DB, PWA lite.
+**✅ Selesai: 87/99 langkah + 4 paket penjualan** — terakhir **v1.9.6 «WALET EMAS»**: audit CMS penuh — semua tombol & alur simpan admin diverifikasi runtime, 2 bug 500 diperbaiki. Sebelumnya **v1.9.5 «RAJAWALI EMAS»**: penyempurnaan alur konversi WhatsApp (pemilih 3 akun resmi di semua CTA + nama gelar lengkap) sesuai arahan pemilik. Sebelumnya **v1.9.0 «CAMAR EMAS»**: #97 (portal reseller pencatatan tanpa harga publik), #67 (heatmap-lite self-hosted tanpa PII), #62 (GA4 ecommerce events tanpa harga), #72 (staging environment). Sebelumnya v1.8.0 «ALAP-ALAP EMAS»: #39 (paket bundling 2+ SKU end-to-end), #73 (rollback 1-klik), lanjutan #52 (aksi massal media), #61 (widget stok gudang di dashboard), #95 (transfer antar gudang + riwayat mutasi). Sebelumnya v1.7.0 «RANGKONG EMAS»: #40 (QR per produk + label cetak, diverifikasi ZXing), #52 (media library v2), #68 (laporan mingguan email), #76 (Docker dev), #95 (multi-gudang stok). Sebelumnya v1.6.0 «MERAK EMAS»: #37 (riwayat harga internal + sparkline), #38 (tag produk bebas + kluster `/tag/`), #56 (riwayat revisi + restore), #59 (testimoni foto + aggregateRating), #69 (banner promo manager), #93 (notifikasi Telegram). Sebelumnya v1.5.0 «NURI HIJAU»: #31 #32 #34 #35 #53 #54 #80 #84 #85 #89 #98. Sebelumnya v1.4.0 «JALAK BALI»: #5 #6 #8 #9, #33 #36, #46, #61 #63 #64 #65 #66, #74 #75, #82 #87 #88. Sebelumnya v1.0.1: security headers, health check, lazy loading + CLS, gzip, cache aset, index DB, PWA lite.
 
 ---
 
@@ -489,7 +490,7 @@ Panduan lengkap: [docs/PANDUAN-DOCKER.md](docs/PANDUAN-DOCKER.md) · instalasi M
 
 <sub><b>KOMPRESA</b> · PUSAT SPAREPART AC & KOMPRESOR AC · Harco Glodok Lt.5 Blok F10, Jl. Hayam Wuruk, Jakarta Barat</sub><br>
 <sub>💬 <b>Tn. H. Gugun Gunara, S.E.</b> 0813-1651-6524 · <b>Mr. Aceng Kurnia</b> 0821-8211-060 · <b>Mr. Jajang Sutiyana</b> 0811-900-857</sub><br>
-<sub><code>v1.9.5 «RAJAWALI EMAS»</code> · PHP 8.2 · dibangun dengan ❄️ dinginnya refrigeran & ⚡ hangatnya pelayanan, di Jakarta</sub>
+<sub><code>v1.9.6 «WALET EMAS»</code> · PHP 8.2 · dibangun dengan ❄️ dinginnya refrigeran & ⚡ hangatnya pelayanan, di Jakarta</sub>
 
 <a href="#atas">⬆ kembali ke atas</a>
 

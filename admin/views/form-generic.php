@@ -116,7 +116,9 @@ $isEditor = ($GLOBALS['__admin_role'] ?? '') === 'editor';
         <?php else: ?>
         <div class="panel">
             <h2>⚙️ Opsi</h2>
+            <?php if (in_array($key, ['kategori', 'artikel', 'halaman'], true)): ?>
             <label><?= e(t('a_slug')) ?><input type="text" name="slug" value="<?= $v('slug') ?>"></label>
+            <?php endif; ?>
             <?php if ($key === 'faq' && $fcats): ?>
             <label>Kategori (opsional)
                 <select name="category_id">

@@ -133,7 +133,7 @@ return [
     'maps_open'         => 'Buka di Google Maps',
 
     /* Footer */
-    'footer_about'      => 'KOMPRESA adalah pusat sparepart AC dan kompresor AC di Harco Glodok, Jakarta Barat. Sejak 2008 kami melayani teknisi, kontraktor HVAC, hingga pabrik di seluruh Indonesia.',
+    'footer_about'      => 'KOMPRESA (Kompresor Nusa) adalah pusat sparepart AC dan kompresor AC di Harco Glodok, Jakarta Barat — merek dagang anak usaha PT Sentra Indoklima. Sejak 2007 kami melayani teknisi, kontraktor HVAC, hingga pabrik di seluruh Indonesia.',
     'footer_links'      => 'Tautan Cepat',
     'footer_contact'    => 'Kontak & Alamat',
     'footer_follow'     => 'Ikuti Kami',
@@ -357,4 +357,11 @@ return [
     'res_st_baru'       => 'Baru',
     'res_st_diproses'   => 'Diproses',
     'res_st_selesai'    => 'Selesai',
+    'f_brandline'       => 'KOMPRESOR NUSA — Merek Dagang Anak Usaha PT Sentra Indoklima',
+    'f_legal_title'     => 'Legalitas & Kemitraan',
+    'f_parent_desc'     => 'Berkiprah di dunia kompresor & sistem pendingin sejak 2007. KOMPRESA (Kompresor Nusa) adalah merek dagang anak usaha PT Sentra Indoklima — badan hukum resmi, NIB 1804230062249.',
+    'f_web_desc'        => 'Pengembang website & sistem digital: PT Digital Bisnis Manajemen.',
+    'f_host_desc'       => 'Penyedia layanan hosting & domain website KOMPRESA.',
+    'f_legal_desc'      => 'Penyedia jasa legalitas & perizinan perusahaan: PT Top Konsultan Internasional.',
+    'footer_about_us'   => 'Tentang Kami',
 ];

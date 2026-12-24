@@ -133,7 +133,7 @@ return [
     'maps_open'         => 'Open in Google Maps',
 
     /* Footer */
-    'footer_about'      => 'KOMPRESA is the air conditioner and compressor parts center at Harco Glodok, West Jakarta. Since 2008 we have served technicians, HVAC contractors, and factories across Indonesia.',
+    'footer_about'      => 'KOMPRESA (Kompresor Nusa) is the air conditioner and compressor parts center at Harco Glodok, West Jakarta — a registered trade mark of PT Sentra Indoklima. Since 2007 we have served technicians, HVAC contractors, and factories across Indonesia.',
     'footer_links'      => 'Quick Links',
     'footer_contact'    => 'Contact & Address',
     'footer_follow'     => 'Follow Us',
@@ -358,4 +358,11 @@ return [
     'res_st_baru'       => 'New',
     'res_st_diproses'   => 'In Progress',
     'res_st_selesai'    => 'Completed',
+    'f_brandline'       => 'KOMPRESOR NUSA — Trade Mark of PT Sentra Indoklima',
+    'f_legal_title'     => 'Legal & Partnerships',
+    'f_parent_desc'     => 'Active in the compressor & cooling industry since 2007. KOMPRESA (Kompresor Nusa) is the registered trade mark of PT Sentra Indoklima — a duly incorporated Indonesian company (NIB 1804230062249).',
+    'f_web_desc'        => 'Website & digital systems developer: PT Digital Bisnis Manajemen.',
+    'f_host_desc'       => 'Hosting & domain service provider for the KOMPRESA website.',
+    'f_legal_desc'      => 'Corporate licensing & legalization services: PT Top Konsultan Internasional.',
+    'footer_about_us'   => 'About Us',
 ];

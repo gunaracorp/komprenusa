@@ -2,6 +2,23 @@
 
 Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer 2.0.0 · zona waktu Asia/Jakarta.
 
+## [1.9.3] — 2026-12-24 (UNGU BIRU)
+
+> Footer standar internasional dengan band legal 4 entitas + branding penuh KOMPRESA (Kompresor Nusa) sejak 2007. Engine SEO per halaman diaudit penuh & dikonfirmasi aktif di semua rute.
+
+### Added
+- **Footer v1.9.3 «deep violet»** — kolom identitas + tautan + kontak + WhatsApp, lalu **band Legalitas & Kemitraan** berisi 4 kartu entitas: **PT Sentra Indoklima** (perusahaan induk — berkiprah sejak 2007; KOMPRESA/Kompresor Nusa adalah merek dagang anak usaha, NIB 1804230062249), **digiman.id** (PT Digital Bisnis Manajemen — pengembang website), **juraganwebsite.web.id** (hosting & domain), **pusatperizinan.com** (PT Top Konsultan Internasional — legalitas & perizinan). Semua warna lulus WCAG AA (7,7–16,0:1, dihitung).
+- **Branding "Kompresor Nusa"** — JSON-LD Organization `alternateName`, llms.txt, dan teks footer kini konsisten menyebut KOMPRESA = Kompresor Nusa; meta description default 3 bahasa menyebut "anak usaha PT Sentra Indoklima … sejak 2007".
+- **llms.txt kini memuat atribusi partner** (digiman.id, juraganwebsite.web.id, pusatperizinan.com) — membantu mesin pencari AI merujuk entitas dengan benar.
+
+### Changed
+- Default `stat_year` 2008 → **2007** + meta_default 3 bahasa (instalasi baru). Untuk situs yang SUDAH terpasang: ubah **Pengaturan → Berdiri Tahun = 2007** agar footer/JSON-LD konsisten.
+- Footer menautkan /tentang-kami + /llms.txt di strip bawah.
+
+### Verified (audit, tidak diubah)
+- SEO per halaman SUDAK aktif di semua rute (title/description/canonical/OG/Twitter/hreflang+JSON-LD: Organization, WebSite+SearchAction, Product, Article, BreadcrumbList, FAQPage, ItemList, AboutPage) — 1 produk = 1 halaman dengan schema Product + gambar produk sebagai og:image.
+- sitemap-index.xml + sitemap.xml + sitemap-produk-N.xml + sitemap-gambar.xml di-serve dinamis dengan hreflang; robots.txt membuka penuh 16 crawler AI (GPTBot, ClaudeBot, PerplexityBot, dll) + RSS.
+
 ## [1.9.2] — 2026-12-24 (UNGU BIRU)
 
 > Rebrand visual menyeluruh: identitas **ungu-biru** (#4F46E5) pada **satu tema terang**; sistem ikon SVG anti-"?"; header standar internasional. Semua kontras kunci dihitung numerik (WCAG 2.2 AA lulus).

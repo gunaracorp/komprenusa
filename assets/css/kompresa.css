@@ -392,19 +392,36 @@ a:hover { color: var(--cyan); }
 .info-card .btn { margin-top: 8px; }
 .tag-cloud { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 
-/* ---------- Footer ---------- */
-.site-footer { border-top: 1px solid var(--line); background: rgba(245, 245, 251, .85); margin-top: 40px; }
-.footer-grid { display: grid; grid-template-columns: 1.6fr 1fr 1.2fr 1.2fr; gap: 34px; padding: 54px 0 34px; }
-.f-col h4 { font-size: .92rem; margin-bottom: 14px; color: var(--text); letter-spacing: .04em; }
-.f-col p, .f-col a { display: block; font-size: .86rem; color: var(--text-dim); margin-bottom: 8px; }
-.f-col a:hover { color: var(--cyan-hi); }
+/* ---------- Footer v1.9.3 «UNGU BIRU» — deep violet + band legal 4 entitas ---------- */
+.site-footer { margin-top: 48px; background: linear-gradient(180deg, #312e81 0%, #1e1b4b 100%); color: #c7d2fe; }
+.footer-grid { display: grid; grid-template-columns: 1.6fr 1fr 1.2fr 1.2fr; gap: 34px; padding: 54px 0 38px; }
+.f-col h4 { font-size: .76rem; font-weight: 800; margin-bottom: 14px; color: #a5b4fc; letter-spacing: .16em; text-transform: uppercase; }
+.f-col p, .f-col a { display: block; font-size: .86rem; color: #c7d2fe; margin-bottom: 8px; }
+.f-col a:hover { color: #fff; }
+.f-about .brand-text strong { color: #fff; font-size: 1.15rem; }
+.f-about .brand-text strong b { background: linear-gradient(135deg, #a5b4fc, #818cf8); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.f-brandline { display: block; font-size: .66rem; letter-spacing: .18em; color: #a5b4fc; text-transform: uppercase; font-weight: 700; margin-top: 7px; }
 .f-about p { margin-top: 12px; }
 .f-social { display: flex; gap: 8px; margin-top: 14px; }
-.f-social a { width: 38px; height: 38px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 10px; font-size: 1rem; }
-.f-social a:hover { border-color: var(--cyan-hi); box-shadow: var(--glow); }
-.f-pay { margin-top: 14px !important; font-size: .76rem !important; color: var(--text-faint) !important; }
-.footer-bottom { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 18px 0; border-top: 1px solid var(--line); }
-.footer-bottom small { color: var(--text-faint); font-size: .78rem; }
+.f-social a { width: 38px; height: 38px; display: grid; place-items: center; border: 1px solid rgba(165, 180, 252, .3); border-radius: 10px; color: #c7d2fe; }
+.f-social a:hover { border-color: #a5b4fc; color: #fff; background: rgba(99, 102, 241, .28); }
+.f-pay { margin-top: 14px !important; font-size: .76rem !important; color: #a5b4fc !important; }
+.footer-legal { border-top: 1px solid rgba(165, 180, 252, .18); background: rgba(20, 17, 58, .5); padding: 26px 0 28px; }
+.f-legal-title { font-size: .7rem; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; color: #a5b4fc; margin-bottom: 14px; }
+.f-legal-band { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.f-badge { padding: 16px 18px; border-radius: 14px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(165, 180, 252, .22); display: flex; flex-direction: column; gap: 7px; transition: border-color .25s, background .25s; }
+.f-badge:hover { border-color: rgba(165, 180, 252, .5); background: rgba(255, 255, 255, .08); }
+.f-badge b { font-size: .82rem; letter-spacing: .05em; color: #fff; display: flex; align-items: center; gap: 8px; }
+.f-badge b svg { width: 15px; height: 15px; color: #a5b4fc; flex: none; }
+.f-badge b a { color: #fff; text-decoration: underline; text-decoration-color: rgba(165, 180, 252, .55); text-underline-offset: 4px; }
+.f-badge b a:hover { text-decoration-color: #fff; }
+.f-badge span { font-size: .74rem; line-height: 1.6; color: #c7d2fe; }
+.footer-bottom { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 18px 0; border-top: 1px solid rgba(165, 180, 252, .18); }
+.footer-bottom small { color: #a5b4fc; font-size: .78rem; }
+.footer-bottom a { color: #c7d2fe; }
+.footer-bottom a:hover { color: #fff; }
+@media (max-width: 1100px) { .f-legal-band { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 640px) { .f-legal-band { grid-template-columns: 1fr; } }
 
 /* ---------- To top ---------- */
 .to-top { position: fixed; right: 18px; bottom: 18px; width: 46px; height: 46px; border-radius: 12px;

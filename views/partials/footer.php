@@ -1,5 +1,12 @@
 <?php
-/** Footer storefront — identitas, tautan, kontak resmi Kompresa */
+/**
+ * Footer storefront v1.9.3 «UNGU BIRU» — deep violet + band legal 4 entitas.
+ * Identitas: KOMPRESA = Kompresor Nusa, merek dagang anak usaha PT Sentra Indoklima
+ * (berkiprah di dunia kompresor sejak 2007).
+ * Atribusi: website oleh digiman.id (PT Digital Bisnis Manajemen) ·
+ * hosting & domain juraganwebsite.web.id · legalitas pusatperizinan.com
+ * (PT Top Konsultan Internasional).
+ */
 $wa1 = setting('wa_name_1') ? ['n' => setting('wa_name_1'), 'v' => setting('wa_number_1')] : null;
 $wa2 = setting('wa_name_2') ? ['n' => setting('wa_name_2'), 'v' => setting('wa_number_2')] : null;
 $wa3 = setting('wa_name_3') ? ['n' => setting('wa_name_3'), 'v' => setting('wa_number_3')] : null;
@@ -8,9 +15,10 @@ $wa3 = setting('wa_name_3') ? ['n' => setting('wa_name_3'), 'v' => setting('wa_n
     <div class="wrap footer-grid">
         <div class="f-col f-about reveal">
             <a href="<?= u('/') ?>" class="brand">
-                <img src="/assets/img/brand/logo.png" alt="KOMPRESA" width="40" height="40" loading="lazy">
+                <img src="/assets/img/brand/logo.png" alt="KOMPRESA — Kompresor Nusa" width="40" height="40" loading="lazy">
                 <span class="brand-text"><strong>KOMPRES<b>A</b></strong></span>
             </a>
+            <small class="f-brandline"><?= e(t('f_brandline')) ?></small>
             <p><?= e(t('footer_about')) ?></p>
             <div class="f-social">
                 <?php if (setting('instagram')): ?><a href="<?= e(setting('instagram')) ?>" target="_blank" rel="noopener" aria-label="Instagram"><?= icon_svg('ig') ?></a><?php endif; ?>
@@ -25,6 +33,7 @@ $wa3 = setting('wa_name_3') ? ['n' => setting('wa_name_3'), 'v' => setting('wa_n
             <a href="<?= u('/produk') ?>"><?= e(t('nav_products')) ?></a>
             <a href="<?= u('/area-layanan') ?>"><?= e(t('nav_area')) ?></a>
             <a href="<?= u('/artikel') ?>"><?= e(t('nav_articles')) ?></a>
+            <a href="<?= u('/tentang-kami') ?>"><?= e(t('footer_about_us')) ?></a>
             <a href="<?= u('/kontak') ?>"><?= e(t('nav_contact')) ?></a>
             <a href="<?= u('/reseller') ?>"><?= e(t('res_title')) ?></a>
             <?php foreach (array_slice(all_categories(), 0, 4) as $c): ?>
@@ -48,8 +57,33 @@ $wa3 = setting('wa_name_3') ? ['n' => setting('wa_name_3'), 'v' => setting('wa_n
             <p class="f-pay"><?= e(t('footer_payments')) ?></p>
         </div>
     </div>
+
+    <div class="footer-legal">
+        <div class="wrap">
+            <p class="f-legal-title"><?= e(t('f_legal_title')) ?></p>
+            <div class="f-legal-band">
+                <div class="f-badge">
+                    <b><?= icon_svg('building') ?> PT Sentra Indoklima</b>
+                    <span><?= e(t('f_parent_desc')) ?></span>
+                </div>
+                <div class="f-badge">
+                    <b><?= icon_svg('file') ?> <a href="https://digiman.id" target="_blank" rel="noopener">digiman.id</a></b>
+                    <span><?= e(t('f_web_desc')) ?></span>
+                </div>
+                <div class="f-badge">
+                    <b><?= icon_svg('globe') ?> <a href="https://juraganwebsite.web.id" target="_blank" rel="noopener">juraganwebsite.web.id</a></b>
+                    <span><?= e(t('f_host_desc')) ?></span>
+                </div>
+                <div class="f-badge">
+                    <b><?= icon_svg('shield') ?> <a href="https://www.pusatperizinan.com" target="_blank" rel="noopener">pusatperizinan.com</a></b>
+                    <span><?= e(t('f_legal_desc')) ?></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div class="footer-bottom wrap">
         <small><?= e(sprintf(t('footer_rights'), date('Y'))) ?></small>
-        <small><a href="/sitemap.xml">Sitemap</a> · <a href="/feed.xml">RSS</a> · <?= e(KOMPRESA_VERSION . ' «' . KOMPRESA_CODENAME . '»') ?></small>
+        <small><a href="/sitemap.xml">Sitemap</a> · <a href="/feed.xml">RSS</a> · <a href="/llms.txt">LLM</a> · <?= e(KOMPRESA_VERSION . ' «' . KOMPRESA_CODENAME . '»') ?></small>
     </div>
 </footer>

@@ -132,7 +132,7 @@ return [
     'maps_open'         => '在谷歌地图中打开',
 
     /* 页脚 */
-    'footer_about'      => 'KOMPRESA 是位于西雅加达 Harco Glodok 的空调配件与压缩机中心。自2008年以来，我们服务于印度尼西亚各地的技术人员、暖通承包商及工厂客户。',
+    'footer_about'      => 'KOMPRESA（Kompresor Nusa）是位于西雅加达 Harco Glodok 的空调配件与压缩机中心——PT Sentra Indoklima 旗下注册商标。自2007年以来，我们服务于印度尼西亚各地的技术人员、暖通承包商及工厂客户。',
     'footer_links'      => '快速链接',
     'footer_contact'    => '联系方式与地址',
     'footer_follow'     => '关注我们',
@@ -357,4 +357,11 @@ return [
     'res_st_baru'       => '新请求',
     'res_st_diproses'   => '处理中',
     'res_st_selesai'    => '已完成',
+    'f_brandline'       => 'KOMPRESOR NUSA — PT Sentra Indoklima 旗下注册商标',
+    'f_legal_title'     => '资质与合作',
+    'f_parent_desc'     => '自2007年起深耕压缩机与制冷行业。KOMPRESA（Kompresor Nusa）是 PT Sentra Indoklima 旗下注册商标，合法注册企业（NIB 1804230062249）。',
+    'f_web_desc'        => '网站及数字系统开发：PT Digital Bisnis Manajemen。',
+    'f_host_desc'       => 'KOMPRESA 网站的主机与域名服务提供商。',
+    'f_legal_desc'      => '企业资质与许可服务：PT Top Konsultan Internasional。',
+    'footer_about_us'   => '关于我们',
 ];

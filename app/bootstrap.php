@@ -197,9 +197,9 @@ function default_settings(): array
         'tagline_zh'       => '空调配件与压缩机中心',
         'site_url'         => 'https://kompresornusa.web.id',
         'seo_suffix'       => 'KOMPRESA — Pusat Sparepart AC & Kompresor AC',
-        'meta_default_id'  => 'KOMPRESA — distributor sparepart AC, kompresor AC, refrigerant, dan sistem pendingin terlengkap di Jakarta. Garansi resmi, harga bersaing, kirim ke seluruh Indonesia. Sejak 2008.',
-        'meta_default_en'  => 'KOMPRESA — complete distributor of AC spare parts, compressors, refrigerants, and cooling systems in Jakarta. Official warranty, competitive prices, nationwide delivery. Since 2008.',
-        'meta_default_zh'  => 'KOMPRESA — 雅加达最齐全的空调配件、压缩机、制冷剂及制冷系统经销商。正品保修，价格优惠，印度尼西亚全境发货。成立于2008年。',
+        'meta_default_id'  => 'KOMPRESA (Kompresor Nusa) — distributor sparepart AC, kompresor AC, refrigerant, dan sistem pendingin terlengkap di Jakarta. Anak usaha PT Sentra Indoklima, berkiprah sejak 2007. Garansi resmi, kirim ke seluruh Indonesia.',
+        'meta_default_en'  => 'KOMPRESA (Kompresor Nusa) — complete distributor of AC spare parts, compressors, refrigerants, and cooling systems in Jakarta. A subsidiary of PT Sentra Indoklima since 2007. Official warranty, nationwide delivery.',
+        'meta_default_zh'  => 'KOMPRESA（Kompresor Nusa）——雅加达最齐全的空调配件、压缩机、制冷剂及制冷系统经销商。PT Sentra Indoklima 旗下企业，自2007年起深耕行业。正品保修，印度尼西亚全境发货。',
 
         // Kontak (data resmi Kompresa)
         'office_name'      => 'KOMPRESA — Harco Glodok',
@@ -239,7 +239,7 @@ function default_settings(): array
         'api_key'          => '',
 
         // Statistik resmi perusahaan (konsisten lintas i18n + JSON-LD)
-        'stat_year'        => '2008',
+        'stat_year'        => '2007',
         'stat_projects'    => '7439',
         'stat_provinces'   => '38',
         'stat_products'    => '151',

@@ -15,9 +15,9 @@ declare(strict_types=1);
 date_default_timezone_set('Asia/Jakarta');
 
 define('KOMPRESA_ROOT', dirname(__DIR__));
-define('KOMPRESA_VERSION', '1.9.6');
-define('KOMPRESA_CODENAME', 'WALET EMAS');
-define('KOMPRESA_ASSET_VER', '1.9.6');
+define('KOMPRESA_VERSION', '1.9.7');
+define('KOMPRESA_CODENAME', 'MURAI EMAS');
+define('KOMPRESA_ASSET_VER', '1.9.7');
 define('KOMPRESA_LANGS', ['id', 'en', 'zh']);
 
 error_reporting(E_ALL);
@@ -210,8 +210,6 @@ function default_settings(): array
         'wa_number_1'      => '6281316516524',
         'wa_name_2'        => 'Mr. Aceng Kurnia',
         'wa_number_2'      => '628218211060',
-        'wa_name_3'        => 'Mr. Jajang Sutiyana',
-        'wa_number_3'      => '62811900857',
         'email'            => 'sales@kompresornusa.web.id',
         'business_hours'   => 'Mo-Sa 08:00-17:00',
         'maps_query'       => 'Harco Glodok, Jl. Hayam Wuruk, Jakarta Barat',

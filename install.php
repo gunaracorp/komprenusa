@@ -358,12 +358,10 @@ if ($step === 3 && $_SERVER['REQUEST_METHOD'] === 'POST') {
         <div class="row3">
             <label><?= e($L['c1']) ?><input type="text" name="s_wa_name_1" value="Gugun Gunara"></label>
             <label><?= e($L['c2']) ?><input type="text" name="s_wa_name_2" value="Mr. Aceng Kurnia"></label>
-            <label><?= e($L['c3']) ?><input type="text" name="s_wa_name_3" value="Mr. Jajang Sutiyana"></label>
         </div>
         <div class="row3">
             <label>WA 1<input type="text" name="s_wa_number_1" value="6281316516524"></label>
             <label>WA 2<input type="text" name="s_wa_number_2" value="628218211060"></label>
-            <label>WA 3<input type="text" name="s_wa_number_3" value="62811900857"></label>
         </div>
 
         <label class="check"><input type="checkbox" name="no_rewrite"> <?= e($L['opt_no_rewrite']) ?></label>

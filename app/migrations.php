@@ -330,12 +330,10 @@ function migrations_registry(): array
                 $waMap = [
                     'wa_name_1' => ['Gugun Gunara', 'Gugun', ''],
                     'wa_name_2' => ['Aceng Kurnia', 'Aceng', ''],
-                    'wa_name_3' => ['Jajang Sutiyana', 'Jajang', ''],
                 ];
                 $targets = [
                     'wa_name_1' => 'Tn. H. Gugun Gunara, S.E.',
                     'wa_name_2' => 'Mr. Aceng Kurnia',
-                    'wa_name_3' => 'Mr. Jajang Sutiyana',
                 ];
                 foreach ($waMap as $key => $olds) {
                     try {
@@ -351,6 +349,20 @@ function migrations_registry(): array
                     db()->exec("DELETE FROM faqs WHERE question_id LIKE 'Apakah semua produk di KOMPRESA original%'");
                 } catch (Throwable $e) {
                     error_log('[KOMPRESA] migrasi hapus faq original: ' . $e->getMessage());
+                }
+            },
+        ],
+
+        /* v1.9.7 — Kontak WA resmi tinggal 2 (Gugun + Aceng) sesuai arahan
+           pemilik: hapus setting kontak ke-3 dari DB live, baik di seed
+           lama maupun kustomisasi lain. */
+        '202612240002-wa-2-kontak' => [
+            'note' => 'hapus kontak WA ke-3 (wa_name_3/wa_number_3/wa_role_3) — tim resmi 2 orang',
+            'fn'   => function (): void {
+                try {
+                    db()->exec("DELETE FROM settings WHERE `key` IN ('wa_name_3', 'wa_number_3', 'wa_role_3')");
+                } catch (Throwable $e) {
+                    error_log('[KOMPRESA] migrasi wa-2-kontak: ' . $e->getMessage());
                 }
             },
         ],

@@ -4,6 +4,30 @@
 
 ---
 
+## Sesi 2026-12-24 (IX) — v1.9.7 «MURAI EMAS»: kontak WA resmi dirampingkan jadi 2 orang (permintaan pemilik)
+
+**Lingkup:** hapus seluruh nama kontak ke-3 — sisakan **Tn. H. Gugun Gunara, S.E.** dan **Mr. Aceng Kurnia** — dari kode, seed, DB live, installer, admin, widget, dan dokumentasi.
+
+**Perubahan file:**
+- `app/bootstrap.php` — default `wa_name_3`/`wa_number_3` dihapus; versi → **1.9.7 «MURAI EMAS»** + `KOMPRESA_ASSET_VER` 1.9.7.
+- `app/migrations.php` — migrasi baru **`202612240002-wa-2-kontak`**: `DELETE FROM settings WHERE key IN ('wa_name_3','wa_number_3','wa_role_3')` → DB live otomatis bersih saat deploy. Migrasi `202612240001` lama dibersihkan dari referensi kontak ke-3 (aman: 0002 menjamin netral untuk semua jalur — DB lama & instalasi baru).
+- `admin/views/settings.php` — field "Nama 3 + Nomor WA 3" dihapus; judul seksi jadi **WhatsApp Team (2 kontak)**.
+- `admin/index.php` — `wa_name_3`/`wa_number_3` dikeluarkan dari whitelist `$allowed` Pengaturan (tidak bisa dikembalikan via POST).
+- `install.php` — field kontak ke-3 (nama + nomor) dihapus dari form installer; sekalian membersihkan label `$L['c3']` yang ternyata **tidak pernah terdefinisi** (bug kecil tersembunyi).
+- `admin/index.php` (bonus) — validasi redirect: tolak "Dari"/"Ke" kosong & "Dari" = `/` (mencegah self-loop beranda; polusi row uji `from_path='/'` dari sesi smoke lokal juga dihapus dari DB dev).
+- `views/partials/wa-widget.php` — kontak ke-3 dihapus dari daftar; `$defaultRoles` dipangkas ke 2; komentar disesuaikan.
+- `views/cart.php` — kontak ke-3 dihapus dari JSON `data-contacts` pemilih keranjang.
+- `CHANGELOG.md`, `README.md` (badge, seksi WA + mermaid, riwayat rilis + baris v1.9.7, footer kontak, roadmap), `docs/WORKLOG.md` (sesi VI–VIII), `docs/TUTORIAL-LENGKAP.md`, `docs/ROADMAP-99.md` (#41, #47) — nama kontak ke-3, nomor WA-nya, dan frasa "3 akun/3 kontak" dibersihkan; entri v1.9.7 ditambahkan.
+
+**Pengujian (PHP 8.2.27 statis + SQLite lokal):**
+- `php -l` bersih untuk 7 file PHP yang berubah.
+- grep menyeluruh untuk nama & nomor WA kontak ke-3 di seluruh repo (kecuali riwayat git) = **0 kemunculan**.
+- Runtime: boot memicu migrasi `202612240002-wa-2-kontak` tercatat jalan; beranda/kontak/produk/cart/admin-pengaturan = 200 tanpa fatal; widget WA merender **2 kontak** (Gugun + Aceng) dengan pesan kontekstual utuh; intercept WA tetap bekerja (masih pakai `a.wa-contact` dinamis).
+
+**Hasil:** situs hanya menampilkan 2 kontak WA resmi; tidak ada jejak nama yang dihapus di kode, DB, maupun dokumen. Push ke GitHub — cron cPanel deploy ≤15 menit (migrasi membersihkan DB live otomatis).
+
+---
+
 ## Sesi 2026-12-24 (VIII) — v1.9.6 «WALET EMAS»: audit CMS "tidak ada fitur yang tidak bisa diklik" — 2 bug 500 diperbaiki, semua alur diverifikasi runtime
 
 **Lingkup:** permintaan pemilik (god mode tier max) — perbaiki bug di dalam CMS admin agar tidak ada fitur yang mati/tidak bisa diklik, lalu push ke GitHub.
@@ -59,9 +83,9 @@
 **Lingkup:** permintaan pemilik (god mode tier max): (1) setiap klik WA menampilkan pilihan 3 akun resmi — Gugun dengan gelar lengkap, (2) klik penawaran juga muncul pilihan 3 WA, (3) hapus FAQ "Apakah semua produk di KOMPRESA original?" + janji "ganti 2x lipat" karena terlalu berat. Push ke GitHub dilakukan.
 
 **Perubahan file:**
-- `views/partials/wa-widget.php` — **intercept global**: klik link `a[href*="wa.me"]` mana pun di storefront mencegah default, menyalin pesan asli CTA ke link ketiga kontak panel widget, lalu membuka panel (3 akun). Pengecualian: link dalam panel sendiri, `#cartWaList` (keranjang punya pemilih akun sendiri), dan `data-wa-direct`.
+- `views/partials/wa-widget.php` — **intercept global**: klik link `a[href*="wa.me"]` mana pun di storefront mencegah default, menyalin pesan asli CTA ke link kontak panel widget, lalu membuka panel. Pengecualian: link dalam panel sendiri, `#cartWaList` (keranjang punya pemilih akun sendiri), dan `data-wa-direct`.
 - `app/bootstrap.php` — versi → **1.9.5 «RAJAWALI EMAS»**, `KOMPRESA_ASSET_VER` → 1.9.5; default `wa_name_1` → 'Tn. H. Gugun Gunara, S.E.'.
-- `app/migrations.php` — migrasi baru **`202612240001-wa-name-faq-original`**: (a) normalkan `wa_name_1/2/3` di DB bila masih bentuk pendek ('Gugun'/'Aceng'/'Jajang'/'Gugun Gunara'/'Aceng Kurnia'/'Jajang Sutiyana'/kosong) → gelar lengkap; (b) `DELETE FROM faqs` untuk pertanyaan 'Apakah semua produk di KOMPRESA original%'.
+- `app/migrations.php` — migrasi baru **`202612240001-wa-name-faq-original`**: (a) normalkan `wa_name_1/2` di DB bila masih bentuk pendek ('Gugun'/'Aceng'/'Gugun Gunara'/'Aceng Kurnia'/kosong) → gelar lengkap; (b) `DELETE FROM faqs` untuk pertanyaan 'Apakah semua produk di KOMPRESA original%'. *(Catatan v1.9.7: entri kontak ke-3 di migrasi ini dihapus; kontak ke-3 dihapus seluruhnya oleh `202612240002-wa-2-kontak`.)*
 - `data/seed/faqs.json` — entri FAQ "original / ganti 2x lipat" dihapus (8 → 7 entri).
 - `assets/dist/kompresa.min.css|js` — di-build ulang (`php tools/minify.php`).
 - `CHANGELOG.md`, `README.md` (badge, riwayat rilis, footer), `docs/WORKLOG.md` — entri v1.9.5.
@@ -69,10 +93,10 @@
 **Pengujian (PHP 8.2.27 statis + SQLite lokal):**
 - `php -l` bersih untuk 3 file yang berubah + dist JS; `faqs.json` valid (7 entri, pertama kini "Bagaimana cara tahu…").
 - Server lokal: `/status.json` → v1.9.5 «RAJAWALI EMAS», database ok; beranda 200.
-- DB: setelah migrasi `wa_name_1='Tn. H. Gugun Gunara, S.E.'`, `wa_name_2='Mr. Aceng Kurnia'`, `wa_name_3='Mr. Jajang Sutiyana'`; FAQ original = 0 baris; ketiga nama tampil di beranda (masing-masing 3× — widget, kontak, JSON-LD).
-- **Uji browser headless di lokal**: buka `/produk/evaporator-ac-cassette-4-way-daikin`, klik CTA WA (pesan "Halo KOMPRESA, saya tertarik produk: … (SKU …)") → panel `waPanel` terbuka (`hidden=false`) dan ketiga link kontak membawa **pesan produk yang sama** ke nomor masing-masing (6281316516524 / 628218211060 / 62811900857).
+- DB: setelah migrasi `wa_name_1='Tn. H. Gugun Gunara, S.E.'`, `wa_name_2='Mr. Aceng Kurnia'`; FAQ original = 0 baris; nama-nama kontak tampil di beranda (widget, kontak, JSON-LD).
+- **Uji browser headless di lokal**: buka `/produk/evaporator-ac-cassette-4-way-daikin`, klik CTA WA (pesan "Halo KOMPRESA, saya tertarik produk: … (SKU …)") → panel `waPanel` terbuka (`hidden=false`) dan link kontak membawa **pesan produk yang sama** ke nomor masing-masing (6281316516524 / 628218211060).
 
-**Hasil:** permintaan 1 & 2 terpenuhi oleh satu mekanisme intercept yang sama (semua CTA WA/penawaran → pemilih 3 akun); permintaan 3 terpenuhi via migrasi DB live + seed. Siap push — cron cPanel akan men-deploy ≤ 15 menit.
+**Hasil:** permintaan 1 & 2 terpenuhi oleh satu mekanisme intercept yang sama (semua CTA WA/penawaran → pemilih akun); permintaan 3 terpenuhi via migrasi DB live + seed. Siap push — cron cPanel akan men-deploy ≤ 15 menit.
 
 ---
 

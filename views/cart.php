@@ -7,7 +7,6 @@
 $waContacts = array_values(array_filter([
     setting('wa_name_1') ? ['n' => setting('wa_name_1'), 'v' => setting('wa_number_1')] : null,
     setting('wa_name_2') ? ['n' => setting('wa_name_2'), 'v' => setting('wa_number_2')] : null,
-    setting('wa_name_3') ? ['n' => setting('wa_name_3'), 'v' => setting('wa_number_3')] : null,
 ]));
 if (!$waContacts) {
     $waContacts = [['n' => 'KOMPRESA', 'v' => setting('wa_number')]];

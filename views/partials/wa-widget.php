@@ -1,16 +1,15 @@
 <?php
 /**
- * Widget WhatsApp mengambang — 3 kontak resmi, pesan kontekstual per halaman.
+ * Widget WhatsApp mengambang — 2 kontak resmi, pesan kontekstual per halaman.
  * Tampil di semua halaman storefront (bukan admin).
  */
 $waLang   = current_lang();
 $contacts = [
     setting('wa_name_1') ? ['n' => setting('wa_name_1'), 'v' => setting('wa_number_1'), 'r' => setting('wa_role_1') ?? ''] : null,
     setting('wa_name_2') ? ['n' => setting('wa_name_2'), 'v' => setting('wa_number_2'), 'r' => setting('wa_role_2') ?? ''] : null,
-    setting('wa_name_3') ? ['n' => setting('wa_name_3'), 'v' => setting('wa_number_3'), 'r' => setting('wa_role_3') ?? ''] : null,
 ];
 $contacts = array_filter($contacts);
-$defaultRoles = ['Sales & Marketing', 'Teknisi & Support', 'Management'];
+$defaultRoles = ['Sales & Marketing', 'Teknisi & Support'];
 if (!$contacts) {
     $contacts = [['n' => 'KOMPRESA', 'v' => setting('wa_number'), 'r' => 'Sales & Teknis']];
 }
@@ -60,8 +59,9 @@ $hours = setting('business_hours');
     if (close) close.addEventListener('click', function () { toggle(false); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') toggle(false); });
 
-    /* v1.9.5 — Semua klik link wa.me di storefront membuka pemilih 3 akun resmi
-       (panel widget ini), pesan asli CTA dipertahankan untuk tiap akun.
+    /* v1.9.5/v1.9.7 — Semua klik link wa.me di storefront membuka pemilih
+       akun WA resmi (panel widget ini, kini 2 kontak), pesan asli CTA
+       dipertahankan untuk tiap akun.
        Kecualikan: link di dalam panel itu sendiri, keranjang penawaran
        (#cartWaList — sudah punya pemilih akunnya sendiri), dan link
        ber-attr data-wa-direct. */

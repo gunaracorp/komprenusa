@@ -1306,7 +1306,19 @@ if (preg_match('~^/(kategori|merek|artikel|halaman|faq|testimoni|redirect)/simpa
         cache_clear('testi_agg');   /* refresh agregat rating (v1.6.0) */
     }
     if ($key === 'redirect') {
-        $vals['from_path'] = '/' . ltrim(trim((string)($_POST['from_path'] ?? '')), '/');
+        $rawFrom = trim((string)($_POST['from_path'] ?? ''));
+        /* Bug fix: from_path kosong dinormalkan jadi '/' → semua halaman
+           beranda ter-redirect ke dirinya sendiri (self-loop situs).
+           Tolak isian kosong & path "/" sebelum tersimpan. */
+        if ($rawFrom === '' || trim((string)($_POST['to_path'] ?? '')) === '') {
+            aflash('⚠ Kolom "Dari" dan "Ke" wajib diisi (path tidak boleh kosong).', false);
+            aback(u('/admin/redirect'));
+        }
+        if (ltrim($rawFrom, '/') === '') {
+            aflash('⚠ Redirect dari "/" akan membuat halaman beranda berputar ke dirinya sendiri — gunakan path yang spesifik (mis. /produk-lama).', false);
+            aback(u('/admin/redirect'));
+        }
+        $vals['from_path'] = '/' . ltrim($rawFrom, '/');
         $vals['to_path'] = '/' . ltrim(trim((string)($_POST['to_path'] ?? '')), '/');
         $vals['type'] = (int)($_POST['type'] ?? 301);
         $vals['active'] = 1;
@@ -1908,7 +1920,7 @@ if ($aroute === '/pengaturan') {
         $allowed = [
             'site_name', 'tagline_id', 'tagline_en', 'tagline_zh', 'site_url', 'default_lang', 'sublang_urls',
             'office_name', 'address', 'phone', 'email', 'business_hours', 'maps_query',
-            'wa_name_1', 'wa_number_1', 'wa_name_2', 'wa_number_2', 'wa_name_3', 'wa_number_3', 'wa_number',
+            'wa_name_1', 'wa_number_1', 'wa_name_2', 'wa_number_2', 'wa_number',
             'bank_name', 'bank_account', 'bank_holder',
             'instagram', 'facebook', 'tiktok', 'price_range', 'tg_bot_token', 'tg_chat_id', 'tokopedia', 'shopee',
             'api_key', 'tg_notify_messages',

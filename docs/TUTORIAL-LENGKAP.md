@@ -70,7 +70,7 @@ cPanel → cari **"Select PHP Version"** atau **"MultiPHP Manager"** → pilih *
    - Nama admin: `Admin KOMPRESA` (bebas)
    - Email admin: contoh `admin@kompresornusa.web.id` ← ini username login
    - Password: minimal 8 karakter, kombinasi huruf besar + angka + simbol
-   - Kontak WhatsApp tim: **sudah terisi otomatis** (Gugun Gunara / Mr. Aceng Kurnia / Mr. Jajang Sutiyana) — boleh diubah kapan saja nanti.
+   - Kontak WhatsApp tim: **sudah terisi otomatis** (Gugun Gunara / Mr. Aceng Kurnia — 2 kontak resmi) — boleh diubah kapan saja nanti.
    - (Opsional) centang *"Hosting tanpa mod_rewrite"* bila nanti halaman seperti `/produk` gagal 404 — link otomatis berubah ke format kompatibel.
    - Klik **🚀 Jalankan Instalasi**.
 5. **Langkah 4 — Selesai:** database terisi, admin dibuat, installer terkunci. Klik **Masuk ke Admin**.

@@ -70,13 +70,13 @@
 
 ## FASE 5 — Konversi & UX (41–50)
 
-- [x] **41. Keranjang + checkout ke WhatsApp** — tambah produk → draft order rapi (tabel item, total) → kirim via WA 3 kontak. *(views/cart.php + localStorage)*
+- [x] **41. Keranjang + checkout ke WhatsApp** — tambah produk → draft order rapi (tabel item, total) → kirim via WA kontak resmi (2 kontak sejak v1.9.7). *(views/cart.php + localStorage)*
 - [x] **42. Invoice PDF otomatis** — nomor invoice KN-YYYYMMDD-XXX per draft order, unduh PDF (PHP murni). *(helpers/invoice.php)* *(live sejak v1.3.0 — modul Penjualan: penawaran/invoice/faktur jalan PDF murni PHP)*
 - [x] **43. Wishlist tanpa login** — ikon hati per produk, tersimpan localStorage, halaman `/favorit`. *(js + views/favorit.php)* *(live sejak v1.1.0)*
 - [x] **44. "Baru dilihat"** — carousel 6 produk terakhir dilihat di detail produk. *(js + partial)* *(live sejak v1.1.0)*
 - [x] **45. PWA lite** — manifest + service worker (cache-first aset, network-first HTML, admin bebas cache) + 4 icon installable + shortcuts. *(assets/manifest.webmanifest, assets/sw.js)*
 - [x] **46. Dark mode storefront** — toggle `data-theme` + prefers-color-scheme, persist localStorage. *(css vars + kompresa.js)* *(live sejak v1.4.0 — tema terang penuh via token CSS, theme-color meta ikut berubah)*
-- [x] **47. Widget WA sadar jam** — widget mengambang 3 kontak (role berbeda), pesan kontekstual per halaman & per bahasa, jam operasional tampil; form callback menyusul di v2. *(views/partials/wa-widget.php)*
+- [x] **47. Widget WA sadar jam** — widget mengambang kontak resmi (2 kontak sejak v1.9.7, role berbeda), pesan kontekstual per halaman & per bahasa, jam operasional tampil; form callback menyusul di v2. *(views/partials/wa-widget.php)*
 - [x] **48. Autocomplete pencarian** — debounce 250ms → JSON 8 produk + 3 kategori, keyboard navigasi. *(api endpoint kecil + kompresa.js)*
 - [x] **49. Share filter katalog** — tombol salin URL filter + tombol share native per produk. *(katalog + product.php)* *(live sejak v1.1.0)*
 - [x] **50. Skeleton loading grid** — placeholder shimmer saat pindah halaman/filter. *(css + js kecil)* *(live sejak v1.1.0)*

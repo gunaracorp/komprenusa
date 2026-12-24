@@ -41,7 +41,7 @@ $s = fn(string $k) => e(setting($k));
         </div>
 
         <div class="panel">
-            <h2>💬 WhatsApp Team (3 kontak)</h2>
+            <h2>💬 WhatsApp Team (2 kontak)</h2>
             <p class="muted">Muncul di tombol WA produk, CTA home, dan halaman kontak.</p>
             <label>Nama 1 + Nomor WA 1
                 <div class="row2">
@@ -53,12 +53,6 @@ $s = fn(string $k) => e(setting($k));
                 <div class="row2">
                     <input type="text" name="wa_name_2" value="<?= $s('wa_name_2') ?>">
                     <input type="text" name="wa_number_2" value="<?= $s('wa_number_2') ?>" placeholder="62...">
-                </div>
-            </label>
-            <label>Nama 3 + Nomor WA 3
-                <div class="row2">
-                    <input type="text" name="wa_name_3" value="<?= $s('wa_name_3') ?>">
-                    <input type="text" name="wa_number_3" value="<?= $s('wa_number_3') ?>" placeholder="62...">
                 </div>
             </label>
             <label>Nomor WA Utama<input type="text" name="wa_number" value="<?= $s('wa_number') ?>" placeholder="6281316516524"></label>

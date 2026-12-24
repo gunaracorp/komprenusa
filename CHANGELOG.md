@@ -2,6 +2,18 @@
 
 Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer 2.0.0 · zona waktu Asia/Jakarta.
 
+## [1.9.7] — 2026-12-24 (MURAI EMAS)
+
+> Kontak WhatsApp resmi dirampingkan menjadi **2 orang** (permintaan pemilik): nama kontak ke-3 dihapus seluruhnya dari sistem.
+
+### Changed
+- **Tim WA resmi kini 2 kontak**: Tn. H. Gugun Gunara, S.E. (Sales & Marketing) dan Mr. Aceng Kurnia (Teknisi & Support). Kontak ke-3 dihapus dari: default settings (`app/bootstrap.php`), form Pengaturan admin (field + whitelist), installer (field `s_wa_name_3`/`s_wa_number_3` + label `c3` yang ternyata tak pernah terdefinisi), widget WA melayang (`views/partials/wa-widget.php`), dan keranjang penawaran (`views/cart.php`).
+- **Bonus hardening redirect**: isian "Dari"/"Ke" kosong atau "Dari" = `/` kini ditolak dengan pesan ramah (sebelumnya `from_path` kosong dinormalkan jadi `/` → redirect self-loop yang mematikan beranda). Pembaruan menindaklanjuti polusi data uji yang memicu 503/loop di dev lokal.
+- **Migrasi `202612240002-wa-2-kontak`**: menghapus baris settings `wa_name_3`/`wa_number_3`/`wa_role_3` dari DB live saat deploy (cron cPanel ≤15 menit). Migrasi `202612240001` lama dirapikan agar tidak lagi menyebut kontak ke-3 (netral bagi DB yang sudah ter-migrasi; instalasi baru dijamin bersih oleh 0002).
+
+### Verified
+- `php -l` bersih (PHP 8.2.27) untuk 7 file yang berubah · runtime lokal: migrasi `202612240002-wa-2-kontak` tercatat jalan, beranda & halaman kontak & produk & cart = 200, widget WA merender **2 kontak** (nama & nomor kontak ke-3 = 0 kemunculan di HTML), admin → Pengaturan menampilkan 2 field WA tanpa fatal, admin POST pengaturan tetap tersimpan.
+
 ## [1.9.6] — 2026-12-24 (WALET EMAS)
 
 > Audit CMS menyeluruh (permintaan pemilik: "tidak ada fitur yang tidak bisa diklik di dalam admin") — 2 bug nyata ditemukan & diperbaiki, semua rute & alur simpan diverifikasi runtime.
@@ -23,13 +35,13 @@ Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer
 - **Semua klik link wa.me membuka pemilih 3 akun resmi** — intercept di `views/partials/wa-widget.php`: CTA WhatsApp/penawaran mana pun (hero, halaman produk, bundling, tentang, kontak, dll.) tidak lagi langsung ke 1 nomor, tetapi **membuka panel widget WhatsApp berisi 3 kontak resmi**. Pesan asli CTA dipertahankan untuk tiap akun (mis. CTA produk "Halo KOMPRESA, saya tertarik produk: … (SKU …)" terkirim sama ke ketiganya). Pengecualian: link di dalam panel itu sendiri, keranjang penawaran (`#cartWaList` — sudah punya pemilih akunnya sendiri), dan link ber-atribut `data-wa-direct`.
 
 ### Changed
-- **Nama kontak WA digelar lengkap** (permintaan pemilik): `wa_name_1` → **Tn. H. Gugun Gunara, S.E.**, `wa_name_2` → **Mr. Aceng Kurnia**, `wa_name_3` → **Mr. Jajang Sutiyana**. Default bootstrap di-update; migrasi `202612240001-wa-name-faq-original` menormalkan nilai DB yang masih bentuk pendek ('Gugun'/'Aceng'/'Jajang') tanpa menimpa kustomisasi lain.
+- **Nama kontak WA digelar lengkap** (permintaan pemilik): `wa_name_1` → **Tn. H. Gugun Gunara, S.E.**, `wa_name_2` → **Mr. Aceng Kurnia**. Default bootstrap di-update; migrasi `202612240001-wa-name-faq-original` menormalkan nilai DB yang masih bentuk pendek ('Gugun'/'Aceng') tanpa menimpa kustomisasi lain. *(Catatan v1.9.7: kontak ke-3 yang juga di-set migrasi ini kemudian dihapus seluruhnya.)*
 
 ### Removed
 - **FAQ "Apakah semua produk di KOMPRESA original?" dihapus** dari DB live (migrasi) & seed `data/seed/faqs.json` — janji "kami ganti 2x lipat" dinilai terlalu berat/mengikat secara hukum (permintaan pemilik).
 
 ### Verification
-- `php -l` bersih (PHP 8.2.27) · dist di-build ulang (CSS 72.557→66.539 B, JS 44.481→32.146 B) · server lokal PHP 8.2+SQLite: `/status.json` v1.9.5 «RAJAWALI EMAS», beranda 200, FAQ original = 0 (bagian FAQ & JSON-LD), ketiga nama muncul di beranda · uji browser: klik CTA WA produk → panel terbuka, 3 kontak membawa pesan produk yang sama ke nomor masing-masing (6281316516524 / 628218211060 / 62811900857).
+- `php -l` bersih (PHP 8.2.27) · dist di-build ulang (CSS 72.557→66.539 B, JS 44.481→32.146 B) · server lokal PHP 8.2+SQLite: `/status.json` v1.9.5 «RAJAWALI EMAS», beranda 200, FAQ original = 0 (bagian FAQ & JSON-LD), nama-nama kontak muncul di beranda · uji browser: klik CTA WA produk → panel terbuka, kontak-kontak membawa pesan produk yang sama ke nomor masing-masing (6281316516524 / 628218211060).
 
 ## [1.9.4] — 2026-12-24 (UNGU BIRU)
 

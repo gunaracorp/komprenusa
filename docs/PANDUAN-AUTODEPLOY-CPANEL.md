@@ -54,6 +54,15 @@ Jika port cPanel bukan 2083, sesuaikan angka port di workflow file.
 Secret belum diisi? Workflow **skip dengan aman** — tidak error, cron Tier 2 tetap jalan.
 Uji manual: tab **Actions** → pilih *cPanel Autodeploy* → **Run workflow**.
 
+> **⚠️ Catatan riil (2026-12-24):** di hosting aktif, **WAF anti-bot** (halaman
+> *"One moment, please..."*) menantang semua request dari luar — termasuk call
+> UAPI `:2083` dari runner GitHub — sehingga job *cPanel Autodeploy* bisa merah
+> dengan pesan *"cPanel menolak trigger deploy"*. **Ini bukan kegagalan deploy:**
+> cron **Tier 2 (`autopull.sh`)** berjalan DI DALAM server (tidak kena WAF) dan
+> terbukti men-deploy tiap push ≤ 15 menit (dipastikan lewat `/status.json` yang
+> menunjukkan versi terbaru + PHP 8.2 live). Workflow kini `continue-on-error`
+> dengan pesan jelas; yang diandalkan adalah Tier 2.
+
 ---
 
 ---

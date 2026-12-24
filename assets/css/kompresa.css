@@ -220,8 +220,8 @@ a:hover { color: var(--cyan); }
 .b-disc { background: var(--grad-gold); color: #241500; }
 .b-new { background: var(--green); color: #fff; }
 .b-hot { background: var(--cyan-hi); color: #fff; }
-.p-brand { position: absolute; bottom: 8px; right: 8px; background: rgba(30, 27, 75, .8);
-    padding: 3px 10px; border-radius: 999px; font-size: .7rem; color: var(--cyan-hi); letter-spacing: .06em; text-transform: uppercase; }
+.p-brand { position: absolute; bottom: 8px; right: 8px; background: rgba(30, 27, 75, .82);
+    padding: 3px 10px; border-radius: 999px; font-size: .7rem; color: #e0e7ff; letter-spacing: .06em; text-transform: uppercase; }
 .p-body { padding: 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
 .p-body h3 { font-size: .98rem; line-height: 1.35; }
 .p-body h3 a { color: var(--text); }
@@ -944,12 +944,14 @@ html[data-theme="light"] .banner-card { background: linear-gradient(135deg, rgba
 }
 @media print { .ic { -webkit-print-color-adjust: exact; } }
 
-/* — Header adaptif: muat 1 baris di laptop 1366–1500px, burger di bawahnya — */
-@media (max-width: 1500px) {
+/* — Header adaptif: muat 1 baris di laptop 1366–1600px, burger di bawahnya — */
+@media (max-width: 1600px) {
     .brand-text small { display: none; }
-    .main-nav a { padding: 8px 9px; font-size: .9rem; }
-    .d-search input { width: 150px; }
-    .d-search input:focus { width: 210px; }
+    .main-nav a { padding: 8px 7px; font-size: .86rem; }
+    .d-search input { width: 132px; }
+    .d-search input:focus { width: 180px; }
+    .header-inner { gap: 10px; }
+    .header-actions { gap: 6px; }
 }
 @media (max-width: 1366px) {
     .main-nav { display: none; }

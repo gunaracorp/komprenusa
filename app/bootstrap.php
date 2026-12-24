@@ -15,9 +15,9 @@ declare(strict_types=1);
 date_default_timezone_set('Asia/Jakarta');
 
 define('KOMPRESA_ROOT', dirname(__DIR__));
-define('KOMPRESA_VERSION', '1.9.0');
-define('KOMPRESA_CODENAME', 'CAMAR EMAS');
-define('KOMPRESA_ASSET_VER', '1.9.0');
+define('KOMPRESA_VERSION', '1.9.4');
+define('KOMPRESA_CODENAME', 'ELANG EMAS');
+define('KOMPRESA_ASSET_VER', '1.9.4');
 define('KOMPRESA_LANGS', ['id', 'en', 'zh']);
 
 error_reporting(E_ALL);

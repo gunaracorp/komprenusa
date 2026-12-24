@@ -224,6 +224,7 @@ return [
 
     /* 询价清单 + 反垃圾（Roadmap #2 #3 #41） */
     'cart_title'        => '询价清单',
+    'nav_cart'          => '清单',
     'cart_desc'         => '整理您需要的产品清单，通过 WhatsApp 发送——我们回复正式报价。',
     'cart_empty'        => '清单还是空的——从产品目录添加产品，组装您的询价请求。',
     'cart_note'         => '需求备注',

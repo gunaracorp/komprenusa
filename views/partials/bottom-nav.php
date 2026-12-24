@@ -13,7 +13,7 @@ $prodOn = (str_starts_with($pathNow, '/produk') || str_starts_with($pathNow, '/k
 <nav class="bottom-nav" aria-label="Navigasi cepat">
     <a href="<?= u('/') ?>" class="<?= $pathNow === '/' ? 'on' : '' ?>"><?= icon_svg('home') ?><span><?= e(t('nav_home')) ?></span></a>
     <a href="<?= u('/produk') ?>" class="<?= $prodOn ?>"><?= icon_svg('box') ?><span><?= e(t('nav_products')) ?></span></a>
-    <a href="<?= u('/keranjang') ?>" class="<?= $on('/keranjang') ?>"><?= icon_svg('cart') ?><span><?= e(t('cart_title')) ?></span><b class="cart-badge bn-badge" style="display:none">0</b></a>
+    <a href="<?= u('/keranjang') ?>" class="<?= $on('/keranjang') ?>"><?= icon_svg('cart') ?><span><?= e(t('nav_cart')) ?></span><b class="cart-badge bn-badge" style="display:none">0</b></a>
     <a href="<?= u('/favorit') ?>" class="<?= $on('/favorit') ?>"><?= icon_svg('heart') ?><span><?= e(t('fav_label')) ?></span><b class="fav-badge bn-badge" style="display:none">0</b></a>
     <a class="bn-wa" target="_blank" rel="noopener" href="<?= e(wa_link(setting('wa_number'), t('hero_sub'), true)) ?>"><?= icon_svg('wa') ?><span>WA</span></a>
 </nav>

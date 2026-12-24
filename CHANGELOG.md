@@ -2,6 +2,17 @@
 
 Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer 2.0.0 · zona waktu Asia/Jakarta.
 
+## [1.9.4] — 2026-12-24 (UNGU BIRU)
+
+> Fix tampilan menyeluruh: ikon SVG raksasa & layout kacau akibat aset dist usang akhirnya beres — dist kini di-build ulang dari source v1.9.3.
+
+### Fixed
+- **Akar masalah "icon tiba-tiba terlalu besar + tampilan berantakan"** — `assets/dist/kompresa.min.css` yang diload browser masih tema lama «Deep Space Aurora» (navy gelap, tanpa sistem ikon `.ic` v1.9.2), sedangkan HTML/views sudah v1.9.3 «UNGU BIRU». Akibatnya semua ikon SVG dirender pada ukuran aslinya (ratusan px) dan warna/layout tidak cocok. **dist CSS + JS di-build ulang penuh** dari source dengan esbuild; `KOMPRESA_ASSET_VER` dinaikkan ke 1.9.4 untuk cache-busting.
+- **Header terpotong di laptop 1367–1500px** — "Kontak" terpotong jadi "Kor…". Rentang adaptif diperluas ke 1600px: font/padding nav dirapatkan (0.86rem / 7px), lebar pencarian 132px, gap dirapatkan — seluruh 6 menu kini muat 1 baris penuh di 1440px.
+- **Deskripsi produk menampilkan Markdown mentah** (`##`, `**bold**`) — `views/product.php` kini memakai helper `markdown()` (escape terjaga) + class `.markdown`, sama seperti artikel.
+- **Kontras badge merek di foto produk** — `.p-brand` dari indigo-di-indigo → teks #E0E7FF di atas rgba(30,27,75,.82).
+- **Label bottom-nav mobile membungkus 2 baris** — kunci terjemahan baru `nav_cart` (Keranjang / Cart / 清单) dipakai bottom-nav, bukan `cart_title` yang panjang.
+
 ## [1.9.3] — 2026-12-24 (UNGU BIRU)
 
 > Footer standar internasional dengan band legal 4 entitas + branding penuh KOMPRESA (Kompresor Nusa) sejak 2007. Engine SEO per halaman diaudit penuh & dikonfirmasi aktif di semua rute.

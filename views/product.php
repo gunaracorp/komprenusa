@@ -133,7 +133,7 @@ $availL  = ['ready' => t('avail_ready'), 'preorder' => t('avail_preorder'), 'hab
     <div class="wrap pd-cols">
         <div class="pd-desc reveal">
             <h2><?= e(t('description')) ?></h2>
-            <p><?= nl2br(e(tf($p, 'desc'))) ?></p>
+            <div class="markdown"><?= markdown(tf($p, 'desc')) ?></div>
             <?php if ($feats): ?>
             <h2><?= e(t('features')) ?></h2>
             <ul class="feat-list">

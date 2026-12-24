@@ -225,6 +225,7 @@ return [
 
     /* Quote cart + anti-spam (Roadmap #2 #3 #41) */
     'cart_title'        => 'Quote Cart',
+    'nav_cart'          => 'Cart',
     'cart_desc'         => 'Build your product list and send it via WhatsApp — our team replies with an official quotation.',
     'cart_empty'        => 'Your cart is empty — add products from the catalog to build your quotation request.',
     'cart_note'         => 'Request notes',

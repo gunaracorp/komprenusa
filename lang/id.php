@@ -225,6 +225,7 @@ return [
 
     /* Keranjang penawaran + anti-spam (Roadmap #2 #3 #41) */
     'cart_title'        => 'Keranjang Penawaran',
+    'nav_cart'          => 'Keranjang',
     'cart_desc'         => 'Susun daftar produk yang Anda butuhkan, lalu kirim via WhatsApp — tim kami balas dengan penawaran resmi.',
     'cart_empty'        => 'Keranjang masih kosong — tambahkan produk dari katalog untuk menyusun permintaan penawaran.',
     'cart_note'         => 'Catatan permintaan',

@@ -4,6 +4,26 @@
 
 ---
 
+## Sesi 2026-12-24 (VII) — README ditulis ulang penuh v1.9.5: fitur hulu→hilir super detail + seksi animasi lengkap + 4 diagram mermaid
+
+**Lingkup:** permintaan pemilik — "updates readme buatkan full animasi full fitur dan updateskan dengan sekarang yang sudah di update keseluruhan dari hulu ke hilir dengan super sangat detail". Dokumentasi saja (tanpa perubahan kode/runtime).
+
+**Perubahan file:** `README.md` (352 → 496 baris, ditulis ulang penuh).
+
+**Struktur baru / yang di-upgrade:**
+- **✨ Fitur (dari hulu ke hilir)** — diawali *mermaid flowchart* alur Admin CMS → DB 32 tabel → storefront/WhatsApp/SEO/analitik; tabel 18+ rute publik (beranda s/d utility `status.json`, `manifest`, `openapi.yaml`) + tabel 8 subsistem transversal (bottom-nav, PWA offline, ikon SVG 45 buah, footer band legal, switcher bahasa, keranjang/favorit, heatmap-lite, GA4).
+- **💬 Sistem WhatsApp (dari hulu ke hilir)** — seksi baru: 4 tahap hulu→hilir (Pengaturan → helper `wa_link/wa_order_text/wa_context_text` → intercept pemilih 3 akun v1.9.5 → GA4) + *mermaid sequenceDiagram* alur klik CTA penawaran sampai chat sales.
+- **🎬 Animasi & Interaksi (lengkap)** — seksi baru: tabel **10 animasi `@keyframes`** (aurora, floaty, marquee, caret, shimmer, skShimmer, spin, wa-pop, wa-pulse, drift — semuanya diverifikasi via grep CSS) + tabel **10 interaksi JS** (scroll-reveal IntersectionObserver ×5, partikel canvas, counter, typing rotator, tombol magnetik, scroll progress, header pintar, parallax, lightbox pinch-zoom, pull-to-refresh) + paragraf micro-interaksi + catatan guard `prefers-reduced-motion`.
+- **🔌 API Publik** — seksi baru (4 endpoint + OpenAPI 3.1). **🚢 DevOps (dari Git ke situs live)** — seksi baru dengan *mermaid flowchart* pipeline: git push → Actions lint+autodeploy → cron cPanel Tier 2 ≤15 menit → migrasi otomatis → dist cache-busting → live; plus staging & rollback.
+- Angka di-refresh dari DB & filesystem (terverifikasi): **739 produk · 58 merek · 10 kategori · 47 artikel · 7 FAQ (turun dari 8 sejak v1.9.5) · 13 testimoni · 32 tabel · 17 migrasi formal · 86 file PHP · 25 view + 5 partial · 31 view admin · 325 kunci × 3 bahasa · 1.052 foto WebP · 86 logo · dist 66,5 KB CSS / 32,1 KB JS · 45 ikon SVG**.
+- Footer kontak: gelar lengkap **Tn. H. Gugun Gunara, S.E.**; badge WhatsApp 3 akun ditambah di header; daftar isi di-restrukturisasi 18 seksi.
+
+**Pengujian:** semua angka dihitung ulang via Python (sqlite3) / grep / awk dan dicocokkan satu per satu dengan klaim di README — cocok; 16 fence markdown seimbang (8 blok: 4 mermaid + 4 kode); tanpa marker/placeholder tersisa; klaim ikon "45" langsung dihitung dari array `icon_svg()` (helpers.php:736+); verifikasi klaim `@keyframes` (10) dan interaksi JS sesuai hasil grep `assets/css/kompresa.css` & `assets/js/kompresa.js`.
+
+**Hasil:** README kini mendokumentasikan keseluruhan sistem dari hulu (CMS) ke hilir (pengunjung, WA, Google) — termasuk dua seksi flagship baru (Sistem WhatsApp & Animasi) yang mencerminkan v1.9.5 «RAJAWALI EMAS». Push ke GitHub (commit docs) dilakukan; Actions diharapkan hijau (perubahan docs-only).
+
+---
+
 ## Sesi 2026-12-24 (VI) — v1.9.5 «RAJAWALI EMAS»: pemilih 3 akun WA di semua CTA + nama gelar lengkap + FAQ "ganti 2x lipat" dihapus
 
 **Lingkup:** permintaan pemilik (god mode tier max): (1) setiap klik WA menampilkan pilihan 3 akun resmi — Gugun dengan gelar lengkap, (2) klik penawaran juga muncul pilihan 3 WA, (3) hapus FAQ "Apakah semua produk di KOMPRESA original?" + janji "ganti 2x lipat" karena terlalu berat. Push ke GitHub dilakukan.

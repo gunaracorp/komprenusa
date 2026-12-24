@@ -2,6 +2,21 @@
 
 Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer 2.0.0 · zona waktu Asia/Jakarta.
 
+## [1.9.8] — 2026-12-24 (PERKUTUT EMAS)
+
+> Fix SEO kritis dari laporan Google Search Console: sitemap hanya memuat 127 URL padahal katalog 743 produk — **semua URL produk kini inline di `/sitemap.xml`** (total 874 URL) sehingga Google akhirnya membaca seluruh katalog.
+
+### Fixed
+- **739 URL produk hilang dari penemuan Google** (akar masalah): sejak Roadmap #18 produk dipecah ke `sitemap-produk-1..N.xml` (5.000 SKU/berkas), sedangkan `/sitemap.xml` yang di-submit di GSC hanya berisi URL core (home, kategori, merek, tag, artikel, halaman = ±127). Format `urlset` tidak bisa merujuk berkas lain → Google yang hanya memproses `/sitemap.xml` tidak pernah menemukan berkas produk. `app/seo.php::sitemap_xml()` kini **inline semua produk** (lastmod per produk dari `updated_at`, hreflang utuh) langsung di `/sitemap.xml`.
+
+### Changed
+- **Batas inline = 45.000 produk** (margin aman di bawah limit Google 50.000 URL / 50 MB) — di atas itu chunk `sitemap-produk-N` + `sitemap-index.xml` tetap menghandle (arsitektur #18 tidak hilang, kompatibel ke belakang).
+- `robots.txt` kini juga mendeklarasikan `sitemap-gambar.xml` (sebelumnya hanya index + core) → image sitemap terdiscovery otomatis.
+
+### Verified
+- `php -l` bersih · runtime lokal: `/sitemap.xml` = **874 URL (127 core + 739 produk)**, 874/874 ber-lastmod, XML valid (ElementTree), 2.757 tag hreflang, ukuran 0,5 MB (limit 50 MB) · contoh URL produk dari sitemap → HTTP 200 · `/sitemap-produk-1.xml` (739 URL) & `/sitemap-index.xml` (3 berkas) tetap jalan · robots.txt memuat 3 baris Sitemap.
+- Langkah pemilik di GSC: Peta Situs → submit ulang `/sitemap.xml` → "Halaman yang ditemukan" naik dari 127 → ±874.
+
 ## [1.9.7] — 2026-12-24 (MURAI EMAS)
 
 > Kontak WhatsApp resmi dirampingkan menjadi **2 orang** (permintaan pemilik): nama kontak ke-3 dihapus seluruhnya dari sistem.

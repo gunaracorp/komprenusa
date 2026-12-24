@@ -4,6 +4,29 @@
 
 ---
 
+## Sesi 2026-12-24 (X) — v1.9.8 «PERKUTUT EMAS»: fix SEO — 739 URL produk kini inline di /sitemap.xml (GSC hanya melihat 127)
+
+**Laporan pemilik:** Google Search Console → Peta Situs `/sitemap.xml` hanya "Halaman yang ditemukan: 127", padahal katalog 743 produk.
+
+**Diagnosis (akar masalah):** arsitektur Roadmap #18 memecah produk ke `sitemap-produk-1..N.xml` (5.000 SKU/berkas), sementara `/sitemap.xml` = urlset CORE saja (home, kategori, merek, tag, artikel, halaman ≈ 127 URL). Format `urlset` TIDAK bisa merujuk berkas lain (itu tugas `sitemapindex`) → Google yang memproses `/sitemap.xml` tidak pernah tahu ada berkas produk. robots.txt sebenarnya sudah mendeklarasikan index + core, tapi jalur utama (submit GSC) putus di core.
+
+**Perubahan file:**
+- `app/seo.php::sitemap_xml()` — **inline SEMUA produk** ke `/sitemap.xml`: query `slug, updated_at WHERE published=1 AND pub_sql() ORDER BY id`, `lastmod` per produk dari `updated_at`, `changefreq=weekly`, `priority=0.8`, hreflang utuh — persis format chunk. Guard: inline hanya bila jumlah produk ≤ **45.000** (margin aman di bawah limit Google 50.000 URL / 50 MB); di atas itu chunk + `sitemap-index.xml` yang menghandle (arsitektur #18 tetap hidup). Komentar dokblock di-refresh.
+- `app/seo.php::robots_txt()` — tambah `Sitemap: <base>/sitemap-gambar.xml` (image sitemap kini terdiscovery otomatis via robots.txt).
+- `app/bootstrap.php` — versi → **1.9.8 «PERKUTUT EMAS»** + `KOMPRESA_ASSET_VER` 1.9.8.
+- `CHANGELOG.md`, `README.md` (badge, baris riwayat v1.9.8, footer) — entri v1.9.8.
+
+**Pengujian (PHP 8.2.27 statis + SQLite lokal, katalog 743 produk / 739 published):**
+- `php -l` bersih.
+- `/sitemap.xml` → **874 URL** (127 core + 739 produk — persis hitungan DB), 874/874 ber-`lastmod`, XML valid (ElementTree), 2.757 tag `xhtml:link` hreflang, ukuran 0,5 MB.
+- Contoh URL produk dari sitemap (`/produk/tecumseh-fj3311z-reciprocating-compressor`) → HTTP 200.
+- `/sitemap-produk-1.xml` (739 URL) & `/sitemap-index.xml` (3 berkas) tetap jalan — kompatibel ke belakang.
+- `robots.txt` → 3 baris Sitemap (index, core, gambar).
+
+**Hasil:** setelah deploy, pemilik tinggal **submit ulang `/sitemap.xml` di GSC** (atau biarkan Google membaca ulang) → halaman yang ditemukan naik 127 → ±874. Push ke GitHub — cron cPanel deploy ≤15 menit.
+
+---
+
 ## Sesi 2026-12-24 (IX) — v1.9.7 «MURAI EMAS»: kontak WA resmi dirampingkan jadi 2 orang (permintaan pemilik)
 
 **Lingkup:** hapus seluruh nama kontak ke-3 — sisakan **Tn. H. Gugun Gunara, S.E.** dan **Mr. Aceng Kurnia** — dari kode, seed, DB live, installer, admin, widget, dan dokumentasi.

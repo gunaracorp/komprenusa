@@ -438,9 +438,12 @@ function jsonld_script(array $graphs): string
 
 function sitemap_xml(): string
 {
-    /* Sitemap CORE — semua URL KECUALI produk. Produk dipecah ke
-       sitemap-produk-1..N.xml (5.000 SKU/berkas, Roadmap #18) agar
-       siap 20.000+ produk; sitemap-index.xml mendaftar semuanya. */
+    /* Sitemap UTAMA — core + SEMUA produk inline (fix v1.9.8: dulu produk
+       hanya ada di sitemap-produk-1..N.xml, sehingga /sitemap.xml yang
+       di-submit ke Google Search Console hanya membawa ±127 URL core dan
+       700+ URL produk tak pernah ditemukan Google. Batas Google per
+       sitemap = 50.000 URL / 50 MB → inline bila ≤45.000 produk; bila
+       lebih, chunk sitemap-produk-N + sitemap-index yang menghandle. */
     $base = base_url();
     $urls = [];
 
@@ -492,6 +495,24 @@ function sitemap_xml(): string
     $st = db()->query('SELECT slug FROM pages WHERE published = 1');
     foreach ($st as $r) {
         $add('/halaman/' . $r['slug'], 'monthly', 0.5, $alts('/halaman/' . $r['slug']));
+    }
+
+    /* v1.9.8 — SEMUA produk inline di sitemap.xml (lastmod per produk dari
+       updated_at, sama seperti chunk). Ini yang membuat 700+ URL produk
+       akhirnya terbaca Google dari berkas yang di-submit di GSC. */
+    $nProducts = (int)db()->query('SELECT COUNT(*) AS n FROM products WHERE published = 1 AND ' . pub_sql())->fetch()['n'];
+    if ($nProducts <= 45000) {
+        $st = db()->query('SELECT slug, updated_at FROM products WHERE published = 1 AND ' . pub_sql() . ' ORDER BY id');
+        foreach ($st as $r) {
+            $lastmod = $r['updated_at'] ? gmdate('Y-m-d', strtotime((string)$r['updated_at'])) : date('Y-m-d');
+            $entry = "  <url>\n    <loc>" . e($base . u('/produk/' . $r['slug'])) . "</loc>\n" .
+                "    <lastmod>{$lastmod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n";
+            foreach ($alts('/produk/' . $r['slug']) as $lg => $alt) {
+                $entry .= '    <xhtml:link rel="alternate" hreflang="' . $lg . '" href="' . e($alt) . "\"/>\n";
+            }
+            $entry .= "  </url>\n";
+            $urls[] = $entry;
+        }
     }
 
     return '<?xml version="1.0" encoding="UTF-8"?>' . "\n" .
@@ -632,6 +653,7 @@ function robots_txt(): string
     $lines[] = '';
     $lines[] = 'Sitemap: ' . $base . '/sitemap-index.xml';
     $lines[] = 'Sitemap: ' . $base . '/sitemap.xml';
+    $lines[] = 'Sitemap: ' . $base . '/sitemap-gambar.xml';
     $lines[] = '';
     $lines[] = '# KOMPRESA CMS ' . KOMPRESA_VERSION . ' — ' . setting('site_url');
     return implode("\n", $lines);

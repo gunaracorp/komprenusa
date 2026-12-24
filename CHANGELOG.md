@@ -2,6 +2,21 @@
 
 Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer 2.0.0 · zona waktu Asia/Jakarta.
 
+## [1.9.2] — 2026-12-24 (UNGU BIRU)
+
+> Rebrand visual menyeluruh: identitas **ungu-biru** (#4F46E5) pada **satu tema terang**; sistem ikon SVG anti-"?"; header standar internasional. Semua kontras kunci dihitung numerik (WCAG 2.2 AA lulus).
+
+### Changed
+- **Identitas warna baru** — storefront satu tema terang: primary #4F46E5 (hover #4338CA, deep #312E81), heading #1E1B4B, teks #1E293B, latar #F7F7FC, surface #FFFFFF, garis rgba(79,70,229,.14); tombol WhatsApp teal resmi #0F766E→#115E59 (putih 5,5:1); aksen emas hanya untuk badge diskon. 19 kombinasi kontras diuji — lulus AA.
+- **Mode siang/malam dihapus** — tombol 🌙, JS localStorage `kompresa_theme`, blok `html[data-theme="light"]`, dan meta theme-color dinamis dibersihkan; satu tema konsisten di semua halaman.
+- **Header v2** — satu baris tanpa wrap: logo · nav · pencarian · keranjang/favorit (SVG) · bahasa ringkas ID/EN/中文 · WA. Nav penuh ≥1367px, burger di bawahnya; status aktif = garis gradien, bukan blob.
+
+### Fixed
+- **Ikon "??"/emoji rusak** — seluruh ikon UI (keranjang, favorit, bandingkan, WA, tag, why-us, sosial, 10 ikon kategori) kini SVG inline lewat `icon_svg()` / `category_icon()` baru di `app/helpers.php`; ikon kategori dipetakan dari **slug** sehingga kebal data emoji rusak di database.
+- **Tombol kartu produk terpotong** — baris aksi diformat ulang: CTA WhatsApp lebar penuh 1 baris + "Baca Selengkapnya"/keranjang di baris kedua; ikon hati/bandingkan jadi tombol bulat bersih di atas foto.
+- **Token CSS tak terdefinisi** — `--muted`, `--bg`, `--grad-text` dipakai halaman Tentang tanpa pernah didefinisikan (judul berisiko transparan/tak terlihat); kini didefinisikan di `:root`.
+- **admin.css** — aksen cyan → ungu (panel admin tetap gelap, ikut identitas baru).
+
 ## [1.9.0] — 2026-12-18 (CAMAR EMAS)
 
 > Batch 11 — Portal Reseller, Analitik & Staging: 4 langkah roadmap baru (#97 portal reseller tahap pencatatan, #67 heatmap-lite self-hosted, #62 GA4 ecommerce events, #72 staging environment) + 4 perbaikan yang ditemukan lewat pengujian runtime nyata (PHP 8.2 + SQLite sandbox, smoke test resmi 21/21 + uji fungsional 32/32 — semuanya hijau).

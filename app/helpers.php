@@ -725,3 +725,71 @@ function active_nav(string $prefix): bool
     }
     return str_starts_with($r, $prefix);
 }
+
+/* ═══════════ Ikon SVG inline — v1.9.2 «UNGU BIRU» ═══════════
+   Pengganti emoji UI (♥ ⚖ 🏷️ 💬 🧺 🔍 📞 ✉️ 🛡️ 💰 🚚 📦 🏠 ❄️ ⚙️ dst.) yang
+   gagal render menjadi "?" pada sebagian font/hosting. Ikon 24×24, stroke
+   currentColor — mewarisi warna konteks, konsisten di terang/gelap/print. */
+
+function icon_svg(string $name, string $class = 'ic'): string
+{
+    static $I = [
+        'search'    => '<circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/>',
+        'zoom'      => '<circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/><path d="M11 8.5v5M8.5 11h5"/>',
+        'cart'      => '<path d="M3 4h2l2.3 12.3a1.6 1.6 0 0 0 1.6 1.3h8.6a1.6 1.6 0 0 0 1.6-1.3L21 8H6"/><circle cx="10" cy="20.4" r="1.4"/><circle cx="17.4" cy="20.4" r="1.4"/>',
+        'heart'     => '<path d="M12 20.3S3.4 15 3.4 9.3a4.9 4.9 0 0 1 8.6-3.2 4.9 4.9 0 0 1 8.6 3.2C20.6 15 12 20.3 12 20.3z"/>',
+        'compare'   => '<path d="M8 7 4 11l4 4"/><path d="m16 7 4 4-4 4"/><path d="M4 11h16"/>',
+        'chat'      => '<path d="M21 11.5a8.5 8.5 0 0 1-12.7 7.4L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/>',
+        'wa'        => '<path class="ic-fill" d="M12 2.5A9.4 9.4 0 0 0 3.6 16.6L2.5 21.5l5-1.2A9.4 9.4 0 1 0 12 2.5z"/><path d="M8.8 7.8c.3 3 3.3 6 6.4 6.4l1.6-1.6 2.2.7v2.1c-.1.9-.9 1.5-1.8 1.4-4.7-.4-9.2-4.9-9.6-9.6-.1-.9.5-1.7 1.4-1.8h2.1l.7 2.2-1.6 1.6z" fill="#fff" stroke="none"/>',
+        'phone'     => '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
+        'mail'      => '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+        'tag'       => '<path d="M12 2H4a2 2 0 0 0-2 2v8l9.3 9.3a2 2 0 0 0 2.8 0l7.2-7.2a2 2 0 0 0 0-2.8L12 2z"/><circle cx="7.5" cy="7.5" r="1.2"/>',
+        'shield'    => '<path d="M12 2.5 20 6v5c0 4.9-3.4 8.6-8 10-4.6-1.4-8-5.1-8-10V6l8-3.5z"/>',
+        'wallet'    => '<rect x="2.5" y="6.5" width="19" height="12" rx="2"/><path d="M2.5 10.5h19"/><circle cx="17" cy="14" r="1.1"/>',
+        'truck'     => '<path d="M14 17H5V6h9v11z"/><path d="M14 9h4l3 3.5V17h-3"/><circle cx="7.5" cy="17.5" r="1.6"/><circle cx="17.5" cy="17.5" r="1.6"/>',
+        'box'       => '<path d="m21 8-9-5-9 5v8l9 5 9-5V8z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/>',
+        'home'      => '<path d="m3 10.5 9-7.5 9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/>',
+        'snowflake' => '<path d="M12 2v20"/><path d="m4.9 4.9 14.2 14.2"/><path d="M19.1 4.9 4.9 19.1"/>',
+        'cog'       => '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M21.2 12h-2.6M5.4 12H2.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8M18.5 18.5l-1.8-1.8M7.3 7.3 5.5 5.5"/>',
+        'flask'     => '<path d="M9.5 3h5"/><path d="M10.5 3v5.8L5.2 18a2 2 0 0 0 1.8 3h10a2 2 0 0 0 1.8-3l-5.3-9.2V3"/>',
+        'wrench'    => '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+        'building'  => '<rect x="4.5" y="3" width="15" height="18" rx="1"/><path d="M9 7h1.5M13.5 7H15M9 11h1.5M13.5 11H15M9 15h1.5M13.5 15H15"/><path d="M10.5 21v-3.5h3V21"/>',
+        'cube'      => '<path d="m21 8-9-5-9 5v8l9 5 9-5V8z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/>',
+        'pipe'      => '<path d="M7 3v6a4 4 0 0 0 4 4h10"/><path d="M4 3v6a7 7 0 0 0 7 7h10"/>',
+        'droplet'   => '<path d="M12 2.7s6.3 6.6 6.3 10.8a6.3 6.3 0 0 1-12.6 0C5.7 9.3 12 2.7 12 2.7z"/>',
+        'bolt'      => '<path d="M13 2 4.5 13.5H11L10 22l8.5-11.5H12L13 2z"/>',
+        'fan'       => '<circle cx="12" cy="12" r="1.8"/><path d="M12 10.2C12 6.5 10.5 4.5 7.5 3.5c2.5-1.5 6.5 0 6.5 4 0 1.2-.4 2-1 2.7"/><path d="M13.8 12c3.7 0 5.7 1.5 6.7 4.5 1.5-2.5 0-6.5-4-6.5-1.2 0-2 .4-2.7 1"/><path d="M10.2 13.8c-3.7 0-5.7 1.5-6.7 4.5-1.5-2.5 0-6.5 4-6.5 1.2 0 2 .4 2.7 1"/>',
+        'share'     => '<path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>',
+        'gift'      => '<rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v8.5h14V12"/><path d="M12 8v12.5"/><path d="M12 8s-1.6-4.5-4.2-4.5a2.1 2.1 0 0 0 0 4.2"/><path d="M12 8s1.6-4.5 4.2-4.5a2.1 2.1 0 0 1 0 4.2"/>',
+        'trash'     => '<path d="M4 7h16"/><path d="M9.5 7V5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2"/><path d="m6.5 7 .8 12.2A2 2 0 0 0 9.3 21h5.4a2 2 0 0 0 2-1.8L17.5 7"/>',
+        'pin'       => '<path d="M12 21s-7-5.8-7-11a7 7 0 0 1 14 0c0 5.2-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+        'clock'     => '<circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/>',
+        'user'      => '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.8-3.5 4-5.5 7.5-5.5s6.7 2 7.5 5.5"/>',
+        'file'      => '<path d="M14 2.5H7a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7.5l-5-5z"/><path d="M14 2.5v5h5"/>',
+        'folder'    => '<path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/>',
+        'fire'      => '<path d="M12 3c.5 3-4.5 5-4.5 9a4.5 4.5 0 0 0 9 0c0-2-1-3.3-2-4.5-.5 1.2-1.3 1.8-2 2 .5-2-.1-4.3-.5-6.5z"/>',
+        'ig'        => '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" class="ic-fill"/>',
+        'fb'        => '<path d="M15.5 4.5H13a3 3 0 0 0-3 3v3H7.5v3H10v6h3v-6h2.5l.5-3H13v-2.5a.5.5 0 0 1 .5-.5h2z"/>',
+        'tt'        => '<path d="M14 3v10.5a3.8 3.8 0 1 1-3.8-3.8"/><path d="M14 4.5c.8 2 2.5 3.3 4.5 3.5"/>',
+    ];
+    return '<svg class="' . $class . '" viewBox="0 0 24 24" aria-hidden="true">' . ($I[$name] ?? $I['box']) . '</svg>';
+}
+
+/* Ikon kategori dari slug — TIDAK membaca kolom `icon` di database karena
+   nilainya emoji yang bisa rusak ("?") saat seeding; slug stabil. */
+function category_icon(string $slug): string
+{
+    $map = [
+        'ac-split'             => 'snowflake',
+        'kompresor'            => 'cog',
+        'refrigerant'          => 'flask',
+        'spare-part-ac'        => 'wrench',
+        'chiller-vrv-vrf'      => 'building',
+        'mesin-pendingin'      => 'cube',
+        'pipa-fitting'         => 'pipe',
+        'oli-cairan'           => 'droplet',
+        'aksesoris-ac'         => 'bolt',
+        'evaporator-kondensor' => 'fan',
+    ];
+    return icon_svg($map[$slug] ?? 'box');
+}

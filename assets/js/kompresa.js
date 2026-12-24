@@ -33,29 +33,6 @@
         });
     }
 
-    /* ---------- Dark mode storefront (Roadmap #46) ----------
-       Prioritas: localStorage > prefers-color-scheme. Persist 1 tahun. */
-    var themeBtn = $('#themeToggle');
-    var setTheme = function (mode) {
-        document.documentElement.setAttribute('data-theme', mode);
-        try { localStorage.setItem('kompresa_theme', mode); } catch (e) { }
-        var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', mode === 'light' ? '#f4f8fc' : '#0b1120');
-        if (themeBtn) themeBtn.textContent = mode === 'light' ? '☀️' : '🌙';
-    };
-    (function () {
-        var saved = null;
-        try { saved = localStorage.getItem('kompresa_theme'); } catch (e) { }
-        if (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) saved = 'light';
-        if (saved === 'light') setTheme('light');
-    })();
-    if (themeBtn) {
-        themeBtn.addEventListener('click', function () {
-            var cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
-            setTheme(cur === 'light' ? 'dark' : 'light');
-        });
-    }
-
     /* ---------- Lightbox galeri produk + pinch-zoom (Roadmap #87) ---------- */
     var lb = $('#pdLightbox'), pdBtn = $('#pdZoomBtn'), pdMain = $('#pdImgMain');
     if (lb && pdBtn && pdMain) {

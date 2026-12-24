@@ -13,10 +13,10 @@ $wa3 = setting('wa_name_3') ? ['n' => setting('wa_name_3'), 'v' => setting('wa_n
             </a>
             <p><?= e(t('footer_about')) ?></p>
             <div class="f-social">
-                <?php if (setting('instagram')): ?><a href="<?= e(setting('instagram')) ?>" target="_blank" rel="noopener" aria-label="Instagram">📸</a><?php endif; ?>
-                <?php if (setting('facebook')): ?><a href="<?= e(setting('facebook')) ?>" target="_blank" rel="noopener" aria-label="Facebook">📘</a><?php endif; ?>
-                <?php if (setting('tiktok')): ?><a href="<?= e(setting('tiktok')) ?>" target="_blank" rel="noopener" aria-label="TikTok">🎵</a><?php endif; ?>
-                <a href="<?= e(wa_link(setting('wa_number'))) ?>" target="_blank" rel="noopener" aria-label="WhatsApp">💬</a>
+                <?php if (setting('instagram')): ?><a href="<?= e(setting('instagram')) ?>" target="_blank" rel="noopener" aria-label="Instagram"><?= icon_svg('ig') ?></a><?php endif; ?>
+                <?php if (setting('facebook')): ?><a href="<?= e(setting('facebook')) ?>" target="_blank" rel="noopener" aria-label="Facebook"><?= icon_svg('fb') ?></a><?php endif; ?>
+                <?php if (setting('tiktok')): ?><a href="<?= e(setting('tiktok')) ?>" target="_blank" rel="noopener" aria-label="TikTok"><?= icon_svg('tt') ?></a><?php endif; ?>
+                <a href="<?= e(wa_link(setting('wa_number'))) ?>" target="_blank" rel="noopener" aria-label="WhatsApp"><?= icon_svg('wa') ?></a>
             </div>
         </div>
 
@@ -34,16 +34,16 @@ $wa3 = setting('wa_name_3') ? ['n' => setting('wa_name_3'), 'v' => setting('wa_n
 
         <div class="f-col reveal">
             <h4><?= e(t('footer_contact')) ?></h4>
-            <p>📍 <?= e(setting('address')) ?></p>
-            <p>🕐 <?= e(setting('business_hours')) ?></p>
-            <p>📞 <a href="tel:+<?= e(preg_replace('/\D/', '', setting('phone'))) ?>"><?= e(setting('phone')) ?></a></p>
-            <p>✉️ <a href="mailto:<?= e(setting('email')) ?>"><?= e(setting('email')) ?></a></p>
+            <p><?= icon_svg('pin') ?> <?= e(setting('address')) ?></p>
+            <p><?= icon_svg('clock') ?> <?= e(setting('business_hours')) ?></p>
+            <p><?= icon_svg('phone') ?> <a href="tel:+<?= e(preg_replace('/\D/', '', setting('phone'))) ?>"><?= e(setting('phone')) ?></a></p>
+            <p><?= icon_svg('mail') ?> <a href="mailto:<?= e(setting('email')) ?>"><?= e(setting('email')) ?></a></p>
         </div>
 
         <div class="f-col reveal">
             <h4><?= e(t('our_contacts')) ?></h4>
             <?php foreach (array_filter([$wa1, $wa2, $wa3]) as $wc): ?>
-            <p>💬 <a target="_blank" rel="noopener" href="<?= e(wa_link($wc['v'])) ?>"><?= e($wc['n']) ?> — <?= e($wc['v']) ?></a></p>
+            <p><?= icon_svg('chat') ?> <a target="_blank" rel="noopener" href="<?= e(wa_link($wc['v'])) ?>"><?= e($wc['n']) ?> — <?= e($wc['v']) ?></a></p>
             <?php endforeach; ?>
             <p class="f-pay"><?= e(t('footer_payments')) ?></p>
         </div>

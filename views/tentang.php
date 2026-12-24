@@ -308,8 +308,8 @@ $T = $L === 'en' ? [
         <div class="abt-cta-panel reveal">
             <h2><?= e($T['contact_t']) ?></h2>
             <p><?= e(setting('address')) ?></p>
-            <p class="abt-tel">📞 <?= e(setting('phone')) ?> · ✉️ <?= e(setting('email')) ?></p>
-            <a class="btn btn-glow btn-lg" target="_blank" rel="noopener" href="<?= e(wa_link(setting('wa_number'), wa_context_text())) ?>">💬 <?= e(t('btn_wa_order')) ?></a>
+            <p class="abt-tel"><?= icon_svg('phone') ?> <?= e(setting('phone')) ?> · <?= icon_svg('mail') ?> <?= e(setting('email')) ?></p>
+            <a class="btn btn-glow btn-lg" target="_blank" rel="noopener" href="<?= e(wa_link(setting('wa_number'), wa_context_text())) ?>"><?= icon_svg('wa') ?> <?= e(t('btn_wa_order')) ?></a>
         </div>
     </div>
 </section>

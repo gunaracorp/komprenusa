@@ -60,7 +60,7 @@ if (KOMPRESA_APP_ENV === 'staging') {
 <link rel="icon" type="image/png" href="/assets/img/brand/favicon-64.png">
 <link rel="apple-touch-icon" href="/assets/img/brand/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="theme-color" content="#0b1120">
+<meta name="theme-color" content="#4f46e5">
 <?php /* Splash iOS (Roadmap #84) — file dibuat via php tools/build_splash.php */
 $splashes = [
     ['1290x2796', '(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3)'],

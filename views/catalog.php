@@ -123,7 +123,7 @@ $buildUrl = function (array $extra = []) use ($f, $cat, $brand, $tag): string {
                 <button class="btn btn-glow btn-block" type="submit"><?= e(t('filter_apply')) ?></button>
                 <a class="btn btn-ghost btn-block" href="<?= u('/produk') ?>"><?= e(t('filter_reset')) ?></a>
                 <button class="btn btn-ghost btn-block" type="button" data-share
-                        data-ok="<?= e(t('share_copied')) ?>">🔗 <?= e(t('share_filter')) ?></button>
+                        data-ok="<?= e(t('share_copied')) ?>"><?= icon_svg('share') ?> <?= e(t('share_filter')) ?></button>
             </form>
         </aside>
 
@@ -154,7 +154,7 @@ $buildUrl = function (array $extra = []) use ($f, $cat, $brand, $tag): string {
             <?php endif; ?>
             <?php else: ?>
             <div class="empty-state reveal">
-                <span class="empty-icon">🔍</span>
+                <span class="empty-icon"><?= icon_svg('search') ?></span>
                 <p><?= e(t('no_results')) ?></p>
                 <a class="btn btn-outline" href="<?= u('/produk') ?>"><?= e(t('filter_reset')) ?></a>
             </div>

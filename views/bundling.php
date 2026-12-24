@@ -5,7 +5,7 @@
 <section class="section page-head">
     <div class="wrap">
         <nav class="crumbs"><a href="<?= u('/') ?>"><?= e(t('home')) ?></a> › <span><?= e(t('bundling_title')) ?></span></nav>
-        <h1 class="page-title reveal">🎁 <?= e(t('bundling_title')) ?></h1>
+        <h1 class="page-title reveal"><?= icon_svg('gift') ?> <?= e(t('bundling_title')) ?></h1>
         <p class="page-sub reveal"><?= e(t('bundling_desc')) ?></p>
     </div>
 </section>
@@ -19,14 +19,14 @@
                 <a class="p-media" href="<?= u('/bundling/' . $b['slug']) ?>">
                     <img src="<?= e($bImg) ?>" alt="<?= e(tf($b, 'title')) ?> — paket bundling KOMPRESA" loading="lazy" decoding="async" width="400" height="300">
                     <?php if (!empty($b['badge'])): ?><span class="p-badge b-hot"><?= e($b['badge']) ?></span><?php endif; ?>
-                    <span class="p-brand">🎁 <?= e(sprintf(t('bundle_n_items'), (int)$b['n_items'])) ?></span>
+                    <span class="p-brand"><?= icon_svg('gift') ?> <?= e(sprintf(t('bundle_n_items'), (int)$b['n_items'])) ?></span>
                 </a>
                 <div class="p-body">
                     <h3 itemprop="name"><a href="<?= u('/bundling/' . $b['slug']) ?>"><?= e(tf($b, 'title')) ?></a></h3>
                     <p class="p-short"><?= e(excerpt_of(tf($b, 'short'), 80)) ?></p>
                     <div class="p-meta">
                         <span class="p-stock ok"><?= e(t('bundle_ready')) ?></span>
-                        <span class="p-quote">🏷️ <?= e(t('quote_note')) ?></span>
+                        <span class="p-quote"><?= icon_svg('tag') ?> <?= e(t('quote_note')) ?></span>
                     </div>
                     <div class="p-actions">
                         <a class="btn btn-glow btn-sm" href="<?= u('/bundling/' . $b['slug']) ?>"><?= e(t('bundle_see')) ?></a>

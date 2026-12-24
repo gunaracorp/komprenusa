@@ -18,9 +18,9 @@ $banners = $banners ?? [];
                 <span class="word-anim">Kompresor Inverter</span>
             </p>
             <div class="hero-cta reveal">
-                <a class="btn btn-glow magnetic" href="<?= u('/produk') ?>">🧊 <?= e(t('hero_cta_catalog')) ?></a>
+                <a class="btn btn-glow magnetic" href="<?= u('/produk') ?>"><?= icon_svg('box') ?> <?= e(t('hero_cta_catalog')) ?></a>
                 <a class="btn btn-outline magnetic" target="_blank" rel="noopener"
-                   href="<?= e(wa_link(setting('wa_number'))) ?>">💬 <?= e(t('hero_cta_wa')) ?></a>
+                   href="<?= e(wa_link(setting('wa_number'))) ?>"><?= icon_svg('wa') ?> <?= e(t('hero_cta_wa')) ?></a>
             </div>
             <dl class="hero-stats reveal" id="heroStats">
                 <div><dt class="counter" data-count="<?= e(setting('stat_year')) ?>" data-plain="<?= e(setting('stat_year')) ?>">0</dt><dd><?= e(t('stat_years')) ?></dd></div>
@@ -71,7 +71,7 @@ $banners = $banners ?? [];
         <div class="cat-grid">
             <?php foreach ($cats as $c): ?>
             <a class="cat-card reveal tilt" href="<?= u('/kategori/' . $c['slug']) ?>">
-                <span class="cat-icon"><?= e($c['icon'] ?: '🧊') ?></span>
+                <span class="cat-icon"><?= category_icon($c['slug'] ?? '') ?></span>
                 <h3><?= e(tf($c, 'name')) ?></h3>
                 <p><?= e(excerpt_of(tf($c, 'desc'), 80)) ?></p>
                 <span class="cat-count"><?= (int)$c['product_count'] ?> <?= e(t('nav_products')) ?> →</span>
@@ -104,7 +104,7 @@ $banners = $banners ?? [];
 <section class="section" id="deals">
     <div class="wrap">
         <header class="sec-head reveal">
-            <h2>🔥 <?= e(t('sec_deals')) ?></h2>
+            <h2><?= icon_svg('fire') ?> <?= e(t('sec_deals')) ?></h2>
         </header>
         <div class="p-grid">
             <?php foreach ($deals as $p) {
@@ -120,7 +120,7 @@ $banners = $banners ?? [];
 <section class="section" id="bundling">
     <div class="wrap">
         <header class="sec-head reveal">
-            <h2>🎁 <?= e(t('bundle_home_title')) ?></h2>
+            <h2><?= icon_svg('gift') ?> <?= e(t('bundle_home_title')) ?></h2>
             <p><?= e(t('bundle_home_sub')) ?></p>
         </header>
         <div class="p-grid">
@@ -129,7 +129,7 @@ $banners = $banners ?? [];
                 <a class="p-media" href="<?= u('/bundling/' . $b['slug']) ?>">
                     <img src="<?= e($bImg) ?>" alt="<?= e(tf($b, 'title')) ?> — paket bundling KOMPRESA" loading="lazy" decoding="async" width="400" height="300">
                     <?php if (!empty($b['badge'])): ?><span class="p-badge b-hot"><?= e($b['badge']) ?></span><?php endif; ?>
-                    <span class="p-brand">🎁 <?= e(sprintf(t('bundle_n_items'), (int)$b['n_items'])) ?></span>
+                    <span class="p-brand"><?= icon_svg('gift') ?> <?= e(sprintf(t('bundle_n_items'), (int)$b['n_items'])) ?></span>
                 </a>
                 <div class="p-body">
                     <h3><a href="<?= u('/bundling/' . $b['slug']) ?>"><?= e(tf($b, 'title')) ?></a></h3>
@@ -173,7 +173,7 @@ $banners = $banners ?? [];
         <div class="why-grid">
             <?php for ($i = 1; $i <= 4; $i++): ?>
             <div class="why-card reveal tilt">
-                <span class="why-icon"><?= ['🛡️', '💰', '🚚', '📦'][$i - 1] ?></span>
+                <span class="why-icon"><?= icon_svg(['shield', 'wallet', 'truck', 'box'][$i - 1]) ?></span>
                 <h3><?= e(t('why_' . $i . '_t')) ?></h3>
                 <p><?= e(t('why_' . $i . '_d')) ?></p>
             </div>
@@ -264,7 +264,7 @@ $banners = $banners ?? [];
                         setting('wa_name_3') ? ['n' => setting('wa_name_3'), 'v' => setting('wa_number_3')] : null,
                     ]) as $wc): ?>
                     <a class="btn btn-glow" target="_blank" rel="noopener" href="<?= e(wa_link($wc['v'])) ?>">
-                        💬 <?= e($wc['n']) ?> · <?= e($wc['v']) ?>
+                        <?= icon_svg('chat') ?> <?= e($wc['n']) ?> · <?= e($wc['v']) ?>
                     </a>
                     <?php endforeach; ?>
                 </div>

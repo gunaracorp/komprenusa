@@ -77,21 +77,21 @@ $contacts = array_filter([
 
         <aside class="contact-info reveal">
             <div class="info-card">
-                <h3>📍 <?= e(t('visit_us')) ?></h3>
+                <h3><?= icon_svg('pin') ?> <?= e(t('visit_us')) ?></h3>
                 <p><?= e(setting('office_name')) ?><br><?= e(setting('address')) ?></p>
                 <a class="btn btn-ghost btn-sm" target="_blank" rel="noopener"
                    href="https://www.google.com/maps/search/?api=1&query=<?= e(rawurlencode(setting('maps_query'))) ?>"><?= e(t('maps_open')) ?> →</a>
             </div>
             <div class="info-card">
-                <h3>🕐 <?= e(t('office_hours')) ?></h3>
+                <h3><?= icon_svg('clock') ?> <?= e(t('office_hours')) ?></h3>
                 <p><?= e(setting('business_hours')) ?> WIB</p>
             </div>
             <div class="info-card">
-                <h3>💬 <?= e(t('our_contacts')) ?></h3>
+                <h3><?= icon_svg('chat') ?> <?= e(t('our_contacts')) ?></h3>
                 <?php foreach ($contacts as $wc): ?>
                 <p><a target="_blank" rel="noopener" href="<?= e(wa_link($wc['v'])) ?>"><strong><?= e($wc['n']) ?></strong> — <?= e($wc['v']) ?></a></p>
                 <?php endforeach; ?>
-                <p>✉️ <a href="mailto:<?= e(setting('email')) ?>"><?= e(setting('email')) ?></a></p>
+                <p><?= icon_svg('mail') ?> <a href="mailto:<?= e(setting('email')) ?>"><?= e(setting('email')) ?></a></p>
             </div>
         </aside>
     </div>

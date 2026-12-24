@@ -20,26 +20,26 @@ $availL = ['ready' => t('avail_ready'), 'preorder' => t('avail_preorder'), 'habi
             data-sku="<?= e($p['sku']) ?>" data-slug="<?= e($p['slug']) ?>"
             data-name="<?= e(tf($p, 'name')) ?>" data-img="<?= e($img) ?>"
             data-brand="<?= e($p['brand_name'] ?? '') ?>"
-            aria-label="<?= e(t('fav_add')) ?>" title="<?= e(t('fav_add')) ?>">♥</button>
+            aria-label="<?= e(t('fav_add')) ?>" title="<?= e(t('fav_add')) ?>"><?= icon_svg('heart') ?></button>
     <button class="p-fav p-cmp" type="button" data-cmp
             data-sku="<?= e($p['sku']) ?>" data-slug="<?= e($p['slug']) ?>"
             data-name="<?= e(tf($p, 'name')) ?>"
-            aria-label="<?= e(t('cmp_add')) ?>" title="<?= e(t('cmp_add')) ?>">⚖</button>
+            aria-label="<?= e(t('cmp_add')) ?>" title="<?= e(t('cmp_add')) ?>"><?= icon_svg('compare') ?></button>
     <div class="p-body">
         <h3 itemprop="name"><a href="<?= u('/produk/' . $p['slug']) ?>"><?= e(tf($p, 'name')) ?></a></h3>
         <p class="p-short"><?= e(excerpt_of(tf($p, 'short'), 70)) ?></p>
         <div class="p-meta">
             <span class="p-stock <?= $avail === 'ready' ? 'ok' : ($avail === 'habis' ? 'no' : 'pre') ?>"><?= e($availL) ?></span>
-            <span class="p-quote">🏷️ <?= e(t('quote_note')) ?></span>
+            <span class="p-quote"><?= icon_svg('tag') ?> <?= e(t('quote_note')) ?></span>
         </div>
         <div class="p-actions">
             <a class="btn btn-wa btn-sm" target="_blank" rel="noopener"
-               href="<?= e(wa_link(setting('wa_number'), wa_order_text($p), true)) ?>">💬 <?= e(t('ask_price')) ?></a>
+               href="<?= e(wa_link(setting('wa_number'), wa_order_text($p), true)) ?>"><?= icon_svg('wa') ?> <?= e(t('ask_price')) ?></a>
             <a class="btn btn-ghost btn-sm" href="<?= u('/produk/' . $p['slug']) ?>"><?= e(t('read_more')) ?></a>
             <button class="btn btn-cart btn-sm" type="button" data-add
                     data-sku="<?= e($p['sku']) ?>" data-slug="<?= e($p['slug']) ?>"
                     data-name="<?= e(tf($p, 'name')) ?>" data-img="<?= e($img) ?>"
-                    data-ok="<?= e(t('cart_added')) ?>" aria-label="<?= e(t('cart_add')) ?>">🧺</button>
+                    data-ok="<?= e(t('cart_added')) ?>" aria-label="<?= e(t('cart_add')) ?>"><?= icon_svg('cart') ?></button>
         </div>
     </div>
 </article>

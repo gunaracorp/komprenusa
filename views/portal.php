@@ -25,13 +25,13 @@ $stLabel = [
         <?php /* ── Sidebar profil ─────────────────────────────── */ ?>
         <aside class="portal-side reveal">
             <div class="info-card">
-                <h3>👤 <?= e($_SESSION['customer_name'] ?? '') ?></h3>
+                <h3><?= icon_svg('user') ?> <?= e($_SESSION['customer_name'] ?? '') ?></h3>
                 <p><strong><?= e($me['company'] !== '' ? $me['company'] : t('res_member')) ?></strong></p>
-                <p>✉️ <?= e($me['email']) ?><br>📞 <?= e($me['phone'] !== '' ? $me['phone'] : '—') ?></p>
+                <p><?= icon_svg('mail') ?> <?= e($me['email']) ?><br><?= icon_svg('phone') ?> <?= e($me['phone'] !== '' ? $me['phone'] : '—') ?></p>
                 <span class="p-status p-st-active"><?= e(t('res_st_active')) ?></span>
             </div>
             <div class="info-card">
-                <h3>💬 <?= e(t('res_followup')) ?></h3>
+                <h3><?= icon_svg('chat') ?> <?= e(t('res_followup')) ?></h3>
                 <p><?= e(t('res_followup_sub')) ?></p>
                 <a class="btn btn-wa btn-block" target="_blank" rel="noopener" href="<?= e(wa_link(setting('wa_number'), t('res_wa_text') . ' — ' . ($me['company'] !== '' ? $me['company'] : $me['name']))) ?>">🟢 <?= e(t('res_wa_btn')) ?></a>
                 <form method="post" action="<?= u('/reseller/keluar') ?>" class="portal-logout">
@@ -49,7 +49,7 @@ $stLabel = [
 
             <?php /* ── Form permintaan penawaran baru ────────────── */ ?>
             <div class="portal-card reveal">
-                <h2>📝 <?= e(t('res_quote_new')) ?></h2>
+                <h2><?= icon_svg('file') ?> <?= e(t('res_quote_new')) ?></h2>
                 <p class="res-hint"><?= e(t('res_quote_new_sub')) ?></p>
                 <form method="post" action="<?= u('/reseller/permintaan') ?>" class="c-form">
                     <?= csrf_field() ?>
@@ -65,7 +65,7 @@ $stLabel = [
 
             <?php /* ── Riwayat permintaan ────────────────────────── */ ?>
             <div class="portal-card reveal">
-                <h2>🗂️ <?= e(t('res_quotes_title')) ?> <span class="pill"><?= count($myQuotes) ?></span></h2>
+                <h2><?= icon_svg('folder') ?> <?= e(t('res_quotes_title')) ?> <span class="pill"><?= count($myQuotes) ?></span></h2>
                 <?php if (!$myQuotes): ?>
                 <p class="res-hint"><?= e(t('res_quote_empty')) ?></p>
                 <?php else: ?>

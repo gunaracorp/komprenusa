@@ -9,7 +9,7 @@
             <p><?= e(t('not_found_desc')) ?></p>
             <div class="hero-cta">
                 <a class="btn btn-glow" href="<?= u('/') ?>"><?= e(t('not_found_back')) ?></a>
-                <a class="btn btn-outline" target="_blank" rel="noopener" href="<?= e(wa_link(setting('wa_number'))) ?>">💬 WhatsApp</a>
+                <a class="btn btn-outline" target="_blank" rel="noopener" href="<?= e(wa_link(setting('wa_number'))) ?>"><?= icon_svg('wa') ?> WhatsApp</a>
             </div>
         </div>
     </div>

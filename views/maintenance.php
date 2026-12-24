@@ -17,7 +17,7 @@
     <img src="/assets/img/brand/logo.png" alt="KOMPRESA" width="88" height="88">
     <h1>KOMPRESA</h1>
     <p><?= e(t('maintenance_note')) ?></p>
-    <a class="btn btn-glow" target="_blank" rel="noopener" href="<?= e(wa_link(setting('wa_number'))) ?>">💬 WhatsApp +<?= e(setting('wa_number')) ?></a>
+    <a class="btn btn-glow" target="_blank" rel="noopener" href="<?= e(wa_link(setting('wa_number'))) ?>"><?= icon_svg('wa') ?> WhatsApp +<?= e(setting('wa_number')) ?></a>
 </main>
 </body>
 </html>

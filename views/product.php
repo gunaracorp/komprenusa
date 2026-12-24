@@ -32,7 +32,7 @@ $availL  = ['ready' => t('avail_ready'), 'preorder' => t('avail_preorder'), 'hab
         <div class="pd-gallery reveal">
             <div class="pd-main-img" id="pdMain">
                 <img src="<?= e($imgs[0]) ?>" alt="<?= e(tf($p, 'name')) ?> — ilustrasi produk" width="600" height="450" id="pdImgMain" fetchpriority="high" decoding="async">
-                <button class="pd-zoom-btn" id="pdZoomBtn" type="button" aria-label="<?= e(t('zoom_open')) ?>" title="<?= e(t('zoom_open')) ?>">🔍</button>
+                <button class="pd-zoom-btn" id="pdZoomBtn" type="button" aria-label="<?= e(t('zoom_open')) ?>" title="<?= e(t('zoom_open')) ?>"><?= icon_svg('zoom') ?></button>
             </div>
             <?php if (!empty($p['video_url'])): ?>
             <a class="pd-video-badge" href="<?= e($p['video_url']) ?>" target="_blank" rel="noopener">▶ <?= e(t('video_badge')) ?></a>
@@ -60,26 +60,26 @@ $availL  = ['ready' => t('avail_ready'), 'preorder' => t('avail_preorder'), 'hab
             <p class="pd-short"><?= e(tf($p, 'short')) ?></p>
 
             <div class="pd-quote-box">
-                <span class="pd-quote-label">💰 <?= e(t('quote_note')) ?></span>
+                <span class="pd-quote-label"><?= icon_svg('tag') ?> <?= e(t('quote_note')) ?></span>
                 <p class="pd-quote-sub"><?= e(t('quote_sub')) ?></p>
                 <div class="pd-quote-wa">
                     <a class="btn btn-glow btn-lg magnetic" target="_blank" rel="noopener"
-                       href="<?= e(wa_link(setting('wa_number'), $waText, true)) ?>">💬 <?= e(t('btn_wa_order')) ?></a>
+                       href="<?= e(wa_link(setting('wa_number'), $waText, true)) ?>"><?= icon_svg('wa') ?> <?= e(t('btn_wa_order')) ?></a>
                     <button class="btn btn-outline btn-lg" type="button" data-add
                             data-sku="<?= e($p['sku']) ?>" data-slug="<?= e($p['slug']) ?>"
                             data-name="<?= e(tf($p, 'name')) ?>" data-img="<?= e($imgs[0]) ?>"
-                            data-ok="<?= e(t('cart_added')) ?>">🧺 <?= e(t('cart_add')) ?></button>
-                    <a class="btn btn-outline btn-lg" href="tel:+<?= e(preg_replace('/\D/', '', setting('phone'))) ?>">📞 <?= e(t('btn_call')) ?></a>
+                            data-ok="<?= e(t('cart_added')) ?>"><?= icon_svg('cart') ?> <?= e(t('cart_add')) ?></button>
+                    <a class="btn btn-outline btn-lg" href="tel:+<?= e(preg_replace('/\D/', '', setting('phone'))) ?>"><?= icon_svg('phone') ?> <?= e(t('btn_call')) ?></a>
                     <button class="btn btn-outline btn-lg" type="button" data-fav data-toggle
                             data-sku="<?= e($p['sku']) ?>" data-slug="<?= e($p['slug']) ?>"
                             data-name="<?= e(tf($p, 'name')) ?>" data-img="<?= e($imgs[0]) ?>"
                             data-brand="<?= e($p['brand_name'] ?? '') ?>"
-                            data-on="♥ <?= e(t('fav_remove')) ?>" data-off="♥ <?= e(t('fav_add')) ?>">
-                        <span class="fav-lbl">♥ <?= e(t('fav_add')) ?></span></button>
+                            data-on="<?= e(t('fav_remove')) ?>" data-off="<?= e(t('fav_add')) ?>">
+                        <span class="fav-lbl"><?= e(t('fav_add')) ?></span></button>
                     <button class="btn btn-outline btn-lg" type="button" data-share
                             data-url="<?= e(base_url() . u('/produk/' . $p['slug'])) ?>"
                             data-title="<?= e(tf($p, 'name')) ?>"
-                            data-ok="<?= e(t('share_copied')) ?>">🔗 <?= e(t('share_copy')) ?></button>
+                            data-ok="<?= e(t('share_copied')) ?>"><?= icon_svg('share') ?> <?= e(t('share_copy')) ?></button>
                 </div>
                 <ul class="pd-quote-list">
                     <li><?= e(t('quote_b1')) ?></li>
@@ -94,7 +94,7 @@ $availL  = ['ready' => t('avail_ready'), 'preorder' => t('avail_preorder'), 'hab
                 <div><dt><?= e(t('availability')) ?></dt><dd><?= e($availL) ?></dd></div>
                 <div><dt><?= e(t('min_order')) ?></dt><dd><?= (int)$p['min_order'] ?> <?= e(t('unit_' . ($p['unit'] ?: 'unit'))) ?></dd></div>
                 <?php if ($stockBr): ?>
-                <div><dt>🏬 <?= e(t('stock_branch')) ?></dt><dd class="pd-branches">
+                <div><dt><?= icon_svg('building') ?> <?= e(t('stock_branch')) ?></dt><dd class="pd-branches">
                     <?php $sbOut = []; foreach ($stockBr as $sb) {
                         $sbOut[] = e($sb['name']) . ' (' . ($sb['qty'] > 0 ? e((string)$sb['qty']) : '0') . ' ' . e(t('unit_' . ($p['unit'] ?: 'unit'))) . ')';
                     } ?>
@@ -108,10 +108,10 @@ $availL  = ['ready' => t('avail_ready'), 'preorder' => t('avail_preorder'), 'hab
             <p class="pd-ship-note"><?= e(setting('shipping_note_' . current_lang())) ?></p>
             <?php /* Paket bundling yang memuat produk ini (Roadmap #39) — cross-sell hemat */ if (!empty($pdBundles)): ?>
             <div class="pd-bundles">
-                <span class="pd-tags-l">🎁 <?= e(t('bundle_cross_title')) ?>:</span>
+                <span class="pd-tags-l"><?= icon_svg('gift') ?> <?= e(t('bundle_cross_title')) ?>:</span>
                 <?php foreach ($pdBundles as $pb): ?>
                 <a class="chip chip-bundle" href="<?= u('/bundling/' . $pb['slug']) ?>">
-                    🎁 <?= e(tf($pb, 'title')) ?> · <?= e(sprintf(t('bundle_n_items'), (int)$pb['n_items'])) ?>
+                    <?= icon_svg('gift') ?> <?= e(tf($pb, 'title')) ?> · <?= e(sprintf(t('bundle_n_items'), (int)$pb['n_items'])) ?>
                 </a>
                 <?php endforeach; ?>
             </div>

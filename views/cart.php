@@ -16,7 +16,7 @@ if (!$waContacts) {
 <section class="section page-head">
     <div class="wrap">
         <nav class="crumbs"><a href="<?= u('/') ?>"><?= e(t('home')) ?></a> › <span><?= e(t('cart_title')) ?></span></nav>
-        <h1 class="page-title reveal">🧺 <?= e(t('cart_title')) ?></h1>
+        <h1 class="page-title reveal"><?= icon_svg('cart') ?> <?= e(t('cart_title')) ?></h1>
         <p class="page-sub reveal"><?= e(t('cart_desc')) ?></p>
     </div>
 </section>

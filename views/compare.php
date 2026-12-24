@@ -10,7 +10,7 @@
             <a href="<?= u('/produk') ?>"><?= e(t('nav_products')) ?></a> ›
             <span><?= e(t('cmp_title')) ?></span>
         </nav>
-        <h1 class="page-title reveal">⚖ <?= e(t('cmp_title')) ?></h1>
+        <h1 class="page-title reveal"><?= icon_svg('compare') ?> <?= e(t('cmp_title')) ?></h1>
         <p class="page-sub reveal"><?= e(t('cmp_desc')) ?></p>
     </div>
 </section>
@@ -21,10 +21,10 @@
             <div class="cmp-scroll a-scroll" style="margin-bottom:16px">
                 <table class="a-table" id="cmpTable"></table>
             </div>
-            <button class="btn btn-ghost btn-sm" type="button" id="cmpClear">🗑 <?= e(t('cmp_clear')) ?></button>
+            <button class="btn btn-ghost btn-sm" type="button" id="cmpClear"><?= icon_svg('trash') ?> <?= e(t('cmp_clear')) ?></button>
         </div>
         <div class="empty-state reveal" id="cmpEmpty">
-            <span class="empty-icon">⚖️</span>
+            <span class="empty-icon"><?= icon_svg('compare') ?></span>
             <p><?= e(t('cmp_empty')) ?></p>
             <a class="btn btn-outline" href="<?= u('/produk') ?>"><?= e(t('nav_products')) ?> →</a>
         </div>

@@ -27,19 +27,19 @@ foreach ($bItems as $bi) {
 
         <div class="pd-info reveal">
             <div class="pd-topline">
-                <span class="p-stock ok">🎁 <?= e(t('bundling_title')) ?></span>
+                <span class="p-stock ok"><?= icon_svg('gift') ?> <?= e(t('bundling_title')) ?></span>
                 <?php if (!empty($bnd['badge'])): ?><span class="p-badge b-hot"><?= e($bnd['badge']) ?></span><?php endif; ?>
             </div>
             <h1 class="pd-title"><?= e(tf($bnd, 'title')) ?></h1>
             <p class="pd-short"><?= e(tf($bnd, 'short')) ?></p>
 
             <div class="pd-quote-box">
-                <span class="pd-quote-label">💰 <?= e(t('quote_note')) ?></span>
+                <span class="pd-quote-label"><?= icon_svg('tag') ?> <?= e(t('quote_note')) ?></span>
                 <p class="pd-quote-sub"><?= e(t('bundle_quote_sub')) ?></p>
                 <div class="pd-quote-wa">
                     <a class="btn btn-glow btn-lg magnetic" target="_blank" rel="noopener"
-                       href="<?= e(wa_link(setting('wa_number'), $bWa, true)) ?>">💬 <?= e(t('bundle_btn_wa')) ?></a>
-                    <a class="btn btn-outline btn-lg" href="tel:+<?= e(preg_replace('/\D/', '', setting('phone'))) ?>">📞 <?= e(t('btn_call')) ?></a>
+                       href="<?= e(wa_link(setting('wa_number'), $bWa, true)) ?>"><?= icon_svg('wa') ?> <?= e(t('bundle_btn_wa')) ?></a>
+                    <a class="btn btn-outline btn-lg" href="tel:+<?= e(preg_replace('/\D/', '', setting('phone'))) ?>"><?= icon_svg('phone') ?> <?= e(t('btn_call')) ?></a>
                 </div>
                 <ul class="pd-quote-list">
                     <li><?= e(t('quote_b1')) ?></li>
@@ -49,7 +49,7 @@ foreach ($bItems as $bi) {
             </div>
 
             <dl class="pd-meta">
-                <div><dt>📦 <?= e(t('bundle_items_l')) ?></dt><dd><?= count($bItems) ?> SKU · <?= (int)$totalQty ?> unit</dd></div>
+                <div><dt><?= icon_svg('box') ?> <?= e(t('bundle_items_l')) ?></dt><dd><?= count($bItems) ?> SKU · <?= (int)$totalQty ?> unit</dd></div>
                 <div><dt><?= e(t('availability')) ?></dt><dd><?= e(t('bundle_ready')) ?></dd></div>
             </dl>
             <p class="pd-ship-note"><?= e(setting('shipping_note_' . current_lang())) ?></p>

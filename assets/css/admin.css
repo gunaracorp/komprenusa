@@ -208,3 +208,63 @@ label.check input { width:auto; }
 .p-st-diproses { background: rgba(240,180,60,.14); color: #ffc233; }
 .p-st-selesai  { background: rgba(47,212,122,.14); color: #2fd47a; }
 select.sm, input.sm { padding: 4px 8px; font-size: .8rem; }
+
+/* ═══════════ v1.9.9 «CENDRAWASIH EMAS» — Tag Chips satu-per-satu ═══════════
+   Input tag bukan lagi CSV mentah: tiap tag = chip ber-tombol ×,
+   bisa ditambah/hapus satu per satu (Enter/koma), saran & tag populer. */
+.tag-chips { position: relative; background: var(--bg-1); border: 1px solid var(--line); border-radius: 10px;
+    padding: 6px 8px; display: flex; flex-direction: column; gap: 6px; transition: border-color .2s, box-shadow .2s; }
+.tag-chips:focus-within { border-color: var(--cyan-hi); box-shadow: var(--glow); }
+.tc-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.tc-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.tc-chips:empty { display: none; }
+.tc-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px 4px 12px; border-radius: 999px;
+    background: linear-gradient(135deg, rgba(139,149,246,.22), rgba(109,91,240,.14));
+    border: 1px solid var(--line-strong); color: var(--text); font-size: .82rem; font-weight: 600;
+    animation: tcPop .18s ease; max-width: 100%; }
+.tc-chip .tc-txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; }
+.tc-x { width: 18px; height: 18px; border-radius: 50%; border: 0; flex: none; cursor: pointer;
+    background: rgba(139,149,246,.18); color: var(--text-dim); font-size: .85rem; line-height: 1;
+    display: inline-flex; align-items: center; justify-content: center; transition: background .15s, color .15s, transform .15s; }
+.tc-x:hover { background: rgba(228,64,64,.35); color: #ffb3a1; transform: scale(1.12); }
+@keyframes tcPop { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
+.tc-input { flex: 1 1 140px; min-width: 140px; background: transparent !important; border: 0 !important;
+    padding: 6px 4px !important; color: var(--text); font-size: .88rem; font-family: inherit; }
+.tc-input:focus { outline: none; box-shadow: none !important; }
+.tc-input::placeholder { color: var(--text-faint); }
+.tc-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: .72rem; color: var(--text-faint); }
+.tc-count { font-variant-numeric: tabular-nums; font-weight: 700; letter-spacing: .04em; }
+.tc-full { margin-left: auto; }
+.tc-pop { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 4px; }
+.tc-pop-item { background: rgba(139,149,246,.1); border: 1px dashed var(--line-strong); border-radius: 999px;
+    color: var(--cyan-hi); font-size: .76rem; font-weight: 600; padding: 3px 10px; cursor: pointer;
+    font-family: inherit; transition: background .15s, color .15s, border-color .15s; }
+.tc-pop-item:hover { background: rgba(139,149,246,.22); color: var(--text); border-style: solid; }
+.tc-dd { position: absolute; left: 8px; right: 8px; top: calc(100% + 4px); z-index: 40; display: none;
+    background: var(--panel-solid); border: 1px solid var(--line-strong); border-radius: 10px;
+    box-shadow: var(--shadow); overflow: hidden; }
+.tc-dd.open { display: flex; flex-direction: column; }
+.tc-dd-item { background: none; border: 0; text-align: left; padding: 8px 14px; font-size: .84rem;
+    color: var(--text-dim); cursor: pointer; font-family: inherit; }
+.tc-dd-item:hover, .tc-dd-item.on { background: rgba(139,149,246,.14); color: var(--text); }
+.tc-shake { animation: tcShake .3s ease; }
+@keyframes tcShake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.tc-hint { font-size: .72rem; color: var(--text-faint); margin-top: 4px; }
+/* Tombol slug ⚡ inline di samping input */
+.slug-row { display: flex; gap: 8px; align-items: center; }
+.slug-row input { flex: 1; }
+.btn-slug { flex: none; background: rgba(139,149,246,.12); border: 1px solid var(--line); border-radius: 10px;
+    color: var(--cyan-hi); cursor: pointer; font-family: inherit; font-size: .82rem; font-weight: 700;
+    padding: 9px 12px; transition: background .15s, border-color .15s; }
+.btn-slug:hover { background: rgba(139,149,246,.24); border-color: var(--line-strong); }
+/* Toast salin URL */
+.a-toast { position: fixed; bottom: 24px; left: 50%; transform: translate(-50%, 16px); z-index: 999;
+    background: var(--panel-solid); border: 1px solid var(--line-strong); color: var(--text);
+    border-radius: 999px; padding: 10px 20px; font-size: .85rem; font-weight: 600; box-shadow: var(--shadow);
+    opacity: 0; pointer-events: none; transition: opacity .25s ease, transform .25s ease; max-width: min(90vw, 560px);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.a-toast.show { opacity: 1; transform: translate(-50%, 0); }
+@media (prefers-reduced-motion: reduce) {
+    .tc-chip, .tc-shake { animation: none !important; }
+    .a-toast, .tc-x { transition: none !important; }
+}

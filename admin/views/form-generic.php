@@ -72,7 +72,12 @@ $isEditor = ($GLOBALS['__admin_role'] ?? '') === 'editor';
         <div class="panel">
             <h2>🏷️ Identitas Merek</h2>
             <label>Nama Merek *<input type="text" name="name" value="<?= $v('name') ?>" required></label>
-            <label><?= e(t('a_slug')) ?><input type="text" name="slug" value="<?= $v('slug') ?>"></label>
+            <label><?= e(t('a_slug')) ?>
+                <span class="slug-row">
+                    <input type="text" name="slug" id="fslug" value="<?= $v('slug') ?>">
+                    <button type="button" class="btn-slug" data-slug-for="fslug" data-slug-src='input[name="name"]' title="Buat slug otomatis dari nama merek">⚡ Slug</button>
+                </span>
+            </label>
             <label>Negara Asal<input type="text" name="origin" value="<?= $v('origin') ?>" placeholder="Jerman / Jepang / USA"></label>
             <label>Logo (upload)<input type="file" name="logo_upload" accept="image/*"></label>
             <label>Logo (URL)<input type="text" name="logo" value="<?= $v('logo') ?>"></label>
@@ -117,7 +122,14 @@ $isEditor = ($GLOBALS['__admin_role'] ?? '') === 'editor';
         <div class="panel">
             <h2>⚙️ Opsi</h2>
             <?php if (in_array($key, ['kategori', 'artikel', 'halaman'], true)): ?>
-            <label><?= e(t('a_slug')) ?><input type="text" name="slug" value="<?= $v('slug') ?>"></label>
+            <label><?= e(t('a_slug')) ?>
+                <span class="slug-row">
+                    <input type="text" name="slug" id="fslug" value="<?= $v('slug') ?>">
+                    <button type="button" class="btn-slug" data-slug-for="fslug"
+                            data-slug-src='input[name="<?= $key === 'kategori' ? 'name_id' : 'title_id' ?>"]'
+                            title="Buat slug otomatis dari judul (ID)">⚡ Slug</button>
+                </span>
+            </label>
             <?php endif; ?>
             <?php if ($key === 'faq' && $fcats): ?>
             <label>Kategori (opsional)
@@ -140,7 +152,22 @@ $isEditor = ($GLOBALS['__admin_role'] ?? '') === 'editor';
             <label>Kategori Artikel (Roadmap #53)<input type="text" name="cat" value="<?= $v('cat') ?>" placeholder="panduan / tips-trik / industri / berita"></label>
             <p class="muted small">Terfilter di halaman /artikel?cat=. Kosong = Umum.</p>
             <label>Penulis<input type="text" name="author" value="<?= $v('author') ?>"></label>
-            <label>Tag (pisah koma)<input type="text" name="tags" value="<?= $v('tags') ?>"></label>
+            <label>Tag — tambah satu per satu (v1.9.9)</label>
+            <div class="tag-chips" data-name="tags" data-max="20"
+                 data-suggestions='<?= e(json_encode(array_values($tagSuggest ?? []), JSON_UNESCAPED_UNICODE | JSON_HEX_APOS | JSON_HEX_QUOT)) ?>'>
+                <input type="hidden" name="tags" value="<?= $v('tags') ?>">
+                <div class="tc-row">
+                    <span class="tc-chips"></span>
+                    <input class="tc-input" type="text" autocomplete="off"
+                           placeholder="Ketik tag lalu tekan Enter — mis. hemat listrik ↵">
+                </div>
+                <div class="tc-meta">
+                    <span class="tc-count">0/20</span>
+                    <span class="tc-hint">Enter/koma = tambah · × = hapus satu per satu</span>
+                </div>
+                <div class="tc-pop" aria-label="Tag populer — klik untuk menambah"></div>
+                <div class="tc-dd" role="listbox" aria-label="Saran tag"></div>
+            </div>
             <label>Cover (upload)<input type="file" name="cover_upload" accept="image/*"></label>
             <label>Cover (URL)<input type="text" name="cover" value="<?= $v('cover') ?>"></label>
             <label>Tanggal Publikasi / Jadwal (Roadmap #54)<input type="datetime-local" name="published_at" value="<?= e(date('Y-m-d\TH:i', art_ts($row['published_at'] ?? ''))) ?>"></label>

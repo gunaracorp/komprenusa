@@ -114,5 +114,9 @@ document.querySelectorAll('.a-confirm').forEach(function (f) {
 <?php if (preg_match('~^/(produk|artikel|halaman)/(baru|edit)~', $ar)): ?>
 <script src="/assets/js/seo-analyzer.js?v=<?= KOMPRESA_ASSET_VER ?>"></script>
 <?php endif; ?>
+<?php /* Tag chips satu-per-satu + slug ⚡ + guard form (v1.9.9) — semua form entitas */ ?>
+<?php if (preg_match('~^/(produk|artikel|halaman|kategori|merek)/(baru|edit)~', $ar)): ?>
+<script src="/assets/js/tag-chips.js?v=<?= KOMPRESA_ASSET_VER ?>"></script>
+<?php endif; ?>
 </body>
 </html>

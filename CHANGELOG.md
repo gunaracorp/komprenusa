@@ -2,6 +2,35 @@
 
 Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer 2.0.0 · zona waktu Asia/Jakarta.
 
+## [1.9.9] — 2026-12-24 (CENDRAWASIH EMAS)
+
+> Permintaan pemilik: "tag itu bisa langsung ditambahkan 1 persatu". Input tag CSV mentah diganti **komponen Tag Chips** — tiap tag jadi chip ber-tombol × yang ditambah/dihapus satu per satu — plus 4 perbaikan tampilan publik yang ketemu saat audit visual.
+
+### Added
+- **Tag Chips satu-per-satu** (`assets/js/tag-chips.js` baru, dipakai form **produk** & **artikel**):
+  - Enter / koma / Tab → tag langsung jadi chip ber-tombol **×**; Backspace di input kosong menghapus chip terakhir; × menghapus chip mana pun satu per satu.
+  - Paste "inverter, hemat listrik, kantor" → otomatis pecah jadi 3 chip.
+  - **Saran tag lama** (dropdown ↑↓ Enter) dari tabel `tags` — dan **baris "tag populer" 1-klik** di bawah input; chip yang sudah ada otomatis tidak ditawarkan lagi.
+  - Duplikat ditolak (case-insensitive), batas **20 tag** sinkron dengan `tags_sync()` server — penghitung `n/20` + animasi shake saat mentok.
+  - Nilai chip diterjemahkan ke `<input type="hidden" name="tags">` CSV → **backend `tags_sync()` & kolom `articles.tags` tidak berubah sama sekali** (nol migrasi, nol risiko).
+- **Slug otomatis ⚡**: tombol "⚡ Slug" di form produk, artikel, halaman, kategori, merek — membuat slug dari judul ID; plus auto-isi bila slug kosong saat nama produk selesai diketik.
+- **Guard "perubahan belum disimpan"**: semua form admin kini memperingatkan sebelum tab ditutup saat ada isian yang belum disimpan (perubahan chip tag juga terhitung).
+- **Tombol "📋 Salin URL produk"** di panel QR — salin URL produk ke clipboard dengan toast konfirmasi (helper clipboard + fallback).
+
+### Fixed (audit visual beranda/katalog/detail/admin di PHP 8.2 + SQLite)
+- **Bar perbandingan produk teks putih di latar putih** — `.cmp-bar` lama `color:#fff` di atas `background:rgba(245,245,251,.94)` (tema terang) → angka & teks bar tak terbaca. Kini `color:var(--text)` + `.cmp-n` ungu primary.
+- **Badge favorit tak presisi** — `.fav-badge` & `.bn-badge` punya `align-items/justify-content` tanpa `display:inline-flex` → angka badge tidak ter-center. Kini `display:inline-flex`.
+- **Var `--text-muted` tidak pernah terdefinisi** — `.panel-lite p` (API docs) memakai var tak ada → fallback warna hitam mentah. Kini `var(--text-dim)`.
+- **File `VERSION` bermut di v1.9.4** sejak v1.9.2 (badge README & konstanta sudah 1.9.8) → kini sinkron dengan rilis.
+- `admin.css`: markup chip baru + gaya `.slug-row`, `.btn-slug`, toast `.a-toast`, animasi `tcPop/tcShake` — semuanya hormat `prefers-reduced-motion`.
+
+### Changed
+- `admin/layout.php` memuat `assets/js/tag-chips.js` pada route form produk/artikel/halaman/kategori/merek.
+- Badge versi README + baris riwayat rilis + codename diperbarui ke **1.9.9 «CENDRAWASIH EMAS»**.
+
+### Verified
+- `php -l` bersih untuk seluruh repo (PHP 8.2.27) · runtime lokal (built-in server + SQLite seed): form produk & artikel merender chips dengan saran tag · tambah/hapus tag satu per satu, duplikat ditolak, CSV hidden terkirim → simpan produk tersinkron ke tabel `tags`/`product_tags` → kluster `/tag/{slug}` ter-update · dist CSS dibangun ulang lewat `tools/minify.php`.
+
 ## [1.9.8] — 2026-12-24 (PERKUTUT EMAS)
 
 > Fix SEO kritis dari laporan Google Search Console: sitemap hanya memuat 127 URL padahal katalog 743 produk — **semua URL produk kini inline di `/sitemap.xml`** (total 874 URL) sehingga Google akhirnya membaca seluruh katalog.

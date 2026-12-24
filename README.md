@@ -8,7 +8,7 @@
 **PUSAT SPAREPART AC & KOMPRESOR AC**
 *« CMS PHP murni — ringan, elegan, animasi penuh, SEO penuh, 3 bahasa, jalan di shared hosting mana pun »*
 
-[![Versi](https://img.shields.io/badge/versi-v1.9.8_PERKUTUT_EMAS-4f46e5?style=for-the-badge&labelColor=1e1b4b)](#-riwayat-rilis)
+[![Versi](https://img.shields.io/badge/versi-v1.9.9_CENDRAWASIH_EMAS-4f46e5?style=for-the-badge&labelColor=1e1b4b)](#-riwayat-rilis)
 [![PHP](https://img.shields.io/badge/PHP-8.2-777bb3?style=for-the-badge&logo=php&logoColor=white)](#persyaratan)
 [![MySQL](https://img.shields.io/badge/DB-MySQL__utf8mb4-4479a1?style=for-the-badge&logo=mysql&logoColor=white)](#-instalasi-5-menit)
 [![Bahasa](https://img.shields.io/badge/i18n-ID_·_EN_·_中文-e4002b?style=for-the-badge)](#-tiga-bahasa)
@@ -424,6 +424,7 @@ Data & aset dipanen lalu diperluas terus-menerus: kini **739 produk**, **86 logo
 
 | Versi | Codename | Tanggal | Ringkasan |
 |---|---|---|---|
+| v1.9.9 | 🦜 **CENDRAWASIH EMAS** | 2026-12-24 | **Tag kini diinput satu-per-satu** (chips ×, Enter/koma, saran tag lama + tag populer 1-klik) di form produk & artikel; tombol ⚡ slug otomatis; guard "perubahan belum disimpan"; tombol salin URL produk; fix 4 bug tampilan (cmp-bar kontras, badge favorit/bottom-nav, var `--text-muted`) + file VERSION dimutakhirkan |
 | v1.9.8 | 🕊️ **PERKUTUT EMAS** | 2026-12-24 | Fix SEO dari laporan GSC: sitemap hanya 127 URL padahal katalog 743 produk — **semua URL produk kini inline di `/sitemap.xml`** (874 URL, lastmod per produk, hreflang utuh); robots.txt + deklarasi `sitemap-gambar.xml`; chunk #18 tetap kompatibel (inline ≤45.000 produk) |
 | v1.9.7 | 🐦 **MURAI EMAS** | 2026-12-24 | Kontak WA resmi kini **2 orang** (Tn. H. Gugun Gunara, S.E. · Mr. Aceng Kurnia) sesuai arahan pemilik — kontak ke-3 dihapus seluruhnya (settings DB via migrasi `202612240002-wa-2-kontak`, seed, installer, form admin, widget WA, keranjang penawaran, dokumentasi) |
 | v1.9.6 | 🐦 **WALET EMAS** | 2026-12-24 | Audit CMS "tidak ada fitur yang tidak bisa diklik": fix **Simpan FAQ → 500** (input slug pada tabel tanpa kolom slug — kini hanya tampil untuk entitas berkolem slug + filter kolom sesuai skema di handler) dan **redirect duplikat → 500** (kini flash ramah + catch terakhir semua kegagalan simpan); 60+ rute GET & 12 alur POST diverifikasi runtime — 100% OK |

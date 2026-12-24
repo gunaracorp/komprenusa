@@ -19,7 +19,7 @@ $compText = implode("\n", json_decode((string)($row['compatible'] ?? ''), true) 
         <p class="muted tab-tip"><?= e(t('a_tab_tip')) ?></p>
 
         <div class="tab-pane on" data-pane="id">
-            <label><?= e(t('a_products')) ?> (ID) *<input type="text" name="name_id" value="<?= e($row['name_id'] ?? '') ?>" required></label>
+            <label><?= e(t('a_products')) ?> (ID) *<input type="text" name="name_id" id="fnameId" data-slug-auto="fslug" value="<?= e($row['name_id'] ?? '') ?>" required></label>
             <label>Ringkasan (ID)<textarea name="short_id" rows="2"><?= e($row['short_id'] ?? '') ?></textarea></label>
             <label>Deskripsi (ID)<textarea name="desc_id" rows="5"><?= e($row['desc_id'] ?? '') ?></textarea></label>
             <label><?= e(t('a_features')) ?> (ID)<textarea name="features_id" rows="4" placeholder="Garansi resmi distributor&#10;Harga grosir untuk teknisi"><?= e($featuresText('id')) ?></textarea></label>
@@ -70,7 +70,12 @@ $compText = implode("\n", json_decode((string)($row['compatible'] ?? ''), true) 
         <div class="panel">
             <h2>🗂️ Klasifikasi</h2>
             <label>SKU<input type="text" name="sku" value="<?= e((string)($row['sku'] ?? '')) ?>"></label>
-            <label><?= e(t('a_slug')) ?><input type="text" name="slug" value="<?= e((string)($row['slug'] ?? '')) ?>"></label>
+            <label><?= e(t('a_slug')) ?>
+                <span class="slug-row">
+                    <input type="text" name="slug" id="fslug" value="<?= e((string)($row['slug'] ?? '')) ?>">
+                    <button type="button" class="btn-slug" data-slug-for="fslug" data-slug-src="#fnameId" title="Buat slug otomatis dari nama produk">⚡ Slug</button>
+                </span>
+            </label>
             <label><?= e(t('a_brands')) ?>
                 <select name="brand_id">
                     <option value="">—</option>
@@ -87,7 +92,22 @@ $compText = implode("\n", json_decode((string)($row['compatible'] ?? ''), true) 
                     <?php endforeach; ?>
                 </select>
             </label>
-            <label>Tag bebas (pisah koma — Roadmap #38)<input type="text" name="tags" value="<?= e($tagsText ?? '') ?>" placeholder="inverter, hemat listrik, untuk kantor"></label>
+            <label>Tag bebas — tambah satu per satu (Roadmap #38 + v1.9.9)</label>
+            <div class="tag-chips" data-name="tags" data-max="20"
+                 data-suggestions='<?= e(json_encode(array_values($tagSuggest ?? []), JSON_UNESCAPED_UNICODE | JSON_HEX_APOS | JSON_HEX_QUOT)) ?>'>
+                <input type="hidden" name="tags" value="<?= e($tagsText ?? '') ?>">
+                <div class="tc-row">
+                    <span class="tc-chips"></span>
+                    <input class="tc-input" type="text" autocomplete="off"
+                           placeholder="Ketik tag lalu tekan Enter — mis. inverter ↵">
+                </div>
+                <div class="tc-meta">
+                    <span class="tc-count">0/20</span>
+                    <span class="tc-hint">Enter/koma = tambah · Backspace = hapus terakhir · × = hapus satu per satu</span>
+                </div>
+                <div class="tc-pop" aria-label="Tag populer — klik untuk menambah"></div>
+                <div class="tc-dd" role="listbox" aria-label="Saran tag"></div>
+            </div>
             <p class="muted small">Tag muncul di detail produk &amp; halaman kluster <code>/tag/{slug}</code> yang ikut sitemap. Maks 20 tag.</p>
         </div>
         <div class="panel">
@@ -137,6 +157,7 @@ $compText = implode("\n", json_decode((string)($row['compatible'] ?? ''), true) 
                 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
                     <a class="btn btn-ghost btn-sm" href="<?= u('/admin/produk/qr/' . $id) ?>" download="qr-<?= e($row['sku'] ?: 'produk-' . $id) ?>.png">⬇ Unduh PNG</a>
                     <a class="btn btn-ghost btn-sm" target="_blank" href="<?= u('/admin/produk/qr-label/' . $id) ?>">🏷 Cetak label 88×50 mm</a>
+                    <button class="btn btn-ghost btn-sm" type="button" data-copy-url="<?= e(u('/produk/' . (string)($row['slug'] ?? ''))) ?>">📋 Salin URL produk</button>
                 </div>
             </div>
         </div>

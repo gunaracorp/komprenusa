@@ -194,11 +194,17 @@ if ($aroute === '/produk/baru' || preg_match('~^/produk/edit/(\d+)$~', $aroute, 
     $brands = $pdo->query('SELECT id, name FROM brands ORDER BY sort')->fetchAll();
     /* Tag produk (Roadmap #38) + riwayat harga (Roadmap #37) + gudang (Roadmap #95) utk form edit */
     $tagsText = implode(', ', array_column(product_tags_of($id), 'name'));
+    /* Saran tag (v1.9.9) — nama tag lama utk chips: dropdown saran + baris tag populer */
+    try {
+        $tagSuggest = $pdo->query('SELECT name FROM tags ORDER BY name LIMIT 120')->fetchAll(PDO::FETCH_COLUMN);
+    } catch (Throwable) {
+        $tagSuggest = [];
+    }
     $priceHist = $id ? product_price_history($id) : [];
     $branches = branches_all(false);
     $stockOf  = $id ? product_stock_of($id) : [];
     aview('form-product', ['row' => $row, 'id' => $id, 'cats' => $cats, 'brands' => $brands, 'tagsText' => $tagsText,
-        'priceHist' => $priceHist, 'branches' => $branches, 'stockOf' => $stockOf]);
+        'tagSuggest' => $tagSuggest, 'priceHist' => $priceHist, 'branches' => $branches, 'stockOf' => $stockOf]);
     exit;
 }
 
@@ -1225,7 +1231,10 @@ if (preg_match('~^/(kategori|merek|artikel|halaman|faq|testimoni|redirect)/(baru
         $st->execute([$id]);
         $row = $st->fetch() ?: [];
     }
+    /* Saran tag (v1.9.9) — utk form artikel: tag artikel terbit terpopuler (chips) */
+    $tagSuggest = $key === 'artikel' ? array_keys(article_tags()) : [];
     aview('form-generic', ['key' => $key, 'e' => $e, 'row' => $row, 'id' => $id,
+        'tagSuggest' => $tagSuggest,
         'fcats' => $key === 'faq' ? $pdo->query('SELECT id, name_id, name_en, name_zh FROM categories ORDER BY sort, id')->fetchAll() : []]);
     exit;
 }

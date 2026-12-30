@@ -45,7 +45,12 @@ function fix_permissions(string $path, int &$changed, array &$failed, array &$sk
     }
 
     $isDirectory = is_dir($path);
-    $mode = $isDirectory ? 0755 : 0644;
+    $basename = basename($path);
+    $sensitiveFile = in_array($basename, ['config.php', '.env', 'config-secrets.php'], true)
+        || str_ends_with($basename, '.sqlite')
+        || str_ends_with($basename, '.log');
+    $isLogDirectory = $isDirectory && str_contains($path, DIRECTORY_SEPARATOR . 'logs');
+    $mode = $isDirectory ? ($isLogDirectory ? 0700 : 0755) : ($sensitiveFile ? 0600 : 0644);
 
     if (@chmod($path, $mode)) {
         $changed++;

@@ -39,3 +39,16 @@ jobs:
             python3 -m json.tool "$f" > /dev/null || ERR=1
           done < <(find assets docs -name '*.json' 2>/dev/null)
           exit $ERR
+
+      - name: Maintenance scripts security regression checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          for file in cek-kompresa.php fix-kompresa.php; do
+            grep -Fq "PHP_SAPI !== 'cli'" "$file"
+          done
+          ! grep -R -n -E "BUAYA2026|purge=1|\\?kunci=" cek-kompresa.php fix-kompresa.php PANDUAN-DEPLOY-cPanel.txt README.md docs
+          ! grep -E "unlink\\(|rmdir\\(|shell_exec\\(|exec\\(|system\\(" fix-kompresa.php
+          grep -Fq 'cek-kompresa\\.php' .htaccess
+          grep -Fq 'fix-kompresa\\.php' .htaccess
+          echo "MAINTENANCE_SECURITY_GUARDS_OK"

@@ -1,65 +1,69 @@
 ════════════════════════════════════════════════════════════════════════
- PANDUAN DEPLOY cPanel — KOMPRESA CMS v1.0.2 (BUAYA LAUT) — EDISI PERBAIKAN
- Solusi "Permission denied" saat Extract + PHP 8.2
+ PANDUAN PEMULIHAN cPanel — KOMPRESA CMS (AMAN)
+ Izin folder/file, ekstraksi ZIP, dan pemeriksaan instalasi
 ════════════════════════════════════════════════════════════════════════
 
-■ PENTING — KENAPA EXTRACT GAGAL TERUS?
+PENTING — PERUBAHAN KEAMANAN
+----------------------------
+Jangan pernah membuka skrip pemulihan melalui URL browser. Skrip
+cek-kompresa.php dan fix-kompresa.php sekarang hanya untuk Terminal/CLI.
+Mode penghapusan jarak jauh (purge) telah dihapus. Jangan gunakan salinan
+lama kedua file tersebut yang pernah memakai kunci bersama statis.
 
-Ada 2 penyebab yang saling mengunci:
- 1. ZIP LAMA menyimpan entri folder dengan izin unix 0000 (d---------).
-    Folder assets/img/ dll. tercipta TANPA IZIN — File Manager tidak bisa
-    menghapus isinya (tidak punya hak baca/masuk), dan Extract baru selalu
-    ditolak. Ini bug zip lama; ZIP v1.0.2 yang BARU sudah di-repack dengan
-    izin eksplisit aman (folder 755, file 644).
- 2. Folder deployment lama yang tak bisa ditimpa.
+Jika salinan lama pernah berada di public_html:
+1. Hapus fix-kompresa.php dan cek-kompresa.php lama dari public_html.
+2. Periksa access log cPanel untuk permintaan ke kedua nama file tersebut.
+3. Bila pernah diakses dari pihak yang tidak dikenal, ganti password user
+   database MySQL dan password admin CMS, lalu periksa integritas situs.
+4. Pastikan backup terbaru tersedia sebelum melakukan perubahan lanjutan.
 
-■ LANGKAH PENYELAMAT — WAJIB DIJALANKAN DULU (2 menit, tanpa SSH)
+A. PEMULIHAN TANPA TERMINAL
+---------------------------
+1. cPanel → File Manager → public_html.
+2. Buat backup/arsip dari file dan database sebelum memperbaiki izin.
+3. Klik kanan folder yang bermasalah → Change Permissions → 0755.
+4. Untuk file biasa, gunakan 0644.
+5. Terapkan secara rekursif hanya pada folder instalasi yang benar.
+6. Jika File Manager menolak perubahan karena pemilik file berbeda,
+   hubungi support hosting. Minta pemeriksaan ownership/chown oleh admin.
 
- 1. Unduh file  fix-kompresa.php  (ada di dalam zip cms, atau dari unduhan).
- 2. cPanel → File Manager → public_html → UPLOAD file ini (upload 1 file
-    selalu bisa walau banyak folder rusak).
- 3. Buka di browser:
-      https://domainanda.com/fix-kompresa.php?kunci=BUAYA2026
-    → semua folder/file dibebaskan ke 755/644, laporan tampil di layar.
- 4. Untuk bersih total (hapus sisa deployment lama + database demo):
-      https://domainanda.com/fix-kompresa.php?kunci=BUAYA2026&purge=1
-    → menghapus admin, app, assets, data, views, lang, routes, cron,
-      tools, uploads, mini-services, install.php.
- 5. Script menghapus dirinya sendiri setelah selesai (aman).
- 6. Sekarang: Upload zip cms v1.0.2 + 3 zip gambar → Extract → SUKSES.
- 7. Buka domain → installer jalan otomatis → 739 produk + 58 merek ter-seed.
-
-■ JIKA TETAP ADA "gagal" DI LAPORAN fix-kompresa.php
-
-Item yang tercantum berarti milik user sistem lain (bukan user cPanel
-Anda) — hanya support hosting yang bisa mengubahnya. Kirim daftar itu ke
-support dengan kalimat: "Tolong chown -R ke user cPanel saya di public_html".
-
-■ ALTERNATIF BILA ADA TERMINAL SSH DI cPanel
+B. PEMULIHAN DENGAN TERMINAL cPanel
+-----------------------------------
+Jalankan hanya setelah memastikan direktori aktif benar:
 
    cd ~/public_html
-   chmod -R u+rwX .          # bebaskan semua
-   # bersih total (opsional):
-   rm -rf admin app assets data views lang routes cron tools uploads mini-services install.php
-   # lalu extract zip cms + 3 zip gambar via File Manager, atau:
-   unzip -o kompresa-cms-v1.0.2.zip && unzip -o kompresa-gambar-1-v1.0.2.zip \
-     && unzip -o kompresa-gambar-2-v1.0.2.zip && unzip -o kompresa-gambar-3-v1.0.2.zip
-   bash reset-perms.sh       # sinkronkan 755/644
+   php fix-kompresa.php --yes
 
-■ PASTIKAN PHP 8.2 (atau lebih baru)
+Skrip ini hanya menyinkronkan izin folder ke 0755 dan file ke 0644.
+Skrip tidak memiliki perintah purge dan tidak menghapus file/folder.
+Direktori .git dan symbolic link dilewati.
 
- 1. cPanel → MultiPHP Manager → pilih domain → PHP 8.2 / 8.3.
-    (86 file PHP di-lint di PHP 8.2 — semua OK.)
- 2. Ekstensi: pdo_sqlite/pdo_mysql, mbstring, json, gd — installer
-    memeriksa semuanya dan menampilkan status hijau/merah sebelum lanjut.
- 3. .htaccess v1.0.2 sudah tanpa php_flag → aman mod_php/LiteSpeed/FPM.
+C. DIAGNOSTIK INSTALASI
+-----------------------
+Dari direktori instalasi:
 
-■ SETELAH INSTALL
+   php cek-kompresa.php
+   php cek-kompresa.php --search="SKU-ATAU-NAMA-PRODUK"
 
- • Hapus install.php otomatis dinonaktifkan (installer menulis install.lock).
- • Admin: domainanda.com/admin (user dibuat saat installer).
- • Log error: data/logs/php-error.log.
- • Urutan zip: cms + gambar-1 + gambar-2 + gambar-3 diekstrak di FOLDER
-   YANG SAMA (folder assets/img/products/ bergabung otomatis).
+Pemeriksaan seeding ulang hanya bila database/backup sudah diperiksa:
 
-Deploy v1.0.2 (repack cPanel-safe) · PT Sentra Indoklima — KOMPRESA 💙
+   php cek-kompresa.php --reseed --yes
+
+Perintah reseed dapat menulis data seed ke database. Jangan jalankan pada
+database produksi sebelum membuat backup dan memahami dampaknya.
+
+D. JIKA TIDAK MEMILIKI TERMINAL
+-------------------------------
+Gunakan panel File Manager untuk pemeriksaan dan perubahan izin manual.
+Jangan mengaktifkan kembali endpoint browser untuk menggantikan Terminal.
+Jika ownership tidak dapat diubah, minta bantuan provider hosting.
+
+E. SETELAH PERBAIKAN
+--------------------
+1. Pastikan PHP 8.2 atau lebih baru aktif di cPanel → MultiPHP Manager.
+2. Pastikan ekstensi pdo_mysql, mbstring, json, dan gd tersedia.
+3. Pastikan config.php tidak dapat diunduh melalui HTTP.
+4. Buka situs dan /admin, lalu uji halaman katalog serta detail produk.
+5. Jalankan backup database dan file setelah kondisi normal.
+
+KOMPRESA CMS — Panduan pemulihan aman.

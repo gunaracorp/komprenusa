@@ -4,7 +4,8 @@
 >
 > **Cara pakai:** setiap langkah punya nomor, target file, dan status. ✅ = sudah live · ⬜ = belum. Status diperbarui di setiap rilis + CHANGELOG. Eksekusi per batch di setiap sesi kerja, diuji runtime sebelum push.
 >
-> **Batch terakhir — v1.9.0 «CAMAR EMAS» (2026-12-18):** #62, #67, #97, #72 → **87/99 selesai**. Bugfix: rute portal memanggil `aback()` milik admin → 500, ternary `$_GET['d']` tanpa guard, define `KOMPRESA_APP_ENV` sebelum config dimuat (staging selalu production), blok header staging usang ganda di bootstrap. Uji: smoke 21/21 + fungsional 32/32.
+> **Batch terakhir — era v5 (2026-12-30/31):** v5.2.0 «BEO EMAS» pencari produk global topbar; v5.1.0 «KUCICA EMAS» fix urutan galeri; v5.0.0 «GARUDA EMAS» tema cerah admin + nama file gambar SEO; v1.13.0 «KEPODANG JAWA» draf otomatis anti mati lampu; v1.12.0 «JALAK SUREN» audit 20K SKU; v1.11.0 «ELANG JAWA» Media Manager drag & drop — fitur permintaan pemilik di luar 99 langkah → **87/99 selesai**.
+> **Batch terakhir dari Roadmap-99 — v1.9.0 «CAMAR EMAS» (2026-12-18):** #62, #67, #97, #72. Bugfix: rute portal memanggil `aback()` milik admin → 500, ternary `$_GET['d']` tanpa guard, define `KOMPRESA_APP_ENV` sebelum config dimuat (staging selalu production), blok header staging usang ganda di bootstrap. Uji: smoke 21/21 + fungsional 32/32.
 >
 > **Batch sebelumnya — v1.8.0 «ALAP-ALAP EMAS» (2026-12-18):** #39, #73 + lanjutan #52/#61/#95 → 83/99. Bugfix: detail paket kosong (ORDER BY kolom id yang tidak ada di bundle_items), rollback.sh mati diam saat stdin EOF, 3 asersi skrip uji.
 >

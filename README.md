@@ -13,7 +13,7 @@
 [![MySQL](https://img.shields.io/badge/DB-MySQL__utf8mb4-4479a1?style=for-the-badge&logo=mysql&logoColor=white)](#-instalasi-5-menit)
 [![Bahasa](https://img.shields.io/badge/i18n-ID_·_EN_·_中文-e4002b?style=for-the-badge)](#-tiga-bahasa)
 [![SEO](https://img.shields.io/badge/SEO-5_Lapis-15803d?style=for-the-badge)](#-seo-5-lapis)
-[![WA](https://img.shields.io/badge/WhatsApp-3_Akun_Resmi-0f766e?style=for-the-badge&logo=whatsapp&logoColor=white)](#-sistem-whatsapp-dari-hulu-ke-hilir)
+[![WA](https://img.shields.io/badge/WhatsApp-2_Akun_Resmi-0f766e?style=for-the-badge&logo=whatsapp&logoColor=white)](#-sistem-whatsapp-dari-hulu-ke-hilir)
 [![Hosting](https://img.shields.io/badge/target-Shared_Hosting-b45309?style=for-the-badge)](docs/DEPLOY-CPANEL.md)
 
 **🌐 Situs resmi: [kompresornusa.web.id](https://kompresornusa.web.id) · 📍 Harco Glodok Lt.5 Blok F10, Jl. Hayam Wuruk, Jakarta Barat**
@@ -26,7 +26,7 @@
 
 ---
 
-> **KOMPRESA CMS** adalah gabungan & penyempurnaan dari tiga repositori sebelumnya — [gunaracorp/bmp](https://github.com/gunaracorp/bmp), [gunaracorp/komprenusa](https://github.com/gunaracorp/komprenusa), dan [gunaracorp/sentra-sagara-klima](https://github.com/gunaracorp/sentra-sagara-klima) — di-*convert* menjadi **satu sistem CMS PHP + MySQL** yang bisa berjalan di shared hosting standar (cPanel), tanpa Node.js, tanpa Composer, tanpa VPS. CMS-nya "seperti WordPress, tapi bukan WordPress": lebih ringan (satu file CSS + satu file JS + pipeline minify dist), sudah **tiga bahasa** (Indonesia / English / 中文), satu tema terang identitas **ungu-biru** dengan **10 animasi @keyframes + 10 interaksi JavaScript** yang tetap hormat ke `prefers-reduced-motion`, mesin SEO 5 lapis dari pabriknya, dan **sistem WhatsApp 3 akun resmi** yang mengalir dari klik tombol mana pun sampai pesan kontekstual per produk masuk ke WA sales.
+> **KOMPRESA CMS** adalah gabungan & penyempurnaan dari tiga repositori sebelumnya — [gunaracorp/bmp](https://github.com/gunaracorp/bmp), [gunaracorp/komprenusa](https://github.com/gunaracorp/komprenusa), dan [gunaracorp/sentra-sagara-klima](https://github.com/gunaracorp/sentra-sagara-klima) — di-*convert* menjadi **satu sistem CMS PHP + MySQL** yang bisa berjalan di shared hosting standar (cPanel), tanpa Node.js, tanpa Composer, tanpa VPS. CMS-nya "seperti WordPress, tapi bukan WordPress": lebih ringan (satu file CSS + satu file JS + pipeline minify dist), sudah **tiga bahasa** (Indonesia / English / 中文), satu tema terang identitas **ungu-biru** dengan **10 animasi @keyframes + 10 interaksi JavaScript** yang tetap hormat ke `prefers-reduced-motion`, mesin SEO 5 lapis dari pabriknya, panel admin **tema cerah + mode gelap** (v5.0.0) dengan **Media Manager drag & drop**, **draf otomatis anti mati lampu**, **pencari produk global**, dan **nama file gambar SEO otomatis**, dan **sistem WhatsApp 2 akun resmi** yang mengalir dari klik tombol mana pun sampai pesan kontekstual per produk masuk ke WA sales.
 
 ---
 
@@ -52,7 +52,7 @@
 | **Ekstensi PHP** | `pdo_mysql` *atau* `pdo_sqlite`, `mbstring`, `gd` (WebP aktif), `json` | Semua default di shared hosting umum; installer memeriksa di Langkah 1 |
 | **Database** | MySQL 5.7+ / MariaDB 10.3+ (`utf8mb4`) **atau SQLite** | SQLite = mode demo/dev tanpa server DB |
 | **Web server** | Apache + `mod_rewrite` (pretty URL) | Tanpa mod_rewrite pun jalan: mode kompatibilitas `/index.php/produk` |
-| **Disk** | ± 64 MB (1.052 foto produk WebP + 86 logo merek + kode) | Folder `data/` writable (755) |
+| **Disk** | ± 64 MB (1.058 foto produk WebP + 86 logo merek + kode) | Folder `data/` writable (755) |
 
 ---
 
@@ -68,7 +68,7 @@
 5. Situs  : https://domainanda.com/   ← 739 produk contoh langsung tampil
 ```
 
-**Yang dibuat otomatis oleh installer:** 32 tabel (utf8mb4, siap 中文) · 739 produk · 58 merek · 10 kategori · 47 artikel · 4 halaman CMS · 7 FAQ · 13 testimoni · akun admin (super admin + 2 editor) · 3 kontak WhatsApp resmi · pengaturan kontak & SEO · `config.php` terkunci otomatis.
+**Yang dibuat otomatis oleh installer:** 32 tabel (utf8mb4, siap 中文) · 739 produk · 58 merek · 10 kategori · 47 artikel · 4 halaman CMS · 7 FAQ · 13 testimoni · akun admin (super admin + 2 editor) · 2 kontak WhatsApp resmi · pengaturan kontak & SEO · `config.php` terkunci otomatis.
 
 **Tanpa MySQL?** Pilih *mode SQLite* di langkah 2 — cocok untuk demo/hosting tanpa database. Ingin URL tanpa `mod_rewrite`? Centang opsi kompatibilitas — link otomatis jadi `/index.php/produk` yang jalan di **semua** hosting.
 
@@ -86,11 +86,11 @@
 flowchart LR
     subgraph HULU["🏞️ HULU — Pengelolaan"]
         A["🛠️ Admin CMS<br/>24 modul, 3 bahasa"] --> B["🗄️ MySQL/SQLite<br/>32 tabel trilingual"]
-        B --> C["🖼️ Media<br/>JPG/PNG → WebP ≤1600px"]
+        B --> C["🖼️ Media<br/>JPG/PNG → WebP ≤1600px<br/>+ nama file SEO otomatis"]
     end
     subgraph HILIR["🌊 HILIR — Pengunjung & Mesin"]
         B --> D["🏪 Storefront<br/>18+ rute publik"]
-        B --> E["💬 WhatsApp<br/>3 akun resmi"]
+        B --> E["💬 WhatsApp<br/>2 akun resmi"]
         B --> F["📈 SEO 5 lapis<br/>sitemap · JSON-LD · RSS · llms.txt"]
         D --> G["📊 Analitik & Heatmap<br/>self-hosted, tanpa PII"]
     end
@@ -102,20 +102,20 @@ flowchart LR
 
 | Halaman / Rute | Isi |
 |---|---|
-| **Beranda** `/` | Hero ungu-biru + partikel canvas + typing rotator, counter statistik, 10 kategori (ikon SVG), produk unggulan, deal & banner promo berperiode, marquee 58 merek, keunggulan, artikel, testimoni (JSON-LD `aggregateRating`), FAQ (JSON-LD `FAQPage`), strip bundling, CTA WhatsApp 3 kontak |
+| **Beranda** `/` | Hero ungu-biru + partikel canvas + typing rotator, counter statistik, 10 kategori (ikon SVG), produk unggulan, deal & banner promo berperiode, marquee 58 merek, keunggulan, artikel, testimoni (JSON-LD `aggregateRating`), FAQ (JSON-LD `FAQPage`), strip bundling, CTA WhatsApp 2 kontak |
 | **Katalog** `/produk` | Filter kategori × merek × rentang harga, pencarian + autocomplete (`/api/search`), 5 mode sortir, pagination, facet spesifikasi `kunci = nilai`, skeleton loading |
-| **Detail Produk** `/produk/{slug}` | Galeri multi-gambar + lightbox pinch-zoom, spesifikasi teknis, deskripsi markdown, tombol WhatsApp dengan pesan per-produk 3 bahasa, stok per gudang, riwayat harga internal, produk terkait + cross-sell bundling, JSON-LD `Product`+`Offer` |
+| **Detail Produk** `/produk/{slug}` | Galeri 1–7 gambar (drag & drop, slot ★ UTAMA) + lightbox pinch-zoom, spesifikasi teknis, deskripsi markdown, tombol WhatsApp dengan pesan per-produk 3 bahasa, stok per gudang, produk terkait + cross-sell bundling, JSON-LD `Product`+`Offer` |
 | **Landing Kategori** `/kategori/{slug}` & **Merek** `/merek/{slug}` | Landing SEO otomatis + intro trilingual + produk terfilter |
 | **Kluster Tag** `/tag/{slug}` | Kumpulan produk lintas kategori dari tag bebas (many-to-many) |
 | **Paket Bundling** `/bundling` & `/bundling/{slug}` | Paket 2+ SKU komponen lengkap (unit + sparepart + aksesori), harga paket, CTA WhatsApp dengan daftar paket otomatis (#39) |
 | **Artikel** `/artikel` + `/artikel/{slug}` | 47 insight HVAC, markdown renderer aman, TOC otomatis, tag cloud, artikel terkait, penjadwalan publikasi |
 | **Halaman CMS** `/halaman/{slug}` | Tentang Kami, Cara Pembelian, S&K, Privasi — bisa tambah halaman baru dari admin |
-| **Keranjang Penawaran** `/keranjang` | Susun daftar produk → **pilih 1 dari 3 akun WA** → pesan terpasang otomatis (localStorage, tanpa login) (#41) |
+| **Keranjang Penawaran** `/keranjang` | Susun daftar produk → **pilih 1 dari 2 akun WA** → pesan terpasang otomatis (localStorage, tanpa login) (#41) |
 | **Favorit** `/favorit` | Wishlist localStorage + badge header + halaman khusus (#46) |
 | **Perbandingan** `/bandingkan` | Banding hingga 4 produk berdampingan + bar visual (#35) |
 | **Portal Reseller** `/reseller` + `/reseller/portal` + `/reseller/permintaan` | Registrasi/login pelanggan grosir (bcrypt + aktivasi manual admin), riwayat permintaan penawaran + status (baru→diproses→selesai), pencatatan tanpa harga publik (#97) |
 | **Area Layanan** `/area-layanan` | Cakupan 38 provinsi + respon penawaran per area |
-| **Kontak** `/kontak` | Form pesan → tersimpan ke DB + honeypot anti-spam + peta Google Maps + kartu 3 kontak WA + email |
+| **Kontak** `/kontak` | Form pesan → tersimpan ke DB + honeypot anti-spam + peta Google Maps + kartu 2 kontak WA + email |
 | **API Docs** `/api-docs` | Dokumentasi API publik v1 live + tautan `openapi.yaml` |
 | **Utility** | `/sitemap*.xml` · `/robots.txt` · `/feed.xml` (RSS) · `/llms.txt` · `/status.json` (health check) · `/manifest.webmanifest` (PWA) · `/openapi.yaml` · 404 kustom trilingual + saran produk |
 
@@ -174,7 +174,7 @@ Semua animasi **vanilla JS + CSS murni** (tanpa GSAP/AOS/jQuery), di-setel lewat
 | `shimmer` | Kilau highlight teks/CTA | Judul aksi, tombol glow |
 | `skShimmer` | Skeleton loading sebelum konten gambar/daftar siap | Katalog, kartu produk |
 | `spin` | Indikator loading memutar | Lightbox, tombol async |
-| `wa-pop` | Panel WhatsApp muncul pop-scale dengan easing back | Panel pemilih 3 akun WA |
+| `wa-pop` | Panel WhatsApp muncul pop-scale dengan easing back | Panel pemilih 2 akun WA |
 | `wa-pulse` | Denyut ring pada tombol WA melayang — penunjuk konversi | FAB WhatsApp |
 | `drift` | Partikel latar bergerak drift pelan | Latar hero canvas |
 
@@ -213,7 +213,7 @@ komprenusa/
 ├── app/
 │   ├── bootstrap.php       ← config, session, PDO MySQL/SQLite, settings, i18n, v1.9.5
 │   ├── schema.php          ← 32 tabel + index + seeding trilingual
-│   ├── migrations.php      ← 17 migrasi formal (idempoten, jalan otomatis tiap request)
+│   ├── migrations.php      ← 18 migrasi formal (idempoten, jalan otomatis tiap request)
 │   ├── helpers.php         ← e(), slugify, markdown aman, CSRF, upload WebP, wa_link/wa_order_text/wa_context_text
 │   ├── models.php          ← katalog facet, home, artikel, statistik
 │   ├── seo.php             ← meta/OG/hreflang/JSON-LD/sitemap/robots/RSS/llms.txt
@@ -222,18 +222,19 @@ komprenusa/
 ├── lang/
 │   ├── id.php · en.php · zh.php    ← 325 kunci UI × 3 bahasa (sama persis)
 │   └── installer.php        ← teks installer × 3 bahasa
-├── views/                  ← 25 view storefront + 5 partial (header, footer, product-card, bottom-nav, wa-widget)
+├── views/                  ← 20 view storefront + 5 partial (header, footer, product-card, bottom-nav, wa-widget)
 ├── admin/                  ← front controller + layout + 31 view (24 modul)
 ├── assets/
 │   ├── css/kompresa.css    ← design system «UNGU BIRU» (72,6 KB sumber — 10 keyframes)
-│   ├── css/admin.css       ← panel admin (tema gelap khas admin)
+│   ├── css/admin.css       ← panel admin — tema CERAH default + mode gelap ☀️/🌙 (v5.0.0)
 │   ├── js/kompresa.js      ← reveal, partikel, cart, GA4, heatmap, intercept WA (44,5 KB sumber)
 │   ├── dist/               ← kompresa.min.css (66,5 KB) + .min.js (32,1 KB) — hasil build
 │   ├── img/brand/          ← logo resmi, lencana, favicon, OG image
-│   ├── img/products/       ← 1.052 foto produk WebP
+│   ├── img/products/       ← 1.058 foto produk WebP
 │   └── logos/              ← 86 logo merek dunia (PNG)
 ├── data/                   ← writable: uploads, logs, backup, sqlite (diblok .htaccess)
-│   └── seed/               ← 7 file JSON sumber kebenaran (bisa di-seed ulang)
+│   └── seed/               ← 7 file JSON sumber kebenaran + manifest gambar + CSV siap-import 20K (seed/import/)
+├── data/lists/             ← master list Excel (20.096 SKU v3.0) + dataset historis
 ├── tools/                  ← minify · smoke_test · check_links · build-demo · build_splash · backup_cron · weekly_report
 └── docs/                   ← TUTORIAL-LENGKAP · DEPLOY-CPANEL · AUTODEPLOY · DOCKER · MYSQL · OPS · IMAGE-AUTOPILOT · GIT-PUSH · WORKLOG · ROADMAP-99 · openapi.yaml
 ```
@@ -264,9 +265,9 @@ tf($row, 'name')   // ambil 'name' sesuai bahasa aktif
 |---|---|
 | 1️⃣ Metadata | Title/description per halaman + template otomatis + canonical + `noindex` untuk halaman pencarian & staging |
 | 2️⃣ Structured Data | JSON-LD: `Store` (foundingDate 2007, alamat Harco Glodok, alternateName Kompresor Nusa) · `WebSite`+SearchAction · `Product`+`Offer`+`AggregateRating` · `Article` · `BreadcrumbList` · `FAQPage` · `ItemList` |
-| 3️⃣ Discoverability | `sitemap-index.xml` + `sitemap.xml` + sitemap produk multi-file + `sitemap-gambar.xml` dinamis + hreflang × 3 bahasa · `robots.txt` dinamis · `feed.xml` RSS · `llms.txt` untuk mesin jawaban AI |
+| 3️⃣ Discoverability | `sitemap-index.xml` + `sitemap.xml` (produk inline ≤45.000 + chunk otomatis) + `sitemap-gambar.xml` dinamis + hreflang × 3 bahasa · `robots.txt` dinamis · `feed.xml` RSS · `llms.txt` untuk mesin jawaban AI |
 | 4️⃣ hreflang | `<link rel="alternate" hreflang="id|en|zh-CN|x-default">` di semua halaman |
-| 5️⃣ Kualitas Data | Angka resmi (2007 · 7.439 proyek · 38 provinsi · 739 produk) konsisten di metadata, JSON-LD, dan pengaturan |
+| 5️⃣ Kualitas Data | Angka resmi (2007 · 7.439 proyek · 38 provinsi · 739 produk ter-seed) konsisten di metadata, JSON-LD, dan pengaturan — katalog siap 20.096 SKU via import CSV |
 
 > Submit `https://domainanda.com/sitemap.xml` ke Google Search Console setelah go-live. Verifikasi GSC bisa ditempel di Admin → Pengaturan.
 
@@ -286,18 +287,18 @@ tf($row, 'name')   // ambil 'name' sesuai bahasa aktif
 | `--wa` | `#0F766E` | Tombol WhatsApp resmi (teal) |
 | Footer | `#312E81 → #1E1B4B` | Band legal «deep violet» (v1.9.3) |
 
-Satu tema terang untuk storefront (mode gelap dihapus sejak v1.9.2 demi konsistensi merek), tema gelap khusus panel admin. **19 kombinasi kontras diuji numerik — lulus WCAG 2.2 AA (7,7–16,0:1).** Seluruh detail animasi ada di [🎬 Animasi & Interaksi](#-animasi--interaksi-lengkap).
+Satu tema terang untuk storefront (mode gelap dihapus sejak v1.9.2 demi konsistensi merek). **Panel admin punya identitas sendiri: tema CERAH default + mode gelap opsional via toggle ☀️/🌙 (v5.0.0)** — preferensi diingat per browser, diterapkan tanpa kedipan. **19 kombinasi kontras diuji numerik — lulus WCAG 2.2 AA (7,7–16,0:1).** Seluruh detail animasi ada di [🎬 Animasi & Interaksi](#-animasi--interaksi-lengkap).
 
 ---
 
 ## 🛠️ Admin CMS
 
-Login di `/admin` — sesi `httponly` + regenerasi ID saat login + *throttle* anti brute-force + idle timeout 60 menit. **24 modul**, semua editor konten punya **tab 3 bahasa** (kosong = fallback otomatis) + **riwayat revisi 5 terakhir** (artikel/halaman):
+Login di `/admin` — sesi `httponly` + regenerasi ID saat login + *throttle* anti brute-force + idle timeout 60 menit. **24 modul**, tema **cerah default + toggle ☀️/🌙** (v5.0.0), **pencari produk global ⌕ di topbar** (v5.2.0 — ketik nama/SKU dari halaman mana pun → langsung ke halaman edit), semua editor konten punya **tab 3 bahasa** (kosong = fallback otomatis) + **riwayat revisi 5 terakhir** (artikel/halaman):
 
 | Modul | Kemampuan |
 |---|---|
 | 📊 **Dashboard** | Statistik konten, pesan belum dibaca, produk terpopuler, grafik produk per kategori, **widget Stok Gudang & peringatan Stok Menipis**, aksi cepat |
-| 📦 **Produk** | CRUD + tab 3 bahasa + spesifikasi `kunci = nilai` + fitur + galeri gambar (upload → WebP otomatis) + harga diskon + badge + meta SEO + **status ketersediaan** (ready/pre-order/habis) + **duplikasi 1-klik** ⧉ + **tag bebas** (many-to-many → kluster `/tag/{slug}`) + **grafik riwayat harga internal** 📉 (sparkline SVG) + **QR & label cetak 88×50 mm** + **import/export CSV & bulk edit** (#31 #32 #34) |
+| 📦 **Produk** | CRUD + tab 3 bahasa + spesifikasi `kunci = nilai` + fitur + **Media Manager galeri 1–7 gambar ala WordPress** (thumbnail grid, drag & drop reorder, slot 1 berbadge ★ UTAMA, pratinjau upload instan, paste URL, draf otomatis anti mati lampu 💾) + **nama file otomatis SEO `{slug}-kompresornusa-01..07`** + harga diskon + badge + meta SEO + **status ketersediaan** (ready/pre-order/habis) + **duplikasi 1-klik** ⧉ + **tag bebas** (many-to-many → kluster `/tag/{slug}`) + **grafik riwayat harga internal** 📉 (sparkline SVG) + **QR & label cetak 88×50 mm** + **import/export CSV & bulk edit** (#31 #32 #34 — import kini 30.000 baris, commit per 500) + **filter status Live/Draft/Terjadwal** + **guard 413/419 ramah** + penjadwalan publikasi + diagnostik "Cari Produk" di `cek-kompresa.php` |
 | 🗂️ **Kategori / 🏷️ Merek** | CRUD trilingual + icon + logo upload |
 | 🎁 **Bundling** | Paket 2+ SKU: picker produk, qty per komponen, halaman publik + strip beranda (#39) |
 | 📰 **Artikel / 📄 Halaman** | Editor markdown trilingual + tag + cover + penjadwalan + `in_nav` + **🕓 riwayat revisi 5 terakhir dengan restore 1-klik** (#56) |
@@ -312,7 +313,7 @@ Login di `/admin` — sesi `httponly` + regenerasi ID saat login + *throttle* an
 | 🖼️ **Media v2** | Upload JPG/PNG → otomatis WebP max 1600px, album, alt-text 3 bahasa, regenerasi, **aksi massal pilih-banyak** (#52) |
 | 👥 **Pengguna** | Admin/Editor, `password_hash`, proteksi hapus akun sendiri |
 | ↪️ **Redirect** | 301/302 manager — penting saat migrasi dari situs lama |
-| ⚙️ **Pengaturan** | Identitas trilingual, **3 kontak WhatsApp (nama/nomor/peran)**, sosial/marketplace, GA4/Meta Pixel, statistik resmi, maintenance mode, **toggle notifikasi Telegram**, catatan staging |
+| ⚙️ **Pengaturan** | Identitas trilingual, **2 kontak WhatsApp (nama/nomor/peran)**, sosial/marketplace, GA4/Meta Pixel, statistik resmi, maintenance mode, **toggle notifikasi Telegram**, catatan staging |
 | 🧭 **Log Aktivitas** | Audit trail semua aksi admin/editor + filter aksi/entitas/tanggal (#6) |
 | 🚀 **SEO Center** | Skor on-page ala RankMath, verifikasi GSC/Bing/Yandex, robots.txt anti-bot + crawl-delay, ping sitemap, monitor 404, validator hreflang |
 | 💾 **Backup** | Export dump SQL semua tabel + backup berkala via cron + laporan mingguan email (#68) |
@@ -355,7 +356,7 @@ Login di `/admin` — sesi `httponly` + regenerasi ID saat login + *throttle* an
 
 32 tabel MySQL InnoDB `utf8mb4_unicode_ci` (kompatibel penuh 中文): `settings`, `users`, `categories`, `brands`, `products`, `articles`, `pages`, `faqs`, `testimonials`, `contact_messages`, `contact_rate`, `redirects`, `media`, `audit_log`, `view_stats`, `seo_404s`, `documents` (penjualan), `api_rate`, `migrations`, `tags` + `product_tags` (#38), `revisions` (#56), `banners` (#69), `price_history` (#37), `branches` + `product_stock` (#95), `bundles` + `bundle_items` (#39), `stock_moves` (mutasi gudang), `heat_events` (heatmap-lite #67), `customers` + `customer_quotes` (portal reseller #97). Kolom konten memakai pasangan `*_id / *_en / *_zh`. Index performa di katalog siap tumbuh 20.000+ produk.
 
-**Migrasi formal** (`app/migrations.php` — **17 migrasi** + CLI `php migrate.php`) berjalan otomatis tiap request — DB lama otomatis dapat tabel & kolom baru saat update kode, tanpa SQL manual. Migrasi terakhir v1.9.5: normalisasi nama kontak WA ke gelar lengkap + penghapusan FAQ janji "ganti 2x lipat" (idempoten — hanya menyentuh nilai lama, tidak menimpa kustomisasi admin).
+**Migrasi formal** (`app/migrations.php` — **18 migrasi** + CLI `php migrate.php`) berjalan otomatis tiap request — DB lama otomatis dapat tabel & kolom baru saat update kode, tanpa SQL manual. Migrasi terakhir `202612300001`: upsert idempoten produk unggulan **Copeland ZR250KCE-TWD-522 20PK** (6 foto unit asli) — tayang otomatis di DB live begitu deploy; harga & riwayat tidak disentuh.
 
 ---
 
@@ -379,7 +380,7 @@ Pipeline minify (#13): layout otomatis memakai `assets/dist/kompresa.min.css` + 
 flowchart LR
     G["💻 git push origin main"] --> GH["🐙 GitHub Actions<br/>Lint PHP 8.2 + cPanel Autodeploy"]
     GH -->|hijau| CR["⏰ Cron cPanel Tier 2<br/>(≤15 menit) git pull + deploy"]
-    CR --> MG["🧬 migrasi otomatis<br/>17 migrasi idempoten"]
+    CR --> MG["🧬 migrasi otomatis<br/>18 migrasi idempoten"]
     MG --> DST["📦 dist cache-busting<br/>ASSET_VER bump"]
     DST --> LIVE["🌐 kompresornusa.web.id<br/>/status.json health"]
     G -.->|deploy.sh --staging| STG["🕶️ Staging<br/>noindex otomatis"]
@@ -387,7 +388,7 @@ flowchart LR
 ```
 
 - **CI**: `.github/workflows/lint.yml` — lint 86 file PHP di PHP 8.2 tiap push; `.github/workflows/cpanel-deploy.yml` — autodeploy best-effort (WAF hosting bisa menantang UAPI GitHub — makanya ada **cron Tier 2** sebagai jalur utama, terbukti deploy ≤15 menit).
-- **Health**: `GET /status.json` → `{"version":"1.9.5","codename":"RAJAWALI EMAS","database":"ok","php":"8.2.27"}`.
+- **Health**: `GET /status.json` → `{"version":"5.2.0","codename":"BEO EMAS","database":"ok","php":"8.2.37"}`.
 - **Staging**: `deploy.sh --staging` → subdomain staging dengan `noindex` otomatis (#72).
 - **Rollback**: `rollback.sh` 1-klik ke rilis sebelumnya (#73).
 - **Monitoring**: `scripts/uptime_monitor.py` + laporan mingguan email cron (#68) + backup SQL berkala.
@@ -399,7 +400,8 @@ flowchart LR
 - **Lint**: 86 file PHP di-lint `php -l` di **PHP 8.2** — semua OK; tanpa fitur PHP 8.3+ (scan `json_validate`, `#[\Override]`, dll bersih).
 - **Smoke test resmi**: 17 rute storefront/API di server `php -S router.php` (PHP 8.2 + SQLite) — semua 200/302 benar, log error bersih.
 - **QA visual**: beranda, katalog, detail produk, artikel, admin — di-screenshot desktop 1440px & mobile 390px dengan browser sungguhan.
-- **Uji interaksi**: v1.9.5 diuji headless — klik CTA WA produk → panel 3 akun terbuka, pesan produk asli tersalin ke ketiga kontak.
+- **Uji interaksi WA**: headless — klik CTA WA produk → panel 2 akun terbuka, pesan produk asli tersalin ke kedua kontak (2 kontak resmi sejak v1.9.7).
+- **Uji v5 (headless, browser asli)**: upload 2 file galeri → tersimpan 2 gambar urut benar (fix token `{{upload:N}}`); draf otomatis → reload → panel "Pulihkan" mengembalikan seluruh field + urutan galeri; pencari global `?q=copeland` → 8 kandidat → klik → `/admin/produk/edit/{id}`; import 20.096 baris CSV → 2 detik, 0 ditolak; slug kapital → 301.
 - **CI**: `.github/workflows/lint.yml` menjalankan lint PHP 8.2 di setiap push.
 - Alat bantu: `tools/smoke_test.php` · `tools/check_links.php` · `cek-kompresa.php` (diagnosa mandiri) · `scripts/uptime_monitor.py` (monitor uptime).
 
@@ -416,7 +418,7 @@ timeline
     → KOMPRESA CMS v1.0 «GARUDA NUSANTARA» — PHP murni + MySQL, 3 bahasa, shared hosting
 ```
 
-Data & aset dipanen lalu diperluas terus-menerus: kini **739 produk**, **86 logo merek**, **1.052 foto WebP**, **47 artikel**, 7 FAQ, 13 testimoni — semuanya di-rebrand ke KOMPRESA (kompresornusa.web.id). Repo lama **tidak diubah sama sekali**.
+Data & aset dipanen lalu diperluas terus-menerus: kini **739 produk ter-seed + master list 20.096 SKU** (CSV siap-import), **86 logo merek**, **1.058 foto WebP**, **47 artikel**, 7 FAQ, 13 testimoni — semuanya di-rebrand ke KOMPRESA (kompresornusa.web.id). Repo lama **tidak diubah sama sekali**.
 
 ---
 
@@ -473,7 +475,7 @@ Rencana lengkap ada di **[docs/ROADMAP-99.md](docs/ROADMAP-99.md)** — 10 fase 
 | 9 | Mobile & PWA lanjutan (bottom nav, offline, push, share) | 81–88 |
 | 10 | Ekosistem (API publik, Merchant Center, Telegram bot, AI Copilot) | 89–99 |
 
-**✅ Selesai: 87/99 langkah + 4 paket penjualan** — terakhir **v1.9.7 «MURAI EMAS»**: kontak WA resmi dirampingkan menjadi 2 orang sesuai arahan pemilik. Sebelumnya **v1.9.6 «WALET EMAS»**: audit CMS penuh — semua tombol & alur simpan admin diverifikasi runtime, 2 bug 500 diperbaiki. Sebelumnya **v1.9.5 «RAJAWALI EMAS»**: penyempurnaan alur konversi WhatsApp (pemilih akun resmi di semua CTA + nama gelar lengkap) sesuai arahan pemilik. Sebelumnya **v1.9.0 «CAMAR EMAS»**: #97 (portal reseller pencatatan tanpa harga publik), #67 (heatmap-lite self-hosted tanpa PII), #62 (GA4 ecommerce events tanpa harga), #72 (staging environment). Sebelumnya v1.8.0 «ALAP-ALAP EMAS»: #39 (paket bundling 2+ SKU end-to-end), #73 (rollback 1-klik), lanjutan #52 (aksi massal media), #61 (widget stok gudang di dashboard), #95 (transfer antar gudang + riwayat mutasi). Sebelumnya v1.7.0 «RANGKONG EMAS»: #40 (QR per produk + label cetak, diverifikasi ZXing), #52 (media library v2), #68 (laporan mingguan email), #76 (Docker dev), #95 (multi-gudang stok). Sebelumnya v1.6.0 «MERAK EMAS»: #37 (riwayat harga internal + sparkline), #38 (tag produk bebas + kluster `/tag/`), #56 (riwayat revisi + restore), #59 (testimoni foto + aggregateRating), #69 (banner promo manager), #93 (notifikasi Telegram). Sebelumnya v1.5.0 «NURI HIJAU»: #31 #32 #34 #35 #53 #54 #80 #84 #85 #89 #98. Sebelumnya v1.4.0 «JALAK BALI»: #5 #6 #8 #9, #33 #36, #46, #61 #63 #64 #65 #66, #74 #75, #82 #87 #88. Sebelumnya v1.0.1: security headers, health check, lazy loading + CLS, gzip, cache aset, index DB, PWA lite.
+**✅ Selesai: 87/99 langkah + 4 paket penjualan** — era v5 melampaui Roadmap-99 atas permintaan pemilik: **v5.2.0 «BEO EMAS»** pencari produk global topbar · **v5.1.0 «KUCICA EMAS»** fix urutan galeri · **v5.0.0 «GARUDA EMAS»** tema cerah + nama file gambar SEO · **v1.13.0 «KEPODANG JAWA»** draf otomatis anti mati lampu · **v1.12.0 «JALAK SUREN»** audit 20K SKU · **v1.11.0 «ELANG JAWA»** Media Manager drag & drop. Sebelumnya **v1.9.7 «MURAI EMAS»**: kontak WA resmi dirampingkan menjadi 2 orang sesuai arahan pemilik. Sebelumnya **v1.9.6 «WALET EMAS»**: audit CMS penuh — semua tombol & alur simpan admin diverifikasi runtime, 2 bug 500 diperbaiki. Sebelumnya **v1.9.5 «RAJAWALI EMAS»**: penyempurnaan alur konversi WhatsApp (pemilih akun resmi di semua CTA + nama gelar lengkap) sesuai arahan pemilik. Sebelumnya **v1.9.0 «CAMAR EMAS»**: #97 (portal reseller pencatatan tanpa harga publik), #67 (heatmap-lite self-hosted tanpa PII), #62 (GA4 ecommerce events tanpa harga), #72 (staging environment). Sebelumnya v1.8.0 «ALAP-ALAP EMAS»: #39 (paket bundling 2+ SKU end-to-end), #73 (rollback 1-klik), lanjutan #52 (aksi massal media), #61 (widget stok gudang di dashboard), #95 (transfer antar gudang + riwayat mutasi). Sebelumnya v1.7.0 «RANGKONG EMAS»: #40 (QR per produk + label cetak, diverifikasi ZXing), #52 (media library v2), #68 (laporan mingguan email), #76 (Docker dev), #95 (multi-gudang stok). Sebelumnya v1.6.0 «MERAK EMAS»: #37 (riwayat harga internal + sparkline), #38 (tag produk bebas + kluster `/tag/`), #56 (riwayat revisi + restore), #59 (testimoni foto + aggregateRating), #69 (banner promo manager), #93 (notifikasi Telegram). Sebelumnya v1.5.0 «NURI HIJAU»: #31 #32 #34 #35 #53 #54 #80 #84 #85 #89 #98. Sebelumnya v1.4.0 «JALAK BALI»: #5 #6 #8 #9, #33 #36, #46, #61 #63 #64 #65 #66, #74 #75, #82 #87 #88. Sebelumnya v1.0.1: security headers, health check, lazy loading + CLS, gzip, cache aset, index DB, PWA lite.
 
 ---
 

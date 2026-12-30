@@ -1,6 +1,6 @@
 <?php
 /**
- * cek-kompresa.php — Panel Kesehatan Instalasi (v1.0.3)
+ * cek-kompresa.php — Panel Kesehatan Instalasi (v5.2.0)
  * =====================================================
  * Alat diagnostik mandiri bila situs tampil kosong / produk tidak muncul.
  *
@@ -26,7 +26,7 @@ if (($_GET['kunci'] ?? '') !== $kunci) {
 
 header('Content-Type: text/html; charset=utf-8');
 echo '<pre style="font:14px/1.7 monospace;max-width:960px;margin:2rem auto;white-space:pre-wrap">';
-echo "<h2>KOMPRESA — Cek Kesehatan Instalasi (v1.0.3)</h2>";
+echo "<h2>KOMPRESA — Cek Kesehatan Instalasi (v5.2.0)</h2>";
 
 /* ---------- 1. PHP & ekstensi ---------- */
 echo '<b>1) PHP &amp; Ekstensi</b>' . PHP_EOL;

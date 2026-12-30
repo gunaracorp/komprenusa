@@ -4,6 +4,117 @@
 
 ---
 
+## Sesi 2026-12-31 (VI) — v5.2.0 «BEO EMAS»: pencari produk global di topbar (jump-to-edit)
+
+**Permintaan pemilik:** "upgrade ke versi 5.2, semua perubahan harus jelas & tercatat agar tidak loncat, fix semua bug".
+
+### Perubahan per file
+- `admin/index.php` — endpoint JSON baru `GET /admin/cari-produk` (nama/SKU/slug ≥2 huruf → maks 8 kandidat dgn id, nama, SKU, status tayang, gambar utama; prepared query, di balik sesi admin).
+- `admin/layout.php` — kotak `⌕ Cari produk` di topbar + dropdown hasil; JS vanilla: debounce 300 ms fetch JSON, render pratinjau + pill status, klik → `/admin/produk/edit/{id}`, keyboard ↑↓ Enter Esc, klik-luar tutup.
+- `assets/css/admin.css` — style `.q-top*` (mengikuti tema terang/gelap via variabel; tersembunyi < 900 px).
+- `VERSION`/`app/bootstrap.php`/`CHANGELOG.md`/`README.md` — v5.2.0 «BEO EMAS».
+
+### Verifikasi
+- Endpoint: `?q=copeland` → 8 kandidat benar (ZR250KCE dst.); klik kandidat → `/admin/produk/edit/740`.
+- 86 file PHP `php -l` bersih; regresi rute publik + admin hijau.
+
+---
+
+## Sesi 2026-12-31 (V) — v5.1.0 «KUCICA EMAS»: fix urutan galeri melompat + audit nol-warning
+
+**Permintaan pemilik:** "fix semua bug, jangan sampai ada 1 pun yang tersisa".
+
+### Perubahan per file
+- `app/helpers.php` — `handle_image_uploads()`: kini mengisi `$GLOBALS['__upload_map'][$i]` (kunci = INDEX INPUT, bukan ordinal file yang lolos) + nama SEO `-NN` memakai index input (`$i + 1`).
+- `admin/index.php` — token `{{upload:N}}` resolve dari `__upload_map`; sisa file tak dirujuk tetap ditambahkan di akhir galeri.
+
+### Bug diperbaiki
+1. **Urutan galeri melompat**: satu file ditolak `finfo` di tengah antrean menggeser ordinal → file sesudahnya bisa melompat melewati URL yang visualnya lebih dulu. Kini urutan visual editor selalu dipertahankan persis. Bukti runtime: `[URL, file-palsu-ditolak, MERAH]` → tersimpan `[URL, MERAH]`.
+
+### Verifikasi
+- E2E browser asli dengan file palsu (lolos klien, ditolak finfo) + URL campuran → urutan benar.
+- Audit: 25 rute GET admin + 11 handler simpan (artikel/halaman/FAQ/testimoni/users/redirect/pengaturan/penjualan/banner/merek/kategori) + alur publik (keranjang, favorit, bandingkan, reseller, kontak) → semua 200/302, **0 warning**.
+
+---
+
+## Sesi 2026-12-31 (IV) — v5.0.0 «GARUDA EMAS»: tema CMS cerah + nama file gambar SEO otomatis
+
+**Permintaan pemilik:** "upgrade sampai versi 5, tema CMS cerah dan enak dipandang, setiap gambar upload otomatis dinamai sesuai produk + kompresornusa (full SEO)".
+
+### Perubahan per file
+- `assets/css/admin.css` — blok `html[data-theme="light"]` lengkap (palet putih-indigo; aurora/sidebar/topbar/tabel/form/flash/pill/media manager/draft/login ikut) + `color-scheme` per tema.
+- `admin/layout.php` — script pre-paint tema (localStorage `kompresaTheme`, default light) + tombol toggle ☀️/🌙 di topbar + JS persist.
+- `admin/views/login.php` — pre-paint tema juga (halaman standalone).
+- `assets/js/seo-analyzer.js` — panel ikut tema via variabel CSS (dulu hardcoded navy).
+- `app/helpers.php` — `image_save_upload(…, string $nameBase = '')` + `handle_image_uploads(…, string $nameBase = '')`: nama file = `slugify($nameBase)` ≤80 karakter + anti-bentrok (cek file eksisting → ekor hex pendek), konsisten jalur WebP/fallback/thumb.
+- `admin/index.php` — caller upload produk: `$slug . '-kompresornusa'`.
+
+### Hasil runtime
+- Nama file nyata: `kompresor-gree-uji-seo-v5-kompresornusa-01.png` / `-02.png` (di hosting ber-WebP → `.webp`).
+- Tema terang: dashboard/list/form/login di-screenshot & dicek visual; toggle dua arah berfungsi; SEO Analyzer putih di terang, navy di gelap.
+
+---
+
+## Sesi 2026-12-31 (III) — v1.13.0 «KEPODANG JAWA»: draf otomatis anti mati lampu + fix kritis file galeri tak terkirim
+
+**Permintaan pemilik:** "kalau lagi upload produk terus mati lampu, bisa disimpan/di-draft nggak?".
+
+### Perubahan per file
+- `admin/views/form-product.php` — mesin autosave localStorage (`kompresaDraftProdukV1`, per produk `new`/`id-N`): debounce 2,5 dtk saat mengetik + `pagehide`/`visibilitychange`; panel emas "Draf otomatis ditemukan → Pulihkan/Buang"; buang otomatis bila server lebih baru / flash sukses (draf 'new' dibuang saat judul cocok dgn produk yang barusan dibuat); indikator `#draftStatus`; atribut `data-draft-scope`/`data-row-updated`.
+- `admin/views/form-product.php` (media manager) — **CRITICAL FIX**: file menunggu upload kini disinkronkan ke input file saat submit via `DataTransfer` (dulu input dikosongkan setelah pratinjau → token `{{upload:N}}` tanpa file → gambar hilang); token = ordinal pending pada urutan tampil; API `window.__mediaMgr`.
+- `assets/js/tag-chips.js` — pintu event `kompresa:tags-reload` untuk rebuild chips saat pemulihan draf.
+- `assets/css/admin.css` — style panel pemulihan + status draf.
+
+### Bug diperbaiki
+1. **File galeri dari browser tak pernah terkirim (regresi v1.11.0)** — uji curl v1.11.0 melewati alur browser sehingga tak menangkapnya. E2E browser: 2 file → 2 gambar tersimpan urut benar.
+2. **File bocor ke draf JSON** — nilai `File` terserialisasi `{}` → pemulihan mencoba mengisi input file → `TypeError` memutus restore; kini nilai non-string dibuang saat snapshot + try/catch per field + `try/finally` flag `saving`.
+
+### Verifikasi
+- E2E headless: isi form → "matikan" browser → buka lagi → panel muncul → Pulihkan → semua field + galeri + tag kembali → Simpan → produk tersimpan & draf dibersihkan.
+
+---
+
+## Sesi 2026-12-30 (II) — v1.12.0 «JALAK SUREN»: audit full-power 20K SKU — 6 bug + filter status
+
+**Permintaan pemilik:** "upgrade CMS full power, fix semua bug".
+
+### Perubahan per file
+- `app/helpers.php` — helper `post_str()` / `post_int()` (null-safe).
+- `admin/index.php` — ±45 bacaan `$_POST` raw diganti helper (produk, banner, merek, kategori, artikel, halaman, area, redirect, user); fix ternary double-read `availability` & `place`; fix closure `$feats`; kolom list produk `pub` (Live/Draft/Terjadwal) + filter `?status=`; import CSV 2.000→30.000 baris (commit per 500) + kolom `price`/`compare_at`; guard 413 `post_max_size` + 419 CSRF ramah.
+- `index.php` — slug kapital → 301 (helper baru `product_slug_by_nocase()`).
+- `app/models.php` — helper tersebut.
+- `cek-kompresa.php` — seksi 4b "Cari Produk — kenapa tidak tampil?".
+- `admin/views/list.php`, `import-produk.php`, `form-product.php` — UI ikutan.
+
+### Verifikasi
+- Simpan minimal produk/banner/merek/kategori: 302 bersih **0 warning** (dulu 6–8 warning + header redirect gagal).
+- 21 rute publik + 18 rute admin 200; sitemap inline 20.977 URL 0,6 s; kontak end-to-end (anti-bot utuh); dashboard 0,09 s.
+
+---
+
+## Sesi 2026-12-30 (I) — v1.11.0 «ELANG JAWA»: Media Manager drag & drop + anti produk hilang + master list 20K
+
+**Permintaan pemilik:** "produk Copeland ZR250KCE yang baru diupload tidak muncul halamannya — fix; buat galeri seperti WordPress dengan thumbnail & drag".
+
+### Perubahan per file
+- `admin/views/form-product.php` — Media Manager: thumbnail grid, drag-reorder HTML5 + tombol ◀▶, badge ★ UTAMA slot 1, pratinjau FileReader, quick-add URL + paste, token `{{upload:N}}`, validasi klien 7 gambar/5 MB.
+- `admin/index.php` — resolve token → interleave sesuai urutan editor; fallback placeholder (produk TIDAK bisa gagal tersimpan); peringatan per file di flash; import 30K; kolom `price`.
+- `app/helpers.php` — `handle_image_uploads()` mencatat penolakan ke `$GLOBALS['__upload_warn']`; `csrf_guard()` halaman ramah 419.
+- `admin/views/list.php` + `cek-kompresa.php` + `admin/index.php` — pill status, diagnostik, import.
+- `data/seed/brands.json` (+11 merek), `data/seed/import/produk-20k-import.csv` (20.096 baris), `data/lists/Kompresor_NUSA_20K_SuperMeta.xlsx`, `data/lists/README.md`.
+- `admin/layout.php`/`install.php`/`VERSION`/`CHANGELOG.md`/`README.md` — v1.11.0.
+
+### Bug diperbaiki
+1. **Produk hilang (utama)**: simpan di-abort bila gambar tidak valid → produk tak pernah masuk DB → 404. Kini selalu tersimpan (placeholder + peringatan).
+2. Layar putih 419 → halaman penjelasan 413/419.
+3. Upload gagal diam-diam → penolakan dicatat per file.
+4. Urutan drag tidak dihormati server → kini dihormati.
+
+### Verifikasi
+- Import lokal 20.096 baris: 2 detik, 0 ditolak; katalog/pagination hal-100/sitemap/API tetap ngebut; migrasi upsert Copeland (commit 5d234b8) menghidupkan `/produk/copeland-zr250kce-twd-522-20hp` dengan 6 foto asli.
+
+---
+
 ## Sesi 2026-12-30 — v1.10.0 «KAKATUA MALUKU»: galeri produk 1–7 gambar + metadata SEO penuh + 4 bugfix
 
 **Permintaan pemilik:** "bisa menambahkan 5 gambar tapi tidak wajib, wajibnya satu, harus bisa sampai 7; edit tampilan otomatis; cari bug di CMS; tambahkan metadata yang belum ada full SEO".

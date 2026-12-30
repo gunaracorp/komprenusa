@@ -22,7 +22,7 @@
 | PHP | **8.2** — standar yang diuji & disarankan (installer menolak < 8.0) | cPanel → Select PHP Version |
 | Ekstensi | `pdo_mysql`, `mbstring`, `gd` | sama |
 | MySQL / MariaDB | 5.7+ / 10.3+ (charset `utf8mb4`) | MySQL® Databases |
-| Disk | ~64 MB (1.052 gambar WebP + kode) | — |
+| Disk | ~64 MB (1.058 gambar WebP + kode) | — |
 | Writable | folder `data/` (chmod 755) | File Manager |
 
 ## Struktur Akhir di public_html

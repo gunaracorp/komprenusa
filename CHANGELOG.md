@@ -7,6 +7,26 @@ Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer
 > Permintaan pemilik: "susun ulang, lengkapi kekosongan 1 ke 5, tidak boleh ada kekosongan atau kepalsuan."
 > Dua tindakan transparan: **(1)** `v5.0.0–v5.2.0` disusun ulang menjadi `v1.14.0–v1.16.0` (kelanjutan alami v1.13.0 — tidak ada lonjakan mayor tanpa perubahan besar tambahan); **(2)** nomor `v1.9.1` yang terlewat dirapikan dengan menggeser `v1.9.2–v1.9.9 → v1.9.1–v1.9.8`, dan `v1.0.1` (IMAGE AUTOPILOT — nyata di git, sebelumnya tak masuk tabel) dilengkapi. **Tidak ada satu pun perubahan kode atau tanggal; commit git lama menyimpan nomor asli sebagai jejak audit.**
 
+## [1.16.1] — 2026-12-31 (GARDA EMAS)
+
+> Patch keamanan wajib setelah audit menemukan skrip maintenance lama memakai kunci bersama statis yang dipublikasikan, termasuk mode purge melalui HTTP.
+
+### Security
+- `cek-kompresa.php` kini CLI-only; diagnostik database/log dan pencarian produk tidak tersedia melalui HTTP.
+- `fix-kompresa.php` kini CLI-only; mode purge/penghapusan jarak jauh dan self-delete dihapus. Pemulihan izin memerlukan flag `--yes`, melewati symlink dan `.git`, serta membatasi izin file sensitif.
+- Kunci statis bersama dihapus dari kedua skrip dan petunjuk penggunaan publik.
+- `.htaccess` menolak akses HTTP langsung ke kedua skrip sebagai defense-in-depth.
+- Panduan cPanel diganti: pemulihan via File Manager atau Terminal, backup sebelum tindakan, dan rotasi kredensial bila skrip lama pernah dipasang.
+
+### Documentation
+- Menambahkan `docs/SECURITY.md` dan `docs/ROLE-ACTIVATION-KOMPRESA.md`.
+- Memperbarui README, WORKLOG, ROADMAP-99 dan panduan cPanel.
+- CI menambahkan pemeriksaan statis untuk memastikan skrip tetap CLI-only, tidak mengandung kunci lama, dan tidak menghidupkan operasi purge web.
+
+### Verification
+- Patch dibuat pada branch `security/lockdown-maintenance-scripts`.
+- Pemeriksaan CI dijadwalkan pada push/PR. Belum mengklaim hasil CI atau uji hosting sebelum workflow dan verifikasi produksi benar-benar berjalan.
+
 ## [1.16.0] — 2026-12-31 (BEO EMAS)
 
 > Rilis fitur produktivitas untuk pengelolaan katalog 20K SKU: **pencari produk global di topbar** — ketik dari halaman admin mana pun, langsung melompat ke halaman edit.

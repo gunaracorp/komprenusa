@@ -153,6 +153,28 @@
 ### Patch keamanan v1.16.1 — GARDA EMAS
 Audit 31-12-2026 menemukan dua alat maintenance lama berisiko: `cek-kompresa.php` dan `fix-kompresa.php` memakai kunci bersama statis yang tercantum di repo; `fix-kompresa.php` menyediakan penghapusan massal berbasis HTTP. Perbaikan dilakukan di branch `security/lockdown-maintenance-scripts`: keduanya CLI-only, tidak ada purge web, `.htaccess` deny, dokumentasi dirotasi, CI guard ditambahkan. Ini **bukan klaim audit keamanan menyeluruh**. Pemilik hosting tetap harus menghapus salinan skrip lama, memeriksa access log, dan merotasi kredensial bila file pernah aktif.
 
+### Peta evolusi versi menuju v5.0.0
+
+Nomor di bawah adalah **gerbang dan sasaran desain**, bukan janji bahwa setiap angka minor harus dirilis atau dipaksakan ke produksi. Setiap rilis hanya diterbitkan setelah fitur nyata, tes, dokumentasi, dan prosedur upgrade siap.
+
+| Generasi | Sasaran rilis | Hasil yang harus dibuktikan |
+|---|---|---|
+| Stabilitas 1.x | v1.17.x | Audit endpoint/otorisasi, uji backup-restore, regression suite, hardening upload/session/CSRF, browser E2E media & autosave, observability, rollback drill. |
+| CMS workflow 1.x | v1.18.x | Preview konten, revision diff/restore, capability granular, workflow editor-reviewer-publisher, Media Library metadata/alt text, import dry-run dan audit log. |
+| Skala 1.x | v1.19.x | Profil query untuk 20K–100K SKU, indeks terukur, invalidasi cache, API contract tests, validasi OpenAPI, SEO/accessibility/load tests. |
+| CMS modular | v2.0.0 | Modular monolith dengan batas domain dan kontrak module/hook yang stabil; migration compatibility, installer/upgrade path, dokumentasi developer dan operator. |
+| Polesan editor | v2.1.x–v2.2.x | Editor blok/template terstruktur, reusable content patterns, preview dan workflow editorial yang konsisten; media lifecycle dan metadata. |
+| Data & produk HVAC | v2.3.x–v2.4.x | Model atribut teknis kompresor/sparepart yang tervalidasi, OEM references, compatibility graph, data provenance, impor bertahap dan quality checks. |
+| API & integrasi | v2.5.x–v2.6.x | API versi stabil, webhooks bertanda tangan, idempotency, retry/outbox ringan, cache/search yang dapat diukur; integrasi bersifat opsional untuk shared hosting. |
+| Omnichannel & otomasi | v2.7.x–v2.9.x | Integrasi resmi berbasis consent, automation rules, multi-channel content, reseller workflow, stabilization dan upgrade rehearsals. |
+| Ekosistem | v3.0.0 | Extension/plugin contracts berversi, permission scopes, compatibility matrix, developer SDK/docs, marketplace belum wajib. |
+| Integrasi lanjut | v3.1.x–v3.9.x | Konektor modular, event integrations, API lifecycle, data sync, queue adapter opsional, observability & governance. |
+| Kanal fleksibel | v4.0.0 | Headless/omnichannel menjadi opsi melalui API—bukan kewajiban; frontend/storefront saat ini tetap didukung. |
+| Otomasi adaptif | v4.1.x–v4.9.x | AI assist opt-in, approval gates, auditability, data portability, resilience, privacy/security controls dan migrasi antarkanal. |
+| Platform matang | v5.0.0 | Kebijakan LTS, kontrak data/API stabil, upgrade dan rollback teruji, disaster recovery drill, security regression suite, dokumentasi lengkap dan kompatibilitas yang dibuktikan. |
+
+**Aturan SemVer:** patch untuk perbaikan kompatibel; minor untuk fitur kompatibel; major hanya untuk perubahan kontrak/arsitektur yang benar-benar memerlukan migrasi atau perubahan cara integrasi. Jangan membuat rilis kosong hanya agar cepat sampai v5.
+
 ### Gerbang sebelum v2.0.0
 - **v1.17.x — reliability & security baseline:** threat model, audit seluruh endpoint admin/API, CSRF + authorization matrix, pengujian restore backup, migrasi data fixture, browser E2E pada alur media/autosave, dan security regression suite.
 - **v1.18.x — CMS workflow polish:** capability granular, revision diff/restore, media library metadata, editor preview, import/export dry-run dan audit trail.

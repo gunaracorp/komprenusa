@@ -93,6 +93,57 @@ try {
         ? "✅ Database berisi $prd produk — situs seharusnya tampil. Browser masih kosong? Hard refresh (Ctrl+F5) / clear cache."
         : "❌ 0 produk di database. Jalankan reseed lewat link di bawah.") . PHP_EOL;
 
+    /* ---------- 4b. CARI PRODUK: kenapa tidak tampil? (v1.11.0) ---------- */
+    $cari = trim((string)($_GET['cari'] ?? ''));
+    echo PHP_EOL . '<b>4b) Cari Produk — kenapa halamannya tidak tampil?</b>' . PHP_EOL;
+    echo '<form method="get" style="margin:.6rem 0">'
+        . '<input type="hidden" name="kunci" value="' . htmlspecialchars($kunci) . '">'
+        . '<input type="text" name="cari" value="' . htmlspecialchars($cari) . '" placeholder="slug / SKU / nama produk" '
+        . 'style="min-width:320px;padding:7px 10px;border-radius:8px;border:1px solid #ccc;font:14px monospace"> '
+        . '<button type="submit" style="padding:7px 16px;border-radius:8px;font-weight:700;cursor:pointer">🔍 Cari</button></form>';
+    if ($cari !== '') {
+        try {
+            $pdoC = db();
+            $stC = $pdoC->prepare('SELECT id, sku, slug, name_id, published, published_at, images, availability, category_id FROM products
+                WHERE slug = ? OR sku = ? OR name_id LIKE ? ORDER BY id LIMIT 8');
+            $stC->execute([$cari, $cari, "%{$cari}%"]);
+            $rowsC = $stC->fetchAll();
+            if (!$rowsC) {
+                echo "❌ <b>Tidak ada satu pun baris cocok</b> di tabel products untuk \""
+                    . htmlspecialchars($cari) . "\"." . PHP_EOL
+                    . "→ Artinya produk <b>belum pernah tersimpan</b>: form simpan sempat gagal "
+                    . "(gambar tidak valid di v1.10.0 lama membuat seluruh simpan di-abort), "
+                    . "atau browser terputus sebelum klik Simpan. Buat ulang produknya — sejak v1.11.0 simpan TIDAK bisa gagal karena gambar." . PHP_EOL;
+            } else {
+                foreach ($rowsC as $rC) {
+                    $urlC = '/produk/' . $rC['slug'];
+                    echo '<b>#' . (int)$rC['id'] . ' ' . htmlspecialchars($rC['name_id'])
+                        . '</b> — SKU <code>' . htmlspecialchars($rC['sku'] ?: '-') . '</code>' . PHP_EOL;
+                    if ((int)$rC['published'] !== 1) {
+                        echo "   ⛔ Status: <b>DRAFT (published=0)</b> — wajar 404. Buka Admin → Edit produk → centang ✅ Published → Simpan." . PHP_EOL;
+                    } elseif (trim((string)$rC['published_at']) !== '' && (strtotime($rC['published_at']) ?: 0) > time()) {
+                        echo '   🕒 Status: <b>TERJADWAL</b> — published_at = ' . htmlspecialchars($rC['published_at'])
+                            . ' (masa depan). Produk baru tampil otomatis saat waktunya tiba. Geser jadwalnya jika ingin langsung tayang.' . PHP_EOL;
+                    } else {
+                        echo '   ✅ Status tayang OK — harusnya 200. Bila masih 404: hard refresh / cek slug persisnya.' . PHP_EOL;
+                    }
+                    $imgsC = json_decode((string)$rC['images'], true);
+                    echo '   Gambar: ' . (is_array($imgsC) && $imgsC
+                        ? count($imgsC) . ' file — ' . htmlspecialchars((string)$imgsC[0])
+                        : 'KOSONG → katalog memakai placeholder.webp') . PHP_EOL;
+                    echo '   URL persis: <a href="' . htmlspecialchars($urlC) . '">' . htmlspecialchars($urlC) . '</a>' . PHP_EOL
+                        . '<span style="color:#888">' . str_repeat('-', 60) . '</span>' . PHP_EOL;
+                }
+            }
+            $dCnt = (int)$pdoC->query('SELECT COUNT(*) FROM products WHERE published = 0')->fetchColumn();
+            $sCnt = (int)$pdoC->query("SELECT COUNT(*) FROM products WHERE published = 1 AND published_at IS NOT NULL
+                AND published_at != '' AND published_at > '" . date('c') . "'")->fetchColumn();
+            echo "Ringkasan DB: {$dCnt} produk draft · {$sCnt} produk terjadwal." . PHP_EOL;
+        } catch (Throwable $eC) {
+            echo '❌ Cari gagal: ' . htmlspecialchars($eC->getMessage()) . PHP_EOL;
+        }
+    }
+
     /* ---------- 5. Reseed ---------- */
     if (($_GET['reseed'] ?? '') === '1') {
         echo PHP_EOL . '<b>5) Reseed diminta — menjalankan (resumable, aman)...</b>' . PHP_EOL;

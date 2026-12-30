@@ -134,60 +134,174 @@ $compText = implode("\n", json_decode((string)($row['compatible'] ?? ''), true) 
             <label>Kompatibel Dengan (satu per baris)<textarea name="compatible" rows="4"><?= e($compText) ?></textarea></label>
         </div>
         <div class="panel">
-            <h2>🖼️ <?= e(t('a_images')) ?></h2>
-            <?php if (!empty($row['images'])): ?>
-            <div class="thumb-row">
-                <?php foreach (array_slice(json_decode((string)$row['images'], true) ?: [], 0, 7) as $slot => $im): ?>
-                <div class="thumb-slot" title="<?= $slot === 0 ? 'Slot 1 — cover' : 'Slot ' . ($slot + 1) ?>">
-                    <img src="<?= e(image_url((string)$im)) ?>" alt="" loading="lazy">
-                    <span class="slot-no"><?= $slot + 1 ?></span>
+            <h2>🖼️ <?= e(t('a_images')) ?> <span class="media-badge-hint">galeri 1–7 · slot 1 = gambar utama</span></h2>
+            <div class="media-mgr" id="mediaMgr">
+                <div class="media-grid" id="mediaGrid" aria-label="Galeri gambar produk — tarik untuk mengatur urutan"></div>
+
+                <div class="media-drop" id="mediaDrop" tabindex="0" role="button" aria-label="Upload gambar">
+                    <input type="file" name="image_upload[]" id="imgUpload" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden>
+                    <span class="md-ico">📤</span>
+                    <span class="md-txt"><b>Klik untuk pilih file</b> atau seret &amp; letakkan gambar ke sini<br>
+                    <small>JPG · PNG · WebP · GIF — maks 5 MB/file, total galeri 7 gambar</small></span>
                 </div>
-                <?php endforeach; ?>
+
+                <div class="media-urlrow">
+                    <input type="url" id="mediaUrl" placeholder="Tempel URL gambar — https://… atau /assets/img/…" inputmode="url">
+                    <button type="button" class="btn btn-ghost btn-sm" id="mediaAddUrl">+ Tambah</button>
+                </div>
+
+                <div class="media-meta">
+                    <span class="img-count" id="imgCount"></span>
+                    <span class="media-hint">🧲 Tarik thumbnail untuk mengatur urutan · slot 1 otomatis jadi <b>gambar utama</b> (cover) di katalog &amp; OG share</span>
+                </div>
+                <div id="imgUploadInfo" class="img-upload-info"></div>
+                <textarea name="images" id="imgUrls" hidden><?= e($imagesText) ?></textarea>
             </div>
-            <?php endif; ?>
-            <label><?= e(t('a_upload')) ?> — pilih 1–7 file sekaligus (multiple)
-                <input type="file" name="image_upload[]" id="imgUpload" accept="image/*" multiple>
-            </label>
-            <div id="imgUploadInfo" class="img-upload-info"></div>
-            <label>URL gambar (satu per baris, baris pertama = cover — total galeri 1–7)
-                <textarea name="images" id="imgUrls" rows="4" placeholder="/assets/img/products/…-01-utama.webp&#10;/assets/img/products/…-02-detail.webp"><?= e($imagesText) ?></textarea>
-            </label>
-            <div class="img-count" id="imgCount"></div>
-        </div>
-        <script>
-        /* Galeri 1–7 (v1.10.0): penghitung slot + validasi jumlah file terpilih */
-        (function () {
-            var MAX = 7;
-            var up = document.getElementById('imgUpload');
-            var info = document.getElementById('imgUploadInfo');
-            var urls = document.getElementById('imgUrls');
-            var count = document.getElementById('imgCount');
-            function existing() {
-                return urls.value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean).length;
-            }
-            function refresh() {
-                count.textContent = existing() + ' URL tercantum (total galeri maks ' + MAX + ')';
-            }
-            if (up) {
-                up.addEventListener('change', function () {
-                    var files = up.files || [];
-                    if (files.length > MAX) {
-                        info.textContent = 'Hanya ' + MAX + ' file pertama yang dipakai — ' + (files.length - MAX) + ' kelebihan diabaikan.';
-                        info.classList.add('warn');
-                    } else if (files.length) {
-                        info.textContent = files.length + ' file terpilih' + (existing() + files.length > MAX ? ' — total dengan URL melebihi ' + MAX + ', kelebihan dipotong saat simpan.' : '.');
-                        info.classList.remove('warn');
-                    } else {
-                        info.textContent = '';
-                    }
-                    refresh();
+            <script>
+            /* Galeri 1–7 WordPress-style (v1.11.0 ELANG JAWA):
+               thumbnail visual + drag-reorder + slot-1 cover + upload preview
+               + URL quick-add + paste. Sinkron ke textarea hidden `images`;
+               file yang belum di-upload dikirim sebagai token {{upload:N}} dan
+               server menyisipkannya sesuai urutan tampil di sini. */
+            (function () {
+                var MAX = 7, MAXSZ = 5 * 1024 * 1024;
+                var grid = document.getElementById('mediaGrid');
+                var drop = document.getElementById('mediaDrop');
+                var pick = document.getElementById('imgUpload');
+                var urlIn = document.getElementById('mediaUrl');
+                var urlBtn = document.getElementById('mediaAddUrl');
+                var urls = document.getElementById('imgUrls');
+                var count = document.getElementById('imgCount');
+                var info = document.getElementById('imgUploadInfo');
+                var mgr = document.getElementById('mediaMgr');
+                /* Gambar tersimpan: string URL. File baru: {pending:N, preview:dataURL, file:File} */
+                var items = [];
+                (urls.value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean)).forEach(function (u) {
+                    items.push(u);
                 });
-            }
-            if (urls) { urls.addEventListener('input', refresh); }
-            refresh();
-        })();
-        </script>
-    </div>
+
+                function render() {
+                    grid.innerHTML = '';
+                    items.forEach(function (it, i) {
+                        var src = typeof it === 'string' ? it : it.preview;
+                        var d = document.createElement('div');
+                        d.className = 'media-thumb' + (i === 0 ? ' is-cover' : '');
+                        d.draggable = true;
+                        d.dataset.idx = i;
+                        d.innerHTML =
+                            '<img src="' + src.replace(/"/g, '&quot;') + '" alt="">' +
+                            (i === 0 ? '<span class="mt-cover">★ UTAMA</span>' : '<span class="mt-no">' + (i + 1) + '</span>') +
+                            '<span class="mt-del" title="Hapus gambar ini" data-del="' + i + '">&times;</span>' +
+                            '<span class="mt-move"><button type="button" data-mv="-1" title="Geser ke kiri">◀</button><button type="button" data-mv="1" title="Geser ke kanan">▶</button></span>';
+                        grid.appendChild(d);
+                    });
+                    var n = items.length;
+                    count.textContent = n + '/' + MAX + ' gambar' + (n === 0 ? ' — tambahkan minimal 1 gambar' : (n === MAX ? ' — galeri penuh' : ''));
+                    count.classList.toggle('full', n >= MAX);
+                    urls.value = items.map(function (it) { return typeof it === 'string' ? it : '{{upload:' + it.pending + '}}'; }).join('\n');
+                }
+
+                function addUrl() {
+                    var u = (urlIn.value || '').trim();
+                    if (!u) { return; }
+                    if (items.length >= MAX) { warn('Galeri penuh — maksimal ' + MAX + ' gambar.'); return; }
+                    items.push(u);
+                    urlIn.value = '';
+                    render();
+                }
+                urlBtn.addEventListener('click', addUrl);
+                urlIn.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); addUrl(); } });
+
+                function addFiles(list) {
+                    var files = Array.prototype.slice.call(list || []);
+                    if (!files.length) { return; }
+                    var rejected = [];
+                    files.forEach(function (f) {
+                        if (items.length >= MAX) { rejected.push(f.name + ' (penuh)'); return; }
+                        if (!/^image\//.test(f.type)) { rejected.push(f.name + ' (bukan gambar)'); return; }
+                        if (f.size > MAXSZ) { rejected.push(f.name + ' (>5 MB)'); return; }
+                        var rd = new FileReader();
+                        rd.onload = (function (file) { return function (ev) {
+                            items.push({ pending: pendingN++, preview: ev.target.result, file: file });
+                            render();
+                        }; })(f);
+                        rd.readAsDataURL(f);
+                    });
+                    if (rejected.length) { warn('Dilewati: ' + rejected.join(', ')); }
+                    else { info.textContent = ''; info.classList.remove('warn'); }
+                }
+                var pendingN = 0;
+                function warn(msg) { info.textContent = '⚠️ ' + msg; info.classList.add('warn'); }
+
+                pick.addEventListener('change', function () { addFiles(pick.files); pick.value = ''; });
+                drop.addEventListener('click', function () { pick.click(); });
+                ['dragenter', 'dragover'].forEach(function (evn) {
+                    drop.addEventListener(evn, function (ev) { ev.preventDefault(); drop.classList.add('over'); });
+                });
+                ['dragleave', 'drop'].forEach(function (evn) {
+                    drop.addEventListener(evn, function (ev) { ev.preventDefault(); drop.classList.remove('over'); });
+                });
+                drop.addEventListener('drop', function (ev) { addFiles(ev.dataTransfer.files); });
+                /* Paste URL langsung ke manager */
+                mgr.addEventListener('paste', function (ev) {
+                    var t = (ev.clipboardData || window.clipboardData).getData('text') || '';
+                    if (t && (/^https?:\/\//i.test(t.trim()) || t.trim().charAt(0) === '/')) {
+                        ev.preventDefault(); urlIn.value = t.trim(); addUrl();
+                    }
+                });
+
+                /* Hapus + geser (mobile-friendly) */
+                grid.addEventListener('click', function (ev) {
+                    var del = ev.target.closest('[data-del]');
+                    if (del) { items.splice(parseInt(del.dataset.del, 10), 1); render(); return; }
+                    var mv = ev.target.closest('[data-mv]');
+                    if (mv) {
+                        var i = parseInt(mv.closest('.media-thumb').dataset.idx, 10);
+                        var j = i + parseInt(mv.dataset.mv, 10);
+                        if (j >= 0 && j < items.length) {
+                            var t = items[i]; items[i] = items[j]; items[j] = t; render();
+                        }
+                    }
+                });
+
+                /* Drag & drop reorder antar thumbnail */
+                var dragIdx = -1;
+                grid.addEventListener('dragstart', function (ev) {
+                    var th = ev.target.closest('.media-thumb');
+                    if (!th) { return; }
+                    dragIdx = parseInt(th.dataset.idx, 10);
+                    th.classList.add('dragging');
+                    try { ev.dataTransfer.setData('text/plain', String(dragIdx)); } catch (e) {}
+                    ev.dataTransfer.effectAllowed = 'move';
+                });
+                grid.addEventListener('dragend', function () {
+                    grid.querySelectorAll('.dragging').forEach(function (el) { el.classList.remove('dragging'); });
+                    grid.querySelectorAll('.drop-before').forEach(function (el) { el.classList.remove('drop-before'); });
+                    dragIdx = -1;
+                });
+                grid.addEventListener('dragover', function (ev) {
+                    if (dragIdx < 0) { return; }
+                    ev.preventDefault();
+                    grid.querySelectorAll('.drop-before').forEach(function (el) { el.classList.remove('drop-before'); });
+                    var th = ev.target.closest('.media-thumb');
+                    if (th && parseInt(th.dataset.idx, 10) !== dragIdx) { th.classList.add('drop-before'); }
+                });
+                grid.addEventListener('drop', function (ev) {
+                    if (dragIdx < 0) { return; }
+                    ev.preventDefault();
+                    var th = ev.target.closest('.media-thumb');
+                    if (!th) { return; }
+                    var to = parseInt(th.dataset.idx, 10);
+                    if (to === dragIdx) { return; }
+                    var moved = items.splice(dragIdx, 1)[0];
+                    items.splice(to, 0, moved);
+                    render();
+                });
+
+                render();
+            })();
+            </script>
+        </div>
 
     <?php /* QR code produk (Roadmap #40) — preview, unduh PNG, label cetak */ if ($id > 0): ?>
     <div class="panel">

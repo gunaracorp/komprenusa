@@ -9,6 +9,39 @@
 
 declare(strict_types=1);
 
+/* v1.11.0 — guard "layar putih" bila total POST melebihi post_max_size server.
+   PHP membuang SELURUH $_POST (termasuk token CSRF dan semua teks form) sebelum
+   skrip berjalan — ini akar klasik 'produk capek upload tidak pernah muncul':
+   semua data hilang tanpa penjelasan. Deteksi dini dari CONTENT_LENGTH →
+   halaman penjelasan 413 yang ramah, sebelum bootstrap mengeluarkan output. */
+$__kLen = (int)($_SERVER['CONTENT_LENGTH'] ?? 0);
+$__kPmax = trim((string)ini_get('post_max_size'));
+$__kPmaxB = 0;
+if (preg_match('~^(\d+(?:\.\d+)?)\s*([kmg]?)i?b?$~i', $__kPmax, $__kPm)) {
+    $__kMul = ['' => 1, 'k' => 1024, 'm' => 1048576, 'g' => 1073741824][strtolower($__kPm[2])] ?? 1;
+    $__kPmaxB = (int)round(((float)$__kPm[1]) * $__kMul);
+}
+if ($__kLen > 0 && $__kPmaxB > 0 && $__kLen > $__kPmaxB) {
+    http_response_code(413);
+    header('Content-Type: text/html; charset=utf-8');
+    exit('<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+        . '<title>413 — Upload terlalu besar</title></head><body style="font-family:system-ui,Segoe UI,sans-serif;background:#040c18;color:#dcebf7;'
+        . 'display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0">'
+        . '<div style="max-width:560px;background:#0d223e;border:1px solid rgba(139,149,246,.35);border-radius:14px;padding:28px 30px">'
+        . '<h2 style="margin:0 0 10px;color:#ffc233">📦 Total upload melebihi batas server (413)</h2>'
+        . '<p style="line-height:1.7;margin:0 0 8px">Unggahan Anda ' . number_format($__kLen / 1048576, 1) . ' MB, '
+        . 'batas <code>post_max_size</code> server ' . htmlspecialchars($__kPmax) . '. <b>Server membuang seluruh data form</b> — '
+        . 'bukan hanya gambar, tetapi juga nama/harga/deskripsi, sehingga produk tidak tersimpan.</p>'
+        . '<p style="line-height:1.7;margin:0 0 8px"><b>Solusi cepat:</b> simpan produk dulu dengan 2–3 gambar saja, '
+        . 'lalu tambahkan gambar berikutnya lewat <b>Edit produk</b> (atau kompres gambar &lt; 5 MB/file — alat bantu '
+        . '<a style="color:#8b95f6" href="https://squoosh.app" target="_blank" rel="noopener">squoosh.app</a>). '
+        . 'Admin hosting juga bisa menaikkan <code>post_max_size</code> &amp; <code>upload_max_filesize</code> '
+        . '(mis. 64M) lewat MultiPHP INI Editor cPanel.</p>'
+        . '<p style="margin:18px 0 0"><a href="javascript:history.back()" style="background:linear-gradient(135deg,#8b95f6,#6d5bf0);color:#fff;'
+        . 'padding:10px 22px;border-radius:10px;text-decoration:none;font-weight:700">← Kembali (data masih di form)</a></p>'
+        . '</div></body></html>');
+}
+
 require_once dirname(__DIR__) . '/app/bootstrap.php';
 
 /* ---------- Route admin ---------- */
@@ -168,7 +201,7 @@ if ($aroute === '/produk') {
             ['brand_name', 'Merek'],
             ['cat_name', 'Kategori'],
             ['price', 'Harga', 'money'],
-            ['published', 'Status', 'bool'],
+            ['published', 'Status', 'pub'],
             ['published_at', 'Publikasi', 'date'],
         ],
         'search' => $q,
@@ -236,24 +269,41 @@ if ($aroute === '/produk/simpan' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
     $feats = fn(string $fld) => array_values(array_filter(array_map('trim', explode("\n", (string)$_POST[$fld])), fn($x) => $x !== ''));
-    /* Galeri produk 1–7 gambar (v1.10.0): URL per baris + upload multiple.
-       Wajib minimal 1 gambar (baris/upload pertama = cover), maksimal 7. */
+    /* Galeri produk 1–7 gambar (v1.11.0 ELANG JAWA): dukungan penuh drag-reorder.
+       Baris berisi token {{upload:N}} → disisipkan file hasil upload urutan N;
+       baris lain → URL apa adanya. Tanpa token sama sekali (form lama / API),
+       hasil upload otomatis didahulukan (perilaku v1.10.0 dipertahankan). */
+    $rawIm = (string)$_POST['images'];
+    $ups = handle_image_uploads('image_upload', 'products', 7);
     $images = [];
-    foreach (array_filter(array_map('trim', explode("\n", (string)$_POST['images'])), fn($x) => $x !== '') as $im) {
-        $images[] = $im;
+    $hadToken = false;
+    foreach (array_filter(array_map('trim', explode("\n", $rawIm)), fn($x) => $x !== '') as $im) {
+        if (preg_match('~^\{\{upload:(\d+)\}\}$~', $im, $mUp)) {
+            $hadToken = true;
+            if (isset($ups[(int)$mUp[1]])) {
+                $images[] = $ups[(int)$mUp[1]];
+            }
+        } else {
+            $images[] = $im;
+        }
     }
-    $ups = handle_image_uploads('image_upload', 'products', max(0, 7 - count($images)));
-    if ($ups) {
-        array_unshift($images, ...$ups);
-    }
-    if (count($images) < 1) {
-        aflash('Produk wajib punya minimal 1 gambar — isi URL gambar atau upload file (maks 7).', false);
-        aback($id ? u('/admin/produk/edit/' . $id) : u('/admin/produk/baru'));
+    if (!$hadToken && $ups) {
+        $images = array_merge($ups, $images);   /* BC v1.10.0 — upload didahulukan */
     }
     $imgNote = '';
     if (count($images) > 7) {
         $imgNote = ' — galeri dibatasi 7 gambar, ' . (count($images) - 7) . ' kelebihan dipotong';
         $images = array_slice($images, 0, 7);
+    }
+    if (count($images) < 1) {
+        /* v1.11.0 — produk TIDAK boleh gagal tersimpan hanya karena gambarnya
+           bermasalah (upload terblokir ukuran/tipe/izin folder, URL kosong).
+           Simpan dengan placeholder + peringatan eksplisit di flash. */
+        $images = ['/assets/img/placeholder.webp'];
+        $imgNote = ' ⚠️ GAMBAR PLACEHOLDER — tidak ada gambar valid (URL kosong atau semua file upload ditolak: maks 5 MB/file, format JPG/PNG/WebP/GIF). Edit produk ini untuk memasang gambar asli.';
+        $imgNote .= $GLOBALS['__upload_warn'] ? (' Detail: ' . implode('; ', $GLOBALS['__upload_warn'])) : '';
+    } elseif ($GLOBALS['__upload_warn'] ?? []) {
+        $imgNote .= ' ⚠️ ' . implode('; ', $GLOBALS['__upload_warn']);
     }
     $now = date('c');
     $vals = [
@@ -572,9 +622,15 @@ if ($aroute === '/produk/import') {
         $rowsOk = $rowsBad = 0;
         $errors = [];
         $stCheck = $pdo->prepare('SELECT id FROM products WHERE slug = ?');
+        /* v1.11.0: kapasitas naik 2.000 → 30.000 baris + commit per 500 agar
+           master list 20K SKU cukup SATU import (dulu terpotong 2.000 — orang
+           capek upload 10x). set_time_limit menangani limit hosting 30s+. */
+        @set_time_limit(0);
+        @ini_set('memory_limit', '512M');
         $pdo->beginTransaction();
+        $nTx = 0;
         try {
-            foreach (array_slice($lines, 0, 2000) as $i => $ln) {
+            foreach (array_slice($lines, 0, 30000) as $i => $ln) {
                 $c = str_getcsv($ln);
                 $get = function (string $k) use ($header, $idx, $c): string { $i = $idx($k); return $i !== false ? trim((string)($c[$i] ?? '')) : ''; };
                 $slug = slugify($get('slug'));
@@ -602,6 +658,9 @@ if ($aroute === '/produk/import') {
                     'short_id' => mb_substr($get('short_id'), 0, 500),
                     'specs' => $get('specs'), 'features_id' => $get('features_id'),
                     'images' => $imgsRaw,
+                    'price' => (int)str_replace(['.', ',', ' '], '', $get('price')),
+                    'compare_at' => $get('compare_at') !== ''
+                        ? (int)str_replace(['.', ',', ' '], '', $get('compare_at')) : null,
                     'availability' => $avail,
                     'badge' => mb_substr($get('badge'), 0, 60) ?: null,
                     'warranty' => mb_substr($get('warranty'), 0, 120) ?: null,
@@ -627,11 +686,16 @@ if ($aroute === '/produk/import') {
                         ->execute([...array_values($vals), $now, $now]);
                 }
                 $rowsOk++;
+                if (++$nTx % 500 === 0) {
+                    $pdo->commit();
+                    $pdo->beginTransaction();
+                }
             }
             $pdo->commit();
         } catch (Throwable $e) {
-            $pdo->rollBack();
-            aflash('Import dibatalkan (rollback) — error: ' . $e->getMessage(), false);
+            try { $pdo->rollBack(); } catch (Throwable) {}
+            $msgRoll = $nTx >= 500 ? ' Baris yang sudah ter-commit (kelipatan 500) TETAP TERSIMPAN — jalankan import ulang dengan mode Replace untuk melanjutkan.' : ' Seluruh import dibatalkan (rollback).';
+            aflash('Import berhenti — error: ' . $e->getMessage() . '.' . $msgRoll, false);
             aback(u('/admin/produk/import'));
         }
         audit('import', 'product', null, "CSV {$rowsOk} ok / {$rowsBad} invalid / mode {$mode}");

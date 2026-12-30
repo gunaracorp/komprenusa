@@ -74,12 +74,37 @@ function csrf_check(): bool
     return $ok;
 }
 
-/** Wajib untuk semua handler POST admin: hentikan bila CSRF invalid */
+/** Wajib untuk semua handler POST admin: hentikan bila CSRF invalid.
+ *  v1.11.0: dulu cuma `exit` → layar putih tanpa penjelasan. Kini halaman
+ *  ramah yang menjelaskan dua penyebab tersering:
+ *  1) sesi/token kedaluwarsa  2) total upload melebihi post_max_size server
+ *     (ciri khas: $_POST kosong padahal ada file dikirim — SEMUA field hilang,
+ *      bukan cuma gambar). */
 function csrf_guard(): void
 {
-    if (!csrf_check()) {
-        exit;
+    if (csrf_check()) {
+        return;
     }
+    http_response_code(419);
+    $len = (int)($_SERVER['CONTENT_LENGTH'] ?? 0);
+    $tooBig = !($_POST) && $len > 0;
+    $pmax = ini_get('post_max_size') ?: '?';
+    $msg = $tooBig
+        ? 'Total ukuran unggahan (' . number_format($len / 1048576, 1) . ' MB) melebihi <code>post_max_size</code> server (' . e($pmax) . ') — <b>seluruh</b> data form ikut terbuang, termasuk teks.'
+        : 'Token keamanan kedaluwarsa atau tidak cocok (form dibiarkan terlalu lama, atau cookie sesi bermasalah).';
+    header('Content-Type: text/html; charset=utf-8');
+    exit('<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+        . '<title>419 — Form tidak terkirim</title></head><body style="font-family:system-ui,Segoe UI,sans-serif;background:#040c18;color:#dcebf7;'
+        . 'display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0">'
+        . '<div style="max-width:520px;background:#0d223e;border:1px solid rgba(139,149,246,.35);border-radius:14px;padding:28px 30px">'
+        . '<h2 style="margin:0 0 10px;color:#ffc233">🛡️ Form tidak terkirim (419)</h2>'
+        . '<p style="line-height:1.7;margin:0 0 8px">' . $msg . '</p>'
+        . ($tooBig ? '<p style="line-height:1.7;margin:0 0 8px">Solusi: unggah <b>lebih sedikit gambar per kali simpan</b> '
+            . '(sisanya lewat Edit produk), atau kompres gambar di bawah 5 MB per file. Admin hosting juga bisa menaikkan '
+            . '<code>post_max_size</code> &amp; <code>upload_max_filesize</code> (mis. 64M) lewat MultiPHP INI Editor cPanel.</p>' : '')
+        . '<p style="margin:18px 0 0"><a href="javascript:history.back()" style="background:linear-gradient(135deg,#8b95f6,#6d5bf0);color:#fff;'
+        . 'padding:10px 22px;border-radius:10px;text-decoration:none;font-weight:700">← Kembali ke form</a></p>'
+        . '</div></body></html>');
 }
 
 /* ---------- TOC otomatis artikel (Roadmap #53) ---------- */
@@ -328,26 +353,43 @@ function handle_image_upload(string $field, string $subdir = 'media', string $fo
 
 /** Upload multiple — galeri produk 1–7 gambar (v1.10.0).
  *  Proses input <input type="file" name="…" multiple> penuh; hanya menyimpan
- *  maksimal $max file valid (sisanya diabaikan — batas tetap di pemanggil). */
+ *  maksimal $max file valid (sisanya diabaikan — batas tetap di pemanggil).
+ *  v1.11.0: penolakan (ukuran/tipe/error) dicatat ke $GLOBALS['__upload_warn']
+ *  supaya pemanggil bisa menampilkannya — dulu file gagal diam-diam dan produk
+ *  malah tersimpan tanpa gambar (atau form di-abort) tanpa jejak di flash. */
 function handle_image_uploads(string $field, string $subdir = 'media', int $max = 7, bool $chip = false): array
 {
     $out = [];
+    $warn = [];
     $f = $_FILES[$field] ?? null;
     if (!$f || !is_array($f) || !is_array($f['error'] ?? null)) {
+        $GLOBALS['__upload_warn'] = array_merge($GLOBALS['__upload_warn'] ?? [], $warn);
         return $out; /* bukan input multiple */
     }
+    $total = count($f['error']);
     foreach ($f['error'] as $i => $err) {
         if (count($out) >= $max) {
             break;
         }
         if ($err !== UPLOAD_ERR_OK) {
+            if ($err !== UPLOAD_ERR_NO_FILE) {
+                $ket = [1 => 'melebihi upload_max_filesize server', 2 => 'melebihi MAX_FILE_SIZE form',
+                    3 => 'terpotong (post_max_size)', 4 => 'tidak ada file', 6 => 'folder tmp hilang', 7 => 'gagal ditulis ke disk',
+                    8 => 'diblokir ekstensi PHP'][$err] ?? 'gagal (kode ' . $err . ')';
+                $warn[] = 'file #' . ($i + 1) . '/' . $total . ' ' . $ket;
+            }
             continue;
         }
         $p = image_save_upload(['tmp_name' => $f['tmp_name'][$i], 'size' => $f['size'][$i], 'error' => $err], $subdir, $chip);
         if ($p !== null) {
             $out[] = $p;
+        } else {
+            $sz = (int)($f['size'][$i] ?? 0);
+            $warn[] = 'file #' . ($i + 1) . '/' . $total . ' ditolak'
+                . ($sz > 5 * 1024 * 1024 ? ' — melebihi 5 MB' : ' — format tidak dikenali (bukan JPG/PNG/WebP/GIF valid)');
         }
     }
+    $GLOBALS['__upload_warn'] = array_merge($GLOBALS['__upload_warn'] ?? [], $warn);
     return $out;
 }
 

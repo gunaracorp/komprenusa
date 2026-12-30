@@ -2,6 +2,27 @@
 
 Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer 2.0.0 · zona waktu Asia/Jakarta.
 
+## [1.11.0] — 2026-12-30 (ELANG JAWA)
+
+> Laporan pemilik: produk Copeland ZR250KCE-TWD-522 20HP yang baru diupload manual **tidak muncul halamannya**. Akar masalah: simpan produk bisa gagal total (abort) hanya karena gambar tidak valid — semua data hilang tanpa jejak. Rilis ini membuat **simpan produk mustahil gagal diam-diam** + meluncurkan **Media Manager galeri ala WordPress (drag & drop, thumbnail, slot utama)**.
+
+### Added
+- **Media Manager galeri produk ala WordPress (lebih canggih)**:
+  - Thumbnail visual per gambar (grid responsif), slot 1 berbadge **★ UTAMA** (otomatis jadi cover katalog, OG share & JSON-LD).
+  - **Drag & drop reorder**: tarik thumbnail untuk mengatur urutan; indikator jatuh + mode geser ◀▶ untuk perangkat sentuh.
+  - Upload dengan **pratinjau instan** (FileReader): klik, tarik file ke dropzone, atau **paste URL** langsung ke manager.
+  - File yang belum di-upload dikirim sebagai token `{{upload:N}}` — server menyisipkan file hasil upload **persis sesuai urutan yang disusun di editor** (dulu urutan upload selalu didahulukan, hasil drag tidak dihormati).
+  - Validasi klien: maks 7 gambar, maks 5 MB/file, format JPG/PNG/WebP/GIF — penolakan dijelaskan per file.
+- **Status tayang sekilas di daftar produk admin**: pill **Live** / **Draft** / **Terjadwal** (menggantikan ✅/⚪) — produk draft tidak akan keliru lagi.
+- **Diagnostik "Cari Produk — kenapa tidak tampil?"** di `cek-kompresa.php`: cari slug/SKU/nama → verdict otomatis (belum tersimpan / draft / terjadwal / tayang OK) + jumlah draft & terjadwal di DB.
+- Import CSV produk naik kapasitas **2.000 → 30.000 baris** dengan commit per 500 — master list 20K SKU cukup **satu kali import**.
+
+### Fixed
+- **BUG UTAMA (produk tidak tampil)**: simpan produk di-abort bila gambar kosong/gagal upload → produk tidak pernah masuk DB → halaman 404. Kini **produk selalu tersimpan**; bila gambar tidak valid otomatis dipasang `placeholder.webp` + peringatan eksplisit di flash (penyebab per file ikut ditampilkan).
+- **Upload gagal diam-diam**: `handle_image_uploads()` melompati file bermasalah tanpa catatan — kini setiap penolakan (melebihi 5 MB, format tak dikenal, error server) tercatat dan muncul di flash.
+- **Layar putih 419**: `csrf_guard()` lama hanya `exit` — kini halaman ramah yang menjelaskan dua penyebab tersering: token kedaluwarsa, dan **total upload melebihi `post_max_size`** (ciri: semua field form hilang, bukan cuma gambar) + solusinya.
+- Pesan import: bila error di tengah, baris yang sudah ter-commit (kelipatan 500) tetap tersimpan — tidak lagi menyesatkan "rollback penuh".
+
 ## [1.10.0] — 2026-12-30 (KAKATUA MALUKU)
 
 > Permintaan pemilik: "bisa menambahkan 5 gambar tapi tidak wajib, wajibnya satu, harus bisa sampai 7". Galeri produk dibuat **fleksibel 1–7 gambar** (upload multiple sekaligus + URL per baris), plus penguatan metadata SEO & 3 perbaikan bug.

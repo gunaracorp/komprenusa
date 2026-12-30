@@ -41,6 +41,12 @@ $isProd = $entity === 'produk';
                 <td>
                     <?php if ($fmt === 'money'): ?>
                     <?= e(money((int)$v)) ?>
+                    <?php elseif ($fmt === 'pub'): ?>
+                    <?php /* v1.11.0 — status tayang sekilas: Live / Draft / Terjadwal */
+                        $sched = trim((string)($it['published_at'] ?? '')) !== '' && (strtotime($it['published_at']) ?: 0) > time(); ?>
+                    <?php if (!(int)$v): ?><span class="pill err">Draft</span>
+                    <?php elseif ($sched): ?><span class="pill warn">Terjadwal</span>
+                    <?php else: ?><span class="pill ok">Live</span><?php endif; ?>
                     <?php elseif ($fmt === 'bool'): ?>
                     <span class="pill <?= $v ? 'ok' : 'off' ?>"><?= $v ? '✅' : '⚪' ?></span>
                     <?php elseif ($fmt === 'cat'): ?>

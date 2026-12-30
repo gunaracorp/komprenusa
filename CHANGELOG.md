@@ -15,6 +15,7 @@ Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer
   - Validasi klien: maks 7 gambar, maks 5 MB/file, format JPG/PNG/WebP/GIF — penolakan dijelaskan per file.
 - **Status tayang sekilas di daftar produk admin**: pill **Live** / **Draft** / **Terjadwal** (menggantikan ✅/⚪) — produk draft tidak akan keliru lagi.
 - **Diagnostik "Cari Produk — kenapa tidak tampil?"** di `cek-kompresa.php`: cari slug/SKU/nama → verdict otomatis (belum tersimpan / draft / terjadwal / tayang OK) + jumlah draft & terjadwal di DB.
+- **Produk unggulan tayang otomatis via migrasi data** (`202612300001-copeland-zr250kce-twd-522`): Copeland Scroll ZR250KCE-TWD-522 20PK 3 Phase R22 dengan **6 foto unit asli** ber-watermark (WebP 1600px, konvensi `sku-slug-01-utama.webp`). Upsert by slug — draf lama dari upload manual otomatis diperbarui & dipublikasikan tanpa menyentuh harga/riwayat. Dijalankan otomatis di DB live saat deploy.
 - Import CSV produk naik kapasitas **2.000 → 30.000 baris** dengan commit per 500 — master list 20K SKU cukup **satu kali import**.
 
 ### Fixed

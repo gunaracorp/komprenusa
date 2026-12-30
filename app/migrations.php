@@ -366,6 +366,158 @@ function migrations_registry(): array
                 }
             },
         ],
+
+        /* Produk unggulan pemilik (30-12-2026): Copeland Scroll ZR250KCE-TWD-522
+           20PK 3 fase R22 — 6 foto unit ASLI ber-watermark Kompresor Nusa
+           (assets/img/products/kompresor/zr250kce-twd-522-…, ikut deploy git).
+           Upsert by slug: produk lama dari percobaan upload manual (draft /
+           placeholder) diperbarui identitas + galeri + published=1; harga,
+           riwayat & id tidak disentuh. Idempoten. */
+        '202612300001-copeland-zr250kce-twd-522' => [
+            'note' => 'upsert produk Copeland ZR250KCE-TWD-522 20PK (6 foto asli) — tayang di /produk/copeland-zr250kce-twd-522-20hp',
+            'fn'   => function (): void {
+                $pdo  = db();
+                $slug = 'copeland-zr250kce-twd-522-20hp';
+                $brandId = null;
+                $catId   = null;
+                foreach ($pdo->query("SELECT id FROM brands WHERE slug = 'copeland' LIMIT 1") as $r) {
+                    $brandId = (int)$r['id'];
+                    break;
+                }
+                foreach ($pdo->query("SELECT id FROM categories WHERE slug = 'kompresor' LIMIT 1") as $r) {
+                    $catId = (int)$r['id'];
+                    break;
+                }
+                $base = '/assets/img/products/kompresor/zr250kce-twd-522-copeland-zr250kce-twd-522-20hp';
+                $imgs = json_encode([
+                    "{$base}-01-utama.webp", "{$base}-02-detail.webp", "{$base}-03-samping.webp",
+                    "{$base}-04-detail.webp", "{$base}-05-detail.webp", "{$base}-06-samping.webp",
+                ], JSON_UNESCAPED_SLASHES);
+                $specs = json_encode([
+                    'Merek'       => 'Copeland (Emerson)',
+                    'Tipe'        => 'Scroll',
+                    'Model'       => 'ZR250KCE-TWD-522',
+                    'Kapasitas'   => '20 PK',
+                    'Refrigerant' => 'R22',
+                    'Tegangan'    => '380–460 V / 3 Phase (TWD)',
+                    'Aplikasi'    => 'AC & refrigerasi komersial',
+                    'Kondisi'     => 'Baru — foto unit asli stok gudang',
+                ], JSON_UNESCAPED_UNICODE);
+                $featsId = json_encode([
+                    'Foto galeri = unit asli, bukan ilustrasi pabrik',
+                    'Dukungan teknisi berpengalaman untuk instalasi & purna jual',
+                    'Tersedia aksesori pendukung: kontaktor, kapasitor, pipa & fitting',
+                ], JSON_UNESCAPED_UNICODE);
+                $featsEn = json_encode([
+                    'Gallery photos are the actual unit in stock — not factory renders',
+                    'Experienced technician support for installation & after-sales',
+                    'Full range of matching accessories available',
+                ], JSON_UNESCAPED_UNICODE);
+                $featsZh = json_encode([
+                    '图库照片为仓库实拍现货，非厂商渲染图',
+                    '经验丰富的技师提供安装与售后支持',
+                    '配套配件齐全',
+                ], JSON_UNESCAPED_UNICODE);
+                $now = date('c');
+                $row = [
+                    'sku'        => 'ZR250KCE-TWD-522',
+                    'slug'       => $slug,
+                    'brand_id'   => $brandId,
+                    'category_id' => $catId,
+                    'name_id'    => 'Kompresor Copeland Scroll ZR250KCE-TWD-522 20PK 3 Phase R22',
+                    'name_en'    => 'Copeland Scroll Compressor ZR250KCE-TWD-522 20HP 3-Phase R22',
+                    'name_zh'    => '谷轮涡旋压缩机 ZR250KCE-TWD-522 20HP 三相 R22',
+                    'short_id'   => 'Copeland Scroll ZR250KCE-TWD-522 20 PK, 3 phase 380–460 V, refrigerant R22 — foto unit asli stok Kompresor Nusa.',
+                    'short_en'   => 'Copeland Scroll ZR250KCE-TWD-522 20HP, 3-phase 380–460 V, R22 refrigerant — real photos from Kompresor Nusa stock.',
+                    'short_zh'   => '谷轮涡旋压缩机 ZR250KCE-TWD-522，20HP，三相 380–460V，R22 冷媒，现货实拍。',
+                    'desc_id'    => "Kompresor **Copeland Scroll ZR250KCE-TWD-522** kapasitas **20 PK** untuk refrigerant **R22** dengan suplai listrik 3 fase (380–460 V). Seluruh foto di galeri adalah **unit asli stok gudang Kompresor Nusa** — bukan gambar katalog pabrik.\n\n"
+                        . "## Keunggulan\n"
+                        . "- Teknologi scroll Copeland yang mapan untuk AC & refrigerasi komersial\n"
+                        . "- Kompak, senyap, andal untuk aplikasi chiller / AHU / pendingin industri\n"
+                        . "- Bisa dicek langsung sebelum pembelian — lihat label & unit dari berbagai sisi\n\n"
+                        . "## Layanan Kompresor Nusa\n"
+                        . "- Konsultasi pemilihan kapasitas & refrigerant bersama teknisi berpengalaman\n"
+                        . "- Dukungan suku cadang dan aksesori (kontaktor, kapasitor, pipa & fitting)\n"
+                        . "- Bantuan instalasi dan purna jual\n\n"
+                        . "Butuh penawaran resmi? Klik tombol WhatsApp — tim kami siap membantu.",
+                    'desc_en'    => "**Copeland Scroll ZR250KCE-TWD-522** compressor, **20 HP**, designed for **R22** refrigerant with 3-phase (380–460 V) power supply. All gallery photos show the **actual unit in our warehouse** — not factory renders.\n\n"
+                        . "Contact us via WhatsApp for an official quotation and technical consultation.",
+                    'desc_zh'    => "**谷轮涡旋压缩机 ZR250KCE-TWD-522**，**20HP**，适用 **R22** 冷媒，三相（380–460V）供电。图库照片均为我们仓库**实拍现货**。\n\n欢迎通过 WhatsApp 联系我们获取正式报价与技术咨询。",
+                    'specs'      => $specs,
+                    'features_id' => $featsId,
+                    'features_en' => $featsEn,
+                    'features_zh' => $featsZh,
+                    'images'     => $imgs,
+                    'stock'      => 1,
+                    'is_new'     => 1,
+                    'meta_title' => 'Kompresor Copeland ZR250KCE-TWD-522 20PK 3 Phase R22 — Ready',
+                    'meta_description' => 'Kompresor Copeland Scroll ZR250KCE-TWD-522 20PK 3 phase R22 — foto unit asli stok Kompresor Nusa. Penawaran resmi via WhatsApp, dukungan teknisi purna jual.',
+                ];
+                $st = $pdo->prepare('SELECT id FROM products WHERE slug = ? LIMIT 1');
+                $st->execute([$slug]);
+                $exist = $st->fetch();
+                if ($exist) {
+                    /* Draf/produk lama dari upload manual → perbarui, harga disentuh? TIDAK. */
+                    $pdo->prepare('UPDATE products SET sku=?, brand_id=?, category_id=?, name_id=?, name_en=?, name_zh=?,
+                        short_id=?, short_en=?, short_zh=?, desc_id=?, desc_en=?, desc_zh=?,
+                        specs=?, features_id=?, features_en=?, features_zh=?, images=?,
+                        stock=COALESCE(stock, ?), is_new=?, published=1, published_at=NULL,
+                        meta_title=?, meta_description=?, updated_at=? WHERE id=?')
+                        ->execute([
+                            $row['sku'], $row['brand_id'], $row['category_id'], $row['name_id'], $row['name_en'], $row['name_zh'],
+                            $row['short_id'], $row['short_en'], $row['short_zh'], $row['desc_id'], $row['desc_en'], $row['desc_zh'],
+                            $row['specs'], $row['features_id'], $row['features_en'], $row['features_zh'], $row['images'],
+                            $row['stock'], $row['is_new'],
+                            $row['meta_title'], $row['meta_description'], $now, (int)$exist['id'],
+                        ]);
+                } else {
+                    $ins = [
+                        'sku'         => $row['sku'],
+                        'slug'        => $row['slug'],
+                        'brand_id'    => $row['brand_id'],
+                        'category_id' => $row['category_id'],
+                        'name_id'     => $row['name_id'],
+                        'name_en'     => $row['name_en'],
+                        'name_zh'     => $row['name_zh'],
+                        'short_id'    => $row['short_id'],
+                        'short_en'    => $row['short_en'],
+                        'short_zh'    => $row['short_zh'],
+                        'desc_id'     => $row['desc_id'],
+                        'desc_en'     => $row['desc_en'],
+                        'desc_zh'     => $row['desc_zh'],
+                        'specs'       => $row['specs'],
+                        'features_id' => $row['features_id'],
+                        'features_en' => $row['features_en'],
+                        'features_zh' => $row['features_zh'],
+                        'compatible'  => json_encode([], JSON_UNESCAPED_UNICODE),
+                        'images'      => $row['images'],
+                        'price'       => 0,
+                        'compare_at'  => null,
+                        'stock'       => $row['stock'],
+                        'unit'        => 'unit',
+                        'min_order'   => 1,
+                        'badge'       => null,
+                        'warranty'    => null,
+                        'rating'      => 0,
+                        'reviews'     => 0,
+                        'sold'        => 0,
+                        'featured'    => 0,
+                        'is_new'      => $row['is_new'],
+                        'published'   => 1,
+                        'published_at' => null,
+                        'meta_title'  => $row['meta_title'],
+                        'meta_description' => $row['meta_description'],
+                        'created_at'  => $now,
+                        'updated_at'  => $now,
+                    ];
+                    $cols = implode(', ', array_map(fn($k) => "`$k`", array_keys($ins)));
+                    $ph   = implode(', ', array_fill(0, count($ins), '?'));
+                    $pdo->prepare("INSERT INTO products ({$cols}) VALUES ({$ph})")
+                        ->execute(array_values($ins));
+                }
+                error_log('[KOMPRESA] migrasi copeland-zr250kce: produk ' . ($exist ? '#' . (int)$exist['id'] . ' diperbarui' : 'dibuat baru'));
+            },
+        ],
     ];
 }
 

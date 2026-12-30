@@ -210,12 +210,11 @@ function markdown(string $raw): string
 
 /* ---------- Upload gambar (GD, output WebP + thumbnail) ---------- */
 
-function handle_image_upload(string $field, string $subdir = 'media', string $folder = '', bool $chip = false): ?string
+/** Inti proses satu entri file upload (v1.10.0) — dipakai wrapper single & multiple.
+ *  $f = entri file ala $_FILES (tmp_name/size/error). Seluruh hardening lama tetap:
+ *  5 MB, finfo, resize ≤1600px, chip watermark, WebP + thumbnail 400px. */
+function image_save_upload(array $f, string $subdir, bool $chip = false): ?string
 {
-    if (empty($_FILES[$field]) || !is_array($_FILES[$field]) || ($_FILES[$field]['error'] ?? 4) === UPLOAD_ERR_NO_FILE) {
-        return null;
-    }
-    $f = $_FILES[$field];
     if (($f['error'] ?? 1) !== UPLOAD_ERR_OK) {
         return null;
     }
@@ -229,8 +228,8 @@ function handle_image_upload(string $field, string $subdir = 'media', string $fo
     if (!in_array($mime, ['image/jpeg', 'image/png', 'image/webp', 'image/gif'], true)) {
         return null;
     }
-    /* Album/folder media (Roadmap #52): label logis di DB, file tetap di uploads */
-    $folder = trim(mb_substr(preg_replace('~[\x00/\\]~', '', $folder) ?? '', 0, 120));
+    /* Album/folder media (Roadmap #52): label logis di DB (param $folder di wrapper),
+       file tetap di uploads — tidak dipakai di path, tetap identik perilaku lama */
 
     $dirAbs  = KOMPRESA_ROOT . "/data/uploads/{$subdir}/" . date('Ym');
     if (!is_dir($dirAbs)) {
@@ -301,6 +300,55 @@ function handle_image_upload(string $field, string $subdir = 'media', string $fo
     }
     imagedestroy($img);
     return $rel;
+}
+
+/** Upload single (API lama, dipakai banner/bundling/merek/kategori/artikel/
+ *  testimoni/media). Kompatibilitas penuh: bentuk name[] di field single lama
+ *  kini memproses file pertama yang valid, bukan gagal diam-diam (bug laten
+ *  v1.10.0 — $_FILES['error'] array selalu ≠ UPLOAD_ERR_OK → null senyap). */
+function handle_image_upload(string $field, string $subdir = 'media', string $folder = '', bool $chip = false): ?string
+{
+    if (empty($_FILES[$field]) || !is_array($_FILES[$field])) {
+        return null;
+    }
+    $f = $_FILES[$field];
+    if (is_array($f['error'] ?? null)) {
+        foreach ($f['error'] as $i => $err) {
+            if ($err === UPLOAD_ERR_OK) {
+                return image_save_upload(['tmp_name' => $f['tmp_name'][$i], 'size' => $f['size'][$i], 'error' => $err], $subdir, $chip);
+            }
+        }
+        return null;
+    }
+    if (($f['error'] ?? 1) === UPLOAD_ERR_NO_FILE || ($f['error'] ?? 1) !== UPLOAD_ERR_OK) {
+        return null;
+    }
+    return image_save_upload($f, $subdir, $chip);
+}
+
+/** Upload multiple — galeri produk 1–7 gambar (v1.10.0).
+ *  Proses input <input type="file" name="…" multiple> penuh; hanya menyimpan
+ *  maksimal $max file valid (sisanya diabaikan — batas tetap di pemanggil). */
+function handle_image_uploads(string $field, string $subdir = 'media', int $max = 7, bool $chip = false): array
+{
+    $out = [];
+    $f = $_FILES[$field] ?? null;
+    if (!$f || !is_array($f) || !is_array($f['error'] ?? null)) {
+        return $out; /* bukan input multiple */
+    }
+    foreach ($f['error'] as $i => $err) {
+        if (count($out) >= $max) {
+            break;
+        }
+        if ($err !== UPLOAD_ERR_OK) {
+            continue;
+        }
+        $p = image_save_upload(['tmp_name' => $f['tmp_name'][$i], 'size' => $f['size'][$i], 'error' => $err], $subdir, $chip);
+        if ($p !== null) {
+            $out[] = $p;
+        }
+    }
+    return $out;
 }
 
 /* ---------- WhatsApp ---------- */
@@ -665,6 +713,15 @@ function image_url(?string $path): string
         return $path;
     }
     return $path;
+}
+
+/** URL gambar absolut (v1.10.0): path lokal → base_url()+path; URL http(s) penuh
+ *  dikembalikan apa adanya — memperbaiki bug "base_url().image_url()" yang
+ *  menghasilkan URL ganda rusak (https://sitehttps://…) saat gambar eksternal. */
+function image_abs(?string $path): string
+{
+    $p = image_url($path);
+    return str_starts_with($p, 'http') ? $p : base_url() . $p;
 }
 
 function product_first_image(?string $json): string

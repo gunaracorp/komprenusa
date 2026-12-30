@@ -311,6 +311,11 @@ switch (true) {
             'description' => excerpt_of(tf($p, 'short') ?: tf($p, 'desc'), 160),
             'og_type'     => 'product',
             'og_image'    => image_url(product_first_image($p['images'] ?? null)),
+            /* OG galeri hingga 4 gambar (v1.10.0) — mengikuti galeri produk 1–7 */
+            'og_images'   => array_slice(array_map('image_url', array_values(array_filter(
+                array_map(fn($x) => trim((string)$x), json_decode((string)($p['images'] ?? ''), true) ?: []),
+                fn($x) => $x !== ''
+            ))), 0, 4),
             'jsonld'      => [
                 jsonld_organization(),
                 jsonld_breadcrumbs([t('home') => '/', $p['category_name_id'] ?? t('nav_products') => u('/produk'), tf($p, 'name') => null]),
@@ -457,6 +462,12 @@ switch (true) {
             'description' => excerpt_of(tf($a, 'excerpt') ?: tf($a, 'content'), 160),
             'og_type'     => 'article',
             'og_image'    => image_url($a['cover']),
+            /* Waktu artikel utuh (v1.10.0): article:published/modified_time di OG */
+            'article_published' => is_numeric($a['published_at']) ? date('c', (int)$a['published_at']) : (string)$a['published_at'],
+            'article_modified'  => (function () use ($a) {
+                $u = (string)($a['updated_at'] ?? '');
+                return $u !== '' ? (is_numeric($u) ? date('c', (int)$u) : $u) : null;
+            })(),
             'jsonld'      => [
                 jsonld_organization(),
                 jsonld_breadcrumbs([t('home') => '/', t('nav_articles') => '/artikel', tf($a, 'title') => null]),

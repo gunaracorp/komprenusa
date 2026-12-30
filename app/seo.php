@@ -228,7 +228,7 @@ function jsonld_organization(): array
         'alternateName' => 'Kompresor Nusa',
         'url'         => base_url(),
         'logo'        => base_url() . '/assets/img/brand/logo.png',
-        'image'       => [base_url() . setting('og_image'), base_url() . '/assets/img/brand/lencana.png'],
+        'image'       => [image_abs((string)setting('og_image')), base_url() . '/assets/img/brand/lencana.png'],
         'description' => setting('meta_default_' . current_lang()),
         'foundingDate' => setting('stat_year'),
         'slogan'      => 'Pusat Sparepart AC & Kompresor AC',
@@ -326,7 +326,15 @@ function jsonld_website(): array
 
 function jsonld_product(array $p): array
 {
-    $img = product_first_image($p['images'] ?? null);
+    /* Galeri 1–7 (v1.10.0): ekspor seluruh gambar produk (maks 7) ke schema.org —
+       sebelumnya hanya gambar pertama. URL eksternal kini aman via image_abs(). */
+    $imgs = json_decode((string)($p['images'] ?? ''), true) ?: [];
+    $imgs = array_values(array_filter(array_map(fn($x) => trim((string)$x), is_array($imgs) ? $imgs : []), fn($x) => $x !== ''));
+    $imageList = array_slice(array_map('image_abs', $imgs), 0, 7);
+    if (!$imageList) {
+        $imageList = [image_abs('')];
+    }
+    $img = $imgs[0] ?? '';
     $out = [
         '@context'    => 'https://schema.org',
         '@type'       => 'Product',
@@ -334,7 +342,7 @@ function jsonld_product(array $p): array
         'name'        => tf($p, 'name'),
         'description' => excerpt_of(tf($p, 'short') ?: tf($p, 'desc'), 300),
         'sku'         => $p['sku'] ?: (string)$p['id'],
-        'image'       => [base_url() . image_url($img)],
+        'image'       => $imageList,
         'brand'       => ['@type' => 'Brand', 'name' => $p['brand_name'] ?: 'KOMPRESA'],
         'url'         => base_url() . u('/produk/' . $p['slug']),
         'inLanguage'  => current_lang(),
@@ -362,7 +370,7 @@ function jsonld_product(array $p): array
             '@type'        => 'VideoObject',
             'name'         => 'Video ' . tf($p, 'name'),
             'description'  => excerpt_of(tf($p, 'short') ?: tf($p, 'desc'), 160),
-            'thumbnailUrl' => [base_url() . image_url($img)],
+            'thumbnailUrl' => [image_abs($img)],
             'contentUrl'   => $vid,
             'embedUrl'     => $vid,
             'uploadDate'   => !empty($p['updated_at']) ? date('c', strtotime((string)$p['updated_at'])) : date('c'),
@@ -374,15 +382,19 @@ function jsonld_product(array $p): array
 function jsonld_article(array $a): array
 {
     $pub = is_numeric($a['published_at']) ? date('c', (int)$a['published_at']) : (string)$a['published_at'];
+    /* dateModified kini memakai updated_at bila ada (v1.10.0) — sebelumnya selalu
+       sama dengan published, meski artikel sudah direvisi. */
+    $upd = (string)($a['updated_at'] ?? '');
+    $mod = $upd !== '' ? (is_numeric($upd) ? date('c', (int)$upd) : $upd) : $pub;
     return [
         '@context'      => 'https://schema.org',
         '@type'         => 'Article',
         '@id'           => base_url() . u('/artikel/' . $a['slug']) . '#article',
         'headline'      => tf($a, 'title'),
         'description'   => excerpt_of(tf($a, 'excerpt') ?: tf($a, 'content'), 300),
-        'image'         => [base_url() . image_url($a['cover'] ?: setting('og_image'))],
+        'image'         => [image_abs($a['cover'] ?: setting('og_image'))],
         'datePublished' => $pub,
-        'dateModified'  => $pub,
+        'dateModified'  => $mod,
         'inLanguage'    => current_lang(),
         'author'        => ['@type' => 'Organization', 'name' => $a['author'] ?: 'KOMPRESA'],
         'publisher'     => ['@type' => 'Organization', 'name' => setting('site_name'), 'logo' => ['@type' => 'ImageObject', 'url' => base_url() . '/assets/img/brand/logo.png']],
@@ -562,8 +574,10 @@ function sitemap_gambar_xml(): string
             continue;
         }
         $entry = "  <url>\n    <loc>" . e($base . u('/produk/' . $r['slug'])) . "</loc>\n";
-        foreach (array_slice($imgs, 0, 6) as $im) {
-            $entry .= "    <image:image>\n      <image:loc>" . e($base . image_url((string)$im)) . "</image:loc>\n" .
+        /* Galeri 1–7 (v1.10.0): maks 7 gambar per produk; URL eksternal aman via
+           image_abs() — sebelumnya $base . image_url() bisa jadi URL ganda rusak. */
+        foreach (array_slice($imgs, 0, 7) as $im) {
+            $entry .= "    <image:image>\n      <image:loc>" . e(image_abs((string)$im)) . "</image:loc>\n" .
                 '      <image:title>' . e((string)$r['name_id']) . "</image:title>\n" .
                 '      <image:caption>' . e(excerpt_of((string)($r['short_id'] ?? ''), 120)) . "</image:caption>\n" .
                 "    </image:image>\n";

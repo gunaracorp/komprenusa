@@ -236,13 +236,24 @@ if ($aroute === '/produk/simpan' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
     $feats = fn(string $fld) => array_values(array_filter(array_map('trim', explode("\n", (string)$_POST[$fld])), fn($x) => $x !== ''));
+    /* Galeri produk 1–7 gambar (v1.10.0): URL per baris + upload multiple.
+       Wajib minimal 1 gambar (baris/upload pertama = cover), maksimal 7. */
     $images = [];
     foreach (array_filter(array_map('trim', explode("\n", (string)$_POST['images'])), fn($x) => $x !== '') as $im) {
         $images[] = $im;
     }
-    $upload = handle_image_upload('image_upload', 'products');
-    if ($upload) {
-        array_unshift($images, $upload);
+    $ups = handle_image_uploads('image_upload', 'products', max(0, 7 - count($images)));
+    if ($ups) {
+        array_unshift($images, ...$ups);
+    }
+    if (count($images) < 1) {
+        aflash('Produk wajib punya minimal 1 gambar — isi URL gambar atau upload file (maks 7).', false);
+        aback($id ? u('/admin/produk/edit/' . $id) : u('/admin/produk/baru'));
+    }
+    $imgNote = '';
+    if (count($images) > 7) {
+        $imgNote = ' — galeri dibatasi 7 gambar, ' . (count($images) - 7) . ' kelebihan dipotong';
+        $images = array_slice($images, 0, 7);
     }
     $now = date('c');
     $vals = [
@@ -321,7 +332,7 @@ if ($aroute === '/produk/simpan' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
     product_stock_sync($id, $branchQty);
-    aflash(t('a_saved_ok'));
+    aflash(t('a_saved_ok') . $imgNote);
     aback(u('/admin/produk/edit/' . $id));
 }
 
@@ -574,6 +585,13 @@ if ($aroute === '/produk/import') {
                 }
                 $avail = in_array(strtolower($get('availability')), ['ready', 'preorder', 'habis'], true) ? strtolower($get('availability')) : 'ready';
                 $pAt   = $get('published_at') !== '' ? date('c', strtotime($get('published_at')) ?: time()) : null;
+                /* Galeri 1–7 (v1.10.0): potong kolom images JSON ke maks 7 slot */
+                $imgsRaw = $get('images');
+                $imgsArr = json_decode($imgsRaw, true);
+                if (is_array($imgsArr)) {
+                    $imgsArr = array_values(array_filter(array_map(fn($x) => trim((string)$x), $imgsArr), fn($x) => $x !== ''));
+                    $imgsRaw = json_encode(array_slice($imgsArr, 0, 7), JSON_UNESCAPED_SLASHES);
+                }
                 $vals = [
                     'sku' => mb_substr($get('sku'), 0, 80), 'slug' => $slug,
                     'brand_id' => $brandId[$get('brand')] ?? null,
@@ -583,7 +601,7 @@ if ($aroute === '/produk/import') {
                     'name_zh' => mb_substr($get('name_zh'), 0, 255),
                     'short_id' => mb_substr($get('short_id'), 0, 500),
                     'specs' => $get('specs'), 'features_id' => $get('features_id'),
-                    'images' => $get('images'),
+                    'images' => $imgsRaw,
                     'availability' => $avail,
                     'badge' => mb_substr($get('badge'), 0, 60) ?: null,
                     'warranty' => mb_substr($get('warranty'), 0, 120) ?: null,

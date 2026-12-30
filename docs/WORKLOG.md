@@ -4,6 +4,32 @@
 
 ---
 
+## Sesi 2026-12-30 — v1.10.0 «KAKATUA MALUKU»: galeri produk 1–7 gambar + metadata SEO penuh + 4 bugfix
+
+**Permintaan pemilik:** "bisa menambahkan 5 gambar tapi tidak wajib, wajibnya satu, harus bisa sampai 7; edit tampilan otomatis; cari bug di CMS; tambahkan metadata yang belum ada full SEO".
+
+### Perubahan per file
+- `app/helpers.php` — refactor upload: inti per-file `image_save_upload()` (hardening identik: 5 MB, finfo, resize ≤1600px, watermark, WebP+thumb 400px) dipisah dari wrapper `handle_image_upload()` (single, kini kompat bentuk `name[]`) + baru `handle_image_uploads()` (multiple, maks $max). Helper baru `image_abs()` (URL absolut aman utk gambar eksternal).
+- `admin/index.php` — simpan produk: galeri **wajib ≥1 gambar** (blok simpan + flash merah bila kosong), **maks 7** (potong otomatis + catatan flash); upload multiple diproses `handle_image_uploads()`; import CSV kolom images JSON dipotong maks 7.
+- `admin/views/form-product.php` — input file `multiple` (1–7), pratinjau slot bernomor (1=cover), penghitung URL + peringatan kelebihan (JS vanilla).
+- `assets/css/admin.css` — slot bernomor + info upload + penghitung.
+- `views/layout.php` — OG multi-gambar (maks 4 produk) `og:image`+`og:image:secure_url` berulang, `og:image:alt`, `og:image:width/height` (800×800 konvensi), `twitter:image:alt`, `article:published_time`/`article:modified_time` (artikel). Fix bug URL ganda `$ogImg`.
+- `app/seo.php` — JSON-LD Product `image` = seluruh galeri (maks 7, fallback placeholder); `dateModified` artikel dari `updated_at`; `image_abs()` di Product/Article/Organization/sitemap-gambar (cap 6→7); `trim((string)$x)` anti deprecated PHP 8.1.
+- `index.php` — seo_set produk `og_images` (maks 4); artikel `article_published`/`article_modified`.
+- `VERSION`/`app/bootstrap.php`/`README.md`/`CHANGELOG.md` — v1.10.0 «KAKATUA MALUKU».
+
+### Bug diperbaiki
+1. **URL ganda gambar eksternal** — `base_url() . image_url()` → `https://sitehttps://…` di OG image, JSON-LD Product/Article/Organization, thumbnail VideoObject, `sitemap-gambar.xml`. Kini semua lewat `image_abs()`.
+2. **Upload multiple gagal senyap** — `handle_image_upload()` menerima bentuk `name[]` (error array) selalu return null.
+3. **`trim(null)` deprecated PHP 8.1+** — elemen images null dari JSON.
+4. **Sitemap-gambar hanya 6** — kini 7, konsisten galeri baru.
+
+### Verifikasi
+- Keseimbangan braces/parens vs HEAD: delta identik (0 berubah) di seluruh file teredit (php-cli tak tersedia di lingkungan penyusunan; commit diuji ulang `php -l` di CI GitHub Actions workflow yang ada).
+- Galeri storefront `views/product.php` + `kompresa.js` sudah N-agnostic (thumbs/lightbox iteratif; CSS `.pd-thumbs` flex-wrap) — 1–7 gambar tampil tanpa perubahan tampilan.
+
+---
+
 ## Sesi 2026-12-24 (X) — v1.9.8 «PERKUTUT EMAS»: fix SEO — 739 URL produk kini inline di /sitemap.xml (GSC hanya melihat 127)
 
 **Laporan pemilik:** Google Search Console → Peta Situs `/sitemap.xml` hanya "Halaman yang ditemukan: 127", padahal katalog 743 produk.

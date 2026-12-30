@@ -2,6 +2,30 @@
 
 Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer 2.0.0 · zona waktu Asia/Jakarta.
 
+## [1.10.0] — 2026-12-30 (KAKATUA MALUKU)
+
+> Permintaan pemilik: "bisa menambahkan 5 gambar tapi tidak wajib, wajibnya satu, harus bisa sampai 7". Galeri produk dibuat **fleksibel 1–7 gambar** (upload multiple sekaligus + URL per baris), plus penguatan metadata SEO & 3 perbaikan bug.
+
+### Added
+- **Galeri produk 1–7 gambar**:
+  - Form admin: input file **multiple** (pilih 1–7 file sekaligus), penghitung slot & peringatan kelebihan di potong; pratinjau slot bernomor (slot 1 = cover).
+  - Validasi simpan: **wajib minimal 1 gambar** (blok simpan bila kosong), **maksimal 7** (kelebihan otomatis dipotong + notifikasi flash).
+  - Import CSV: kolom `images` JSON otomatis dipotong ke maks 7 slot.
+- **Metadata SEO penuh (Open Graph / Twitter / JSON-LD)**:
+  - OG multi-gambar: produk mengekspor hingga **4 gambar** (`og:image` berulang + `og:image:secure_url`), plus `og:image:alt`, `og:image:width/height`.
+  - Twitter: `twitter:image:alt`.
+  - Artikel: `article:published_time` & `article:modified_time`.
+  - JSON-LD Product: properti `image` kini **seluruh galeri (maks 7)** — sebelumnya hanya gambar pertama; JSON-LD Article: `dateModified` memakai `updated_at`.
+
+### Fixed
+- **Bug URL ganda gambar eksternal**: `base_url() . image_url()` menghasilkan URL rusak (`https://sitehttps://…`) saat path gambar sudah berupa http(s) penuh — OG image, JSON-LD Product/Article, thumbnail video. Kini lewat helper baru `image_abs()`.
+- **Upload multiple gagal diam-diam di field single**: `handle_image_upload()` selalu `null` bila dikirimi bentuk `name[]` (error berbentuk array ≠ `UPLOAD_ERR_OK`) — kini file pertama yang valid diproses.
+- **`trim()` deprecated di PHP 8.1+**: elemen `images` null dari JSON dipanggil `trim(null)` — kini di-cast string lebih dulu.
+
+### Changed
+- Refactor upload: `image_save_upload()` (inti per-file, hardening identik: 5 MB, finfo, resize ≤1600px, watermark, WebP+thumb) dipisah dari wrapper single `handle_image_upload()` + baru `handle_image_uploads()` (multiple).
+
+
 ## [1.9.9] — 2026-12-24 (CENDRAWASIH EMAS)
 
 > Permintaan pemilik: "tag itu bisa langsung ditambahkan 1 persatu". Input tag CSV mentah diganti **komponen Tag Chips** — tiap tag jadi chip ber-tombol × yang ditambah/dihapus satu per satu — plus 4 perbaikan tampilan publik yang ketemu saat audit visual.

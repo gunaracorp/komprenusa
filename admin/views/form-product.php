@@ -137,14 +137,56 @@ $compText = implode("\n", json_decode((string)($row['compatible'] ?? ''), true) 
             <h2>🖼️ <?= e(t('a_images')) ?></h2>
             <?php if (!empty($row['images'])): ?>
             <div class="thumb-row">
-                <?php foreach (json_decode((string)$row['images'], true) ?: [] as $im): ?>
-                <img src="<?= e(image_url((string)$im)) ?>" alt="" loading="lazy">
+                <?php foreach (array_slice(json_decode((string)$row['images'], true) ?: [], 0, 7) as $slot => $im): ?>
+                <div class="thumb-slot" title="<?= $slot === 0 ? 'Slot 1 — cover' : 'Slot ' . ($slot + 1) ?>">
+                    <img src="<?= e(image_url((string)$im)) ?>" alt="" loading="lazy">
+                    <span class="slot-no"><?= $slot + 1 ?></span>
+                </div>
                 <?php endforeach; ?>
             </div>
             <?php endif; ?>
-            <label><?= e(t('a_upload')) ?><input type="file" name="image_upload" accept="image/*"></label>
-            <label>URL gambar (satu per baris, gambar pertama = cover)<textarea name="images" rows="4"><?= e($imagesText) ?></textarea></label>
+            <label><?= e(t('a_upload')) ?> — pilih 1–7 file sekaligus (multiple)
+                <input type="file" name="image_upload[]" id="imgUpload" accept="image/*" multiple>
+            </label>
+            <div id="imgUploadInfo" class="img-upload-info"></div>
+            <label>URL gambar (satu per baris, baris pertama = cover — total galeri 1–7)
+                <textarea name="images" id="imgUrls" rows="4" placeholder="/assets/img/products/…-01-utama.webp&#10;/assets/img/products/…-02-detail.webp"><?= e($imagesText) ?></textarea>
+            </label>
+            <div class="img-count" id="imgCount"></div>
         </div>
+        <script>
+        /* Galeri 1–7 (v1.10.0): penghitung slot + validasi jumlah file terpilih */
+        (function () {
+            var MAX = 7;
+            var up = document.getElementById('imgUpload');
+            var info = document.getElementById('imgUploadInfo');
+            var urls = document.getElementById('imgUrls');
+            var count = document.getElementById('imgCount');
+            function existing() {
+                return urls.value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean).length;
+            }
+            function refresh() {
+                count.textContent = existing() + ' URL tercantum (total galeri maks ' + MAX + ')';
+            }
+            if (up) {
+                up.addEventListener('change', function () {
+                    var files = up.files || [];
+                    if (files.length > MAX) {
+                        info.textContent = 'Hanya ' + MAX + ' file pertama yang dipakai — ' + (files.length - MAX) + ' kelebihan diabaikan.';
+                        info.classList.add('warn');
+                    } else if (files.length) {
+                        info.textContent = files.length + ' file terpilih' + (existing() + files.length > MAX ? ' — total dengan URL melebihi ' + MAX + ', kelebihan dipotong saat simpan.' : '.');
+                        info.classList.remove('warn');
+                    } else {
+                        info.textContent = '';
+                    }
+                    refresh();
+                });
+            }
+            if (urls) { urls.addEventListener('input', refresh); }
+            refresh();
+        })();
+        </script>
     </div>
 
     <?php /* QR code produk (Roadmap #40) — preview, unduh PNG, label cetak */ if ($id > 0): ?>

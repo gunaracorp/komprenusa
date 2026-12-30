@@ -7,7 +7,13 @@ $seo       = seo_get();
 $lang      = current_lang();
 $alt       = $seo['alternates'] ?? [];
 $siteName  = setting('site_name');
-$ogImg     = !empty($seo['og_image']) ? base_url() . image_url($seo['og_image']) : base_url() . setting('og_image');
+/* OG galeri 1–4 gambar (v1.10.0) + fix URL ganda untuk gambar eksternal
+   (bug lama: base_url() . image_url() → "https://sitehttps://…" rusak) */
+$ogImages  = array_slice(array_filter(array_map('image_abs', (array)($seo['og_images'] ?? []))), 0, 4);
+if (!$ogImages && !empty($seo['og_image'])) {
+    $ogImages = [image_abs($seo['og_image'])];
+}
+$ogImg     = $ogImages[0] ?? image_abs((string)setting('og_image'));
 $canonical = base_url() . u($GLOBALS['__route_path'] ?? '/');
 $navPages  = nav_pages();
 /* Pipeline minify (Roadmap #13): pakai aset dist bila build tersedia,
@@ -49,13 +55,28 @@ if (KOMPRESA_APP_ENV === 'staging') {
 <meta property="og:title" content="<?= e(seo_title()) ?>">
 <meta property="og:description" content="<?= e(seo_description()) ?>">
 <meta property="og:url" content="<?= e($canonical) ?>">
+<?php /* Galeri OG multi-gambar (v1.10.0): produk mengekspor hingga 4 gambar */ ?>
+<?php foreach ($ogImages as $ogi): ?>
+<meta property="og:image" content="<?= e($ogi) ?>">
+<meta property="og:image:secure_url" content="<?= e($ogi) ?>">
+<?php endforeach; ?>
+<?php if (!$ogImages): ?>
 <meta property="og:image" content="<?= e($ogImg) ?>">
+<?php endif; ?>
+<meta property="og:image:alt" content="<?= e(seo_title()) ?>">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="800">
 <meta property="og:locale" content="<?= e($lang === 'id' ? 'id_ID' : ($lang === 'zh' ? 'zh_CN' : 'en_US')) ?>">
+<?php if (($seo['og_type'] ?? '') === 'article'): ?>
+<?php if (!empty($seo['article_published'])): ?><meta property="article:published_time" content="<?= e($seo['article_published']) ?>"><?php endif; ?>
+<?php if (!empty($seo['article_modified'])): ?><meta property="article:modified_time" content="<?= e($seo['article_modified']) ?>"><?php endif; ?>
+<?php endif; ?>
 <!-- Twitter -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="<?= e(seo_title()) ?>">
 <meta name="twitter:description" content="<?= e(seo_description()) ?>">
 <meta name="twitter:image" content="<?= e($ogImg) ?>">
+<meta name="twitter:image:alt" content="<?= e(seo_title()) ?>">
 
 <link rel="icon" type="image/png" href="/assets/img/brand/favicon-64.png">
 <link rel="apple-touch-icon" href="/assets/img/brand/apple-touch-icon.png">

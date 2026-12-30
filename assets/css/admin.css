@@ -111,6 +111,13 @@ label.check input { width:auto; }
 .form-actions { display:flex; gap:12px; margin:10px 0 30px; }
 .thumb-row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
 .thumb-row img { width:72px; height:56px; object-fit:cover; border-radius:8px; border:1px solid var(--line); }
+/* Galeri 1–7 (v1.10.0): slot bernomor + info upload multiple */
+.thumb-slot { position:relative; }
+.thumb-slot img { display:block; }
+.thumb-slot .slot-no { position:absolute; top:-6px; left:-6px; min-width:18px; height:18px; padding:0 4px; border-radius:9px; background:#0ea5b7; color:#fff; font-size:11px; line-height:18px; text-align:center; font-weight:600; }
+.img-upload-info { font-size:12px; color:var(--ink-2, #64748b); margin-top:6px; }
+.img-upload-info.warn { color:#b45309; font-weight:600; }
+.img-count { font-size:12px; color:var(--ink-2, #64748b); margin-top:6px; }
 
 /* Tabs trilingual */
 .tabs { display:flex; gap:6px; border-bottom:1px solid var(--line); margin-bottom:6px; flex-wrap:wrap; }

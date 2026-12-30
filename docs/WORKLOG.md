@@ -4,6 +4,31 @@
 
 ---
 
+## Sesi 2026-12-31 (VII) — v1.16.1 «GARDA EMAS»: lockdown skrip maintenance yang terekspos
+
+**Permintaan pemilik:** audit repositori, temukan hal berbahaya dan buat platform lebih aman.
+
+### Temuan
+- `cek-kompresa.php` lama memakai kunci bersama statis yang ditulis dalam kode/repo, membuka diagnostik database/log dan seeding ulang melalui HTTP.
+- `fix-kompresa.php` lama memakai kunci yang sama dan memiliki mode `purge=1` untuk menghapus direktori aplikasi, aset, data, dan konfigurasi lewat HTTP.
+- README, changelog, dan panduan cPanel lama menyebarkan URL/kunci tersebut. Jika skrip lama pernah diunggah ke webroot, risikonya kritis.
+
+### Perubahan per file
+- `cek-kompresa.php` — diganti menjadi CLI-only; pencarian produk dan reseed menggunakan argumen CLI; reseed butuh `--reseed --yes`.
+- `fix-kompresa.php` — diganti menjadi CLI-only; menghapus purge/self-delete; konfirmasi `--yes`; skip symlink dan `.git`; izin file konfigurasi, SQLite, dan log dibatasi.
+- `.htaccess` — blok akses web langsung ke kedua skrip.
+- `app/bootstrap.php` + `VERSION` — versi patch `1.16.1 GARDA EMAS`; asset version tetap 1.16.0.
+- `PANDUAN-DEPLOY-cPanel.txt` + `docs/SECURITY.md` — langkah containment, access-log review, backup, rotasi password DB/admin, penggunaan CLI.
+- `docs/ROLE-ACTIVATION-KOMPRESA.md` — prompt kerja utama engineering.
+- `README.md`, `CHANGELOG.md`, `docs/ROADMAP-99.md` — sinkronisasi versi dan urutan prioritas.
+
+### Verifikasi dan batasan
+- Branch kerja: `security/lockdown-maintenance-scripts`.
+- Pemeriksaan CI statis ditambahkan untuk CLI-only, tidak adanya kunci lama, dan tidak adanya operasi purge HTTP.
+- CI, runtime cPanel, access log hosting, dan restore backup belum diverifikasi dari sesi ini. Jangan mengklaim server produksi telah diamankan sebelum file lama di webroot dihapus dan kredensial dirotasi bila diperlukan.
+
+---
+
 > 🔢 **Penomoran ulang (31-12-2026):** `v5.0.0–v5.2.0 → v1.14.0–v1.16.0` dan `v1.9.2–v1.9.9 → v1.9.1–v1.9.8` (v1.9.1 lama tak pernah dirilis; v1.0.1 IMAGE AUTOPILOT dilengkapi) — permintaan pemilik demi kesinambungan. Entri di bawah memakai nomor baru; commit git lama menyimpan nomor asli.
 
 ## Sesi 2026-12-31 (VI) — v1.16.0 «BEO EMAS»: pencari produk global di topbar (jump-to-edit)

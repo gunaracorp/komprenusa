@@ -292,6 +292,13 @@ switch (true) {
     case count($seg) === 2 && $seg[0] === 'produk' && $seg[1] !== '':
         $p = product_by_slug(urldecode($seg[1]));
         if (!$p) {
+            /* v1.12.0: slug kapital dari tautan lama (WhatsApp/UGc) → 301 ke
+               slug kanonik lowercase, bukan 404. */
+            $altSlug = product_slug_by_nocase(urldecode($seg[1]));
+            if ($altSlug !== null) {
+                header('Location: ' . u('/produk/' . $altSlug), true, 301);
+                exit;
+            }
             not_found_404();
             break;
         }

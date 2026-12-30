@@ -2,6 +2,21 @@
 
 Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer 2.0.0 · zona waktu Asia/Jakarta.
 
+## [1.12.0] — 2026-12-30 (JALAK SUREN)
+
+> Permintaan pemilik: "upgrade CMS full power, fix semua bug". Audit menyeluruh 86 file PHP + uji runtime semua alur di skala 20.840 SKU. Hasil: 6 bug dibereskan (termasuk kelas bug yang membuat nilai form diam-diam salah), 1 fitur admin baru, 0 perubahan skema DB.
+
+### Fixed
+- **±45 bacaan `$_POST` tanpa null-guard di seluruh handler admin** (produk, banner, merek, kategori, artikel, halaman, area, redirect, user). Dulu: field hilang (form terpotong `post_max_size`, klien parsial) → warning "Undefined array key" beruntun + beberapa nilai terisi diam-diam salah. Kini lewat helper baru `post_str()` / `post_int()` yang null-safe. Terverifikasi runtime: simpan produk/banner/merek/kategori dengan payload minimal → **302 bersih, 0 warning** (dulu 6–8 warning per simpan + header redirect gagal karena output warning).
+- **Ternary double-read**: `availability` (produk) & `place` (banner) membaca `$_POST['x']` dua kali — cabang TRUE tanpa guard memicu warning saat field kosong.
+- **Closure `$feats`** membaca `$_POST[$fld]` dinamis tanpa default — kini `?? ''`.
+- **Slug kapital 404**: URL `/produk/Copeland-ZR250KCE-TWD-522-20HP` (kapital, tipikal tautan WhatsApp/UGC) dulu 404 karena slug DB selalu lowercase — kini di-**301** ke slug kanonik (helper `product_slug_by_nocase()`).
+
+### Added
+- **Filter status tayang di daftar produk admin** (Semua / ✅ Live / Draft / 🕒 Terjadwal) — mencari draft di tumpukan 20K SKU kini 1 klik. Query memakai syarat tayang yang identik dengan `pub_sql()`.
+
+### Verified (runtime, skala 20.840 SKU)
+- Semua 86 file PHP `php -l` bersih; 21 rute publik + 18 rute admin 200; sitemap inline 20.977 URL (0,6 s) + 5 chunk kompatibel; robots.txt utuh; API v1 JSON valid; form kontak end-to-end (anti-bot honeypot + time-trap tetap bekerja); dashboard admin 0,09 s; simpan produk 302 bersih dengan fallback placeholder.
 ## [1.11.0] — 2026-12-30 (ELANG JAWA)
 
 > Laporan pemilik: produk Copeland ZR250KCE-TWD-522 20HP yang baru diupload manual **tidak muncul halamannya**. Akar masalah: simpan produk bisa gagal total (abort) hanya karena gambar tidak valid — semua data hilang tanpa jejak. Rilis ini membuat **simpan produk mustahil gagal diam-diam** + meluncurkan **Media Manager galeri ala WordPress (drag & drop, thumbnail, slot utama)**.

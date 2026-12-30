@@ -17,6 +17,23 @@ if (!function_exists('e')) {
     }
 }
 
+/** Nilai POST null-safe sebagai string ter-trim (v1.12.0 JALAK SUREN).
+ *  Form terpotong (post_max_size), field opsional, atau klien parsial tidak
+ *  lagi memicu "Undefined array key" / TypeError — dulu puluhan bacaan
+ *  langsung $_POST['x'] memicu warning dan nilai diam-diam salah. */
+function post_str(string $key, string $default = ''): string
+{
+    $v = $_POST[$key] ?? $default;
+    return is_scalar($v) ? trim((string)$v) : $default;
+}
+
+/** Nilai POST null-safe sebagai int (v1.12.0). */
+function post_int(string $key, int $default = 0): int
+{
+    $v = $_POST[$key] ?? $default;
+    return is_scalar($v) ? (int)$v : $default;
+}
+
 function slugify(string $s): string
 {
     $s = strtolower(trim($s));

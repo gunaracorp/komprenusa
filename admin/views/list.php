@@ -11,7 +11,18 @@ $isProd = $entity === 'produk';
             <a class="btn btn-ghost btn-sm" href="<?= u('/admin/produk/export') ?>" title="Unduh CSV seluruh produk (Roadmap #34)">⬇ CSV</a>
             <a class="btn btn-ghost btn-sm" href="<?= u('/admin/produk/import') ?>" title="Import CSV produk (Roadmap #34)">⬆ Import</a>
             <?php endif; ?>
-            <?php if (isset($pages) && $pages > 1): ?>
+            <?php if ($isProd): /* Filter status tayang (v1.12.0) */ ?>
+            <form method="get" class="inline-search" action="<?= u('/admin/produk') ?>">
+                <select name="status" onchange="this.form.submit()" style="padding:6px 10px;border-radius:8px;background:rgba(13,34,62,.8);color:var(--text);border:1px solid var(--line);font-size:.82rem">
+                    <option value="all" <?= ($statusFilter ?? 'all') === 'all' ? 'selected' : '' ?>>Semua status</option>
+                    <option value="live" <?= ($statusFilter ?? '') === 'live' ? 'selected' : '' ?>>✅ Live</option>
+                    <option value="draft" <?= ($statusFilter ?? '') === 'draft' ? 'selected' : '' ?>>Draft</option>
+                    <option value="scheduled" <?= ($statusFilter ?? '') === 'scheduled' ? 'selected' : '' ?>>🕒 Terjadwal</option>
+                </select>
+                <input type="search" name="q" value="<?= e($search ?? '') ?>" placeholder="Cari nama/SKU…">
+                <button class="btn btn-ghost btn-sm" type="submit">🔍</button>
+            </form>
+            <?php elseif (isset($pages) && $pages > 1): ?>
             <form method="get" class="inline-search" action="<?= u('/admin/' . $entity) ?>">
                 <input type="search" name="q" value="<?= e($search ?? '') ?>" placeholder="Cari…">
                 <button class="btn btn-ghost btn-sm" type="submit">🔍</button>

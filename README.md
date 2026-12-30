@@ -8,7 +8,7 @@
 **PUSAT SPAREPART AC & KOMPRESOR AC**
 *« CMS PHP murni — ringan, elegan, animasi penuh, SEO penuh, 3 bahasa, jalan di shared hosting mana pun »*
 
-[![Versi](https://img.shields.io/badge/versi-v1.10.0_KAKATUA_MALUKU-4f46e5?style=for-the-badge&labelColor=1e1b4b)](#-riwayat-rilis)
+[![Versi](https://img.shields.io/badge/versi-v1.12.0_JALAK_SUREN-4f46e5?style=for-the-badge&labelColor=1e1b4b)](#-riwayat-rilis)
 [![PHP](https://img.shields.io/badge/PHP-8.2-777bb3?style=for-the-badge&logo=php&logoColor=white)](#persyaratan)
 [![MySQL](https://img.shields.io/badge/DB-MySQL__utf8mb4-4479a1?style=for-the-badge&logo=mysql&logoColor=white)](#-instalasi-5-menit)
 [![Bahasa](https://img.shields.io/badge/i18n-ID_·_EN_·_中文-e4002b?style=for-the-badge)](#-tiga-bahasa)
@@ -424,6 +424,8 @@ Data & aset dipanen lalu diperluas terus-menerus: kini **739 produk**, **86 logo
 
 | Versi | Codename | Tanggal | Ringkasan |
 |---|---|---|---|
+| v1.12.0 | 🐦 **JALAK SUREN** | 2026-12-30 | **Audit full-power 20K SKU** — fix ±45 bacaan `$_POST` tanpa null-guard (warning "Undefined array key" + nilai diam-diam salah di seluruh handler admin: produk, banner, merek, kategori, artikel, halaman, area) via helper `post_str()`/`post_int()`; **slug kapital 301** ke slug kanonik (tautan WhatsApp/UGC `/produk/Copeland-…` tidak lagi 404); **filter status Live/Draft/Terjadwal** di daftar produk admin; fix ternary double-read `availability` & `place`; guard 413 `post_max_size` + 419 CSRF ramah; import CSV 30K baris; diagnostik "Cari Produk" di cek-kompresa |
+| v1.11.0 | 🦅 **ELANG JAWA** | 2026-12-30 | **Media Manager galeri ala WordPress** (thumbnail grid, drag & drop reorder, badge ★ UTAMA slot 1, pratinjau upload instan, paste URL, token `{{upload:N}}` — urutan drag dihormati server); **simpan produk tak bisa gagal diam-diam** (placeholder otomatis + peringatan per file); status pill Live/Draft/Terjadwal; import CSV 2.000→30.000 baris (commit per 500) + kolom `price`/`compare_at`; diagnostik "Cari Produk"; master list 20.096 SKU + CSV siap-import; migrasi produk Copeland ZR250KCE-TWD-522 6 foto asli |
 | v1.10.0 | 🦜 **KAKATUA MALUKU** | 2026-12-30 | **Galeri produk 1–7 gambar** (upload multiple + URL per baris, wajib 1 / maks 7, slot bernomor, potong otomatis di form & import CSV) + **metadata SEO penuh** (OG multi-gambar 4, `og:image:alt/width/height`, `twitter:image:alt`, `article:published/modified_time`, JSON-LD Product ekspor seluruh galeri, `dateModified` artikel dari `updated_at`) + fix bug URL ganda gambar eksternal (`image_abs()`), upload multiple gagal senyap, `trim(null)` PHP 8.1 |
 | v1.9.9 | 🦜 **CENDRAWASIH EMAS** | 2026-12-24 | **Tag kini diinput satu-per-satu** (chips ×, Enter/koma, saran tag lama + tag populer 1-klik) di form produk & artikel; tombol ⚡ slug otomatis; guard "perubahan belum disimpan"; tombol salin URL produk; fix 4 bug tampilan (cmp-bar kontras, badge favorit/bottom-nav, var `--text-muted`) + file VERSION dimutakhirkan |
 | v1.9.8 | 🕊️ **PERKUTUT EMAS** | 2026-12-24 | Fix SEO dari laporan GSC: sitemap hanya 127 URL padahal katalog 743 produk — **semua URL produk kini inline di `/sitemap.xml`** (874 URL, lastmod per produk, hreflang utuh); robots.txt + deklarasi `sitemap-gambar.xml`; chunk #18 tetap kompatibel (inline ≤45.000 produk) |

@@ -172,15 +172,26 @@ if ($aroute === '/' || $aroute === '') {
 /* ═════════════════ PRODUK ═════════════════ */
 
 if ($aroute === '/produk') {
-    $q    = trim((string)($_GET['q'] ?? ''));
-    $page = max(1, (int)($_GET['p'] ?? 1));
-    $per  = 15;
-    $where = '1=1';
+    $q      = trim((string)($_GET['q'] ?? ''));
+    $status = (string)($_GET['status'] ?? 'all');
+    $page   = max(1, (int)($_GET['p'] ?? 1));
+    $per    = 15;
+    $where  = '1=1';
     $params = [];
     if ($q !== '') {
         $where = '(name_id LIKE ? OR sku LIKE ?)';
         $like = "%{$q}%";
         $params = [$like, $like];
+    }
+    /* Filter status tayang (v1.12.0): dgn 20K SKU, mencari draft/terjadwal
+       manual satu-per-satu tidak realistis. */
+    $nowSql = date('c');
+    if ($status === 'draft') {
+        $where .= ' AND published = 0';
+    } elseif ($status === 'live') {
+        $where .= " AND published = 1 AND (published_at IS NULL OR published_at = '' OR published_at <= '" . $nowSql . "')";
+    } elseif ($status === 'scheduled') {
+        $where .= " AND published = 1 AND published_at IS NOT NULL AND published_at != '' AND published_at > '" . $nowSql . "'";
     }
     $st = $pdo->prepare("SELECT COUNT(*) n FROM products WHERE {$where}");
     $st->execute($params);
@@ -205,6 +216,7 @@ if ($aroute === '/produk') {
             ['published_at', 'Publikasi', 'date'],
         ],
         'search' => $q,
+        'statusFilter' => $status,
         /* Data utk bulk edit (Roadmap #35) */
         'bulkCats'   => $pdo->query('SELECT id, name_id FROM categories ORDER BY sort')->fetchAll(),
         'bulkBrands' => $pdo->query('SELECT id, name FROM brands ORDER BY sort')->fetchAll(),
@@ -244,8 +256,8 @@ if ($aroute === '/produk/baru' || preg_match('~^/produk/edit/(\d+)$~', $aroute, 
 if ($aroute === '/produk/simpan' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_guard();
     $id = (int)($_POST['id'] ?? 0);
-    $nameId = trim((string)$_POST['name_id']);
-    $slug = slugify((string)($_POST['slug'] ?: $nameId));
+    $nameId = post_str('name_id');
+    $slug = slugify((string)(post_str('slug') ?: $nameId));
     // pastikan slug unik
     $try = $slug;
     $n = 1;
@@ -260,7 +272,7 @@ if ($aroute === '/produk/simpan' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     $slug = $try;
     // specs: baris "kunci = nilai" → JSON object
     $specs = [];
-    foreach (explode("\n", (string)$_POST['specs']) as $line) {
+    foreach (explode("\n", post_str('specs')) as $line) {
         if (str_contains($line, '=')) {
             [$k, $v] = array_map('trim', explode('=', $line, 2));
             if ($k !== '') {
@@ -268,12 +280,12 @@ if ($aroute === '/produk/simpan' && $_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
     }
-    $feats = fn(string $fld) => array_values(array_filter(array_map('trim', explode("\n", (string)$_POST[$fld])), fn($x) => $x !== ''));
+    $feats = fn(string $fld) => array_values(array_filter(array_map('trim', explode("\n", (string)($_POST[$fld] ?? ''))), fn($x) => $x !== ''));
     /* Galeri produk 1–7 gambar (v1.11.0 ELANG JAWA): dukungan penuh drag-reorder.
        Baris berisi token {{upload:N}} → disisipkan file hasil upload urutan N;
        baris lain → URL apa adanya. Tanpa token sama sekali (form lama / API),
        hasil upload otomatis didahulukan (perilaku v1.10.0 dipertahankan). */
-    $rawIm = (string)$_POST['images'];
+    $rawIm = post_str('images');
     $ups = handle_image_uploads('image_upload', 'products', 7);
     $images = [];
     $hadToken = false;
@@ -307,37 +319,37 @@ if ($aroute === '/produk/simpan' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     $now = date('c');
     $vals = [
-        'sku' => trim((string)$_POST['sku']), 'slug' => $slug,
-        'brand_id' => ($_POST['brand_id'] ?? '') !== '' ? (int)$_POST['brand_id'] : null,
-        'category_id' => ($_POST['category_id'] ?? '') !== '' ? (int)$_POST['category_id'] : null,
-        'name_id' => $nameId, 'name_en' => trim((string)$_POST['name_en']), 'name_zh' => trim((string)$_POST['name_zh']),
-        'short_id' => trim((string)$_POST['short_id']), 'short_en' => trim((string)$_POST['short_en']), 'short_zh' => trim((string)$_POST['short_zh']),
-        'desc_id' => trim((string)$_POST['desc_id']), 'desc_en' => trim((string)$_POST['desc_en']), 'desc_zh' => trim((string)$_POST['desc_zh']),
+        'sku' => post_str('sku'), 'slug' => $slug,
+        'brand_id' => ($_POST['brand_id'] ?? '') !== '' ? post_int('brand_id') : null,
+        'category_id' => ($_POST['category_id'] ?? '') !== '' ? post_int('category_id') : null,
+        'name_id' => $nameId, 'name_en' => post_str('name_en'), 'name_zh' => post_str('name_zh'),
+        'short_id' => post_str('short_id'), 'short_en' => post_str('short_en'), 'short_zh' => post_str('short_zh'),
+        'desc_id' => post_str('desc_id'), 'desc_en' => post_str('desc_en'), 'desc_zh' => post_str('desc_zh'),
         'specs' => json_encode($specs, JSON_UNESCAPED_UNICODE),
         'features_id' => json_encode($feats('features_id'), JSON_UNESCAPED_UNICODE),
         'features_en' => json_encode($feats('features_en'), JSON_UNESCAPED_UNICODE),
         'features_zh' => json_encode($feats('features_zh'), JSON_UNESCAPED_UNICODE),
         'compatible' => json_encode($feats('compatible'), JSON_UNESCAPED_UNICODE),
         'images' => json_encode($images, JSON_UNESCAPED_SLASHES),
-        'price' => (int)str_replace(['.', ',', ' '], '', (string)$_POST['price']),
-        'compare_at' => ($_POST['compare_at'] ?? '') !== '' ? (int)str_replace(['.', ',', ' '], '', (string)$_POST['compare_at']) : null,
-        'stock' => ($_POST['stock'] ?? '') !== '' ? (int)$_POST['stock'] : null,
-        'unit' => trim((string)$_POST['unit']) ?: 'unit',
-        'min_order' => max(1, (int)$_POST['min_order']),
-        'badge' => trim((string)$_POST['badge']) ?: null,
-        'warranty' => trim((string)$_POST['warranty']) ?: null,
+        'price' => (int)str_replace(['.', ',', ' '], '', post_str('price')),
+        'compare_at' => ($_POST['compare_at'] ?? '') !== '' ? (int)str_replace(['.', ',', ' '], '', post_str('compare_at')) : null,
+        'stock' => ($_POST['stock'] ?? '') !== '' ? post_int('stock') : null,
+        'unit' => post_str('unit') ?: 'unit',
+        'min_order' => max(1, post_int('min_order')),
+        'badge' => post_str('badge') ?: null,
+        'warranty' => post_str('warranty') ?: null,
         'featured' => isset($_POST['featured']) ? 1 : 0,
         'is_new' => isset($_POST['is_new']) ? 1 : 0,
         /* Workflow editor → reviewer (Roadmap #55): editor simpan produk = draft */
         'published' => ($GLOBALS['__admin_role'] ?? '') === 'editor' ? 0 : (isset($_POST['published']) ? 1 : 0),
-        'meta_title' => trim((string)$_POST['meta_title']) ?: null,
-        'meta_description' => trim((string)$_POST['meta_description']) ?: null,
+        'meta_title' => post_str('meta_title') ?: null,
+        'meta_description' => post_str('meta_description') ?: null,
         'video_url' => trim((string)($_POST['video_url'] ?? '')) ?: null,   /* Roadmap #24 */
         /* Status ketersediaan (Roadmap #33) */
-        'availability' => in_array(($_POST['availability'] ?? 'ready'), ['ready', 'preorder', 'habis'], true) ? $_POST['availability'] : 'ready',
+        'availability' => in_array(($avIn = ($_POST['availability'] ?? 'ready')), ['ready', 'preorder', 'habis'], true) ? $avIn : 'ready',
         /* Jadwal publikasi (Roadmap #54) — datetime-local → ISO; kosong = langsung tampil */
         'published_at' => trim((string)($_POST['published_at'] ?? '')) !== ''
-            ? date('c', strtotime((string)$_POST['published_at']) ?: time())
+            ? date('c', strtotime(post_str('published_at')) ?: time())
             : null,
     ];
     if ($id) {
@@ -778,9 +790,9 @@ if ($aroute === '/banner/simpan' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     $vals = [
         'title'    => mb_substr(trim((string)($_POST['title'] ?? '')), 0, 190),
         'url'      => mb_substr(trim((string)($_POST['url'] ?? '')), 0, 500),
-        'place'    => in_array(($_POST['place'] ?? 'home'), ['home', 'katalog'], true) ? $_POST['place'] : 'home',
-        'start_at' => trim((string)($_POST['start_at'] ?? '')) !== '' ? date('c', strtotime((string)$_POST['start_at']) ?: time()) : null,
-        'end_at'   => trim((string)($_POST['end_at'] ?? '')) !== '' ? date('c', strtotime((string)$_POST['end_at']) ?: time()) : null,
+        'place'    => in_array(($placeIn = ($_POST['place'] ?? 'home')), ['home', 'katalog'], true) ? $placeIn : 'home',
+        'start_at' => trim((string)($_POST['start_at'] ?? '')) !== '' ? date('c', strtotime(post_str('start_at')) ?: time()) : null,
+        'end_at'   => trim((string)($_POST['end_at'] ?? '')) !== '' ? date('c', strtotime(post_str('end_at')) ?: time()) : null,
         'sort'     => (int)($_POST['sort'] ?? 0),
         'active'   => isset($_POST['active']) ? 1 : 0,
     ];
@@ -788,7 +800,7 @@ if ($aroute === '/banner/simpan' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($up) {
         $vals['image'] = $up;
     } elseif (!empty($_POST['image'])) {
-        $vals['image'] = trim((string)$_POST['image']);
+        $vals['image'] = post_str('image');
     }
     if ($id) {
         $sets = implode(', ', array_map(fn($k) => "`$k` = ?", array_keys($vals)));
@@ -862,12 +874,12 @@ if ($aroute === '/bundling/baru' || preg_match('~^/bundling/edit/(\d+)$~', $arou
 if ($aroute === '/bundling/simpan' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_guard();
     $id = (int)($_POST['id'] ?? 0);
-    $titleId = trim((string)$_POST['title_id']);
+    $titleId = post_str('title_id');
     if ($titleId === '') {
         aflash('Judul paket (ID) wajib diisi.', false);
         aback(u('/admin/bundling/baru'));
     }
-    $slug = slugify((string)($_POST['slug'] ?: $titleId));
+    $slug = slugify((string)(post_str('slug') ?: $titleId));
     $try  = $slug;
     $n    = 1;
     while (true) {
@@ -879,7 +891,7 @@ if ($aroute === '/bundling/simpan' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         $try = $slug . '-' . (++$n);
     }
     $slug  = $try;
-    $image = trim((string)$_POST['image']);
+    $image = post_str('image');
     $up    = handle_image_upload('image_upload', 'bundles');
     if ($up) {
         $image = $up;
@@ -888,15 +900,15 @@ if ($aroute === '/bundling/simpan' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     $vals = [
         'slug'      => $slug,
         'title_id'  => mb_substr($titleId, 0, 190),
-        'title_en'  => mb_substr(trim((string)$_POST['title_en']), 0, 190),
-        'title_zh'  => mb_substr(trim((string)$_POST['title_zh']), 0, 190),
-        'short_id'  => trim((string)$_POST['short_id']),
-        'short_en'  => trim((string)$_POST['short_en']),
-        'short_zh'  => trim((string)$_POST['short_zh']),
-        'badge'     => mb_substr(trim((string)$_POST['badge']), 0, 60) ?: null,
+        'title_en'  => mb_substr(post_str('title_en'), 0, 190),
+        'title_zh'  => mb_substr(post_str('title_zh'), 0, 190),
+        'short_id'  => post_str('short_id'),
+        'short_en'  => post_str('short_en'),
+        'short_zh'  => post_str('short_zh'),
+        'badge'     => mb_substr(post_str('badge'), 0, 60) ?: null,
         'image'     => $image ?: null,
         'active'    => isset($_POST['active']) ? 1 : 0,
-        'sort'      => (int)$_POST['sort'],
+        'sort'      => post_int('sort'),
     ];
     try {
         if ($id) {
@@ -1355,7 +1367,7 @@ if (preg_match('~^/(kategori|merek|artikel|halaman|faq|testimoni|redirect)/simpa
         if ($up) {
             $vals['logo'] = $up;
         } elseif (!empty($_POST['logo'])) {
-            $vals['logo'] = trim((string)$_POST['logo']);
+            $vals['logo'] = post_str('logo');
         }
     }
     if ($key === 'kategori') {
@@ -1371,7 +1383,7 @@ if (preg_match('~^/(kategori|merek|artikel|halaman|faq|testimoni|redirect)/simpa
         if ($up) {
             $vals['cover'] = $up;
         } elseif (!empty($_POST['cover'])) {
-            $vals['cover'] = trim((string)$_POST['cover']);
+            $vals['cover'] = post_str('cover');
         }
         $vals['author'] = trim((string)($_POST['author'] ?? '')) ?: ($_SESSION['admin_name'] ?? 'Tim KOMPRESA');
         $vals['tags'] = trim((string)($_POST['tags'] ?? ''));
@@ -1886,9 +1898,9 @@ if ($aroute === '/gudang') {
 if ($aroute === '/gudang/simpan' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_guard();
     $id   = (int)($_POST['id'] ?? 0);
-    $code = strtoupper(trim((string)$_POST['code']));
+    $code = strtoupper(post_str('code'));
     $code = preg_replace('~[^A-Z0-9\-]~', '', $code) ?? '';
-    $name = trim((string)$_POST['name']);
+    $name = post_str('name');
     if ($code === '' || $name === '') {
         aflash('Kode & nama gudang wajib diisi.', false);
         aback(u('/admin/gudang'));
@@ -1896,9 +1908,9 @@ if ($aroute === '/gudang/simpan' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     $vals = [
         'code' => mb_substr($code, 0, 20),
         'name' => mb_substr($name, 0, 120),
-        'address' => trim((string)$_POST['address']) ?: null,
+        'address' => post_str('address') ?: null,
         'active' => isset($_POST['active']) ? 1 : 0,
-        'sort' => (int)$_POST['sort'],
+        'sort' => post_int('sort'),
     ];
     try {
         if ($id) {
@@ -2060,11 +2072,11 @@ if ($aroute === '/users/baru' || preg_match('~^/users/edit/(\d+)$~', $aroute, $m
 if ($aroute === '/users/simpan' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_guard();
     $id = (int)($_POST['id'] ?? 0);
-    $name = trim((string)$_POST['name']);
-    $email = trim((string)$_POST['email']);
+    $name = post_str('name');
+    $email = post_str('email');
     $role = in_array($_POST['role'] ?? '', ['admin', 'editor'], true) ? $_POST['role'] : 'editor';
     if (strlen((string)($_POST['password'] ?? '')) >= 8) {
-        $hash = password_hash((string)$_POST['password'], PASSWORD_DEFAULT);
+        $hash = password_hash(post_str('password'), PASSWORD_DEFAULT);
     } elseif ($id) {
         $st = $pdo->prepare('SELECT password_hash FROM users WHERE id = ?');
         $st->execute([$id]);

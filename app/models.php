@@ -129,6 +129,20 @@ function product_by_slug(string $slug): ?array
     return $row ?: null;
 }
 
+/** Slug kanonik via pencocokan tidak-pedas huruf (v1.12.0 JALAK SUREN).
+ *  Tautan lama kapital (mis. dari WhatsApp: /produk/Copeland-ZR250KCE…)
+ *  dulu 404 karna slug selalu lowercase — kini di-301 ke slug sebenarnya.
+ *  return null bila tidak ada padanan yang tayang. */
+function product_slug_by_nocase(string $slug): ?string
+{
+    $st = db()->prepare(
+        'SELECT p.slug FROM products p WHERE LOWER(p.slug) = LOWER(?) AND p.published = 1 AND ' . pub_sql('p') . ' LIMIT 1'
+    );
+    $st->execute([$slug]);
+    $row = $st->fetch();
+    return $row ? (string)$row['slug'] : null;
+}
+
 function product_related(array $p, int $limit = 4): array
 {
     $st = db()->prepare(

@@ -2,6 +2,18 @@
 
 Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer 2.0.0 · zona waktu Asia/Jakarta.
 
+## [5.2.0] — 2026-12-31 (BEO EMAS)
+
+> Rilis fitur produktivitas untuk pengelolaan katalog 20K SKU: **pencari produk global di topbar** — ketik dari halaman admin mana pun, langsung melompat ke halaman edit.
+
+### Added — Pencari Produk Global (⌕ di topbar)
+- Kotak pencari di topbar panel admin, aktif **dari halaman mana pun**: ketik nama / SKU / slug (≥2 huruf) → dropdown 8 kandidat terbaru dengan **pratinjau gambar, nama, SKU + slug, dan pill status** (Live / Draft / Terjadwal).
+- Klik kandidat → langsung ke halaman edit produk. Navigasi keyboard: **↑ ↓** memilih, **Enter** membuka, **Esc** menutup; klik di luar menutup.
+- Endpoint JSON baru `/admin/cari-produk` (query prepared, di balik sesi admin, respons JSON UTF-8).
+- Desain mengikuti tema: putih di tema cerah, navy di tema gelap; disembunyikan otomatis di layar < 900 px (bottom-nav tetap).
+
+### Verified (runtime)
+- Endpoint JSON mengembalikan kandidat benar (uji `?q=copeland` → ZR250KCE + 8 kandidat); klik dropdown → `/admin/produk/edit/{id}`; 86 file PHP lint bersih; 25+ rute GET admin + handler simpan 200/302 tanpa warning.
 ## [5.1.0] — 2026-12-31 (KUCICA EMAS)
 
 > Rilis perbaikan berturut-turut setelah 5.0.0 — tanpa lompatan: hasil audit ulang menyeluruh (25 rute GET admin + seluruh handler simpan + alur publik) di skala 20K SKU.

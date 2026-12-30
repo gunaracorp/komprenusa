@@ -426,3 +426,25 @@ html[data-theme="light"] .media-check { background: rgba(15,23,42,.72); color: #
    karena :root default sudah gelap; blok ini hanya penanda yang jelas. */
 html[data-theme="dark"] { color-scheme: dark; }
 html[data-theme="light"] { color-scheme: light; }
+
+/* ═════════ Pencari produk global topbar (v5.2.0 BEO EMAS) ═════════ */
+.q-top-wrap { position: relative; width: min(320px, 34vw); margin-left: 10px; }
+.q-top { width: 100%; background: var(--bg-1); border: 1px solid var(--line); border-radius: 10px;
+    padding: 8px 14px; color: var(--text); font-size: .86rem; transition: border-color .18s, box-shadow .18s; }
+.q-top:focus { outline: none; border-color: var(--cyan-hi); box-shadow: var(--glow); }
+.q-top-dd { position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 60;
+    background: var(--panel-solid); border: 1px solid var(--line-strong); border-radius: 12px;
+    box-shadow: var(--shadow); overflow: hidden; max-height: 62vh; overflow-y: auto; }
+.q-item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; color: var(--text);
+    border-bottom: 1px solid var(--line); text-decoration: none; transition: background .12s; }
+.q-item:last-child { border-bottom: 0; }
+.q-item:hover, .q-item.on { background: rgba(109,91,240,.10); }
+.q-item img, .q-item .q-noimg { width: 44px; height: 34px; object-fit: cover; border-radius: 7px;
+    background: var(--bg-0); border: 1px solid var(--line); flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: var(--text-faint); font-size: .9rem; }
+.q-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.q-meta b { font-size: .84rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.q-meta small { font-size: .7rem; color: var(--text-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.q-item .pill { flex-shrink: 0; }
+.q-empty { padding: 14px 16px; font-size: .84rem; color: var(--text-faint); }
+html[data-theme="dark"] .q-item:hover, html[data-theme="dark"] .q-item.on { background: rgba(139,149,246,.12); }
+@media (max-width: 900px) { .q-top-wrap { display: none; } }

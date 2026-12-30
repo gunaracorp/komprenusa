@@ -88,6 +88,12 @@ catch (e) { document.documentElement.dataset.theme = 'light'; }
         <header class="a-topbar">
             <button class="a-burger" id="aBurger" aria-label="Menu">☰</button>
             <h1><?= e(t('a_welcome')) ?>, <?= e($_SESSION['admin_name'] ?? 'Admin') ?> 👋</h1>
+            <?php /* Pencari produk global (v5.2.0 BEO EMAS) — ketik nama/SKU di mana saja → jump-to-edit */ ?>
+            <div class="q-top-wrap">
+                <input id="qTop" class="q-top" type="search" autocomplete="off" spellcheck="false"
+                       placeholder="⌕ Cari produk — nama / SKU…" aria-label="Cari produk">
+                <div class="q-top-dd" id="qTopDD" hidden></div>
+            </div>
             <div class="a-top-right">
                 <button class="theme-toggle" id="themeToggle" type="button"
                         title="Ganti tema terang / gelap" aria-label="Ganti tema">
@@ -130,6 +136,85 @@ document.getElementById('aBurger').addEventListener('click', function () {
         document.documentElement.dataset.theme = cur;
         try { localStorage.setItem('kompresaTheme', cur); } catch (e) { /* private mode */ }
         paint();
+    });
+})();
+/* Pencari produk global (v5.2.0) — debounce fetch JSON, pilih → edit.
+   Navigasi keyboard: ↑ ↓ pilih, Enter buka, Esc tutup. */
+(function () {
+    var box = document.getElementById('qTop');
+    var dd = document.getElementById('qTopDD');
+    if (!box || !dd) { return; }
+    var urlApi = <?= json_encode(u('/admin/cari-produk')) ?>;
+    var urlEdit = <?= json_encode(u('/admin/produk/edit/')) ?>;
+    var urlLihat = <?= json_encode(u('/produk/')) ?>;
+    var tCari = null, hasilCari = [], pilihCari = -1;
+
+    function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+    }
+    function statusPill(st) {
+        var cls = st === 'live' ? 'ok' : (st === 'draft' ? 'err' : 'warn');
+        var lbl = st === 'live' ? 'Live' : (st === 'draft' ? 'Draft' : 'Terjadwal');
+        return '<span class="pill ' + cls + '">' + lbl + '</span>';
+    }
+    function renderCari() {
+        if (!hasilCari.length) {
+            dd.innerHTML = '<div class="q-empty">Tidak ada produk yang cocok.</div>';
+        } else {
+            dd.innerHTML = hasilCari.map(function (r, i) {
+                var img = r.img ? '<img src="' + esc(r.img) + '" alt="" loading="lazy">' : '<span class="q-noimg">▦</span>';
+                return '<a class="q-item' + (i === pilihCari ? ' on' : '') + '" data-id="' + r.id + '" href="' + urlEdit + r.id + '">' +
+                    img + '<span class="q-meta"><b>' + esc(r.name) + '</b>' +
+                    '<small>' + (r.sku ? esc(r.sku) + ' · ' : '') + '/produk/' + esc(r.slug) + '</small></span>' +
+                    statusPill(r.status) + '</a>';
+            }).join('');
+        }
+        dd.hidden = false;
+    }
+    function tutupCari() { dd.hidden = true; pilihCari = -1; }
+    function cari() {
+        var q = box.value.trim();
+        if (q.length < 2) { tutupCari(); return; }
+        fetch(urlApi + '?q=' + encodeURIComponent(q), { headers: { 'Accept': 'application/json' } })
+            .then(function (r) { return r.json(); })
+            .then(function (arr) {
+                hasilCari = Array.isArray(arr) ? arr : [];
+                pilihCari = -1;
+                renderCari();
+            })
+            .catch(function () { tutupCari(); });
+    }
+    box.addEventListener('input', function () {
+        if (tCari) { clearTimeout(tCari); }
+        tCari = setTimeout(cari, 300);
+    });
+    box.addEventListener('focus', function () { if (box.value.trim().length >= 2) { cari(); } });
+    box.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape') { tutupCari(); box.blur(); return; }
+        if (dd.hidden || !hasilCari.length) { return; }
+        if (ev.key === 'ArrowDown') { ev.preventDefault(); pilihCari = Math.min(pilihCari + 1, hasilCari.length - 1); renderCari(); }
+        else if (ev.key === 'ArrowUp') { ev.preventDefault(); pilihCari = Math.max(pilihCari - 1, 0); renderCari(); }
+        else if (ev.key === 'Enter') {
+            ev.preventDefault();
+            var it = hasilCari[Math.max(0, pilihCari)];
+            if (it) { window.location.href = urlEdit + it.id; }
+        } else if (ev.key === 'Tab' && hasilCari.length && pilihCari >= 0) {
+            window.location.href = urlEdit + hasilCari[pilihCari].id;
+        }
+    });
+    dd.addEventListener('click', function (ev) {
+        var a = ev.target.closest('.q-item');
+        if (a) { tutupCari(); }
+        else if (ev.target.closest('.q-open-site')) {
+            ev.preventDefault();
+            var it2 = hasilCari[pilihCari >= 0 ? pilihCari : 0];
+            if (it2) { window.open(urlLihat + it2.slug, '_blank'); }
+        }
+    });
+    document.addEventListener('click', function (ev) {
+        if (!ev.target.closest('.q-top-wrap')) { tutupCari(); }
     });
 })();
 document.querySelectorAll('.a-confirm').forEach(function (f) {

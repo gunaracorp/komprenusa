@@ -419,6 +419,35 @@ if (preg_match('~^/produk/hapus/(\d+)$~', $aroute, $m) && $_SERVER['REQUEST_METH
     aback(u('/admin/produk'));
 }
 
+/* Pencari produk global topbar (v5.2.0 BEO EMAS) — JSON cepat utk jump-to-edit.
+   Dipakai dari halaman admin mana pun; mencari nama/SKU/slug, mengembalikan
+   maksimal 8 kandidat dgn status tayang & gambar utk pratinjau. */
+if ($aroute === '/cari-produk') {
+    header('Content-Type: application/json; charset=utf-8');
+    $q = trim((string)($_GET['q'] ?? ''));
+    if (mb_strlen($q) < 2) {
+        echo '[]';
+        exit;
+    }
+    $like = "%{$q}%";
+    $st = $pdo->prepare('SELECT id, name_id, sku, slug, published, published_at, images FROM products
+        WHERE name_id LIKE ? OR sku LIKE ? OR slug LIKE ? ORDER BY id DESC LIMIT 8');
+    $st->execute([$like, $like, $like]);
+    $outCari = [];
+    foreach ($st->fetchAll() as $r) {
+        $sched = trim((string)$r['published_at']) !== '' && (strtotime($r['published_at']) ?: 0) > time();
+        $outCari[] = [
+            'id'      => (int)$r['id'],
+            'name'    => $r['name_id'],
+            'sku'     => $r['sku'] !== '' ? $r['sku'] : null,
+            'status'  => (int)$r['published'] ? ($sched ? 'terjadwal' : 'live') : 'draft',
+            'img'     => product_first_image($r['images']),
+        ];
+    }
+    echo json_encode($outCari, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    exit;
+}
+
 /* Bulk edit produk (Roadmap #35): centang banyak → satu aksi terpadu. */
 if ($aroute === '/produk/bulk' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_guard();

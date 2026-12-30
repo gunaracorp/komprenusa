@@ -47,8 +47,9 @@ jobs:
           for file in cek-kompresa.php fix-kompresa.php; do
             grep -Fq "PHP_SAPI !== 'cli'" "$file"
           done
-          ! grep -R -n -E "BUAYA2026|purge=1|\\?kunci=" cek-kompresa.php fix-kompresa.php PANDUAN-DEPLOY-cPanel.txt README.md docs
+          ! grep -R -n -F "BUAYA2026" cek-kompresa.php fix-kompresa.php PANDUAN-DEPLOY-cPanel.txt README.md CHANGELOG.md docs
+          ! grep -n -E '\\$_(GET|POST)' cek-kompresa.php fix-kompresa.php
           ! grep -E "unlink\\(|rmdir\\(|shell_exec\\(|exec\\(|system\\(" fix-kompresa.php
-          grep -Fq 'cek-kompresa\\.php' .htaccess
-          grep -Fq 'fix-kompresa\\.php' .htaccess
+          grep -Fq 'cek-kompresa.php' .htaccess
+          grep -Fq 'fix-kompresa.php' .htaccess
           echo "MAINTENANCE_SECURITY_GUARDS_OK"

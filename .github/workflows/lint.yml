@@ -50,6 +50,6 @@ jobs:
           ! grep -R -n -F "BUAYA2026" cek-kompresa.php fix-kompresa.php PANDUAN-DEPLOY-cPanel.txt README.md CHANGELOG.md docs
           ! grep -n -E '\\$_(GET|POST)' cek-kompresa.php fix-kompresa.php
           ! grep -E "unlink\\(|rmdir\\(|shell_exec\\(|exec\\(|system\\(" fix-kompresa.php
-          grep -Fq 'cek-kompresa.php' .htaccess
-          grep -Fq 'fix-kompresa.php' .htaccess
+          grep -Fq 'cek-kompresa\\.php' .htaccess
+          grep -Fq 'fix-kompresa\\.php' .htaccess
           echo "MAINTENANCE_SECURITY_GUARDS_OK"

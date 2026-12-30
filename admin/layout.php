@@ -47,7 +47,7 @@ try {
 <title>Admin — <?= e(setting('site_name')) ?></title>
 <link rel="icon" type="image/png" href="/assets/img/brand/favicon-64.png">
 <script>
-/* Tema diterapkan SEBELUM CSS dimuat (anti kedipan) — default: CERAH (v5.0.0). */
+/* Tema diterapkan SEBELUM CSS dimuat (anti kedipan) — default: CERAH (v1.14.0). */
 try { document.documentElement.dataset.theme = localStorage.getItem('kompresaTheme') || 'light'; }
 catch (e) { document.documentElement.dataset.theme = 'light'; }
 </script>
@@ -88,7 +88,7 @@ catch (e) { document.documentElement.dataset.theme = 'light'; }
         <header class="a-topbar">
             <button class="a-burger" id="aBurger" aria-label="Menu">☰</button>
             <h1><?= e(t('a_welcome')) ?>, <?= e($_SESSION['admin_name'] ?? 'Admin') ?> 👋</h1>
-            <?php /* Pencari produk global (v5.2.0 BEO EMAS) — ketik nama/SKU di mana saja → jump-to-edit */ ?>
+            <?php /* Pencari produk global (v1.16.0 BEO EMAS) — ketik nama/SKU di mana saja → jump-to-edit */ ?>
             <div class="q-top-wrap">
                 <input id="qTop" class="q-top" type="search" autocomplete="off" spellcheck="false"
                        placeholder="⌕ Cari produk — nama / SKU…" aria-label="Cari produk">
@@ -120,7 +120,7 @@ catch (e) { document.documentElement.dataset.theme = 'light'; }
 document.getElementById('aBurger').addEventListener('click', function () {
     document.getElementById('aSidebar').classList.toggle('open');
 });
-/* Toggle tema terang/gelap (v5.0.0 GARUDA EMAS) — preferensi diingat di localStorage */
+/* Toggle tema terang/gelap (v1.14.0 GARUDA EMAS) — preferensi diingat di localStorage */
 (function () {
     var tg = document.getElementById('themeToggle');
     var ico = document.getElementById('themeIco');
@@ -138,7 +138,7 @@ document.getElementById('aBurger').addEventListener('click', function () {
         paint();
     });
 })();
-/* Pencari produk global (v5.2.0) — debounce fetch JSON, pilih → edit.
+/* Pencari produk global (v1.16.0) — debounce fetch JSON, pilih → edit.
    Navigasi keyboard: ↑ ↓ pilih, Enter buka, Esc tutup. */
 (function () {
     var box = document.getElementById('qTop');

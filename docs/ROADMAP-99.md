@@ -4,7 +4,7 @@
 >
 > **Cara pakai:** setiap langkah punya nomor, target file, dan status. ✅ = sudah live · ⬜ = belum. Status diperbarui di setiap rilis + CHANGELOG. Eksekusi per batch di setiap sesi kerja, diuji runtime sebelum push.
 >
-> **Batch terakhir — era v5 (2026-12-30/31):** v5.2.0 «BEO EMAS» pencari produk global topbar; v5.1.0 «KUCICA EMAS» fix urutan galeri; v5.0.0 «GARUDA EMAS» tema cerah admin + nama file gambar SEO; v1.13.0 «KEPODANG JAWA» draf otomatis anti mati lampu; v1.12.0 «JALAK SUREN» audit 20K SKU; v1.11.0 «ELANG JAWA» Media Manager drag & drop — fitur permintaan pemilik di luar 99 langkah → **87/99 selesai**.
+> **Batch terakhir — v1.14.0–v1.16.0 (2026-12-30/31):** v1.16.0 «BEO EMAS» pencari produk global topbar; v1.15.0 «KUCICA EMAS» fix urutan galeri; v1.14.0 «GARUDA EMAS» tema cerah admin + nama file gambar SEO; v1.13.0 «KEPODANG JAWA» draf otomatis anti mati lampu; v1.12.0 «JALAK SUREN» audit 20K SKU; v1.11.0 «ELANG JAWA» Media Manager drag & drop — fitur permintaan pemilik di luar 99 langkah → **87/99 selesai**.
 > **Batch terakhir dari Roadmap-99 — v1.9.0 «CAMAR EMAS» (2026-12-18):** #62, #67, #97, #72. Bugfix: rute portal memanggil `aback()` milik admin → 500, ternary `$_GET['d']` tanpa guard, define `KOMPRESA_APP_ENV` sebelum config dimuat (staging selalu production), blok header staging usang ganda di bootstrap. Uji: smoke 21/21 + fungsional 32/32.
 >
 > **Batch sebelumnya — v1.8.0 «ALAP-ALAP EMAS» (2026-12-18):** #39, #73 + lanjutan #52/#61/#95 → 83/99. Bugfix: detail paket kosong (ORDER BY kolom id yang tidak ada di bundle_items), rollback.sh mati diam saat stdin EOF, 3 asersi skrip uji.
@@ -71,13 +71,13 @@
 
 ## FASE 5 — Konversi & UX (41–50)
 
-- [x] **41. Keranjang + checkout ke WhatsApp** — tambah produk → draft order rapi (tabel item, total) → kirim via WA kontak resmi (2 kontak sejak v1.9.7). *(views/cart.php + localStorage)*
+- [x] **41. Keranjang + checkout ke WhatsApp** — tambah produk → draft order rapi (tabel item, total) → kirim via WA kontak resmi (2 kontak sejak v1.9.6). *(views/cart.php + localStorage)*
 - [x] **42. Invoice PDF otomatis** — nomor invoice KN-YYYYMMDD-XXX per draft order, unduh PDF (PHP murni). *(helpers/invoice.php)* *(live sejak v1.3.0 — modul Penjualan: penawaran/invoice/faktur jalan PDF murni PHP)*
 - [x] **43. Wishlist tanpa login** — ikon hati per produk, tersimpan localStorage, halaman `/favorit`. *(js + views/favorit.php)* *(live sejak v1.1.0)*
 - [x] **44. "Baru dilihat"** — carousel 6 produk terakhir dilihat di detail produk. *(js + partial)* *(live sejak v1.1.0)*
 - [x] **45. PWA lite** — manifest + service worker (cache-first aset, network-first HTML, admin bebas cache) + 4 icon installable + shortcuts. *(assets/manifest.webmanifest, assets/sw.js)*
 - [x] **46. Dark mode storefront** — toggle `data-theme` + prefers-color-scheme, persist localStorage. *(css vars + kompresa.js)* *(live sejak v1.4.0 — tema terang penuh via token CSS, theme-color meta ikut berubah)*
-- [x] **47. Widget WA sadar jam** — widget mengambang kontak resmi (2 kontak sejak v1.9.7, role berbeda), pesan kontekstual per halaman & per bahasa, jam operasional tampil; form callback menyusul di v2. *(views/partials/wa-widget.php)*
+- [x] **47. Widget WA sadar jam** — widget mengambang kontak resmi (2 kontak sejak v1.9.6, role berbeda), pesan kontekstual per halaman & per bahasa, jam operasional tampil; form callback menyusul di v2. *(views/partials/wa-widget.php)*
 - [x] **48. Autocomplete pencarian** — debounce 250ms → JSON 8 produk + 3 kategori, keyboard navigasi. *(api endpoint kecil + kompresa.js)*
 - [x] **49. Share filter katalog** — tombol salin URL filter + tombol share native per produk. *(katalog + product.php)* *(live sejak v1.1.0)*
 - [x] **50. Skeleton loading grid** — placeholder shimmer saat pindah halaman/filter. *(css + js kecil)* *(live sejak v1.1.0)*

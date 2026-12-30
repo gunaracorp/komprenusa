@@ -4,7 +4,9 @@
 
 ---
 
-## Sesi 2026-12-31 (VI) — v5.2.0 «BEO EMAS»: pencari produk global di topbar (jump-to-edit)
+> 🔢 **Penomoran ulang (31-12-2026):** `v5.0.0–v5.2.0 → v1.14.0–v1.16.0` dan `v1.9.2–v1.9.9 → v1.9.1–v1.9.8` (v1.9.1 lama tak pernah dirilis; v1.0.1 IMAGE AUTOPILOT dilengkapi) — permintaan pemilik demi kesinambungan. Entri di bawah memakai nomor baru; commit git lama menyimpan nomor asli.
+
+## Sesi 2026-12-31 (VI) — v1.16.0 «BEO EMAS»: pencari produk global di topbar (jump-to-edit)
 
 **Permintaan pemilik:** "upgrade ke versi 5.2, semua perubahan harus jelas & tercatat agar tidak loncat, fix semua bug".
 
@@ -12,7 +14,7 @@
 - `admin/index.php` — endpoint JSON baru `GET /admin/cari-produk` (nama/SKU/slug ≥2 huruf → maks 8 kandidat dgn id, nama, SKU, status tayang, gambar utama; prepared query, di balik sesi admin).
 - `admin/layout.php` — kotak `⌕ Cari produk` di topbar + dropdown hasil; JS vanilla: debounce 300 ms fetch JSON, render pratinjau + pill status, klik → `/admin/produk/edit/{id}`, keyboard ↑↓ Enter Esc, klik-luar tutup.
 - `assets/css/admin.css` — style `.q-top*` (mengikuti tema terang/gelap via variabel; tersembunyi < 900 px).
-- `VERSION`/`app/bootstrap.php`/`CHANGELOG.md`/`README.md` — v5.2.0 «BEO EMAS».
+- `VERSION`/`app/bootstrap.php`/`CHANGELOG.md`/`README.md` — v1.16.0 «BEO EMAS».
 
 ### Verifikasi
 - Endpoint: `?q=copeland` → 8 kandidat benar (ZR250KCE dst.); klik kandidat → `/admin/produk/edit/740`.
@@ -20,7 +22,7 @@
 
 ---
 
-## Sesi 2026-12-31 (V) — v5.1.0 «KUCICA EMAS»: fix urutan galeri melompat + audit nol-warning
+## Sesi 2026-12-31 (V) — v1.15.0 «KUCICA EMAS»: fix urutan galeri melompat + audit nol-warning
 
 **Permintaan pemilik:** "fix semua bug, jangan sampai ada 1 pun yang tersisa".
 
@@ -37,7 +39,7 @@
 
 ---
 
-## Sesi 2026-12-31 (IV) — v5.0.0 «GARUDA EMAS»: tema CMS cerah + nama file gambar SEO otomatis
+## Sesi 2026-12-31 (IV) — v1.14.0 «GARUDA EMAS»: tema CMS cerah + nama file gambar SEO otomatis
 
 **Permintaan pemilik:** "upgrade sampai versi 5, tema CMS cerah dan enak dipandang, setiap gambar upload otomatis dinamai sesuai produk + kompresornusa (full SEO)".
 
@@ -141,7 +143,7 @@
 
 ---
 
-## Sesi 2026-12-24 (X) — v1.9.8 «PERKUTUT EMAS»: fix SEO — 739 URL produk kini inline di /sitemap.xml (GSC hanya melihat 127)
+## Sesi 2026-12-24 (X) — v1.9.7 «PERKUTUT EMAS»: fix SEO — 739 URL produk kini inline di /sitemap.xml (GSC hanya melihat 127)
 
 **Laporan pemilik:** Google Search Console → Peta Situs `/sitemap.xml` hanya "Halaman yang ditemukan: 127", padahal katalog 743 produk.
 
@@ -151,7 +153,7 @@
 - `app/seo.php::sitemap_xml()` — **inline SEMUA produk** ke `/sitemap.xml`: query `slug, updated_at WHERE published=1 AND pub_sql() ORDER BY id`, `lastmod` per produk dari `updated_at`, `changefreq=weekly`, `priority=0.8`, hreflang utuh — persis format chunk. Guard: inline hanya bila jumlah produk ≤ **45.000** (margin aman di bawah limit Google 50.000 URL / 50 MB); di atas itu chunk + `sitemap-index.xml` yang menghandle (arsitektur #18 tetap hidup). Komentar dokblock di-refresh.
 - `app/seo.php::robots_txt()` — tambah `Sitemap: <base>/sitemap-gambar.xml` (image sitemap kini terdiscovery otomatis via robots.txt).
 - `app/bootstrap.php` — versi → **1.9.8 «PERKUTUT EMAS»** + `KOMPRESA_ASSET_VER` 1.9.8.
-- `CHANGELOG.md`, `README.md` (badge, baris riwayat v1.9.8, footer) — entri v1.9.8.
+- `CHANGELOG.md`, `README.md` (badge, baris riwayat v1.9.7, footer) — entri v1.9.7.
 
 **Pengujian (PHP 8.2.27 statis + SQLite lokal, katalog 743 produk / 739 published):**
 - `php -l` bersih.
@@ -164,7 +166,7 @@
 
 ---
 
-## Sesi 2026-12-24 (IX) — v1.9.7 «MURAI EMAS»: kontak WA resmi dirampingkan jadi 2 orang (permintaan pemilik)
+## Sesi 2026-12-24 (IX) — v1.9.6 «MURAI EMAS»: kontak WA resmi dirampingkan jadi 2 orang (permintaan pemilik)
 
 **Lingkup:** hapus seluruh nama kontak ke-3 — sisakan **Tn. H. Gugun Gunara, S.E.** dan **Mr. Aceng Kurnia** — dari kode, seed, DB live, installer, admin, widget, dan dokumentasi.
 
@@ -177,7 +179,7 @@
 - `admin/index.php` (bonus) — validasi redirect: tolak "Dari"/"Ke" kosong & "Dari" = `/` (mencegah self-loop beranda; polusi row uji `from_path='/'` dari sesi smoke lokal juga dihapus dari DB dev).
 - `views/partials/wa-widget.php` — kontak ke-3 dihapus dari daftar; `$defaultRoles` dipangkas ke 2; komentar disesuaikan.
 - `views/cart.php` — kontak ke-3 dihapus dari JSON `data-contacts` pemilih keranjang.
-- `CHANGELOG.md`, `README.md` (badge, seksi WA + mermaid, riwayat rilis + baris v1.9.7, footer kontak, roadmap), `docs/WORKLOG.md` (sesi VI–VIII), `docs/TUTORIAL-LENGKAP.md`, `docs/ROADMAP-99.md` (#41, #47) — nama kontak ke-3, nomor WA-nya, dan frasa "3 akun/3 kontak" dibersihkan; entri v1.9.7 ditambahkan.
+- `CHANGELOG.md`, `README.md` (badge, seksi WA + mermaid, riwayat rilis + baris v1.9.6, footer kontak, roadmap), `docs/WORKLOG.md` (sesi VI–VIII), `docs/TUTORIAL-LENGKAP.md`, `docs/ROADMAP-99.md` (#41, #47) — nama kontak ke-3, nomor WA-nya, dan frasa "3 akun/3 kontak" dibersihkan; entri v1.9.6 ditambahkan.
 
 **Pengujian (PHP 8.2.27 statis + SQLite lokal):**
 - `php -l` bersih untuk 7 file PHP yang berubah.
@@ -188,7 +190,7 @@
 
 ---
 
-## Sesi 2026-12-24 (VIII) — v1.9.6 «WALET EMAS»: audit CMS "tidak ada fitur yang tidak bisa diklik" — 2 bug 500 diperbaiki, semua alur diverifikasi runtime
+## Sesi 2026-12-24 (VIII) — v1.9.5 «WALET EMAS»: audit CMS "tidak ada fitur yang tidak bisa diklik" — 2 bug 500 diperbaiki, semua alur diverifikasi runtime
 
 **Lingkup:** permintaan pemilik (god mode tier max) — perbaiki bug di dalam CMS admin agar tidak ada fitur yang mati/tidak bisa diklik, lalu push ke GitHub.
 
@@ -205,7 +207,7 @@
 - `admin/views/form-generic.php` — input Slug kini hanya untuk entitas berkolem slug (`kategori`/`artikel`/`halaman`); FAQ tidak lagi menampilkan field yang bisa membunuh simpan.
 - `admin/index.php` (handler simpan generik) — (a) **filter kolom sesuai skema**: `$vals` disaring via `getColumnMeta` sebelum INSERT/UPDATE → field form liar tidak pernah masuk SQL lagi (jaring pengaman untuk semua 7 entitas); (b) **redirect duplikat** → pre-check `from_path` (kecuali id sendiri) → flash ramah + balik ke daftar; (c) **catch terakhir** di INSERT → semua kegagalan simpan jadi flash «⚠ Gagal menyimpan: …», bukan halaman 500.
 - `app/bootstrap.php` — versi **1.9.6 «WALET EMAS»** + `KOMPRESA_ASSET_VER` 1.9.6.
-- `CHANGELOG.md`, `README.md` (badge, riwayat rilis, roadmap, footer), `docs/WORKLOG.md` — entri v1.9.6.
+- `CHANGELOG.md`, `README.md` (badge, riwayat rilis, roadmap, footer), `docs/WORKLOG.md` — entri v1.9.5.
 
 **Pengujian setelah fix:**
 - `php -l` bersih (PHP 8.2.27).
@@ -218,7 +220,7 @@
 
 ---
 
-## Sesi 2026-12-24 (VII) — README ditulis ulang penuh v1.9.5: fitur hulu→hilir super detail + seksi animasi lengkap + 4 diagram mermaid
+## Sesi 2026-12-24 (VII) — README ditulis ulang penuh v1.9.4: fitur hulu→hilir super detail + seksi animasi lengkap + 4 diagram mermaid
 
 **Lingkup:** permintaan pemilik — "updates readme buatkan full animasi full fitur dan updateskan dengan sekarang yang sudah di update keseluruhan dari hulu ke hilir dengan super sangat detail". Dokumentasi saja (tanpa perubahan kode/runtime).
 
@@ -226,33 +228,33 @@
 
 **Struktur baru / yang di-upgrade:**
 - **✨ Fitur (dari hulu ke hilir)** — diawali *mermaid flowchart* alur Admin CMS → DB 32 tabel → storefront/WhatsApp/SEO/analitik; tabel 18+ rute publik (beranda s/d utility `status.json`, `manifest`, `openapi.yaml`) + tabel 8 subsistem transversal (bottom-nav, PWA offline, ikon SVG 45 buah, footer band legal, switcher bahasa, keranjang/favorit, heatmap-lite, GA4).
-- **💬 Sistem WhatsApp (dari hulu ke hilir)** — seksi baru: 4 tahap hulu→hilir (Pengaturan → helper `wa_link/wa_order_text/wa_context_text` → intercept pemilih 3 akun v1.9.5 → GA4) + *mermaid sequenceDiagram* alur klik CTA penawaran sampai chat sales.
+- **💬 Sistem WhatsApp (dari hulu ke hilir)** — seksi baru: 4 tahap hulu→hilir (Pengaturan → helper `wa_link/wa_order_text/wa_context_text` → intercept pemilih 3 akun v1.9.4 → GA4) + *mermaid sequenceDiagram* alur klik CTA penawaran sampai chat sales.
 - **🎬 Animasi & Interaksi (lengkap)** — seksi baru: tabel **10 animasi `@keyframes`** (aurora, floaty, marquee, caret, shimmer, skShimmer, spin, wa-pop, wa-pulse, drift — semuanya diverifikasi via grep CSS) + tabel **10 interaksi JS** (scroll-reveal IntersectionObserver ×5, partikel canvas, counter, typing rotator, tombol magnetik, scroll progress, header pintar, parallax, lightbox pinch-zoom, pull-to-refresh) + paragraf micro-interaksi + catatan guard `prefers-reduced-motion`.
 - **🔌 API Publik** — seksi baru (4 endpoint + OpenAPI 3.1). **🚢 DevOps (dari Git ke situs live)** — seksi baru dengan *mermaid flowchart* pipeline: git push → Actions lint+autodeploy → cron cPanel Tier 2 ≤15 menit → migrasi otomatis → dist cache-busting → live; plus staging & rollback.
-- Angka di-refresh dari DB & filesystem (terverifikasi): **739 produk · 58 merek · 10 kategori · 47 artikel · 7 FAQ (turun dari 8 sejak v1.9.5) · 13 testimoni · 32 tabel · 17 migrasi formal · 86 file PHP · 25 view + 5 partial · 31 view admin · 325 kunci × 3 bahasa · 1.052 foto WebP · 86 logo · dist 66,5 KB CSS / 32,1 KB JS · 45 ikon SVG**.
+- Angka di-refresh dari DB & filesystem (terverifikasi): **739 produk · 58 merek · 10 kategori · 47 artikel · 7 FAQ (turun dari 8 sejak v1.9.4) · 13 testimoni · 32 tabel · 17 migrasi formal · 86 file PHP · 25 view + 5 partial · 31 view admin · 325 kunci × 3 bahasa · 1.052 foto WebP · 86 logo · dist 66,5 KB CSS / 32,1 KB JS · 45 ikon SVG**.
 - Footer kontak: gelar lengkap **Tn. H. Gugun Gunara, S.E.**; badge WhatsApp 3 akun ditambah di header; daftar isi di-restrukturisasi 18 seksi.
 
 **Pengujian:** semua angka dihitung ulang via Python (sqlite3) / grep / awk dan dicocokkan satu per satu dengan klaim di README — cocok; 16 fence markdown seimbang (8 blok: 4 mermaid + 4 kode); tanpa marker/placeholder tersisa; klaim ikon "45" langsung dihitung dari array `icon_svg()` (helpers.php:736+); verifikasi klaim `@keyframes` (10) dan interaksi JS sesuai hasil grep `assets/css/kompresa.css` & `assets/js/kompresa.js`.
 
-**Hasil:** README kini mendokumentasikan keseluruhan sistem dari hulu (CMS) ke hilir (pengunjung, WA, Google) — termasuk dua seksi flagship baru (Sistem WhatsApp & Animasi) yang mencerminkan v1.9.5 «RAJAWALI EMAS». Push ke GitHub (commit docs) dilakukan; Actions diharapkan hijau (perubahan docs-only).
+**Hasil:** README kini mendokumentasikan keseluruhan sistem dari hulu (CMS) ke hilir (pengunjung, WA, Google) — termasuk dua seksi flagship baru (Sistem WhatsApp & Animasi) yang mencerminkan v1.9.4 «RAJAWALI EMAS». Push ke GitHub (commit docs) dilakukan; Actions diharapkan hijau (perubahan docs-only).
 
 ---
 
-## Sesi 2026-12-24 (VI) — v1.9.5 «RAJAWALI EMAS»: pemilih 3 akun WA di semua CTA + nama gelar lengkap + FAQ "ganti 2x lipat" dihapus
+## Sesi 2026-12-24 (VI) — v1.9.4 «RAJAWALI EMAS»: pemilih 3 akun WA di semua CTA + nama gelar lengkap + FAQ "ganti 2x lipat" dihapus
 
 **Lingkup:** permintaan pemilik (god mode tier max): (1) setiap klik WA menampilkan pilihan 3 akun resmi — Gugun dengan gelar lengkap, (2) klik penawaran juga muncul pilihan 3 WA, (3) hapus FAQ "Apakah semua produk di KOMPRESA original?" + janji "ganti 2x lipat" karena terlalu berat. Push ke GitHub dilakukan.
 
 **Perubahan file:**
 - `views/partials/wa-widget.php` — **intercept global**: klik link `a[href*="wa.me"]` mana pun di storefront mencegah default, menyalin pesan asli CTA ke link kontak panel widget, lalu membuka panel. Pengecualian: link dalam panel sendiri, `#cartWaList` (keranjang punya pemilih akun sendiri), dan `data-wa-direct`.
 - `app/bootstrap.php` — versi → **1.9.5 «RAJAWALI EMAS»**, `KOMPRESA_ASSET_VER` → 1.9.5; default `wa_name_1` → 'Tn. H. Gugun Gunara, S.E.'.
-- `app/migrations.php` — migrasi baru **`202612240001-wa-name-faq-original`**: (a) normalkan `wa_name_1/2` di DB bila masih bentuk pendek ('Gugun'/'Aceng'/'Gugun Gunara'/'Aceng Kurnia'/kosong) → gelar lengkap; (b) `DELETE FROM faqs` untuk pertanyaan 'Apakah semua produk di KOMPRESA original%'. *(Catatan v1.9.7: entri kontak ke-3 di migrasi ini dihapus; kontak ke-3 dihapus seluruhnya oleh `202612240002-wa-2-kontak`.)*
+- `app/migrations.php` — migrasi baru **`202612240001-wa-name-faq-original`**: (a) normalkan `wa_name_1/2` di DB bila masih bentuk pendek ('Gugun'/'Aceng'/'Gugun Gunara'/'Aceng Kurnia'/kosong) → gelar lengkap; (b) `DELETE FROM faqs` untuk pertanyaan 'Apakah semua produk di KOMPRESA original%'. *(Catatan v1.9.6: entri kontak ke-3 di migrasi ini dihapus; kontak ke-3 dihapus seluruhnya oleh `202612240002-wa-2-kontak`.)*
 - `data/seed/faqs.json` — entri FAQ "original / ganti 2x lipat" dihapus (8 → 7 entri).
 - `assets/dist/kompresa.min.css|js` — di-build ulang (`php tools/minify.php`).
-- `CHANGELOG.md`, `README.md` (badge, riwayat rilis, footer), `docs/WORKLOG.md` — entri v1.9.5.
+- `CHANGELOG.md`, `README.md` (badge, riwayat rilis, footer), `docs/WORKLOG.md` — entri v1.9.4.
 
 **Pengujian (PHP 8.2.27 statis + SQLite lokal):**
 - `php -l` bersih untuk 3 file yang berubah + dist JS; `faqs.json` valid (7 entri, pertama kini "Bagaimana cara tahu…").
-- Server lokal: `/status.json` → v1.9.5 «RAJAWALI EMAS», database ok; beranda 200.
+- Server lokal: `/status.json` → v1.9.4 «RAJAWALI EMAS», database ok; beranda 200.
 - DB: setelah migrasi `wa_name_1='Tn. H. Gugun Gunara, S.E.'`, `wa_name_2='Mr. Aceng Kurnia'`; FAQ original = 0 baris; nama-nama kontak tampil di beranda (widget, kontak, JSON-LD).
 - **Uji browser headless di lokal**: buka `/produk/evaporator-ac-cassette-4-way-daikin`, klik CTA WA (pesan "Halo KOMPRESA, saya tertarik produk: … (SKU …)") → panel `waPanel` terbuka (`hidden=false`) dan link kontak membawa **pesan produk yang sama** ke nomor masing-masing (6281316516524 / 628218211060).
 
@@ -268,7 +270,7 @@
 1. Semua request HTTP dari luar (curl & browser headless) dilayani **halaman JS-challenge WAF hosting** *"One moment, please..."* — server menolak klien non-browser (cek `navigator.webdriver`, UA headless, dll).
 2. **GitHub Actions "cPanel Autodeploy" gagal di semua commit** (f610099, 448b5fd, 4882342): call UAPI `https://<host>:2083/execute/VersionControlDeployment/create` dari runner GitHub **ikut kena WAF** (bukti: log Actions memuat halaman challenge). Pesan "cPanel menolak trigger deploy" **menyesatkan** — deploy sebenarnya tetap berjalan.
 3. **Cron Tier 2 (`autopull.sh`) terbukti AKTIF dan bekerja**: melewati WAF karena berjalan di dalam server. Push 21:49 WIB ter-deploy ≤ 15 menit.
-4. **Verifikasi situs live** (browser + patch `navigator.webdriver` + UA iPhone untuk lolos WAF): `/status.json` → `{"version":"1.9.4","codename":"ELANG EMAS","database":"ok","php":"8.2.37"}`; beranda memuat `assets/dist/kompresa.min.css?v=1.9.4`, **band legal v1.9.3 ada**, tema ungu-biru + ikon normal (screenshot `download/bukti-live-v194.png`). **Situs live = v1.9.4 penuh, tampilan baru sudah tayang.**
+4. **Verifikasi situs live** (browser + patch `navigator.webdriver` + UA iPhone untuk lolos WAF): `/status.json` → `{"version":"1.9.4","codename":"ELANG EMAS","database":"ok","php":"8.2.37"}`; beranda memuat `assets/dist/kompresa.min.css?v=1.9.4`, **band legal v1.9.2 ada**, tema ungu-biru + ikon normal (screenshot `download/bukti-live-v194.png`). **Situs live = v1.9.3 penuh, tampilan baru sudah tayang.**
 5. Akar keluhan pemilik: (a) perbaikan visual (rebuild dist) baru mencapai server ±22:04 WIB — laporan datang tepat sebelum/saat itu; (b) **cache browser** pemilik masih memegang HTML/CSS lama (CSS di-cache 1 minggu per `.htaccess`; HTML lama memuat URL aset `?v=` lama).
 
 **Perubahan file:**
@@ -281,11 +283,11 @@
 
 ## Sesi 2026-12-24 (IV) — Dokumentasi penuh + standarisasi PHP 8.2
 
-**Lingkup:** refresh seluruh dokumentasi agar konsisten dengan kondisi repo aktual (v1.9.4), sesuai permintaan pemilik: README terlengkap, worklog terekam semua, dan **PHP 8.2 sebagai standar resmi di semua dokumen & tooling**.
+**Lingkup:** refresh seluruh dokumentasi agar konsisten dengan kondisi repo aktual (v1.9.3), sesuai permintaan pemilik: README terlengkap, worklog terekam semua, dan **PHP 8.2 sebagai standar resmi di semua dokumen & tooling**.
 
 **Semua perubahan (file per file):**
-- `README.md` — **ditulis ulang penuh** (294 → ±290 baris, semua fakta diverifikasi dari DB & filesystem): badge versi → v1.9.4 «ELANG EMAS»; badge PHP → **8.2**; seksi **⚙️ Persyaratan** baru (PHP 8.2 standar yang diuji, 86/86 lint OK); angka konten di-update ke data sebenarnya — **739 produk · 58 merek · 10 kategori · 47 artikel · 32 tabel · 1.052 foto WebP · 85 logo · 325 kunci bahasa · 86 file PHP · 31 view admin** (angka lama usang: 151 produk, 42 merek, 581 foto, 230 kunci, 12 tabel); row fitur "Dark/Light Mode" (dihapus sejak v1.9.2) diganti **Ikon SVG + footer band legal**; tabel **Design System «UNGU BIRU»** menggantikan token deep-space lama; JSON-LD Store `foundingDate 2007` + angka resmi 2007·7.439·38·739; tabel riwayat rilis ditambah v1.9.2 / v1.9.3 / v1.9.4; seksi baru **🧪 Pengujian** & **🐳 Docker Dev**; peta kode di-update (dist/, migrate.php, admin 31 view, docs lengkap); admin CMS table ditambah modul Bundling, Reseller & Pelanggan, Gudang, Heatmap; footer versi v1.9.4.
-- `docs/WORKLOG.md` — entri sesi **v1.9.2 «UNGU BIRU»**, **v1.9.3 «UNGU BIRU»**, **v1.9.4 «ELANG EMAS»**, dan sesi dokumen ini ditambahkan (sebelumnya hilang); format mengikuti aturan resmi di header.
+- `README.md` — **ditulis ulang penuh** (294 → ±290 baris, semua fakta diverifikasi dari DB & filesystem): badge versi → v1.9.3 «ELANG EMAS»; badge PHP → **8.2**; seksi **⚙️ Persyaratan** baru (PHP 8.2 standar yang diuji, 86/86 lint OK); angka konten di-update ke data sebenarnya — **739 produk · 58 merek · 10 kategori · 47 artikel · 32 tabel · 1.052 foto WebP · 85 logo · 325 kunci bahasa · 86 file PHP · 31 view admin** (angka lama usang: 151 produk, 42 merek, 581 foto, 230 kunci, 12 tabel); row fitur "Dark/Light Mode" (dihapus sejak v1.9.1) diganti **Ikon SVG + footer band legal**; tabel **Design System «UNGU BIRU»** menggantikan token deep-space lama; JSON-LD Store `foundingDate 2007` + angka resmi 2007·7.439·38·739; tabel riwayat rilis ditambah v1.9.1 / v1.9.2 / v1.9.3; seksi baru **🧪 Pengujian** & **🐳 Docker Dev**; peta kode di-update (dist/, migrate.php, admin 31 view, docs lengkap); admin CMS table ditambah modul Bundling, Reseller & Pelanggan, Gudang, Heatmap; footer versi v1.9.3.
+- `docs/WORKLOG.md` — entri sesi **v1.9.1 «UNGU BIRU»**, **v1.9.2 «UNGU BIRU»**, **v1.9.3 «ELANG EMAS»**, dan sesi dokumen ini ditambahkan (sebelumnya hilang); format mengikuti aturan resmi di header.
 - `CHANGELOG.md` — entri 1.9.4 ditambah seksi dokumentasi + standarisasi PHP 8.2.
 - `docker/Dockerfile` — `FROM php:8.3-apache` → **`php:8.2-apache`** (+ komentar).
 - `docs/PANDUAN-DOCKER.md` — "PHP 8.3" → **PHP 8.2** (2 tempat).
@@ -300,27 +302,27 @@
 
 ---
 
-## Sesi 2026-12-24 (III) — Rilis v1.9.4 «ELANG EMAS» — Fix tampilan: ikon raksasa & layout kacau
+## Sesi 2026-12-24 (III) — Rilis v1.9.3 «ELANG EMAS» — Fix tampilan: ikon raksasa & layout kacau
 
-**Lingkup:** laporan pemilik "banyak icon tiba-tiba terlalu besar, tampilan berantakan". Diagnosa akar masalah: **`assets/dist/kompresa.min.css` yang diload browser masih tema lama «Deep Space Aurora» (navy gelap, tanpa sistem ikon `.ic` v1.9.2)**, sedangkan seluruh HTML/views sudah v1.9.2–1.9.3 «UNGU BIRU» — semua ikon SVG dirender pada ukuran aslinya (ratusan px) dan warna/layout tidak cocok.
+**Lingkup:** laporan pemilik "banyak icon tiba-tiba terlalu besar, tampilan berantakan". Diagnosa akar masalah: **`assets/dist/kompresa.min.css` yang diload browser masih tema lama «Deep Space Aurora» (navy gelap, tanpa sistem ikon `.ic` v1.9.1)**, sedangkan seluruh HTML/views sudah v1.9.1–1.9.3 «UNGU BIRU» — semua ikon SVG dirender pada ukuran aslinya (ratusan px) dan warna/layout tidak cocok.
 
 **Semua perubahan (file per file):**
-- `assets/dist/kompresa.min.css` — **di-build ulang penuh** dengan esbuild dari `assets/css/kompresa.css` (v1.9.3) — sistem `.ic`, header v2, footer band legal, dsb kini benar di browser.
+- `assets/dist/kompresa.min.css` — **di-build ulang penuh** dengan esbuild dari `assets/css/kompresa.css` (v1.9.2) — sistem `.ic`, header v2, footer band legal, dsb kini benar di browser.
 - `assets/dist/kompresa.min.js` — ikut di-build ulang dari `assets/js/kompresa.js` (esbuild, 24,1 KB).
 - `assets/css/kompresa.css` — header adaptif diperluas **1500 → 1600px**: nav 0.86rem/padding 7px, pencarian 132px, gap dirapatkan — menu "Kontak" tidak lagi terpotong "Kor…" di 1440px; `.p-brand` kontras diperbaiki (teks `#E0E7FF` di atas `rgba(30,27,75,.82)`, sebelumnya indigo-di-indigo).
 - `views/product.php` — deskripsi produk kini `markdown()` + class `.markdown` (sebelumnya `nl2br(e(...))` sehingga `##` & `**` tampil mentah).
 - `views/partials/bottom-nav.php` — label memakai kunci baru `t('nav_cart')` (bukan `cart_title` yang membungkus 2 baris di mobile).
 - `lang/id.php` / `lang/en.php` / `lang/zh.php` — kunci baru `nav_cart` (Keranjang / Cart / 清单).
 - `app/bootstrap.php` — versi **1.9.4**, codename **ELANG EMAS**, `KOMPRESA_ASSET_VER` 1.9.4 (cache-busting).
-- `VERSION` — `v1.9.4 (UNGU BIRU)` · `CHANGELOG.md` — entri 1.9.4.
+- `VERSION` — `v1.9.3 (UNGU BIRU)` · `CHANGELOG.md` — entri 1.9.4.
 
 **Metode pengujian:** situs dijalankan lokal (SQLite + seed asli 739 produk) lalu **QA visual browser sungguhan** — beranda/katalog/detail/artikel/admin/footer di 1440px & 390px, sebelum-vs-sesudah: ikon normal, tema ungu-biru tampil benar, nav muat 1 baris, markdown deskripsi rapi, bottom-nav 1 baris.
 
-**Hasil:** tampilan storefront & admin sesuai desain v1.9.2–1.9.3; tidak ada perubahan DB/skema.
+**Hasil:** tampilan storefront & admin sesuai desain v1.9.1–1.9.3; tidak ada perubahan DB/skema.
 
 ---
 
-## Sesi 2026-12-24 (II) — Rilis v1.9.3 «UNGU BIRU» — Footer deep-violet + band legal 4 entitas
+## Sesi 2026-12-24 (II) — Rilis v1.9.2 «UNGU BIRU» — Footer deep-violet + band legal 4 entitas
 
 **Lingkup:** footer standar internasional + band Legalitas & Kemitraan; branding "Kompresor Nusa" di JSON-LD & llms.txt; audit SEO penuh per halaman (konfirmasi aktif di semua rute). Detail lengkap: [CHANGELOG.md §1.9.3](../CHANGELOG.md).
 
@@ -328,7 +330,7 @@
 
 ---
 
-## Sesi 2026-12-24 (I) — Rilis v1.9.2 «UNGU BIRU» — Rebrand 1 tema terang + ikon SVG
+## Sesi 2026-12-24 (I) — Rilis v1.9.1 «UNGU BIRU» — Rebrand 1 tema terang + ikon SVG
 
 **Lingkup:** rebrand visual menyeluruh — identitas ungu-biru (#4F46E5) pada satu tema terang; mode gelap dihapus penuh; sistem ikon SVG inline anti-karakter "??"; header v2 satu baris (nav penuh ≥1367px, burger di bawahnya); 19 kombinasi kontras diuji numerik — lulus WCAG 2.2 AA. Detail lengkap: [CHANGELOG.md §1.9.2](../CHANGELOG.md).
 

@@ -277,7 +277,7 @@ function image_save_upload(array $f, string $subdir, bool $chip = false, string 
     if (!is_dir($dirAbs)) {
         @mkdir($dirAbs, 0775, true);
     }
-    /* Nama file (v5.0.0 GARUDA EMAS): bila $nameBase diisi (slug produk),
+    /* Nama file (v1.14.0 GARUDA EMAS): bila $nameBase diisi (slug produk),
        nama file = nama-produk-kompresornusa-NN — SEO penuh di URL gambar
        (Google Image Search membaca nama file). Random hex hanya disematkan
        saat nama sudah terpakai (anti overwrite), bukan di setiap file. */
@@ -420,8 +420,8 @@ function handle_image_uploads(string $field, string $subdir = 'media', int $max 
             }
             continue;
         }
-        /* v5.0.0 — nama file SEO per file: {nama-produk}-kompresornusa-01, -02, …
-           v5.1.0 — peta token: $GLOBALS['__upload_map'][$i] = path, kunci =
+        /* v1.14.0 — nama file SEO per file: {nama-produk}-kompresornusa-01, -02, …
+           v1.15.0 — peta token: $GLOBALS['__upload_map'][$i] = path, kunci =
            INDEX INPUT (bukan ordinal yg lolos), supaya token {{upload:N}}
            dari form selalu menunjuk file input ke-N meski ada file yang
            ditolak server (finfo) di tengah antrean — urutan galeri tidak

@@ -419,7 +419,7 @@ if (preg_match('~^/produk/hapus/(\d+)$~', $aroute, $m) && $_SERVER['REQUEST_METH
     aback(u('/admin/produk'));
 }
 
-/* Pencari produk global topbar (v5.2.0 BEO EMAS) — JSON cepat utk jump-to-edit.
+/* Pencari produk global topbar (v1.16.0 BEO EMAS) — JSON cepat utk jump-to-edit.
    Dipakai dari halaman admin mana pun; mencari nama/SKU/slug, mengembalikan
    maksimal 8 kandidat dgn status tayang & gambar utk pratinjau. */
 if ($aroute === '/cari-produk') {

@@ -2,7 +2,12 @@
 
 Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer 2.0.0 · zona waktu Asia/Jakarta.
 
-## [5.2.0] — 2026-12-31 (BEO EMAS)
+## 🔢 Catatan Penomoran (31-12-2026)
+
+> Permintaan pemilik: "susun ulang, lengkapi kekosongan 1 ke 5, tidak boleh ada kekosongan atau kepalsuan."
+> Dua tindakan transparan: **(1)** `v5.0.0–v5.2.0` disusun ulang menjadi `v1.14.0–v1.16.0` (kelanjutan alami v1.13.0 — tidak ada lonjakan mayor tanpa perubahan besar tambahan); **(2)** nomor `v1.9.1` yang terlewat dirapikan dengan menggeser `v1.9.2–v1.9.9 → v1.9.1–v1.9.8`, dan `v1.0.1` (IMAGE AUTOPILOT — nyata di git, sebelumnya tak masuk tabel) dilengkapi. **Tidak ada satu pun perubahan kode atau tanggal; commit git lama menyimpan nomor asli sebagai jejak audit.**
+
+## [1.16.0] — 2026-12-31 (BEO EMAS)
 
 > Rilis fitur produktivitas untuk pengelolaan katalog 20K SKU: **pencari produk global di topbar** — ketik dari halaman admin mana pun, langsung melompat ke halaman edit.
 
@@ -13,22 +18,22 @@ Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer
 - Desain mengikuti tema: putih di tema cerah, navy di tema gelap; disembunyikan otomatis di layar < 900 px (bottom-nav tetap).
 
 ### Docs — pembaruan menyeluruh (permintaan pemilik: "se detail kecil apa pun")
-- **README.md**: ±32 detail usang dikoreksi — badge & seluruh penyebutan WhatsApp 3→2 akun, mermaid fitur/media, jumlah migrasi 17→18, admin.css "tema gelap khas" → tema cerah+toggle, foto 1.052→1.058, view 25→20+5, sitemap inline, modul Produk & Pengaturan + seksi Admin (tema, pencari global, Media Manager, draf otomatis, nama file SEO, import 30K), status.json contoh → v5.2.0, Pengujian + butir uji v5, Evolusi Merek + master list 20K, Roadmap chain era v5.
-- **docs/WORKLOG.md**: 6 sesi yang belum tercatat kini lengkap (v1.11.0 → v5.2.0) dengan format resmi: permintaan pemilik, perubahan per file, bug diperbaiki, verifikasi.
+- **README.md**: ±32 detail usang dikoreksi — badge & seluruh penyebutan WhatsApp 3→2 akun, mermaid fitur/media, jumlah migrasi 17→18, admin.css "tema gelap khas" → tema cerah+toggle, foto 1.052→1.058, view 25→20+5, sitemap inline, modul Produk & Pengaturan + seksi Admin (tema, pencari global, Media Manager, draf otomatis, nama file SEO, import 30K), status.json contoh → v1.16.0, Pengujian + butir uji v5, Evolusi Merek + master list 20K, Roadmap chain era v5.
+- **docs/WORKLOG.md**: 6 sesi yang belum tercatat kini lengkap (v1.11.0 → v1.16.0) dengan format resmi: permintaan pemilik, perubahan per file, bug diperbaiki, verifikasi.
 - **docs/ROADMAP-99.md**: baris "Batch terakhir" kini era v5 (+ pelajaran bahwa fitur v5 berada di luar 99 langkah).
-- **docs/DEPLOY-CPANEL.md**: jumlah foto 1.058. **cek-kompresa.php**: label versi → v5.2.0. **CHANGELOG**: seksi [Unreleased] era lama → "[Diarkip — batch awal pra-1.0.0]".
+- **docs/DEPLOY-CPANEL.md**: jumlah foto 1.058. **cek-kompresa.php**: label versi → v1.16.0. **CHANGELOG**: seksi [Unreleased] era lama → "[Diarkip — batch awal pra-1.0.0]".
 
 ### Verified (runtime)
 - Endpoint JSON mengembalikan kandidat benar (uji `?q=copeland` → ZR250KCE + 8 kandidat); klik dropdown → `/admin/produk/edit/{id}`; 86 file PHP lint bersih; 25+ rute GET admin + handler simpan 200/302 tanpa warning.
-## [5.1.0] — 2026-12-31 (KUCICA EMAS)
+## [1.15.0] — 2026-12-31 (KUCICA EMAS)
 
-> Rilis perbaikan berturut-turut setelah 5.0.0 — tanpa lompatan: hasil audit ulang menyeluruh (25 rute GET admin + seluruh handler simpan + alur publik) di skala 20K SKU.
+> Rilis perbaikan berturut-turut setelah 1.14.0 — tanpa lompatan: hasil audit ulang menyeluruh (25 rute GET admin + seluruh handler simpan + alur publik) di skala 20K SKU.
 
 ### Fixed
 - **Urutan galeri melompat bila ada file ditolak server di tengah antrean**: token `{{upload:N}}` dulu dipetakan ke ordinal file yang LOLOS — satu file ditolak `finfo` (mis. PNG palsu) membuat file sesudahnya melompat melewati URL yang secara visual ada di depannya. Kini token dipetakan ke **index input** lewat `$GLOBALS['__upload_map']` — urutan visual yang disusun di editor selalu dipertahankan persis.
   - Bukti runtime: susunan `[URL, file-palsu-ditolak, MERAH]` → tersimpan `[URL, MERAH]` (dulu bisa `[MERAH, URL]`).
 - Verifikasi menyeluruh 25 rute GET admin + 11 handler simpan (artikel, halaman, FAQ, testimoni, users, redirect, pengaturan, penjualan, banner, merek, kategori) + alur publik (keranjang, favorit, bandingkan, portal reseller, kontak): **semua 200/302, 0 warning** — bersih total.
-## [5.0.0] — 2026-12-31 (GARUDA EMAS)
+## [1.14.0] — 2026-12-31 (GARUDA EMAS)
 
 > Permintaan pemilik: "upgrade sampai versi 5, tema CMS yang cerah dan enak dipandang, dan setiap gambar yang diupload otomatis dinamai sesuai nama produk + kompresornusa agar SEO penuh." Lonjakan mayor: CMS kini berwajah baru — **terang secara default**, tetap punya mode gelap; **semua upload gambar produk otomatis bernama SEO**.
 
@@ -44,7 +49,7 @@ Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer
 - Unik tetap terjamin: nama bentrok (produk sama diupload ulang) otomatis diberi ekor hex pendek — **tidak ada file lama tertimpa**; batas 80 karakter; berlaku untuk semua jalur upload produk (browser, token `{{upload:N}}`, jalur fallback tanpa WebP + thumbnail `-thumb` ikut konsisten).
 
 ### Catatan rilis
-- Lonjakan versi 1.x → 5.0.0 menyatukan empat rilis beruntun dalam satu minggu (v1.10 galeri + SEO meta; v1.11 Media Manager drag & drop + anti-hilang; v1.12 audit 20K SKU; v1.13 draf otomatis). Skema DB tidak berubah — upgrade aman, tanpa migrasi wajib.
+- **Penomoran:** rilis ini semula diberi nomor `1.14.0`, lalu pada 31-12-2026 disusun ulang menjadi `1.14.0` (bersama `1.15.0→1.15.0`, `1.16.0→1.16.0`) demi kesinambungan penomoran — permintaan pemilik. Skema DB tidak berubah — upgrade aman, tanpa migrasi wajib.
 ## [1.13.0] — 2026-12-30 (KEPODANG JAWA)
 
 > Permintaan pemilik: "kalau lagi upload produk terus mati lampu, bisa disimpan nggak?" — kini bisa: **draf otomatis di browser** ala WordPress (malah lebih). Sekaligus **perbaikan bug kritis** yang lolos dari uji curl v1.11.0: file galeri dari browser tidak pernah sampai server.
@@ -142,7 +147,7 @@ Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer
 - **Bar perbandingan produk teks putih di latar putih** — `.cmp-bar` lama `color:#fff` di atas `background:rgba(245,245,251,.94)` (tema terang) → angka & teks bar tak terbaca. Kini `color:var(--text)` + `.cmp-n` ungu primary.
 - **Badge favorit tak presisi** — `.fav-badge` & `.bn-badge` punya `align-items/justify-content` tanpa `display:inline-flex` → angka badge tidak ter-center. Kini `display:inline-flex`.
 - **Var `--text-muted` tidak pernah terdefinisi** — `.panel-lite p` (API docs) memakai var tak ada → fallback warna hitam mentah. Kini `var(--text-dim)`.
-- **File `VERSION` bermut di v1.9.4** sejak v1.9.2 (badge README & konstanta sudah 1.9.8) → kini sinkron dengan rilis.
+- **File `VERSION` bermut di v1.9.3** sejak v1.9.1 (badge README & konstanta sudah 1.9.8) → kini sinkron dengan rilis.
 - `admin.css`: markup chip baru + gaya `.slug-row`, `.btn-slug`, toast `.a-toast`, animasi `tcPop/tcShake` — semuanya hormat `prefers-reduced-motion`.
 
 ### Changed
@@ -200,20 +205,20 @@ Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer
 - **Semua klik link wa.me membuka pemilih 3 akun resmi** — intercept di `views/partials/wa-widget.php`: CTA WhatsApp/penawaran mana pun (hero, halaman produk, bundling, tentang, kontak, dll.) tidak lagi langsung ke 1 nomor, tetapi **membuka panel widget WhatsApp berisi 3 kontak resmi**. Pesan asli CTA dipertahankan untuk tiap akun (mis. CTA produk "Halo KOMPRESA, saya tertarik produk: … (SKU …)" terkirim sama ke ketiganya). Pengecualian: link di dalam panel itu sendiri, keranjang penawaran (`#cartWaList` — sudah punya pemilih akunnya sendiri), dan link ber-atribut `data-wa-direct`.
 
 ### Changed
-- **Nama kontak WA digelar lengkap** (permintaan pemilik): `wa_name_1` → **Tn. H. Gugun Gunara, S.E.**, `wa_name_2` → **Mr. Aceng Kurnia**. Default bootstrap di-update; migrasi `202612240001-wa-name-faq-original` menormalkan nilai DB yang masih bentuk pendek ('Gugun'/'Aceng') tanpa menimpa kustomisasi lain. *(Catatan v1.9.7: kontak ke-3 yang juga di-set migrasi ini kemudian dihapus seluruhnya.)*
+- **Nama kontak WA digelar lengkap** (permintaan pemilik): `wa_name_1` → **Tn. H. Gugun Gunara, S.E.**, `wa_name_2` → **Mr. Aceng Kurnia**. Default bootstrap di-update; migrasi `202612240001-wa-name-faq-original` menormalkan nilai DB yang masih bentuk pendek ('Gugun'/'Aceng') tanpa menimpa kustomisasi lain. *(Catatan v1.9.6: kontak ke-3 yang juga di-set migrasi ini kemudian dihapus seluruhnya.)*
 
 ### Removed
 - **FAQ "Apakah semua produk di KOMPRESA original?" dihapus** dari DB live (migrasi) & seed `data/seed/faqs.json` — janji "kami ganti 2x lipat" dinilai terlalu berat/mengikat secara hukum (permintaan pemilik).
 
 ### Verification
-- `php -l` bersih (PHP 8.2.27) · dist di-build ulang (CSS 72.557→66.539 B, JS 44.481→32.146 B) · server lokal PHP 8.2+SQLite: `/status.json` v1.9.5 «RAJAWALI EMAS», beranda 200, FAQ original = 0 (bagian FAQ & JSON-LD), nama-nama kontak muncul di beranda · uji browser: klik CTA WA produk → panel terbuka, kontak-kontak membawa pesan produk yang sama ke nomor masing-masing (6281316516524 / 628218211060).
+- `php -l` bersih (PHP 8.2.27) · dist di-build ulang (CSS 72.557→66.539 B, JS 44.481→32.146 B) · server lokal PHP 8.2+SQLite: `/status.json` v1.9.4 «RAJAWALI EMAS», beranda 200, FAQ original = 0 (bagian FAQ & JSON-LD), nama-nama kontak muncul di beranda · uji browser: klik CTA WA produk → panel terbuka, kontak-kontak membawa pesan produk yang sama ke nomor masing-masing (6281316516524 / 628218211060).
 
 ## [1.9.4] — 2026-12-24 (UNGU BIRU)
 
-> Fix tampilan menyeluruh: ikon SVG raksasa & layout kacau akibat aset dist usang akhirnya beres — dist kini di-build ulang dari source v1.9.3.
+> Fix tampilan menyeluruh: ikon SVG raksasa & layout kacau akibat aset dist usang akhirnya beres — dist kini di-build ulang dari source v1.9.2.
 
 ### Fixed
-- **Akar masalah "icon tiba-tiba terlalu besar + tampilan berantakan"** — `assets/dist/kompresa.min.css` yang diload browser masih tema lama «Deep Space Aurora» (navy gelap, tanpa sistem ikon `.ic` v1.9.2), sedangkan HTML/views sudah v1.9.3 «UNGU BIRU». Akibatnya semua ikon SVG dirender pada ukuran aslinya (ratusan px) dan warna/layout tidak cocok. **dist CSS + JS di-build ulang penuh** dari source dengan esbuild; `KOMPRESA_ASSET_VER` dinaikkan ke 1.9.4 untuk cache-busting.
+- **Akar masalah "icon tiba-tiba terlalu besar + tampilan berantakan"** — `assets/dist/kompresa.min.css` yang diload browser masih tema lama «Deep Space Aurora» (navy gelap, tanpa sistem ikon `.ic` v1.9.1), sedangkan HTML/views sudah v1.9.2 «UNGU BIRU». Akibatnya semua ikon SVG dirender pada ukuran aslinya (ratusan px) dan warna/layout tidak cocok. **dist CSS + JS di-build ulang penuh** dari source dengan esbuild; `KOMPRESA_ASSET_VER` dinaikkan ke 1.9.4 untuk cache-busting.
 - **Header terpotong di laptop 1367–1500px** — "Kontak" terpotong jadi "Kor…". Rentang adaptif diperluas ke 1600px: font/padding nav dirapatkan (0.86rem / 7px), lebar pencarian 132px, gap dirapatkan — seluruh 6 menu kini muat 1 baris penuh di 1440px.
 - **Deskripsi produk menampilkan Markdown mentah** (`##`, `**bold**`) — `views/product.php` kini memakai helper `markdown()` (escape terjaga) + class `.markdown`, sama seperti artikel.
 - **Kontras badge merek di foto produk** — `.p-brand` dari indigo-di-indigo → teks #E0E7FF di atas rgba(30,27,75,.82).
@@ -221,15 +226,15 @@ Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer
 
 ### Docs & Changed
 - **Standarisasi PHP 8.2** di seluruh repo: `docker/Dockerfile` (`php:8.2-apache`), `docs/PANDUAN-DOCKER.md`, `docs/DEPLOY-CPANEL.md`, `docs/PANDUAN-MYSQL-INSTALL.md`, `docs/TUTORIAL-LENGKAP.md`, `PANDUAN-DEPLOY-cPanel.txt` — CI lint.yml sudah 8.2. Verifikasi: **`php -l` 86/86 file di PHP 8.2.27 — semua OK**, scan fitur PHP 8.3+ (`json_validate`, `#[\Override]`, dll) bersih, smoke test 17/17 rute di server PHP 8.2 + SQLite, log error bersih.
-- **README.md ditulis ulang penuh** dengan fakta terverifikasi dari DB & filesystem: v1.9.4 «ELANG EMAS», PHP 8.2, 739 produk · 58 merek · 10 kategori · 47 artikel · 32 tabel · 1.052 foto WebP · 85 logo · 325 kunci bahasa · 86 file PHP; tabel Design System «UNGU BIRU»; riwayat rilis v1.9.2–v1.9.4; seksi baru Persyaratan / Pengujian / Docker Dev; admin table lengkap 24 modul.
-- **docs/WORKLOG.md** — entri sesi v1.9.2, v1.9.3, v1.9.4, dan sesi dokumentasi ditambahkan (sebelumnya hilang sejak v1.9.2).
+- **README.md ditulis ulang penuh** dengan fakta terverifikasi dari DB & filesystem: v1.9.3 «ELANG EMAS», PHP 8.2, 739 produk · 58 merek · 10 kategori · 47 artikel · 32 tabel · 1.052 foto WebP · 85 logo · 325 kunci bahasa · 86 file PHP; tabel Design System «UNGU BIRU»; riwayat rilis v1.9.1–v1.9.3; seksi baru Persyaratan / Pengujian / Docker Dev; admin table lengkap 24 modul.
+- **docs/WORKLOG.md** — entri sesi v1.9.1, v1.9.2, v1.9.3, dan sesi dokumentasi ditambahkan (sebelumnya hilang sejak v1.9.1).
 
 ## [1.9.3] — 2026-12-24 (UNGU BIRU)
 
 > Footer standar internasional dengan band legal 4 entitas + branding penuh KOMPRESA (Kompresor Nusa) sejak 2007. Engine SEO per halaman diaudit penuh & dikonfirmasi aktif di semua rute.
 
 ### Added
-- **Footer v1.9.3 «deep violet»** — kolom identitas + tautan + kontak + WhatsApp, lalu **band Legalitas & Kemitraan** berisi 4 kartu entitas: **PT Sentra Indoklima** (perusahaan induk — berkiprah sejak 2007; KOMPRESA/Kompresor Nusa adalah merek dagang anak usaha, NIB 1804230062249), **digiman.id** (PT Digital Bisnis Manajemen — pengembang website), **juraganwebsite.web.id** (hosting & domain), **pusatperizinan.com** (PT Top Konsultan Internasional — legalitas & perizinan). Semua warna lulus WCAG AA (7,7–16,0:1, dihitung).
+- **Footer v1.9.2 «deep violet»** — kolom identitas + tautan + kontak + WhatsApp, lalu **band Legalitas & Kemitraan** berisi 4 kartu entitas: **PT Sentra Indoklima** (perusahaan induk — berkiprah sejak 2007; KOMPRESA/Kompresor Nusa adalah merek dagang anak usaha, NIB 1804230062249), **digiman.id** (PT Digital Bisnis Manajemen — pengembang website), **juraganwebsite.web.id** (hosting & domain), **pusatperizinan.com** (PT Top Konsultan Internasional — legalitas & perizinan). Semua warna lulus WCAG AA (7,7–16,0:1, dihitung).
 - **Branding "Kompresor Nusa"** — JSON-LD Organization `alternateName`, llms.txt, dan teks footer kini konsisten menyebut KOMPRESA = Kompresor Nusa; meta description default 3 bahasa menyebut "anak usaha PT Sentra Indoklima … sejak 2007".
 - **llms.txt kini memuat atribusi partner** (digiman.id, juraganwebsite.web.id, pusatperizinan.com) — membantu mesin pencari AI merujuk entitas dengan benar.
 
@@ -476,6 +481,19 @@ Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer
 - **Kompatibilitas handler PHP**: blok `php_flag display_errors off` dihapus dari `.htaccess` (bisa memicu 500 pada PHP-FPM); `display_errors` sepenuhnya dikontrol via `ini_set` di `app/bootstrap.php` — aman untuk Apache mod_php, LiteSpeed, dan PHP-FPM sekaligus.
 - **Audit PHP 8.2 selesai**: 45 file PHP di-lint di PHP 8.4 — tanpa `utf8_encode/decode`, tanpa interpolasi `${}` terdeprekasi, tanpa kelas (bebas dynamic properties), installer memvalidasi ekstensi `pdo_sqlite`/`pdo_mysql`/`mbstring`/`gd` sebelum lanjut.
 
+## [1.0.1] — 2026-12-10 (IMAGE AUTOPILOT)
+
+### Added
+- **Image Autopilot — 1 SKU = 3 ilustrasi studio**: 453 file WebP baru (151 SKU × utama/detail/samping, 800×800) di `assets/img/products/<kategori>/`, standar nama `<sku>-<slug>-01-utama|02-detail|03-samping.webp`.
+- Wiring katalog: kolom `images` seed berisi 3 gambar per SKU → galeri detail langsung 3 slot; manifest `data/seed/product-images-manifest.csv`.
+- Chip KOMPRESA menggantikan badge lama + label "ilustrasi produk" pada gambar (alt text SEO + kejujuran visual).
+- `docs/PANDUAN-IMAGE-AUTOPILOT.md`: alur GitHub → hosting, standar penamaan §8, cara mengganti ilustrasi dengan foto asli + log hak penggunaan.
+
+### Changed
+- Alt text kartu & galeri produk memuat qualifier "ilustrasi produk".
+
+---
+
 ## [Diarkip — batch awal pra-1.0.0] (semua item sudah dirilis live; tidak ada yang tertunda)
 
 ### Added
@@ -484,7 +502,7 @@ Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer
 - **Desain "Luxury Light"**: gradasi emas pada judul, tile logo putih premium, stagger reveal, shimmer tombol, garis nav emas, aurora hero transform-only — semua GPU-friendly dan hormati `prefers-reduced-motion`.
 - **Demo static GitHub Pages**: snapshot 3 bahasa penuh (id root / en/ /zh/), canonical bersih tanpa `index.php`, FAQ kategori + JSON-LD, keranjang→WA, kontak→WA (mode static), autocomplete via `assets/search-index.json`.
 - **Harga disembunyikan storefront — model penawaran WhatsApp (kebijakan PT Sentra Indoklima)**: semua tampilan harga, badge diskon, filter rentang harga, dan sortir termurah/termahal dihapus dari katalog/kartu/detail; JSON-LD Offer price turut dihapus; kolom harga tetap tersimpan untuk internal admin.
-- **Widget WhatsApp mengambang** (`views/partials/wa-widget.php`): FAB pulse + panel kontak resmi (kini 2 kontak — Tn. H. Gugun Gunara, S.E. · Mr. Aceng Kurnia, sejak v1.9.7), pesan kontekstual per halaman & per bahasa (`wa_context_text()`), jam operasional; tampil di semua halaman storefront, dikecualikan saat print & tidak pernah di-cache service worker.
+- **Widget WhatsApp mengambang** (`views/partials/wa-widget.php`): FAB pulse + panel kontak resmi (kini 2 kontak — Tn. H. Gugun Gunara, S.E. · Mr. Aceng Kurnia, sejak v1.9.6), pesan kontekstual per halaman & per bahasa (`wa_context_text()`), jam operasional; tampil di semua halaman storefront, dikecualikan saat print & tidak pernah di-cache service worker.
 - **Company profile mewah `/tentang-kami`** (`views/tentang.php`): KOMPRESA sebagai anak usaha PT Sentra Indoklima — badge SK Kemenkumham AHU-028664.AH.01.30.Tahun 2023, NIB OSS-BKPM 1804230062249 (PMDN, 18 April 2023), struktur grup induk→anak, visi-misi, 6 layanan, 6 keunggulan, timeline 2008→2026, chip 42 merek, FAQ + JSON-LD AboutPage/FAQPage; `/halaman/tentang-kami` 301 ke `/tentang-kami`.
 - **SEO mesin pencari & AI**: robots.txt membuka 14 crawler AI (GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, anthropic-ai, PerplexityBot/–User, Google-Extended, Applebot-Extended, CCBot, Bytespider, Meta-ExternalAgent, Amazonbot, YouBot, cohere-ai, Diffbot); `llms.txt` kaya (identitas grup, legalitas, rute, kebijakan atribusi); JSON-LD Organization + `parentOrganization` PT Sentra Indoklima (taxID NIB, alamat LTC Glodok), GeoCoordinates, ContactPoint 3 bahasa; meta robots `max-snippet:-1, max-image-preview:large` + geo region/ICBM di semua halaman.
 - **Deskripsi produk full lengkap 3 bahasa**: seed diperkaya via `scripts/enrich_descriptions.py` — 151/151 SKU kini 743–1002 karakter (median 856) per bahasa dari data specs/features/kompatibilitas; fallback PHP otomatis mengisi DB lama yang desc-nya < 500 karakter saat migrate.

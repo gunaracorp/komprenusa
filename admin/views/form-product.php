@@ -6,7 +6,9 @@ $featuresText = fn(string $suffix) => implode("\n", json_decode((string)($row['f
 $imagesText = implode("\n", json_decode((string)($row['images'] ?? ''), true) ?: []);
 $compText = implode("\n", json_decode((string)($row['compatible'] ?? ''), true) ?: []);
 ?>
-<form method="post" action="<?= u('/admin/produk/simpan') ?>" enctype="multipart/form-data" class="a-form">
+<form method="post" action="<?= u('/admin/produk/simpan') ?>" enctype="multipart/form-data" class="a-form"
+      data-draft-scope="<?= $id ? 'id-' . (int)$id : 'new' ?>"
+      data-row-updated="<?= e((string)($row['updated_at'] ?? '')) ?>">
     <?= csrf_field() ?>
     <input type="hidden" name="id" value="<?= (int)$id ?>">
 
@@ -198,7 +200,8 @@ $compText = implode("\n", json_decode((string)($row['compatible'] ?? ''), true) 
                     var n = items.length;
                     count.textContent = n + '/' + MAX + ' gambar' + (n === 0 ? ' — tambahkan minimal 1 gambar' : (n === MAX ? ' — galeri penuh' : ''));
                     count.classList.toggle('full', n >= MAX);
-                    urls.value = items.map(function (it) { return typeof it === 'string' ? it : '{{upload:' + it.pending + '}}'; }).join('\n');
+                    var pIdx = 0;
+                    urls.value = items.map(function (it) { return typeof it === 'string' ? it : '{{upload:' + (pIdx++) + '}}'; }).join('\n');
                 }
 
                 function addUrl() {
@@ -222,7 +225,7 @@ $compText = implode("\n", json_decode((string)($row['compatible'] ?? ''), true) 
                         if (f.size > MAXSZ) { rejected.push(f.name + ' (>5 MB)'); return; }
                         var rd = new FileReader();
                         rd.onload = (function (file) { return function (ev) {
-                            items.push({ pending: pendingN++, preview: ev.target.result, file: file });
+                            items.push({ preview: ev.target.result, file: file });
                             render();
                         }; })(f);
                         rd.readAsDataURL(f);
@@ -230,7 +233,6 @@ $compText = implode("\n", json_decode((string)($row['compatible'] ?? ''), true) 
                     if (rejected.length) { warn('Dilewati: ' + rejected.join(', ')); }
                     else { info.textContent = ''; info.classList.remove('warn'); }
                 }
-                var pendingN = 0;
                 function warn(msg) { info.textContent = '⚠️ ' + msg; info.classList.add('warn'); }
 
                 pick.addEventListener('change', function () { addFiles(pick.files); pick.value = ''; });
@@ -298,10 +300,234 @@ $compText = implode("\n", json_decode((string)($row['compatible'] ?? ''), true) 
                     render();
                 });
 
+                /* v1.13.0 KEPODANG JAWA — pintu untuk autosave draf:
+                   autosave membaca/menata ulang galeri lewat API ini. */
+                window.__mediaMgr = {
+                    getItems: function () { return items; },
+                    setItems: function (arr) { items = arr.slice(); render(); }
+                };
+                /* CRITICAL FIX (v1.13.0): sinkronkan file yang menunggu upload
+                   ke input file SAAT submit. Dulu input dikosongkan setelah
+                   pratinjau dibuat -> token {{upload:N}} dikirim tanpa file ->
+                   server diam-diam membuangnya -> gambar hilang meski form
+                   terlihat normal. Kini urutan file di input = urutan token. */
+                var formEl = mgr.closest('form');
+                if (formEl && window.DataTransfer) {
+                    formEl.addEventListener('submit', function () {
+                        try {
+                            var dt = new DataTransfer();
+                            items.forEach(function (it) {
+                                if (typeof it !== 'string' && it.file) { dt.items.add(it.file); }
+                            });
+                            pick.files = dt.files;
+                        } catch (e) { /* browser tanpa DataTransfer: input dibiarkan */ }
+                    });
+                }
+
                 render();
             })();
             </script>
         </div>
+
+    <script>
+    /* ═══════════ DRAF OTOMATIS DI BROWSER (v1.13.0 KEPODANG JAWA) ═══════════
+       Mati lampu, browser crash, tab tertutup, atau lupa klik Simpan tidak
+       lagi menghapus pekerjaan: seluruh isian form disimpan otomatis ke
+       localStorage (per produk) tiap perubahan (debounce 2,5 dtk) + saat
+       tab disembunyikan/ditutup. Saat form dibuka ulang, muncul panel
+       "Pulihkan draf". Draf dibuang otomatis bila data di server lebih baru,
+       dan dihapus saat simpan berhasil (flash hijau). Gambar yang belum
+       sempat ter-upload ikut dipulihkan bila muat kuota browser (best-effort).
+       Batasan jujur: draf hidup di browser & komputer yang sama. */
+    (function () {
+        var form = document.querySelector('form.a-form[data-draft-scope]');
+        if (!form || !window.localStorage) { return; }
+        var scope = form.dataset.draftScope || 'new';
+        var rowUpdated = form.dataset.rowUpdated || '';
+        var KEY = 'kompresaDraftProdukV1';
+        var SKIP = { '_csrf': 1, 'image_upload': 1, 'image_upload[]': 1, 'images': 1, 'id': 1 };
+        var saving = false;
+
+        function readAll() {
+            try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; }
+            catch (e) { return {}; }
+        }
+        function writeAll(d) {
+            try { localStorage.setItem(KEY, JSON.stringify(d)); return true; }
+            catch (e) { return false; }
+        }
+        function esc(s) {
+            return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+            });
+        }
+        function statusEl() { return document.getElementById('draftStatus'); }
+        function setStatus(txt) {
+            var st = statusEl();
+            if (st) { st.textContent = txt; }
+        }
+
+        /* ---- snapshot state form + galeri ---- */
+        function snapshot() {
+            if (saving) { return; }
+            var data = { savedAt: new Date().toISOString(), title: '', fields: {}, files: [] };
+            var seen = {};
+            new FormData(form).forEach(function (v, k) {
+                if (SKIP[k] || typeof v !== 'string') { return; }
+                (seen[k] = seen[k] || []).push(v);
+            });
+            Object.keys(seen).forEach(function (k) {
+                data.fields[k] = seen[k].length > 1 ? seen[k] : seen[k][0];
+            });
+            var mm = window.__mediaMgr;
+            if (mm) {
+                var urls = [], files = [];
+                mm.getItems().forEach(function (it) {
+                    if (typeof it === 'string') { urls.push(it); }
+                    else if (it.preview) { files.push({ preview: it.preview }); }
+                });
+                data.fields.images = urls.join('\n');
+                data.files = files;
+            }
+            var nm = form.querySelector('[name="name_id"]');
+            data.title = nm ? nm.value : '';
+            return data;
+        }
+        function saveNow() {
+            var data = snapshot();
+            if (!data) { return; }
+            var d = readAll();
+            d[scope] = data;
+            if (!writeAll(d) && data.files.length) {
+                /* kuota localStorage penuh -> simpan tanpa file (teks selamat) */
+                data.files = [];
+                d[scope] = data;
+                writeAll(d);
+                setStatus('💾 Draf tersimpan (gambar menunggu upload tidak ikut — kuota browser penuh)');
+                return;
+            }
+            setStatus('💾 Draf otomatis tersimpan ' + new Date().toLocaleTimeString());
+        }
+
+        /* ---- pulihkan ---- */
+        function dataURLtoFile(du, i) {
+            try {
+                var parts = du.split(',');
+                var mime = (parts[0].match(/:(.*?);/) || ['', 'image/png'])[1];
+                var bstr = atob(parts[1]);
+                var u8 = new Uint8Array(bstr.length);
+                for (var n = 0; n < bstr.length; n++) { u8[n] = bstr.charCodeAt(n); }
+                return new File([u8], 'pulihkan-' + (i + 1) + '.png', { type: mime });
+            } catch (e) { return null; }
+        }
+        function restore(data) {
+            saving = true;
+            try {
+            Object.keys(data.fields).forEach(function (k) {
+                var sel = '[name="' + k.replace(/"/g, '\\\"') + '"]';
+                var els;
+                try { els = form.querySelectorAll(sel); } catch (e) { return; }
+                if (!els.length) { return; }
+                var v = data.fields[k];
+                if (els.length > 1) {
+                    els.forEach(function (el) {
+                        if (el.type === 'checkbox' || el.type === 'radio') {
+                            el.checked = Array.isArray(v) ? v.indexOf(el.value) !== -1 : el.value === v;
+                        } else { try { el.value = Array.isArray(v) ? (v[0] || '') : v; } catch (e) { /* input file dkk */ } }
+                    });
+                    return;
+                }
+                var el = els[0];
+                if (el.type === 'checkbox') { el.checked = !!v; }
+                else { try { el.value = Array.isArray(v) ? (v[0] || '') : v; } catch (e) { /* input file dkk */ } }
+            });
+            var mm = window.__mediaMgr;
+            if (mm) {
+                var its = (data.fields.images || '').split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
+                var lost = 0;
+                (data.files || []).forEach(function (f, i) {
+                    if (f.preview) {
+                        var file = dataURLtoFile(f.preview, i);
+                        if (file) { its.push({ preview: f.preview, file: file }); }
+                        else { lost++; }
+                    }
+                });
+                mm.setItems(its);
+                if (lost) { setStatus('💾 Draf dipulihkan — ' + lost + ' gambar harus diupload ulang'); }
+            }
+            /* bangun ulang chips tag dari hidden input yang baru dipulihkan */
+            var tagsHidden = form.querySelector('.tag-chips input[type="hidden"]');
+            if (tagsHidden) {
+                try { tagsHidden.dispatchEvent(new Event('kompresa:tags-reload', { bubbles: false })); } catch (e) {}
+            }
+            } finally {
+                saving = false;
+            }
+            setStatus('💾 Draf dipulihkan — jangan lupa klik Simpan');
+        }
+
+        /* ---- bar pemulihan ---- */
+        function showRecovery(data) {
+            var when = 'waktu tak diketahui';
+            try { when = new Date(data.savedAt).toLocaleString(); } catch (e) {}
+            var bar = document.createElement('div');
+            bar.className = 'draft-recover';
+            var nFiles = (data.files || []).length;
+            bar.innerHTML =
+                '<div class="dr-txt">💾 <b>Draf otomatis ditemukan</b> — disimpan di browser ' + esc(when) +
+                (data.title ? ' · <i>' + esc(data.title) + '</i>' : '') +
+                (nFiles ? ' · ' + nFiles + ' gambar menunggu upload ikut dipulihkan' : '') +
+                '</div><div class="dr-actions">' +
+                '<button type="button" class="btn btn-glow btn-sm" data-dr-restore>↩ Pulihkan</button>' +
+                '<button type="button" class="btn btn-ghost btn-sm" data-dr-discard>Buang</button></div>';
+            form.insertBefore(bar, form.firstChild);
+            bar.querySelector('[data-dr-restore]').addEventListener('click', function () { restore(data); bar.remove(); });
+            bar.querySelector('[data-dr-discard]').addEventListener('click', function () {
+                var d = readAll(); delete d[scope]; writeAll(d); bar.remove();
+            });
+        }
+
+        /* ---- kebijakan saat halaman dibuka ---- */
+        var d = readAll();
+        if (document.querySelector('.flash.flash-ok')) {
+            delete d[scope];                                    /* simpan sukses -> buang draf */
+            /* Produk baru yang barusan dibuat mulai hidup sebagai draf 'new':
+               bila judulnya cocok dgn produk di form ini, buang juga draf 'new'
+               supaya panel pemulihan tidak muncul lagi di form produk baru. */
+            var nmNow = form.querySelector('[name="name_id"]');
+            if (scope.indexOf('id-') === 0 && d['new'] && nmNow && d['new'].title === nmNow.value) {
+                delete d['new'];
+            }
+            writeAll(d);
+        } else if (d[scope]) {
+            var draftNewer = true;
+            try {
+                if (rowUpdated) { draftNewer = Date.parse(d[scope].savedAt) > Date.parse(rowUpdated); }
+            } catch (e) {}
+            if (draftNewer) { showRecovery(d[scope]); }
+            else { delete d[scope]; writeAll(d); }               /* server lebih baru -> draf basi */
+        }
+
+        /* ---- pemicu autosave ---- */
+        var t = null;
+        form.addEventListener('input', function () {
+            if (t) { clearTimeout(t); }
+            t = setTimeout(saveNow, 2500);
+        });
+        form.addEventListener('change', function () {
+            if (t) { clearTimeout(t); }
+            t = setTimeout(saveNow, 800);
+        });
+        window.addEventListener('pagehide', saveNow);
+        document.addEventListener('visibilitychange', function () {
+            if (document.visibilityState === 'hidden') { saveNow(); }
+        });
+        window.addEventListener('beforeunload', function (ev) {
+            saveNow();
+            /* jangan tampilkan dialog konfirmasi — draf sudah selamat di localStorage */
+        });
+    })();
+    </script>
 
     <?php /* QR code produk (Roadmap #40) — preview, unduh PNG, label cetak */ if ($id > 0): ?>
     <div class="panel">
@@ -366,6 +592,7 @@ $compText = implode("\n", json_decode((string)($row['compatible'] ?? ''), true) 
     </div>
 
     <div class="form-actions">
+        <span id="draftStatus" class="draft-status" aria-live="polite"></span>
         <button class="btn btn-glow btn-lg" type="submit">💾 <?= e(t('a_save')) ?></button>
         <a class="btn btn-ghost" href="<?= u('/admin/produk') ?>"><?= e(t('a_cancel')) ?></a>
     </div>

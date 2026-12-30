@@ -2,6 +2,23 @@
 
 Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer 2.0.0 · zona waktu Asia/Jakarta.
 
+## [1.13.0] — 2026-12-30 (KEPODANG JAWA)
+
+> Permintaan pemilik: "kalau lagi upload produk terus mati lampu, bisa disimpan nggak?" — kini bisa: **draf otomatis di browser** ala WordPress (malah lebih). Sekaligus **perbaikan bug kritis** yang lolos dari uji curl v1.11.0: file galeri dari browser tidak pernah sampai server.
+
+### Fixed — KRITIS
+- **File galeri dari browser tidak pernah terkirim (v1.11.0)**: input file dikosongkan setelah pratinjau dibuat → token `{{upload:N}}` dikirim tanpa file → server membuangnya diam-diam → gambar hilang meski form terlihat normal. Uji curl v1.11.0 tidak menangkapnya karena mengirim file langsung lewat multipart, bukan lewat alur browser. Kini file yang menunggu upload **disinkronkan ke input file saat submit** via `DataTransfer`, urutannya persis urutan token (drag-reorder dihormati). Terverifikasi E2E browser asli: 2 file → tersimpan 2 gambar urut benar.
+- **Server**: file sah yang tak dirujuk token mana pun kini ditambahkan di akhir galeri — file yang sudah ter-upload tidak pernah dibuang diam-diam.
+- **Autosave: nilai `File` bocor ke draf** → `JSON.stringify` menyimpannya sebagai `{}` → pemulihan mencoba mengisi input file dengan objek → `TypeError` memutus pemulihan di tengah. Kini nilai non-string dibuang saat snapshot + tiap pengisian field dijaga try/catch + flag `saving` dijamin reset (`try/finally`).
+
+### Added
+- **Draf otomatis anti mati lampu** (localStorage, per produk):
+  - Seluruh isian form + galeri (URL & pratinjau upload) + tag + stok gudang tersimpan otomatis: debounce 2,5 dtk saat mengetik, 0,8 dtk saat memilih, serta saat tab ditutup/berpindah (`pagehide`/`visibilitychange`).
+  - Indikator kecil "💾 Draf otomatis tersimpan HH:MM:SS" di samping tombol Simpan.
+  - Panel emas "**Draf otomatis ditemukan** — ↩ Pulihkan / Buang" muncul saat form dibuka ulang; memulihkan semua field **termasuk urutan galeri** (file yang belum sempat ter-upload ikut dipulihkan bila muat kuota browser; jika tidak, teks tetap selamat dan sisanya diberi tahu jelas).
+  - Draf dibuang otomatis bila data server lebih baru, dan dihapus saat simpan berhasil — produk baru yang tersimpan membersihkan draf 'new'-nya sendiri (dicocokkan lewat judul).
+  - Tag chips dibangun ulang lewat event `kompresa:tags-reload` (pintu baru di tag-chips.js).
+  - Batasan jujur: draf hidup di browser & komputer yang sama (localStorage), bukan lintas perangkat.
 ## [1.12.0] — 2026-12-30 (JALAK SUREN)
 
 > Permintaan pemilik: "upgrade CMS full power, fix semua bug". Audit menyeluruh 86 file PHP + uji runtime semua alur di skala 20.840 SKU. Hasil: 6 bug dibereskan (termasuk kelas bug yang membuat nilai form diam-diam salah), 1 fitur admin baru, 0 perubahan skema DB.

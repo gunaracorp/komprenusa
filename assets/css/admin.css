@@ -315,3 +315,13 @@ select.sm, input.sm { padding: 4px 8px; font-size: .8rem; }
 .img-count.full { color:var(--gold); }
 .pill.err { background:rgba(255,110,110,.16); color:#ff9c9c; }
 .pill.warn { background:rgba(255,194,51,.16); color:var(--gold); }
+
+/* ═════════ Draf otomatis anti mati lampu (v1.13.0 KEPODANG JAWA) ═════════ */
+.draft-recover { display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap;
+    background:linear-gradient(135deg,rgba(255,194,51,.12),rgba(139,149,246,.08)); border:1px solid rgba(255,194,51,.45);
+    border-radius:var(--radius); padding:14px 18px; margin-bottom:18px; box-shadow:0 0 22px rgba(255,194,51,.10); }
+.draft-recover .dr-txt { font-size:.9rem; color:var(--text); line-height:1.55; }
+.draft-recover .dr-txt i { color:var(--gold); font-style:normal; font-weight:700; }
+.draft-recover .dr-actions { display:flex; gap:8px; flex-shrink:0; }
+.draft-status { font-size:.78rem; color:var(--text-faint); margin-right:auto; font-variant-numeric:tabular-nums; }
+.draft-status.on { color:var(--green); }

@@ -200,6 +200,14 @@
             if (ev.target === root || ev.target === chipsEl || ev.target.classList.contains('tc-row')) input.focus();
         });
 
+        /* v1.13.0 — pintu pemulihan draf: autosave menata ulang hidden input
+           lalu menembakkan event ini agar chips dibangun ulang dari nilai baru. */
+        hidden.addEventListener('kompresa:tags-reload', function () {
+            tags = (hidden.value || '').split(',').map(function (t) { return t.trim(); })
+                .filter(function (t) { return t !== ''; });
+            render();
+        });
+
         render();
     }
 

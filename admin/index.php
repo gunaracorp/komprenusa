@@ -289,11 +289,14 @@ if ($aroute === '/produk/simpan' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     $ups = handle_image_uploads('image_upload', 'products', 7);
     $images = [];
     $hadToken = false;
+    $referenced = [];
     foreach (array_filter(array_map('trim', explode("\n", $rawIm)), fn($x) => $x !== '') as $im) {
         if (preg_match('~^\{\{upload:(\d+)\}\}$~', $im, $mUp)) {
             $hadToken = true;
-            if (isset($ups[(int)$mUp[1]])) {
-                $images[] = $ups[(int)$mUp[1]];
+            $idxUp = (int)$mUp[1];
+            if (isset($ups[$idxUp])) {
+                $images[] = $ups[$idxUp];
+                $referenced[$idxUp] = true;
             }
         } else {
             $images[] = $im;
@@ -301,6 +304,14 @@ if ($aroute === '/produk/simpan' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     if (!$hadToken && $ups) {
         $images = array_merge($ups, $images);   /* BC v1.10.0 — upload didahulukan */
+    } elseif ($ups) {
+        /* v1.13.0 — file sah yang tak dirujuk token mana pun tetap disimpan
+           di akhir galeri: file yang sudah ter-upload tidak pernah dibuang. */
+        foreach ($ups as $kUp => $pathUp) {
+            if (!isset($referenced[$kUp])) {
+                $images[] = $pathUp;
+            }
+        }
     }
     $imgNote = '';
     if (count($images) > 7) {

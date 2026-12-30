@@ -2,6 +2,14 @@
 
 Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer 2.0.0 · zona waktu Asia/Jakarta.
 
+## [5.1.0] — 2026-12-31 (KUCICA EMAS)
+
+> Rilis perbaikan berturut-turut setelah 5.0.0 — tanpa lompatan: hasil audit ulang menyeluruh (25 rute GET admin + seluruh handler simpan + alur publik) di skala 20K SKU.
+
+### Fixed
+- **Urutan galeri melompat bila ada file ditolak server di tengah antrean**: token `{{upload:N}}` dulu dipetakan ke ordinal file yang LOLOS — satu file ditolak `finfo` (mis. PNG palsu) membuat file sesudahnya melompat melewati URL yang secara visual ada di depannya. Kini token dipetakan ke **index input** lewat `$GLOBALS['__upload_map']` — urutan visual yang disusun di editor selalu dipertahankan persis.
+  - Bukti runtime: susunan `[URL, file-palsu-ditolak, MERAH]` → tersimpan `[URL, MERAH]` (dulu bisa `[MERAH, URL]`).
+- Verifikasi menyeluruh 25 rute GET admin + 11 handler simpan (artikel, halaman, FAQ, testimoni, users, redirect, pengaturan, penjualan, banner, merek, kategori) + alur publik (keranjang, favorit, bandingkan, portal reseller, kontak): **semua 200/302, 0 warning** — bersih total.
 ## [5.0.0] — 2026-12-31 (GARUDA EMAS)
 
 > Permintaan pemilik: "upgrade sampai versi 5, tema CMS yang cerah dan enak dipandang, dan setiap gambar yang diupload otomatis dinamai sesuai nama produk + kompresornusa agar SEO penuh." Lonjakan mayor: CMS kini berwajah baru — **terang secara default**, tetap punya mode gelap; **semua upload gambar produk otomatis bernama SEO**.

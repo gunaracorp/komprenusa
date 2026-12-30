@@ -400,6 +400,7 @@ function handle_image_uploads(string $field, string $subdir = 'media', int $max 
 {
     $out = [];
     $warn = [];
+    $GLOBALS['__upload_map'] = [];
     $f = $_FILES[$field] ?? null;
     if (!$f || !is_array($f) || !is_array($f['error'] ?? null)) {
         $GLOBALS['__upload_warn'] = array_merge($GLOBALS['__upload_warn'] ?? [], $warn);
@@ -419,11 +420,17 @@ function handle_image_uploads(string $field, string $subdir = 'media', int $max 
             }
             continue;
         }
-        /* v5.0.0 — nama file SEO per file: {nama-produk}-kompresornusa-01, -02, … */
-        $nmF = $nameBase !== '' ? sprintf('%s-%02d', $nameBase, count($out) + 1) : '';
+        /* v5.0.0 — nama file SEO per file: {nama-produk}-kompresornusa-01, -02, …
+           v5.1.0 — peta token: $GLOBALS['__upload_map'][$i] = path, kunci =
+           INDEX INPUT (bukan ordinal yg lolos), supaya token {{upload:N}}
+           dari form selalu menunjuk file input ke-N meski ada file yang
+           ditolak server (finfo) di tengah antrean — urutan galeri tidak
+           pernah melompat. */
+        $nmF = $nameBase !== '' ? sprintf('%s-%02d', $nameBase, $i + 1) : '';
         $p = image_save_upload(['tmp_name' => $f['tmp_name'][$i], 'size' => $f['size'][$i], 'error' => $err], $subdir, $chip, $nmF);
         if ($p !== null) {
             $out[] = $p;
+            $GLOBALS['__upload_map'][$i] = $p;
         } else {
             $sz = (int)($f['size'][$i] ?? 0);
             $warn[] = 'file #' . ($i + 1) . '/' . $total . ' ditolak'

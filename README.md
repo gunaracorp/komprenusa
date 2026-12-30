@@ -8,7 +8,7 @@
 **PUSAT SPAREPART AC & KOMPRESOR AC**
 *« CMS PHP murni — ringan, elegan, animasi penuh, SEO penuh, 3 bahasa, jalan di shared hosting mana pun »*
 
-[![Versi](https://img.shields.io/badge/versi-v5.0.0_GARUDA_EMAS-4f46e5?style=for-the-badge&labelColor=1e1b4b)](#-riwayat-rilis)
+[![Versi](https://img.shields.io/badge/versi-v5.1.0_KUCICA_EMAS-4f46e5?style=for-the-badge&labelColor=1e1b4b)](#-riwayat-rilis)
 [![PHP](https://img.shields.io/badge/PHP-8.2-777bb3?style=for-the-badge&logo=php&logoColor=white)](#persyaratan)
 [![MySQL](https://img.shields.io/badge/DB-MySQL__utf8mb4-4479a1?style=for-the-badge&logo=mysql&logoColor=white)](#-instalasi-5-menit)
 [![Bahasa](https://img.shields.io/badge/i18n-ID_·_EN_·_中文-e4002b?style=for-the-badge)](#-tiga-bahasa)
@@ -424,6 +424,7 @@ Data & aset dipanen lalu diperluas terus-menerus: kini **739 produk**, **86 logo
 
 | Versi | Codename | Tanggal | Ringkasan |
 |---|---|---|---|
+| v5.1.0 | 🐦 **KUCICA EMAS** | 2026-12-31 | **Rilis perbaikan tanpa lompatan** — fix urutan galeri melompat bila ada file ditolak server di tengah antrean (token `{{upload:N}}` kini dipetakan ke index input via `__upload_map`); audit ulang 25 rute GET + 11 handler simpan + alur publik di skala 20K SKU: semua bersih 0 warning |
 | v5.0.0 | 🦅 **GARUDA EMAS** | 2026-12-31 | **Tema CMS cerah default + toggle ☀️/🌙** (palet putih-indigo profesional, seluruh komponen ikut: sidebar, tabel, form, flash, media manager, login, SEO Analyzer; preferensi diingat, anti-kedip) + **nama file gambar SEO otomatis** `{slug-produk}-kompresornusa-01..07` (anti-timpa, batas 80 karakter, konsisten WebP/fallback/thumb) |
 | v1.13.0 | 🐦 **KEPODANG JAWA** | 2026-12-30 | **Draf otomatis anti mati lampu** (localStorage per produk: autosave saat mengetik & saat tab ditutup, panel "Pulihkan" dengan urutan galeri + pratinjau file, buang otomatis bila server lebih baru / simpan sukses) + **fix kritis v1.11.0**: file galeri dari browser tak pernah terkirim (input dikosongkan setelah pratinjau → token tanpa file) — kini disinkronkan via `DataTransfer` saat submit, urutan drag dihormati; file sah tanpa token tak lagi dibuang |
 | v1.12.0 | 🐦 **JALAK SUREN** | 2026-12-30 | **Audit full-power 20K SKU** — fix ±45 bacaan `$_POST` tanpa null-guard (warning "Undefined array key" + nilai diam-diam salah di seluruh handler admin: produk, banner, merek, kategori, artikel, halaman, area) via helper `post_str()`/`post_int()`; **slug kapital 301** ke slug kanonik (tautan WhatsApp/UGC `/produk/Copeland-…` tidak lagi 404); **filter status Live/Draft/Terjadwal** di daftar produk admin; fix ternary double-read `availability` & `place`; guard 413 `post_max_size` + 419 CSRF ramah; import CSV 30K baris; diagnostik "Cari Produk" di cek-kompresa |

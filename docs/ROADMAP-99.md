@@ -4,7 +4,7 @@
 >
 > **Cara pakai:** setiap langkah punya nomor, target file, dan status. ✅ = sudah live · ⬜ = belum. Status diperbarui di setiap rilis + CHANGELOG. Eksekusi per batch di setiap sesi kerja, diuji runtime sebelum push.
 >
-> **Batch terakhir — v1.14.0–v1.16.0 (2026-12-30/31):** v1.16.0 «BEO EMAS» pencari produk global topbar; v1.15.0 «KUCICA EMAS» fix urutan galeri; v1.14.0 «GARUDA EMAS» tema cerah admin + nama file gambar SEO; v1.13.0 «KEPODANG JAWA» draf otomatis anti mati lampu; v1.12.0 «JALAK SUREN» audit 20K SKU; v1.11.0 «ELANG JAWA» Media Manager drag & drop — fitur permintaan pemilik di luar 99 langkah → **87/99 selesai**.
+> **Batch terakhir — v1.14.0–v1.16.0 (2026-12-30/31):** v1.16.0 «BEO EMAS» pencari produk global topbar; v1.15.0 «KUCICA EMAS» fix urutan galeri; v1.14.0 «GARUDA EMAS» tema cerah admin + nama file gambar SEO; v1.13.0 «KEPODANG JAWA» draf otomatis anti mati lampu; v1.12.0 «JALAK SUREN» audit 20K SKU; v1.11.0 «ELANG JAWA» Media Manager drag & drop — fitur permintaan pemilik di luar 99 langkah → **87/99 selesai (12 belum; batch keamanan v1.16.1 dicatat sebagai hardening lintas-fase, bukan menambah angka selesai palsu).**
 > **Batch terakhir dari Roadmap-99 — v1.9.0 «CAMAR EMAS» (2026-12-18):** #62, #67, #97, #72. Bugfix: rute portal memanggil `aback()` milik admin → 500, ternary `$_GET['d']` tanpa guard, define `KOMPRESA_APP_ENV` sebelum config dimuat (staging selalu production), blok header staging usang ganda di bootstrap. Uji: smoke 21/21 + fungsional 32/32.
 >
 > **Batch sebelumnya — v1.8.0 «ALAP-ALAP EMAS» (2026-12-18):** #39, #73 + lanjutan #52/#61/#95 → 83/99. Bugfix: detail paket kosong (ORDER BY kolom id yang tidak ada di bundle_items), rollback.sh mati diam saat stdin EOF, 3 asersi skrip uji.
@@ -150,11 +150,21 @@
 
 ## 📌 Prioritas Batch Berikutnya (rekomendasi)
 
-1. **Batch 12 — usulan v2.0.0:** #99 KOMPRESA Copilot (AI admin — butuh kunci SDK), #57 AI alt-text + #58 auto-translate (sekali kunci SDK tersedia, sekaligus), #83 web push (VAPID), #94 WhatsApp Business tracking (click-to-chat). Kandidat tanpa dependensi: penguatan portal reseller (notifikasi status via WA otomatis), export laporan heatmap CSV.
-2. **Menunggu pihak eksternal:** #7 OTP (SMTP hosting), #27 Search Console API (service account JSON), #83 Web Push (VAPID), #57/#58/#99 AI (SDK + kunci).
+### Patch keamanan v1.16.1 — GARDA EMAS
+Audit 31-12-2026 menemukan dua alat maintenance lama berisiko: `cek-kompresa.php` dan `fix-kompresa.php` memakai kunci bersama statis yang tercantum di repo; `fix-kompresa.php` menyediakan penghapusan massal berbasis HTTP. Perbaikan dilakukan di branch `security/lockdown-maintenance-scripts`: keduanya CLI-only, tidak ada purge web, `.htaccess` deny, dokumentasi dirotasi, CI guard ditambahkan. Ini **bukan klaim audit keamanan menyeluruh**. Pemilik hosting tetap harus menghapus salinan skrip lama, memeriksa access log, dan merotasi kredensial bila file pernah aktif.
+
+### Gerbang sebelum v2.0.0
+- **v1.17.x — reliability & security baseline:** threat model, audit seluruh endpoint admin/API, CSRF + authorization matrix, pengujian restore backup, migrasi data fixture, browser E2E pada alur media/autosave, dan security regression suite.
+- **v1.18.x — CMS workflow polish:** capability granular, revision diff/restore, media library metadata, editor preview, import/export dry-run dan audit trail.
+- **v1.19.x — performance & interoperability:** query profiling pada dataset 20K+, API contract tests, OpenAPI validation, sitemap/SEO regression, accessibility checks, dan load test terukur.
+- **v2.0.0 — generasi CMS modular:** hanya setelah kontrak modul, upgrade path, migrasi, tes regresi, dokumentasi operator, dan kompatibilitas hosting dibuktikan. Tidak otomatis karena nomor roadmap.
+- Fitur AI, push, dan WhatsApp Business bukan prioritas sebelum keamanan, recovery, dan reliability lulus.
+
+1. **Fokus segera:** v1.17.x security & reliability baseline; selesaikan pengujian backup/restore, authorization matrix, endpoint audit, dan E2E media/autosave.
+2. **Menunggu pihak eksternal:** #7 OTP (SMTP hosting), #27 Search Console API (service account JSON), #83 Web Push (VAPID), #57/#58/#99 AI (SDK + kunci). Aktifkan hanya setelah secret management, consent, dan biaya operasional jelas.
 3. **⏸ TUNDA sampai kebijakan harga berubah:** #70, #90, #91, #92, #96.
 
-> Setiap batch: implement → `php -l` semua → test runtime login/role → snapshot → commit+push → autodeploy god mode menangani hosting. 🚀
+> Setiap batch: backup → branch → implement → lint + unit/integration/E2E test → review diff → PR → CI lulus → staging → smoke + rollback drill → persetujuan deploy produksi. Jangan deploy otomatis perubahan schema/data tanpa gerbang persetujuan.
 
 ## PAKET PENJUALAN — permintaan pemilik (di luar 99; dicatat 2026-12-17)
 

@@ -8,6 +8,10 @@
 <meta name="robots" content="noindex">
 <title><?= e(t('a_login')) ?> — KOMPRESA</title>
 <link rel="icon" type="image/png" href="/assets/img/brand/favicon-64.png">
+<script>
+try { document.documentElement.dataset.theme = localStorage.getItem('kompresaTheme') || 'light'; }
+catch (e) { document.documentElement.dataset.theme = 'light'; }
+</script>
 <link rel="stylesheet" href="/assets/css/admin.css?v=<?= KOMPRESA_ASSET_VER ?>">
 </head>
 <body class="admin-body login-body">

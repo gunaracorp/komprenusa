@@ -255,7 +255,7 @@ function markdown(string $raw): string
 /** Inti proses satu entri file upload (v1.10.0) — dipakai wrapper single & multiple.
  *  $f = entri file ala $_FILES (tmp_name/size/error). Seluruh hardening lama tetap:
  *  5 MB, finfo, resize ≤1600px, chip watermark, WebP + thumbnail 400px. */
-function image_save_upload(array $f, string $subdir, bool $chip = false): ?string
+function image_save_upload(array $f, string $subdir, bool $chip = false, string $nameBase = ''): ?string
 {
     if (($f['error'] ?? 1) !== UPLOAD_ERR_OK) {
         return null;
@@ -277,8 +277,30 @@ function image_save_upload(array $f, string $subdir, bool $chip = false): ?strin
     if (!is_dir($dirAbs)) {
         @mkdir($dirAbs, 0775, true);
     }
-    /* Nama file slug-hex tanpa input pengguna (Roadmap #8) — tanggal + random hex */
-    $name = date('Ymd-His') . '-' . bin2hex(random_bytes(4));
+    /* Nama file (v5.0.0 GARUDA EMAS): bila $nameBase diisi (slug produk),
+       nama file = nama-produk-kompresornusa-NN — SEO penuh di URL gambar
+       (Google Image Search membaca nama file). Random hex hanya disematkan
+       saat nama sudah terpakai (anti overwrite), bukan di setiap file. */
+    $name = '';
+    if ($nameBase !== '') {
+        $name = mb_substr(slugify($nameBase), 0, 80);
+    }
+    if ($name === '') {
+        $name = date('Ymd-His') . '-' . bin2hex(random_bytes(4));
+    } else {
+        /* anti tabrakan nama: file lama bernama sama tidak boleh tertimpa */
+        $dirNm = KOMPRESA_ROOT . "/data/uploads/{$subdir}/" . date('Ym');
+        $bentrok = false;
+        foreach (['webp', 'jpg', 'png', 'gif'] as $eNm) {
+            if (is_file("{$dirNm}/{$name}.{$eNm}") || is_file("{$dirNm}/{$name}-thumb.{$eNm}")) {
+                $bentrok = true;
+                break;
+            }
+        }
+        if ($bentrok) {
+            $name .= '-' . bin2hex(random_bytes(3));
+        }
+    }
 
     $img = @imagecreatefromstring((string)file_get_contents($f['tmp_name']));
     if (!$img) {
@@ -374,7 +396,7 @@ function handle_image_upload(string $field, string $subdir = 'media', string $fo
  *  v1.11.0: penolakan (ukuran/tipe/error) dicatat ke $GLOBALS['__upload_warn']
  *  supaya pemanggil bisa menampilkannya — dulu file gagal diam-diam dan produk
  *  malah tersimpan tanpa gambar (atau form di-abort) tanpa jejak di flash. */
-function handle_image_uploads(string $field, string $subdir = 'media', int $max = 7, bool $chip = false): array
+function handle_image_uploads(string $field, string $subdir = 'media', int $max = 7, bool $chip = false, string $nameBase = ''): array
 {
     $out = [];
     $warn = [];
@@ -397,7 +419,9 @@ function handle_image_uploads(string $field, string $subdir = 'media', int $max 
             }
             continue;
         }
-        $p = image_save_upload(['tmp_name' => $f['tmp_name'][$i], 'size' => $f['size'][$i], 'error' => $err], $subdir, $chip);
+        /* v5.0.0 — nama file SEO per file: {nama-produk}-kompresornusa-01, -02, … */
+        $nmF = $nameBase !== '' ? sprintf('%s-%02d', $nameBase, count($out) + 1) : '';
+        $p = image_save_upload(['tmp_name' => $f['tmp_name'][$i], 'size' => $f['size'][$i], 'error' => $err], $subdir, $chip, $nmF);
         if ($p !== null) {
             $out[] = $p;
         } else {

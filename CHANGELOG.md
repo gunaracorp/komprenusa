@@ -2,6 +2,23 @@
 
 Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer 2.0.0 · zona waktu Asia/Jakarta.
 
+## [5.0.0] — 2026-12-31 (GARUDA EMAS)
+
+> Permintaan pemilik: "upgrade sampai versi 5, tema CMS yang cerah dan enak dipandang, dan setiap gambar yang diupload otomatis dinamai sesuai nama produk + kompresornusa agar SEO penuh." Lonjakan mayor: CMS kini berwajah baru — **terang secara default**, tetap punya mode gelap; **semua upload gambar produk otomatis bernama SEO**.
+
+### Added — TEMA CERAH (default) + Mode Gelap
+- **Palet terang profesional** untuk seluruh panel admin: kanvas putih bersih, sidebar putih, kartu ber-bayi lembut, aksen indigo-hijau; aurora & grid halus berganti tint lavender. Halo topbar, tabel, form, flash, pill, media manager, panel draf, dan halaman login semuanya ikut.
+- **Toggle ☀️/🌙 di topbar** — preferensi diingat di `localStorage` dan diterapkan **sebelum CSS dimuat** (anti kedipan saat pindah halaman). Mode gelap klasik tidak hilang: satu klik kembali.
+- **SEO Analyzer ikut tema** — panel latar gelap hardcoded kini memakai variabel CSS (putih di tema cerah, navy di gelap).
+- Login & semua halaman admin default cerah; `color-scheme` diatur per tema (input/scrollbar native ikut).
+
+### Added — NAMA FILE GAMBAR SEO OTOMATIS
+- Upload gambar produk kini otomatis dinamai **`{slug-produk}-kompresornusa-01` … `-07`** — nama produk + merek toko masuk ke URL gambar (Google Image Search membaca nama file); tidak lagi `tanggal-randomhex`.
+- Contoh nyata hasil runtime: `/data/uploads/products/202612/kompresor-gree-uji-seo-v5-kompresornusa-01.png` (di hosting ber-WebP → `.webp`).
+- Unik tetap terjamin: nama bentrok (produk sama diupload ulang) otomatis diberi ekor hex pendek — **tidak ada file lama tertimpa**; batas 80 karakter; berlaku untuk semua jalur upload produk (browser, token `{{upload:N}}`, jalur fallback tanpa WebP + thumbnail `-thumb` ikut konsisten).
+
+### Catatan rilis
+- Lonjakan versi 1.x → 5.0.0 menyatukan empat rilis beruntun dalam satu minggu (v1.10 galeri + SEO meta; v1.11 Media Manager drag & drop + anti-hilang; v1.12 audit 20K SKU; v1.13 draf otomatis). Skema DB tidak berubah — upgrade aman, tanpa migrasi wajib.
 ## [1.13.0] — 2026-12-30 (KEPODANG JAWA)
 
 > Permintaan pemilik: "kalau lagi upload produk terus mati lampu, bisa disimpan nggak?" — kini bisa: **draf otomatis di browser** ala WordPress (malah lebih). Sekaligus **perbaikan bug kritis** yang lolos dari uji curl v1.11.0: file galeri dari browser tidak pernah sampai server.

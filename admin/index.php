@@ -286,7 +286,7 @@ if ($aroute === '/produk/simpan' && $_SERVER['REQUEST_METHOD'] === 'POST') {
        baris lain → URL apa adanya. Tanpa token sama sekali (form lama / API),
        hasil upload otomatis didahulukan (perilaku v1.10.0 dipertahankan). */
     $rawIm = post_str('images');
-    $ups = handle_image_uploads('image_upload', 'products', 7);
+    $ups = handle_image_uploads('image_upload', 'products', 7, false, $slug . '-kompresornusa');
     $images = [];
     $hadToken = false;
     $referenced = [];

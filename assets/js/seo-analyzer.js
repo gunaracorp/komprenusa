@@ -20,9 +20,9 @@
   var panel = document.createElement('div');
   panel.id = 'seoLive';
   panel.style.cssText = 'position:fixed;right:16px;bottom:16px;width:290px;max-height:62vh;overflow:auto;' +
-    'z-index:9999;background:#0b1120;color:#e2e8f0;border:1px solid rgba(148,163,184,.28);' +
+    'z-index:9999;background:var(--panel-solid,#0b1120);color:var(--text,#e2e8f0);border:1px solid var(--line,rgba(148,163,184,.28));' +
     'border-radius:14px;padding:14px 16px;font:13px/1.55 system-ui,sans-serif;' +
-    'box-shadow:0 12px 32px rgba(0,0,0,.4)';
+    'box-shadow:var(--shadow,0 12px 32px rgba(0,0,0,.4))';
   document.body.appendChild(panel);
 
   function checks() {
@@ -49,14 +49,14 @@
     var cs = checks(), ok = 0;
     for (var i = 0; i < cs.length; i++) if (cs[i][1]) ok++;
     var score = Math.round(100 * ok / cs.length);
-    var color = score >= 80 ? '#4ade80' : (score >= 50 ? '#facc15' : '#f87171');
+    var color = score >= 80 ? 'var(--green,#4ade80)' : (score >= 50 ? 'var(--gold,#facc15)' : '#ef4444');
     var html = '<b style="font-size:15px">\uD83D\uDE80 SEO Analyzer</b>' +
       '<div style="font-size:34px;font-weight:800;color:' + color + ';line-height:1.2">' + score +
-      '<span style="font-size:14px;color:#94a3b8">/100</span></div>';
+      '<span style="font-size:14px;color:var(--text-faint,#94a3b8)">/100</span></div>';
     for (var j = 0; j < cs.length; j++) {
       html += '<div style="margin:2px 0">' +
-        (cs[j][1] ? '<span style="color:#4ade80">\u2714</span> ' : '<span style="color:#f87171">\u2716</span> ') +
-        '<span style="color:#94a3b8">' + cs[j][0] + '</span></div>';
+        (cs[j][1] ? '<span style="color:var(--green,#4ade80)">\u2714</span> ' : '<span style="color:#ef4444">\u2716</span> ') +
+        '<span style="color:var(--text-faint,#94a3b8)">' + cs[j][0] + '</span></div>';
     }
     panel.innerHTML = html;
   }

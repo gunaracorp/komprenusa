@@ -46,6 +46,11 @@ try {
 <meta name="robots" content="noindex">
 <title>Admin — <?= e(setting('site_name')) ?></title>
 <link rel="icon" type="image/png" href="/assets/img/brand/favicon-64.png">
+<script>
+/* Tema diterapkan SEBELUM CSS dimuat (anti kedipan) — default: CERAH (v5.0.0). */
+try { document.documentElement.dataset.theme = localStorage.getItem('kompresaTheme') || 'light'; }
+catch (e) { document.documentElement.dataset.theme = 'light'; }
+</script>
 <link rel="stylesheet" href="/assets/css/admin.css?v=<?= KOMPRESA_ASSET_VER ?>">
 </head>
 <body class="admin-body">
@@ -84,6 +89,10 @@ try {
             <button class="a-burger" id="aBurger" aria-label="Menu">☰</button>
             <h1><?= e(t('a_welcome')) ?>, <?= e($_SESSION['admin_name'] ?? 'Admin') ?> 👋</h1>
             <div class="a-top-right">
+                <button class="theme-toggle" id="themeToggle" type="button"
+                        title="Ganti tema terang / gelap" aria-label="Ganti tema">
+                    <span id="themeIco">☀️</span>
+                </button>
                 <span class="a-dot ok"></span> MySQL <?= e(db_driver() === 'mysql' ? 'connected' : 'SQLite mode') ?>
             </div>
         </header>
@@ -105,6 +114,24 @@ try {
 document.getElementById('aBurger').addEventListener('click', function () {
     document.getElementById('aSidebar').classList.toggle('open');
 });
+/* Toggle tema terang/gelap (v5.0.0 GARUDA EMAS) — preferensi diingat di localStorage */
+(function () {
+    var tg = document.getElementById('themeToggle');
+    var ico = document.getElementById('themeIco');
+    if (!tg) { return; }
+    function paint() {
+        var dark = document.documentElement.dataset.theme === 'dark';
+        if (ico) { ico.textContent = dark ? '🌙' : '☀️'; }
+        tg.title = dark ? 'Ganti ke tema terang' : 'Ganti ke tema gelap';
+    }
+    paint();
+    tg.addEventListener('click', function () {
+        var cur = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = cur;
+        try { localStorage.setItem('kompresaTheme', cur); } catch (e) { /* private mode */ }
+        paint();
+    });
+})();
 document.querySelectorAll('.a-confirm').forEach(function (f) {
     f.addEventListener('submit', function (ev) {
         if (!confirm(<?= json_encode(t('a_confirm_delete')) ?>)) ev.preventDefault();

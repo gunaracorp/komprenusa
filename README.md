@@ -424,7 +424,7 @@ Data & aset dipanen lalu diperluas terus-menerus: kini **739 produk ter-seed + m
 
 ## 📜 Riwayat Rilis
 
-> 🔢 **Peta penomoran ulang (31-12-2026, permintaan pemilik demi kesinambungan):** `v1.14.0→v1.14.0 · v1.15.0→v1.15.0 · v1.16.0→v1.16.0` dan `v1.9.2→v1.9.1 · v1.9.3→v1.9.2 · … · v1.9.9→v1.9.8` (v1.9.1 lama tidak pernah dirilis). Commit git sebelum titik ini menyimpan nomor asli — tidak ada riwayat yang diubah, hanya label yang diselaraskan.
+> 🔢 **Peta penomoran ulang (31-12-2026, permintaan pemilik demi kesinambungan):** `v5.0.0→v1.14.0 · v5.1.0→v1.15.0 · v5.2.0→v1.16.0` dan `v1.9.2→v1.9.1 · v1.9.3→v1.9.2 · … · v1.9.9→v1.9.8` (v1.9.1 lama tidak pernah dirilis). Commit git sebelum titik ini menyimpan nomor asli — tidak ada riwayat yang diubah, hanya label yang diselaraskan.
 
 | Versi | Codename | Tanggal | Ringkasan |
 |---|---|---|---|

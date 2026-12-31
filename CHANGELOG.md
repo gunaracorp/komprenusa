@@ -7,6 +7,25 @@ Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer
 > Permintaan pemilik: "susun ulang, lengkapi kekosongan 1 ke 5, tidak boleh ada kekosongan atau kepalsuan."
 > Dua tindakan transparan: **(1)** `v5.0.0–v5.2.0` disusun ulang menjadi `v1.14.0–v1.16.0` (kelanjutan alami v1.13.0 — tidak ada lonjakan mayor tanpa perubahan besar tambahan); **(2)** nomor `v1.9.1` yang terlewat dirapikan dengan menggeser `v1.9.2–v1.9.9 → v1.9.1–v1.9.8`, dan `v1.0.1` (IMAGE AUTOPILOT — nyata di git, sebelumnya tak masuk tabel) dilengkapi. **Tidak ada satu pun perubahan kode atau tanggal; commit git lama menyimpan nomor asli sebagai jejak audit.**
 
+## [1.16.2] — 2026-12-31 (PENGAWAL EMAS)
+
+> Patch tindak lanjut GARDA EMAS: audit ulang menemukan sisa redaksi kunci lama di tiga berkas dan guard CI yang diam-diam tidak pernah menegakkan.
+
+### Security
+- Kunci maintenance lama yang masih tersisa dibersihkan tuntas dari `install.php` (tautan installer mengarah ke URL HTTP yang kini ditolak `.htaccess` — arahan yang mati), `docs/PANDUAN-AUTODEPLOY-CPANEL.md`, dan `PANDUAN-FIX-1.0.3.txt`.
+- Arahan diagnostik yang menyuruh membuka skrip pemeliharaan lewat browser diganti instruksi CLI yang benar (`php cek-kompresa.php [--reseed] --yes`) sesuai `docs/SECURITY.md`.
+- `PANDUAN-FIX-1.0.3.txt` ditandai dokumen historis era v1.0.3.
+
+### CI
+- Memperbaiki guard regresi maintenance di `.github/workflows/lint.yml`: pola `! grep` di bawah `set -e` dikecualikan dari errexit sehingga pemeriksaan sebelumnya tidak pernah bisa gagal (false-pass — replikasi lokal membuktikan sisa kunci tetap lolos guard). Kini semua guard memakai `if … exit 1` yang benar-benar menegakkan.
+- Pemindaian kunci lama diperluas menyeluruh ke seluruh repo (bukan daftar berkas terbatas).
+
+### Verification
+- Replikasi lokal seluruh langkah CI (PHP 8.2.32): lint 85/85 file PHP OK, `node --check` semua JS OK, JSON OK, guard OK.
+- Uji runtime SQLite demo: auto-install schema + seeding sukses; homepage/produk/kontak 200, `/en/` `/zh/` 200, sitemap.xml & robots.txt 200, API JSON valid, `/admin/` 302 ke login.
+- Uji negatif guard: menyisipkan kunci lama pada salinan repo → langkah CI gagal sebagaimana mestinya.
+- Belum diuji di hosting cPanel produksi; rotasi kredensial hosting tetap tanggung jawab pemilik sesuai `docs/SECURITY.md`.
+
 ## [1.16.1] — 2026-12-31 (GARDA EMAS)
 
 > Patch keamanan wajib setelah audit menemukan skrip maintenance lama memakai kunci bersama statis yang dipublikasikan, termasuk mode purge melalui HTTP.

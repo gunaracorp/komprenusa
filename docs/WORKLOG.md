@@ -4,6 +4,31 @@
 
 ---
 
+## Sesi 2026-12-31 (VIII) — v1.16.2 «PENGAWAL EMAS»: tuntaskan sweep + guard CI yang benar-benar menegakkan
+
+**Permintaan pemilik:** merge seluruh branch ke main, hapus branch sisa, dan rapikan platform agar siap dilanjutkan.
+
+### Temuan
+- Branch `security/lockdown-maintenance-scripts` (22 commit di atas main) belum ter-merge. Ditangani sebelum sesi kode: main di-fast-forward ke 9194c9a, branch dihapus dari remote, backup bundle disimpan di luar repo.
+- Sisa kunci maintenance lama masih ada di 3 berkas yang tidak terjangkau sweep GARDA EMAS: `install.php`, `docs/PANDUAN-AUTODEPLOY-CPANEL.md`, `PANDUAN-FIX-1.0.3.txt` — arahan installer bahkan menautkan URL HTTP yang kini ditolak `.htaccess`.
+- Guard CI pemeriksaan kunci lama memakai prefiks `! grep` di bawah `set -e`; bash mengecualikan perintah `!` dari errexit, jadi guard tidak pernah bisa gagal (false-pass). Dibuktikan: replikasi lokal guard lama tetap "OK" meski sisa kunci ditemukan.
+
+### Perubahan per file
+- `install.php` — pesan "produk belum ter-seed" diganti instruksi CLI (`php cek-kompresa.php --reseed --yes`), tanpa URL mati.
+- `docs/PANDUAN-AUTODEPLOY-CPANEL.md` — diagnostik 0-produk diganti ke Terminal cPanel; catatan penghapusan skrip diperbarui (CLI-only, tanpa kunci).
+- `PANDUAN-FIX-1.0.3.txt` — diberi banner dokumen historis; URL berkunci lama diganti instruksi CLI.
+- `.github/workflows/lint.yml` — guard ditulis ulang pakai `if … exit 1` (CLI-only, pola HTTP terlarang, pola destruktif/shell, deny `.htaccess`); pemindaian kunci lama diperluas ke seluruh repo.
+- `app/bootstrap.php` + `VERSION` — 1.16.2 PENGAWAL EMAS; asset version tetap 1.16.0.
+- `README.md` + `CHANGELOG.md` — badge, baris riwayat rilis, dan entri [1.16.2].
+
+### Verifikasi dan batasan
+- Replikasi penuh CI lokal (PHP 8.2.32 static, node, python3): lint 85/85 PHP OK, JS OK, JSON OK, guard OK.
+- Runtime SQLite demo: auto-install + seeding sukses; halaman publik, admin, dan API merespons sebagaimana mestinya (detail di CHANGELOG [1.16.2]).
+- Uji negatif guard: sisipan kunci lama pada salinan repo membuat langkah CI gagal.
+- Hosting cPanel produksi belum disentuh; hasil CI GitHub push ini diperiksa setelah push.
+
+---
+
 ## Sesi 2026-12-31 (VII) — v1.16.1 «GARDA EMAS»: lockdown skrip maintenance yang terekspos
 
 **Permintaan pemilik:** audit repositori, temukan hal berbahaya dan buat platform lebih aman.

@@ -2,6 +2,35 @@
 
 Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer 2.0.0 · zona waktu Asia/Jakarta.
 
+## [1.21.0] — 2026-12-31 (NUSA SIGNATURE REFINED)
+
+> Redesain menyeluruh header KOMPRESORNUSA untuk memberi hierarki yang lebih tenang, profesional, konsisten, dan mudah digunakan lintas perangkat.
+
+### Changed — Brand header & navigation
+- Mengganti utility strip lama dengan **Signature Information Ribbon**: identitas KOMPRESORNUSA tetap, sementara istilah produk inti bergerak perlahan sebagai elemen branding/informasi; gerakan berhenti saat hover dan dimatikan untuk `prefers-reduced-motion`.
+- Menata ulang bar utama menjadi tiga zona: logo, navigasi inti, dan aksi pencarian/keranjang/bahasa.
+- Menyatukan jalur katalog dan halaman CMS dinamis ke **satu mega-menu** dengan kolom Katalog, Kebutuhan & Pengiriman, serta Pusat Informasi. Panel diposisikan relatif terhadap bar header, bukan memakai offset kiri tetap.
+- Menghapus dropdown Informasi desktop yang terpisah agar navigasi desktop hanya memiliki satu pusat dropdown yang konsisten.
+- Mengubah navigasi tablet/mobile menjadi **side drawer** khusus dengan search, tautan inti, accordion Katalog/Informasi, keranjang, dan pemilih bahasa.
+- Mempertahankan keputusan pemilik sebelumnya: tidak ada ikon favorit/love maupun tombol WhatsApp di header/drawer. Favorit kartu produk dan WhatsApp pada area konten tetap berada di luar lingkup perubahan.
+
+### Interaction, responsive & accessibility
+- Mengganti selector menu JavaScript menjadi `querySelectorAll` sehingga single-open berlaku untuk seluruh dropdown/accordion.
+- Menambahkan penutupan klik-luar/Escape, focus trap, pengembalian fokus, `aria-expanded`, `aria-hidden`, dan `inert` pada side drawer.
+- Label tombol menu mengikuti bahasa Indonesia/English/中文.
+- Breakpoint disusun ulang: desktop mulai 1200px; tablet/mobile memakai side drawer; small mobile menyesuaikan logo, kontrol, dan lebar drawer.
+- Menghormati safe-area dan `prefers-reduced-motion`; tidak menambahkan framework atau dependensi eksternal.
+
+### Performance & compatibility
+- CSS/JS dist dibangun ulang menggunakan algoritma `tools/minify.php`.
+- `KOMPRESA_VERSION`, `KOMPRESA_ASSET_VER`, dan Service Worker cache dinaikkan ke 1.21.0 untuk memastikan aset header terbaru dimuat.
+- Route Produk, Kategori, Merek, Bundling, Area Kirim, Artikel, Kontak, halaman CMS dinamis, pencarian autocomplete, keranjang, dan bahasa ID/EN/ZH tetap dipertahankan.
+
+### Verification
+- Regression guard CI memeriksa ribbon, satu mega-menu desktop, drawer, hook pencarian/keranjang, tidak adanya aksi favorit/WhatsApp di header, dan versi cache.
+- PHP lint, JavaScript syntax check, JSON validation, maintenance-security checks, dan storefront-header checks dijalankan pada GitHub Actions.
+- Autodeploy cPanel dijalankan setelah perubahan masuk ke `main`. Screenshot lintas viewport dan inspeksi visual live tidak diklaim jika tidak dijalankan.
+
 ## [1.20.0] — 2026-12-31 (KUCIAK EMAS)
 
 > Perbaikan kritis atas laporan pemilik: **gambar produk yang diupload tidak muncul di halaman produk**, dan **Media Library tidak berfungsi** (kosong padahal ratusan gambar produk pernah diunggah). Dibangun ulang menjadi **Media Hub v3** kelas WordPress yang benar-benar berfungsi di shared hosting.

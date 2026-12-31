@@ -24,33 +24,92 @@
     onScroll();
     if (toTop) toTop.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }); });
 
-    /* ---------- Drawer menu mobile (v1.18.0 CENDERAWASIH EMAS) ----------
-       Buka/tutup + scrim + Esc + klik-luar + klik-tautan menutup +
-       scroll-lock body + tutup otomatis saat viewport kembali desktop. */
+    /* ---------- Desktop catalog/info menus + accessible mobile drawer (v1.19.0) ---------- */
+    var headerDrops = $$('.site-header .header-drop');
+    var closeHeaderDrops = function (except) {
+        headerDrops.forEach(function (drop) {
+            if (drop !== except && drop.open) { drop.open = false; }
+        });
+    };
+    headerDrops.forEach(function (drop) {
+        drop.addEventListener('toggle', function () {
+            if (drop.open) { closeHeaderDrops(drop); }
+        });
+        drop.addEventListener('click', function (ev) {
+            if (ev.target.closest('a')) { drop.open = false; }
+        });
+    });
+    document.addEventListener('click', function (ev) {
+        if (!ev.target.closest('.site-header .header-drop')) { closeHeaderDrops(null); }
+    });
+    document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape') {
+            var openDrop = headerDrops.find(function (drop) { return drop.open; });
+            if (openDrop) {
+                openDrop.open = false;
+                var summary = openDrop.querySelector('summary');
+                if (summary) { summary.focus(); }
+            }
+        }
+    });
+
     var burger = $('#burger'), mnav = $('#mobileNav'), scrim = $('#navScrim');
     if (burger && mnav) {
-        var setDrawer = function (open) {
+        var drawerPreviousFocus = null;
+        var drawerFocusables = function () {
+            return $$('a[href], button:not([disabled]), input:not([disabled]), summary', mnav)
+                .filter(function (el) { return el.offsetParent !== null; });
+        };
+        var setDrawer = function (open, restoreFocus) {
             mnav.classList.toggle('open', open);
+            mnav.setAttribute('aria-hidden', open ? 'false' : 'true');
             if (scrim) { scrim.classList.toggle('show', open); }
             burger.setAttribute('aria-expanded', open ? 'true' : 'false');
-            burger.setAttribute('aria-label', open ? 'Tutup menu' : 'Buka menu');
+            burger.setAttribute('aria-label', open ? 'Tutup navigasi utama' : 'Buka navigasi utama');
             document.body.classList.toggle('nav-locked', open);
+
+            if (open) {
+                drawerPreviousFocus = document.activeElement;
+                window.requestAnimationFrame(function () {
+                    var first = mnav.querySelector('.m-search input') || drawerFocusables()[0];
+                    if (first) { first.focus(); }
+                });
+            } else if (restoreFocus !== false && drawerPreviousFocus && typeof drawerPreviousFocus.focus === 'function'
+                && window.matchMedia('(max-width: 1279px)').matches) {
+                drawerPreviousFocus.focus();
+            }
         };
+
         burger.addEventListener('click', function () {
             setDrawer(!mnav.classList.contains('open'));
         });
-        if (scrim) scrim.addEventListener('click', function () { setDrawer(false); });
+        if (scrim) { scrim.addEventListener('click', function () { setDrawer(false); }); }
+
+        mnav.addEventListener('click', function (ev) {
+            if (ev.target.closest('a')) { setDrawer(false, false); }
+        });
+        mnav.addEventListener('keydown', function (ev) {
+            if (ev.key !== 'Tab') { return; }
+            var items = drawerFocusables();
+            if (!items.length) { return; }
+            var first = items[0], last = items[items.length - 1];
+            if (ev.shiftKey && document.activeElement === first) {
+                ev.preventDefault();
+                last.focus();
+            } else if (!ev.shiftKey && document.activeElement === last) {
+                ev.preventDefault();
+                first.focus();
+            }
+        });
         document.addEventListener('keydown', function (ev) {
             if (ev.key === 'Escape' && mnav.classList.contains('open')) {
                 setDrawer(false);
-                burger.focus();
             }
         });
-        mnav.addEventListener('click', function (ev) {
-            if (ev.target.closest('a')) { setDrawer(false); }
-        });
         window.addEventListener('resize', function () {
-            if (window.innerWidth > 980 && mnav.classList.contains('open')) { setDrawer(false); }
+            if (window.innerWidth > 1279 && mnav.classList.contains('open')) {
+                setDrawer(false, false);
+            }
         });
     }
 

@@ -2,6 +2,33 @@
 
 Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer 2.0.0 · zona waktu Asia/Jakarta.
 
+## [1.19.0] — 2026-12-31 (NUSA SIGNATURE)
+
+> Penyempurnaan besar navigasi storefront: identitas, hierarki katalog, keterbacaan desktop, dan pengalaman mobile dirancang sebagai satu sistem.
+
+### Changed — Header & navigasi
+- Utility rail tipis dengan tagline brand dan pintasan Area Kirim.
+- Desktop nav disederhanakan menjadi Beranda, Katalog terkelompok, Artikel, Informasi (halaman dinamis), dan Kontak.
+- Mega-menu Katalog menampilkan Produk, Kategori, Merek, Bundling, dan Area Kirim dengan penjelasan singkat dalam ID/EN/ZH.
+- Pencarian, keranjang, favorit, bahasa, dan WhatsApp tetap tersedia; logo resmi tetap memakai aset WebP ringan.
+- Tablet beralih ke drawer sebelum ruang navigasi terlalu sempit; mobile drawer menata menu utama, pintasan katalog, halaman CMS dinamis, keranjang/favorit, bahasa, dan WhatsApp.
+- Header mengecil saat halaman digulir; palet biru-navy-hijau KompresorNusa dipertahankan.
+
+### Accessibility & interaction
+- Dropdown desktop memakai elemen native `details/summary`, dapat digunakan keyboard, menutup saat klik di luar dan Escape.
+- Mobile drawer memakai `aria-modal`, `aria-hidden`, focus management, focus trap, Escape, scrim, dan scroll-lock.
+- Reduced-motion dihormati; focus-visible dan target sentuh dipertahankan.
+
+### Performance & compatibility
+- CSS/JS dist dibangun ulang dengan pipeline `tools/minify.php`.
+- Asset cache version dan Service Worker cache name dinaikkan ke 1.19.0 agar browser mengambil aset baru.
+- Tidak ada framework atau dependensi baru.
+
+### Verification
+- Pemeriksaan sumber memastikan route katalog, halaman CMS dinamis, selector autocomplete, cart/favorite badges, dan WhatsApp dipertahankan.
+- PHP lint, JavaScript syntax check, CI regression guard, browser visual tests di breakpoint, dan staging/live rendering harus lulus sebelum merge/deploy.
+
+
 ## 🔢 Catatan Penomoran (31-12-2026)
 
 > Permintaan pemilik: "susun ulang, lengkapi kekosongan 1 ke 5, tidak boleh ada kekosongan atau kepalsuan."

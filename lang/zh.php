@@ -64,6 +64,9 @@ return [
 
     /* 目录 */
     'catalog_title'     => '产品目录',
+    'hub_categories_desc' => 'KOMPRESA 全部分类：空调配件、压缩机、冷媒 — 选择分类查看现货、官方保修、批发价商品。',
+    'hub_brands_desc' => 'KOMPRESA 代理的全部压缩机与空调配件品牌 — 授权经销、官方保修、批发价、全印尼配送。',
+    'hub_empty' => '暂无可显示内容 — 请浏览我们的产品目录。',
     'filter_all'        => '全部',
     'filter_category'   => '分类',
     'filter_brand'      => '品牌',

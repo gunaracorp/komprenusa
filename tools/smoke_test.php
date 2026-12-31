@@ -60,6 +60,8 @@ $checks = [
     ['Home (EN)', '/en/', 200, ['<html lang="en']],
     ['Home (ZH)', '/zh/', 200, ['<html lang="zh']],
     ['Katalog', '/produk', 200, ['KOMPRESA']],
+    ['Indeks kategori', '/kategori', 200, ['<h1']],   // v1.24.1: tautan menu "Kategori" dulu 404
+    ['Indeks merek', '/merek', 200, ['<h1']],         // v1.24.1: tautan menu "Merek" dulu 404
     ['Detail produk', $productPath, 200, ['wa.me']],
     ['Sitemap index', '/sitemap-index.xml', 200, ['<sitemapindex']],
     ['Sitemap produk', '/sitemap-produk-1.xml', 200, ['<urlset']],

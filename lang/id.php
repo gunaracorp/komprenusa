@@ -64,6 +64,9 @@ return [
 
     /* Katalog */
     'catalog_title'     => 'Katalog Produk',
+    'hub_categories_desc' => 'Semua kategori sparepart AC, kompresor, dan refrigerant KOMPRESA — pilih kategori untuk melihat produk ready stok, garansi resmi, dan harga grosir.',
+    'hub_brands_desc' => 'Semua merek kompresor & sparepart AC yang didistribusikan KOMPRESA — distributor resmi, garansi resmi, harga grosir, kirim se-Indonesia.',
+    'hub_empty' => 'Belum ada yang bisa ditampilkan — jelajahi katalog produk kami.',
     'filter_all'        => 'Semua',
     'filter_category'   => 'Kategori',
     'filter_brand'      => 'Merek',

@@ -121,6 +121,8 @@ echo "Server: http://127.0.0.1:{$port} ✓\n";
 static $pageMap = [
     '/'              => 'index.html',
     '/produk'        => 'produk.html',
+    '/kategori'      => 'kategori.html',   // indeks kategori (v1.24.1)
+    '/merek'         => 'merek.html',       // indeks merek (v1.24.1)
     '/artikel'       => 'artikel.html',
     '/kontak'        => 'kontak.html',
     '/keranjang'     => 'keranjang.html',

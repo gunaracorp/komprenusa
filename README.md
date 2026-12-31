@@ -8,7 +8,7 @@
 **PUSAT SPAREPART AC & KOMPRESOR AC**
 *« CMS PHP murni — ringan, elegan, animasi penuh, SEO penuh, 3 bahasa, jalan di shared hosting mana pun »*
 
-[![Versi](https://img.shields.io/badge/versi-v1.24.0_KASUARI_EMAS-4f46e5?style=for-the-badge&labelColor=1e1b4b)](#-riwayat-rilis)
+[![Versi](https://img.shields.io/badge/versi-v1.24.1_KASUARI_EMAS_II-4f46e5?style=for-the-badge&labelColor=1e1b4b)](#-riwayat-rilis)
 [![PHP](https://img.shields.io/badge/PHP-8.2-777bb3?style=for-the-badge&logo=php&logoColor=white)](#persyaratan)
 [![MySQL](https://img.shields.io/badge/DB-MySQL__utf8mb4-4479a1?style=for-the-badge&logo=mysql&logoColor=white)](#-instalasi-5-menit)
 [![Bahasa](https://img.shields.io/badge/i18n-ID_·_EN_·_中文-e4002b?style=for-the-badge)](#-tiga-bahasa)
@@ -18,7 +18,7 @@
 
 **🌐 Situs resmi: [kompresornusa.web.id](https://kompresornusa.web.id) · 📍 Harco Glodok Lt.5 Blok F10, Jl. Hayam Wuruk, Jakarta Barat**
 
-`0 dependensi composer` · `0 build step wajib` · `0 biaya bulanan` · `89 file PHP` · `1 CSS + 1 JS` (storefront) + `1 CSS + 1 JS` konsol admin · `10 animasi @keyframes + 10 interaksi JS` · `Installer web 4 langkah`
+`0 dependensi composer` · `0 build step wajib` · `0 biaya bulanan` · `90 file PHP` · `1 CSS + 1 JS` (storefront) + `1 CSS + 1 JS` konsol admin · `10 animasi @keyframes + 10 interaksi JS` · `Installer web 4 langkah`
 
 **[🚀 Mulai](#-instalasi-5-menit) · [✨ Fitur](#-fitur-dari-hulu-ke-hilir) · [💬 Sistem WhatsApp](#-sistem-whatsapp-dari-hulu-ke-hilir) · [🎬 Animasi](#-animasi--interaksi-lengkap) · [🗺️ Peta Kode](#-peta-kode) · [🌍 Tiga Bahasa](#-tiga-bahasa) · [📈 SEO](#-seo-5-lapis) · [🛠️ Admin](#-admin-cms) · [📖 Tutorial](docs/TUTORIAL-LENGKAP.md) · [🚢 Deploy](#-devops-dari-git-ke-situs-live)**
 
@@ -48,7 +48,7 @@
 
 | Item | Nilai | Catatan |
 |---|---|---|
-| **PHP** | **8.2** — standar yang diuji & disarankan | 8.1/8.3 juga lolos; installer menolak < 8.0 secara keras (halaman 503 trilingual). **Seluruh repo di-lint `php -l` di PHP 8.2 — 89/89 file OK, tanpa fitur PHP 8.3+.** |
+| **PHP** | **8.2** — standar yang diuji & disarankan | 8.1/8.3 juga lolos; installer menolak < 8.0 secara keras (halaman 503 trilingual). **Seluruh repo di-lint `php -l` di PHP 8.2 — 90/90 file OK, tanpa fitur PHP 8.3+.** |
 | **Ekstensi PHP** | `pdo_mysql` *atau* `pdo_sqlite`, `mbstring`, `gd` (WebP aktif), `json` | Semua default di shared hosting umum; installer memeriksa di Langkah 1 |
 | **Database** | MySQL 5.7+ / MariaDB 10.3+ (`utf8mb4`) **atau SQLite** | SQLite = mode demo/dev tanpa server DB |
 | **Web server** | Apache + `mod_rewrite` (pretty URL) | Tanpa mod_rewrite pun jalan: mode kompatibilitas `/index.php/produk` |
@@ -224,7 +224,7 @@ komprenusa/
 ├── lang/
 │   ├── id.php · en.php · zh.php    ← 325 kunci UI × 3 bahasa (sama persis)
 │   └── installer.php        ← teks installer × 3 bahasa
-├── views/                  ← 20 view storefront + 5 partial (header, footer, product-card, bottom-nav, wa-widget)
+├── views/                  ← 21 view storefront + 5 partial (header, footer, product-card, bottom-nav, wa-widget)
 ├── admin/                  ← front controller + layout konsol (treeview, rail, ⌘K, panel kanan) + 32 view (25 modul)
 ├── assets/
 │   ├── css/kompresa.css    ← design system «UNGU BIRU» (72,6 KB sumber — 10 keyframes)
@@ -359,7 +359,7 @@ Login di `/admin` — sesi `httponly` + regenerasi ID saat login + *throttle* an
 
 32 tabel MySQL InnoDB `utf8mb4_unicode_ci` (kompatibel penuh 中文): `settings`, `users`, `categories`, `brands`, `products`, `articles`, `pages`, `faqs`, `testimonials`, `contact_messages`, `contact_rate`, `redirects`, `media`, `audit_log`, `view_stats`, `seo_404s`, `documents` (penjualan), `api_rate`, `migrations`, `tags` + `product_tags` (#38), `revisions` (#56), `banners` (#69), `price_history` (#37), `branches` + `product_stock` (#95), `bundles` + `bundle_items` (#39), `stock_moves` (mutasi gudang), `heat_events` (heatmap-lite #67), `customers` + `customer_quotes` (portal reseller #97). Kolom konten memakai pasangan `*_id / *_en / *_zh`. Index performa di katalog siap tumbuh 20.000+ produk.
 
-**Migrasi formal** (`app/migrations.php` — **18 migrasi** + CLI `php migrate.php`) berjalan otomatis tiap request — DB lama otomatis dapat tabel & kolom baru saat update kode, tanpa SQL manual. Migrasi terakhir `202612300001`: upsert idempoten produk unggulan **Copeland ZR250KCE-TWD-522 20PK** (6 foto unit asli) — tayang otomatis di DB live begitu deploy; harga & riwayat tidak disentuh.
+**Migrasi formal** (`app/migrations.php` — **21 migrasi** + CLI `php migrate.php`) berjalan otomatis tiap request — DB lama otomatis dapat tabel & kolom baru saat update kode, tanpa SQL manual. Migrasi terakhir `202612310003-admin-todos`: tabel `admin_todos` untuk tugas pribadi per pengguna di dasbor admin (v1.24.0). Sebelumnya `202612300001`: upsert idempoten produk unggulan **Copeland ZR250KCE-TWD-522 20PK** (6 foto unit asli) — harga & riwayat tidak disentuh.
 
 ---
 
@@ -383,14 +383,14 @@ Pipeline minify (#13): layout otomatis memakai `assets/dist/kompresa.min.css` + 
 flowchart LR
     G["💻 git push origin main"] --> GH["🐙 GitHub Actions<br/>Lint PHP 8.2 + cPanel Autodeploy"]
     GH -->|hijau| CR["⏰ Cron cPanel Tier 2<br/>(≤15 menit) git pull + deploy"]
-    CR --> MG["🧬 migrasi otomatis<br/>18 migrasi idempoten"]
+    CR --> MG["🧬 migrasi otomatis<br/>21 migrasi idempoten"]
     MG --> DST["📦 dist cache-busting<br/>ASSET_VER bump"]
     DST --> LIVE["🌐 kompresornusa.web.id<br/>/status.json health"]
     G -.->|deploy.sh --staging| STG["🕶️ Staging<br/>noindex otomatis"]
     LIVE -.->|masalah| RB["↩️ rollback.sh 1-klik"]
 ```
 
-- **CI**: `.github/workflows/lint.yml` — lint 89 file PHP di PHP 8.2 + guard regresi admin tiap push; `.github/workflows/cpanel-deploy.yml` — autodeploy best-effort (WAF hosting bisa menantang UAPI GitHub — makanya ada **cron Tier 2** sebagai jalur utama, terbukti deploy ≤15 menit).
+- **CI**: `.github/workflows/lint.yml` — lint 90 file PHP di PHP 8.2 + guard regresi admin tiap push; `.github/workflows/cpanel-deploy.yml` — autodeploy best-effort (WAF hosting bisa menantang UAPI GitHub — makanya ada **cron Tier 2** sebagai jalur utama, terbukti deploy ≤15 menit).
 - **Health**: `GET /status.json` → `{"version":"1.16.0","codename":"BEO EMAS","database":"ok","php":"8.2.37"}`.
 - **Staging**: `deploy.sh --staging` → subdomain staging dengan `noindex` otomatis (#72).
 - **Rollback**: `rollback.sh` 1-klik ke rilis sebelumnya (#73).
@@ -400,13 +400,14 @@ flowchart LR
 
 ## 🧪 Pengujian
 
-- **Lint**: 89 file PHP di-lint `php -l` di **PHP 8.2** — semua OK; tanpa fitur PHP 8.3+ (scan `json_validate`, `#[\Override]`, dll bersih).
-- **Smoke test resmi**: 17 rute storefront/API di server `php -S router.php` (PHP 8.2 + SQLite) — semua 200/302 benar, log error bersih.
+- **Lint**: 90 file PHP di-lint `php -l` di **PHP 8.2** — semua OK; tanpa fitur PHP 8.3+ (scan `json_validate`, `#[\Override]`, dll bersih).
+- **Smoke test resmi**: 23 cek storefront/API di server `php -S router.php` (PHP 8.2 + SQLite) — semua 200/302 benar, log error bersih.
 - **QA visual**: beranda, katalog, detail produk, artikel, admin — di-screenshot desktop 1440px & mobile 390px dengan browser sungguhan.
 - **Uji interaksi WA**: headless — klik CTA WA produk → panel 2 akun terbuka, pesan produk asli tersalin ke kedua kontak (2 kontak resmi sejak v1.9.6).
 - **Uji v5 (headless, browser asli)**: upload 2 file galeri → tersimpan 2 gambar urut benar (fix token `{{upload:N}}`); draf otomatis → reload → panel "Pulihkan" mengembalikan seluruh field + urutan galeri; pencari global `?q=copeland` → 8 kandidat → klik → `/admin/produk/edit/{id}`; import 20.096 baris CSV → 2 detik, 0 ditolak; slug kapital → 301.
 - **CI**: `.github/workflows/lint.yml` menjalankan lint PHP 8.2 + JS/JSON + guard keamanan, storefront, dan **konsol admin** di setiap push.
 - **Uji konsol admin v1.24.0 (headless, browser asli)**: 108 pemeriksaan end-to-end — menu/rail/tema/aksen, alat kartu + persistensi, panel kanan, tugas via API (CSRF), palet ⌘K, Kanban seret-letakkan, kotak masuk, peran editor, ponsel 390px, tanpa-JavaScript, sapuan 37 rute admin — semua lolos, log error PHP kosong.
+- **Uji storefront v1.24.1 (headless)**: total 124 pemeriksaan end-to-end — +16: indeks kategori (10 kartu) & merek (58 logo) dalam ID/EN/ZH, **seluruh 108 tautan internal beranda bukan 404/5xx**, daftar isi artikel = jumlah heading & anchor cocok; smoke 23/23; log error PHP kosong.
 - Alat bantu: `tools/smoke_test.php` · `tools/check_links.php` · `cek-kompresa.php` (diagnosa mandiri) · `scripts/uptime_monitor.py` (monitor uptime).
 
 ---
@@ -432,6 +433,7 @@ Data & aset dipanen lalu diperluas terus-menerus: kini **739 produk ter-seed + m
 
 | Versi | Codename | Tanggal | Ringkasan |
 |---|---|---|---|
+| v1.24.1 | 🦤 **KASUARI EMAS II** | 2026-12-31 | **Perbaikan storefront** — tautan menu "Kategori" & "Merek" yang 404 kini membuka halaman indeks kategori & merek (trilingual, masuk sitemap), daftar isi artikel yang tak pernah tampil diperbaiki; smoke 23 cek, e2e 124. Tanpa perubahan header/CSS/JS. |
 | v1.24.0 | 🦤 **KASUARI EMAS** | 2026-12-31 | **Konsol Admin** — pola AdminLTE 4 + Gentelella v4 (MIT) diadopsi ke panel admin: menu berkelompok + mode rail + cari menu, breadcrumb, dropdown notifikasi/akun, panel kanan Preferensi/Tugas/Pintasan, palet perintah Ctrl+K, alat kartu, toast, tema terang/gelap/otomatis, 8 warna aksen; dasbor baru (KPI + sparkline, grafik/donat SVG, feed, tugas, kalender, **Kesehatan Sistem**); Papan Kanban penjualan seret-letakkan; kotak masuk berfolder. Fix: dasbor 500 bila ada dokumen, dan halaman Pengunjung 500 sejak v1.17.0 (tanpa `?d=`). Hanya panel admin — storefront tak tersentuh. |
 | v1.23.0 | 🐦 **JALAK EMAS** | 2026-12-31 | Tombol 🛠 Perbaiki Izin File (chmod massal sekali klik), regen tidak mengunci ulang file, satu konfirmasi hapus, progress upload jujur |
 | v1.22.0 | 🐦 **MURAI EMAS** | 2026-12-31 | Fix gambar upload 403 di storefront (chmod setelah tulis), anti gambar duplikat (sha1), anti produk duplikat (SKU) |

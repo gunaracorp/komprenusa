@@ -389,6 +389,37 @@ switch (true) {
         view('catalog', array_merge(['f' => $f, 'tag' => $tg], $result, ['cats' => all_categories(), 'brands' => all_brands()]));
         break;
 
+    /* Indeks kategori (v1.24.1) — tautan "Kategori" di menu Produk (desktop & mobile)
+       sebelumnya 404 karena hanya /kategori/<slug> yang punya rute. */
+    case $path === '/kategori':
+        $allCats = all_categories();
+        $hubCats = array_values(array_filter($allCats, static fn(array $c): bool => (int)$c['product_count'] > 0)) ?: $allCats;
+        seo_set([
+            'title'       => t('nav_categories') . ' — ' . t('catalog_title'),
+            'description' => t('hub_categories_desc'),
+            'jsonld'      => [
+                jsonld_organization(),
+                jsonld_breadcrumbs([t('home') => '/', t('nav_products') => '/produk', t('nav_categories') => null]),
+            ],
+        ]);
+        view('hub', ['kind' => 'kategori', 'items' => $hubCats]);
+        break;
+
+    /* Indeks merek (v1.24.1) — tautan "Merek" di menu Produk sebelumnya 404 */
+    case $path === '/merek':
+        $allBrands  = all_brands();
+        $hubBrands  = array_values(array_filter($allBrands, static fn(array $b): bool => (int)$b['product_count'] > 0)) ?: $allBrands;
+        seo_set([
+            'title'       => t('nav_brands') . ' — ' . t('catalog_title'),
+            'description' => t('hub_brands_desc'),
+            'jsonld'      => [
+                jsonld_organization(),
+                jsonld_breadcrumbs([t('home') => '/', t('nav_products') => '/produk', t('nav_brands') => null]),
+            ],
+        ]);
+        view('hub', ['kind' => 'merek', 'items' => $hubBrands]);
+        break;
+
     /* Landing kategori */
     case count($seg) === 2 && $seg[0] === 'kategori' && $seg[1] !== '':
         $cat = category_by_slug(urldecode($seg[1]));

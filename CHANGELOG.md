@@ -2,6 +2,28 @@
 
 Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer 2.0.0 · zona waktu Asia/Jakarta.
 
+## [1.24.1] — 2026-12-31 (KASUARI EMAS II)
+
+> **Perbaikan storefront** — dua tautan menu yang 404 dan daftar isi artikel yang tidak pernah tampil, ditemukan saat memeriksa situs produksi setelah deploy v1.24.0. Tanpa perubahan pada header, CSS, JS, panel admin, dan tanpa migrasi.
+
+### Fixed
+- **Tautan menu "Kategori" & "Merek" 404** — menu "Produk" (mega-menu desktop & menu mobile di `views/partials/header.php`) menaut ke `/kategori` dan `/merek`, padahal hanya `/kategori/<slug>` dan `/merek/<slug>` yang punya rute. Kini rute `/kategori` = **indeks kategori** (kartu: ikon, deskripsi, jumlah produk) dan rute `/merek` = **indeks merek** (logo + nama) di `views/hub.php`, memakai ulang kartu beranda; trilingual ID/EN/ZH (`hub_categories_desc`, `hub_brands_desc`, `hub_empty`); breadcrumb visual + JSON-LD. Kategori/merek tanpa produk tayang disembunyikan (bila semua kosong → daftar lengkap); tanpa data → tautan ke katalog. File header **tidak** disentuh (guard regresi header di CI tetap lolos).
+- **Daftar isi (TOC) artikel tidak pernah tampil** — `views/article.php` membaca `$a['content']`, padahal konten artikel tersimpan per bahasa (`content_id/_en/_zh`); `toc_items('')` selalu kosong dan setiap kunjungan artikel mencatat peringatan PHP "Undefined array key content" di `data/logs/app.log`. Kini TOC (Roadmap #53) tampil bila artikel punya ≥3 heading dan cocok satu-per-satu dengan anchor heading; log bersih.
+
+### Added
+- `/kategori` & `/merek` masuk `sitemap.xml` (weekly, prioritas 0.8, dengan hreflang).
+- `tools/build-demo.php` ikut membuat `kategori.html` / `merek.html` per bahasa untuk demo statis.
+- `tools/smoke_test.php` +2 cek (Indeks kategori, Indeks merek) → 23 cek.
+
+### Changed
+- Versi **1.24.1 «KASUARI EMAS II»** (`KOMPRESA_VERSION`, `KOMPRESA_CODENAME`, `KOMPRESA_ASSET_VER`, `VERSION`).
+- README: angka yang tercecer diperbarui — 90 file PHP (89 + `views/hub.php`), 21 view storefront, 21 migrasi (bagian Database & diagram Evolusi masih menulis 18), migrasi terakhir `202612310003-admin-todos`, smoke 23 cek, baris Riwayat Rilis.
+
+### Verification
+- **Produksi (Chromium headless, melewati challenge WAF)**: v1.24.0 terpasang — homepage, katalog, artikel, kontak, keranjang, bundling, 3 halaman kategori, login admin: 200 dengan aset `?v=1.24.0`; homepage render normal (bukan blank). Dua tautan menu → 404 (patch ini). Satu-satunya error konsol (`script MIME text/html`) hanya muncul di produksi tanpa satu pun respons gagal dari aset situs (lokal: nol) → berasal dari lapisan WAF hosting, bukan kode situs.
+- **Lokal (SQLite, PHP 8.2)**: `php -l` bersih; `/kategori` 200 (10 kartu), `/merek` 200 (58 merek), varian `/en/` & `/zh/` 200, `/kategori/` (garis miring) 200; sitemap memuat keduanya; smoke 23/23; e2e 124/124 (+16 baru: indeks kategori/merek, **108 tautan internal beranda semua bukan 404/5xx**, TOC artikel 12/12 heading & anchor cocok); `data/logs/app.log` kosong; screenshot desktop 1366px & ponsel 390px diperiksa.
+- **Batas**: uji lokal memakai SQLite, bukan MySQL produksi (query hanya `SELECT` yang sudah ada, tanpa fungsi vendor); pemilik disarankan menjalankan `tools/check_links.php` setelah deploy. Trigger deploy Tier 3 ditolak WAF hosting (respons halaman login, bukan JSON) — deploy efektif lewat cron Tier 2 ≤15 menit.
+
 ## [1.24.0] — 2026-12-31 (KASUARI EMAS)
 
 > **Konsol Admin** — fitur & pola interaksi dari [AdminLTE 4](https://adminlte.io/themes/v4/) (MIT) dan [Gentelella v4](https://github.com/ColorlibHQ/gentelella) (MIT) diadopsi ke panel admin KOMPRESA: menu berkelompok + mode rail, palet perintah ⌘K, panel preferensi, kartu KPI + grafik/donat SVG, tugas, kalender jadwal, Kesehatan Sistem, papan Kanban, kotak masuk, tema Light/Dark/Auto dan warna aksen. **Semuanya vanilla (tanpa jQuery/CDN), progressive enhancement, dan hanya menyentuh panel admin — storefront, header, dan jalur bisnis lain tidak diubah.**

@@ -1,6 +1,8 @@
 <?php
 /** Detail artikel — markdown render + TOC otomatis (#53) + related. Variabel: $a, $related */
-$toc = toc_items((string)$a['content']);
+/* v1.24.1: konten artikel tersimpan per bahasa (content_id/_en/_zh) — akses langsung $a['content']
+   tidak pernah ada (peringatan PHP + TOC selalu kosong). Gunakan tf() seperti baris render di bawah. */
+$toc = toc_items(tf($a, 'content'));
 ?>
 <section class="section page-head">
     <div class="wrap narrow">

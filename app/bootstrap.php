@@ -15,9 +15,9 @@ declare(strict_types=1);
 date_default_timezone_set('Asia/Jakarta');
 
 define('KOMPRESA_ROOT', dirname(__DIR__));
-define('KOMPRESA_VERSION', '1.24.0');
-define('KOMPRESA_CODENAME', 'KASUARI EMAS');
-define('KOMPRESA_ASSET_VER', '1.24.0');
+define('KOMPRESA_VERSION', '1.24.1');
+define('KOMPRESA_CODENAME', 'KASUARI EMAS II');
+define('KOMPRESA_ASSET_VER', '1.24.1');
 define('KOMPRESA_LANGS', ['id', 'en', 'zh']);
 
 error_reporting(E_ALL);

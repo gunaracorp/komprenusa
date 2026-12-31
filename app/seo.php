@@ -474,6 +474,8 @@ function sitemap_xml(): string
     $alts = fn(string $p) => seo_alternates($p);
     $add('/', 'daily', 1.0, $alts('/'));
     $add('/produk', 'daily', 0.9, $alts('/produk'));
+    $add('/kategori', 'weekly', 0.8, $alts('/kategori'));   /* indeks kategori (v1.24.1) */
+    $add('/merek', 'weekly', 0.8, $alts('/merek'));         /* indeks merek (v1.24.1) */
     $add('/bundling', 'weekly', 0.6, $alts('/bundling'));
     $add('/artikel', 'daily', 0.8, $alts('/artikel'));
     $add('/kontak', 'monthly', 0.6, $alts('/kontak'));

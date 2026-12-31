@@ -64,6 +64,9 @@ return [
 
     /* Catalog */
     'catalog_title'     => 'Product Catalog',
+    'hub_categories_desc' => 'All KOMPRESA categories of AC spare parts, compressors and refrigerants — pick a category to browse in-stock products with official warranty.',
+    'hub_brands_desc' => 'All compressor and AC spare-part brands distributed by KOMPRESA — authorized distributor, official warranty, wholesale prices, shipping Indonesia-wide.',
+    'hub_empty' => 'Nothing to show yet — browse our product catalog instead.',
     'filter_all'        => 'All',
     'filter_category'   => 'Category',
     'filter_brand'      => 'Brand',

@@ -8,6 +8,30 @@
 
 ---
 
+## Sesi 2026-12-31 (XXII) — v1.24.1 «KASUARI EMAS II»: tautan menu Kategori/Merek (404) + daftar isi artikel
+
+**Pemicu:** setelah v1.24.0 tayang, situs produksi dirayapi dengan Chromium headless (curl mentah hanya mendapat challenge WAF "One moment, please…"). Hasil: 13 halaman publik 200 dengan aset `?v=1.24.0`, tetapi dua tautan menu "Produk" (`/kategori`, `/merek`) 404, dan sapuan tautan membuka peringatan PHP di halaman artikel. Keduanya sudah ada sebelum rilis ini (commit v1.24.0 tidak menyentuh storefront).
+
+### Perubahan per file
+- `index.php` — rute `$path === '/kategori'` & `$path === '/merek'` (indeks) sebelum "Landing kategori"; hanya kategori/merek dengan produk tayang, fallback ke daftar lengkap bila semua kosong; `seo_set` + breadcrumb JSON-LD.
+- `views/hub.php` (baru) — satu view untuk kedua indeks; memakai ulang `.cat-grid/.cat-card` & `.logo-grid/.logo-card` (tanpa CSS/JS baru).
+- `views/article.php` — `toc_items(tf($a, 'content'))` menggantikan `$a['content']` yang tidak ada (kolom per bahasa).
+- `lang/id.php`, `lang/en.php`, `lang/zh.php` — `hub_categories_desc`, `hub_brands_desc` (≤160 karakter), `hub_empty`.
+- `app/seo.php` — 2 entri sitemap + hreflang. `tools/build-demo.php` — 2 halaman demo. `tools/smoke_test.php` — 2 cek (21 → 23).
+- `app/bootstrap.php`, `VERSION` — 1.24.1 «KASUARI EMAS II». `README.md` (badge, 90 file PHP, 21 view, 21 migrasi, smoke 23, e2e 124, baris rilis), `CHANGELOG.md`.
+
+### Bukti (lokal, PHP 8.2 + SQLite)
+- `php -l` bersih untuk 11 file PHP yang berubah; `node --check` e2e.
+- `/kategori` 200 (10 kartu), `/merek` 200 (58 logo), `/en/…` & `/zh/…` 200; log error PHP kosong sebelum & sesudah.
+- Smoke 23/23 · e2e 124/124 (108 lama + 16 baru, termasuk "108 tautan internal beranda bukan 404/5xx" dan TOC artikel 12/12) · screenshot desktop 1366px & ponsel 390px diperiksa.
+- Cabang `fix/hub-kategori-merek-v1.24.1` → CI Lint → fast-forward ke `main` (cron Tier 2 menarik ≤15 menit).
+
+### Keputusan
+- Header storefront **tidak** disentuh: perbaikan berupa rute baru, bukan mengubah tautan (kebijakan guard regresi header setelah insiden v1.21.0).
+- Cabang lama pemilik tidak dihapus (isinya sudah di `main`); cabang kerja sendiri `feat/admin-console-v1.24.0` dihapus setelah tergabung.
+
+---
+
 ## Sesi 2026-12-31 (XXI) — v1.24.0 «KASUARI EMAS»: Konsol Admin (pola AdminLTE 4 + Gentelella v4)
 
 **Permintaan pemilik:** maksimalkan situs dengan mengadopsi fitur dari [AdminLTE 4](https://adminlte.io/themes/v4/) dan [Gentelella](https://github.com/ColorlibHQ/gentelella); gabungkan cabang bila ada yang diperlukan (cabang akan dihapus, tinggal `main`); dorong ke GitHub.

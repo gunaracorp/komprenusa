@@ -4,6 +4,30 @@
 
 ---
 
+## Sesi 2026-12-31 (XII) — v1.19.1 «NUSA SIGNATURE FLEX»: header ringkas + dropdown mobile
+
+**Permintaan pemilik:** hapus ikon favorit/love dan tombol WhatsApp dari header; tambahkan dropdown jika memungkinkan; pastikan responsif di semua perangkat; dorong perubahan langsung ke `main`.
+
+### Perubahan per file
+- `views/partials/header.php` — ikon favorit dan CTA WhatsApp dihapus dari header desktop serta drawer; drawer kini mengelompokkan katalog dan halaman CMS dinamis dalam accordion `details/summary`; pencarian, keranjang, bahasa dan tautan inti tetap ada.
+- `assets/css/kompresa.css` — style tombol header yang dihapus dibersihkan; style accordion dibuat responsif, mudah disentuh, dan tetap mendukung focus-visible/reduced-motion.
+- `assets/js/kompresa.js` — pengelolaan dropdown diperluas ke accordion mobile: satu menu terbuka, klik luar dan Escape menutup.
+- `assets/dist/kompresa.min.css|js` — dibangun ulang dengan algoritma pipeline `tools/minify.php`.
+- `app/bootstrap.php`, `VERSION`, `assets/sw.js` — versi dan cache dinaikkan ke 1.19.1.
+- `README.md`, `CHANGELOG.md`, `docs/HEADER-UX.md`, `.github/workflows/lint.yml` — rilis, spesifikasi UX, dan regression guard diselaraskan.
+
+### Fitur yang dipertahankan
+- Route Beranda, Produk, Kategori, Merek, Bundling, Area Kirim, Artikel, Kontak, serta halaman CMS dinamis.
+- Search autocomplete `#dq/#suggest`, badge keranjang `#cartBadge`, pemilih bahasa ID/EN/ZH.
+- Wishlist/favorit pada kartu produk dan tombol WhatsApp pada konten situs tidak dihapus; penghapusan hanya berlaku pada kontrol di header/drawer.
+
+### Verifikasi dan batasan
+- Validasi statis dilakukan sebelum push: struktur menu, kontrol yang dihapus, hook penting, dan kesesuaian hasil minify diperiksa.
+- GitHub Actions menjadi pemeriksaan PHP lint, JavaScript syntax, JSON, keamanan maintenance, dan regression header.
+- Screenshot/browser E2E dan verifikasi visual hosting produksi harus dibedakan dari lint CI; hasilnya hanya dinyatakan lulus bila run terkait memang sukses.
+
+---
+
 ## Sesi 2026-12-31 (XI) — v1.19.0 «NUSA SIGNATURE»: redesain struktur header storefront
 
 **Permintaan pemilik:** header/menu terasa jadul dan tidak menarik; minta revisi total yang lebih rapi dan elegan.

@@ -4,7 +4,37 @@
 
 ---
 
-## Sesi 2026-12-31 (X) — v1.18.0 «CENDERAWASIH EMAS»: header standar internasional + migrasi palet brand
+## Sesi 2026-12-31 (XI) — v1.19.0 «NUSA SIGNATURE»: redesain struktur header storefront
+
+**Permintaan pemilik:** header/menu terasa jadul dan tidak menarik; minta revisi total yang lebih rapi dan elegan.
+
+### Audit sumber sebelum perubahan
+- Branch utama pada saat audit berada di v1.18.0.
+- Header sebelumnya hanya menampilkan Beranda, Produk, Artikel, halaman dinamis, dan Kontak; Kategori, Merek, Bundling, serta Area Kirim tidak terlihat jelas sebagai jalur katalog utama.
+- Aksi desktop (search, cart, favorit, bahasa, WhatsApp) berada pada baris yang sama dengan tautan; semakin banyak halaman dinamis, ruang navigasi menjadi padat.
+- Website live tidak dapat dibaca melalui browser riset pada sesi ini; evaluasi visual live dan screenshot lintas perangkat tidak diklaim.
+
+### Perubahan per file
+- `views/partials/header.php` — utility rail, nav ringkas, mega-menu Katalog ID/EN/ZH, menu Informasi dari halaman dinamis, mobile drawer dengan shortcut Kategori/Merek/Bundling/Area Kirim.
+- `assets/css/kompresa.css` — signature header, hierarchy nav, mega-menu, search, CTA, sticky shrink, utility strip, responsive layout tablet/mobile, focus-visible dan reduced-motion.
+- `assets/js/kompresa.js` — dropdown desktop single-open, close on outside click/Escape, mobile drawer aria-hidden/aria-modal, focus management, focus trap, Escape, scrim dan scroll lock.
+- `assets/dist/kompresa.min.css|js` — dibangun ulang menggunakan algoritma pipeline `tools/minify.php`.
+- `app/bootstrap.php` + `VERSION` — versi 1.19.0 «NUSA SIGNATURE»; `KOMPRESA_ASSET_VER` dinaikkan.
+- `assets/sw.js` — cache name Service Worker dinaikkan agar aset lama tidak tertahan.
+- `README.md`, `CHANGELOG.md`, `docs/HEADER-UX.md` — fitur, QA dan versi didokumentasikan.
+
+### Integritas fitur yang dipertahankan
+- Route /produk, /kategori, /merek, /bundling, /area-layanan, /artikel, /kontak, dan halaman CMS dinamis.
+- ID autocomplete #dq/#suggest, badge keranjang #cartBadge, class .fav-badge, language switch, serta CTA WhatsApp.
+
+### Verifikasi dan batasan
+- Branch kerja: `feat/signature-premium-header`.
+- Pemeriksaan sumber memastikan route dan hook selector lama dipertahankan.
+- PHP lint, node syntax, GitHub Actions, browser screenshot/responsive E2E, serta pemeriksaan staging/live harus diselesaikan sebelum merge/deploy.
+
+---
+
+## Sesi 2026-12-31 (X) «CENDERAWASIH EMAS»: header standar internasional + migrasi palet brand
 
 **Permintaan pemilik:** header rapi standar internasional di semua device (desktop terasa tidak nyaman, mobile harus terbaik), warna disesuaikan logo resmi; 5 file logo master dilampirkan.
 

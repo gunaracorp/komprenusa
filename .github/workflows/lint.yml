@@ -90,3 +90,19 @@ jobs:
             exit 1
           fi
           echo "MAINTENANCE_SECURITY_GUARDS_OK"
+
+      - name: Storefront header regression checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          grep -Fq 'nav-mega-panel' views/partials/header.php
+          grep -Fq 'id="dq"' views/partials/header.php
+          grep -Fq 'id="suggest"' views/partials/header.php
+          grep -Fq 'id="cartBadge"' views/partials/header.php
+          grep -Fq 'class="fav-badge"' views/partials/header.php
+          grep -Fq 'aria-modal="true"' views/partials/header.php
+          grep -Fq 'navPages' views/partials/header.php
+          grep -Fq 'header-drop' assets/js/kompresa.js
+          grep -Fq 'focus trap' docs/HEADER-UX.md
+          grep -Fq 'kompresa-v1.19.0' assets/sw.js
+          echo "STOREFRONT_HEADER_REGRESSION_OK"

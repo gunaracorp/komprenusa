@@ -317,6 +317,14 @@ if ($aroute === '/produk/simpan' && $_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
     }
+    /* v1.19.0 — sanitasi entri galeri: hanya path internal "/" atau URL http,
+       tanpa token sisa, maks 255 char — entri sampah tidak pernah lagi masuk
+       DB dan merusak <img> di halaman produk. */
+    $images = array_values(array_unique(array_filter($images, fn($im) =>
+        is_string($im) && $im !== ''
+        && (str_starts_with($im, '/') || str_starts_with($im, 'http'))
+        && !str_contains($im, '{')
+        && mb_strlen($im) <= 255)));
     $imgNote = '';
     if (count($images) > 7) {
         $imgNote = ' — galeri dibatasi 7 gambar, ' . (count($images) - 7) . ' kelebihan dipotong';
@@ -331,6 +339,12 @@ if ($aroute === '/produk/simpan' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         $imgNote .= $GLOBALS['__upload_warn'] ? (' Detail: ' . implode('; ', $GLOBALS['__upload_warn'])) : '';
     } elseif ($GLOBALS['__upload_warn'] ?? []) {
         $imgNote .= ' ⚠️ ' . implode('; ', $GLOBALS['__upload_warn']);
+    }
+    if (!empty($GLOBALS['kompresa_upload_fail'])) {
+        /* v1.19.0 — alasan kegagalan disk SELALU terlihat di flash admin
+           (dulu tertimpa pesan placeholder → admin tidak tahu kenapa gambar
+           tidak muncul). */
+        $imgNote .= ' ⚠️ UPLOAD GAGAL: ' . $GLOBALS['kompresa_upload_fail'] . ' — perbaiki izin lalu tambahkan ulang gambarnya.';
     }
     $now = date('c');
     $vals = [
@@ -417,7 +431,14 @@ if ($aroute === '/produk/simpan' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
     product_stock_sync($id, $branchQty);
-    aflash(t('a_saved_ok') . ($publishNow ? ' 🚀 Produk langsung diterbitkan.' : '') . $imgNote);
+    /* v1.19.0 KUCIAK EMAS — setiap gambar baru yang diupload otomatis
+       terdaftar di Media Library (folder "produk"), jadi galeri media
+       selalu memuat semua gambar produk yang pernah diunggah. */
+    $medNew = media_register_bulk(array_values($upsMap), 'produk', (string)$vals['name_id']);
+    $editorNote = !$publishNow && ($GLOBALS['__admin_role'] ?? '') === 'editor'
+        ? ' ⏳ Tersimpan sebagai DRAF — menunggu admin menerbitkan.' : '';
+    $medNote = $medNew > 0 ? " 🖼️ {$medNew} gambar masuk Media Library." : '';
+    aflash(t('a_saved_ok') . ($publishNow ? ' 🚀 Produk langsung diterbitkan.' : '') . $editorNote . $medNote . $imgNote);
     aback(u('/admin/produk/edit/' . $id));
 }
 
@@ -1778,26 +1799,25 @@ if (preg_match('~^/pesan/hapus/(\d+)$~', $aroute, $m) && $_SERVER['REQUEST_METHO
 if ($aroute === '/media') {
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         csrf_guard();
-        $rel = handle_image_upload('file', 'media', (string)($_POST['folder'] ?? ''), isset($_POST['chip']));
-        if ($rel) {
-            /* BUG-5 v1.7.0 (warisan v1.4): prepare INSERT IGNORE di LUAR try
-               melempar exception di SQLite (validasi sintaks saat prepare) →
-               upload media selalu 500 di mode demo. prepare kini di dalam try. */
-            try {
-                $st = $pdo->prepare('INSERT IGNORE INTO media (path, title, size, mime, folder, created_at) VALUES (?,?,?,?,?,?)');
-                $st->execute([$rel, pathinfo($rel, PATHINFO_FILENAME), (int)(@filesize(KOMPRESA_ROOT . $rel) ?: 0), 'image/webp',
-                    mb_substr(trim((string)($_POST['folder'] ?? '')), 0, 120), date('c')]);
-            } catch (PDOException) {
-                try {
-                    $st = $pdo->prepare('INSERT OR IGNORE INTO media (path, title, size, mime, folder, created_at) VALUES (?,?,?,?,?,?)');
-                    $st->execute([$rel, pathinfo($rel, PATHINFO_FILENAME), (int)(@filesize(KOMPRESA_ROOT . $rel) ?: 0), 'image/webp',
-                        mb_substr(trim((string)($_POST['folder'] ?? '')), 0, 120), date('c')]);
-                } catch (Throwable) {
-                }
+        /* v1.19.0 — upload MULTI (WordPress-style): file[] multiple, semua
+           tercatat di tabel media dgn folder/album; kegagalan disk kini
+           selalu dijelaskan (anti path hantu). */
+        $fldMedUp = mb_substr(trim((string)($_POST['folder'] ?? '')), 0, 120);
+        $relMulti = handle_image_uploads('file', 'media', 24, isset($_POST['chip']));
+        $failMed = $GLOBALS['kompresa_upload_fail'] ?? '';
+        $nUp = count($relMulti);
+        if ($nUp > 0) {
+            $reg = media_register_bulk($relMulti, $fldMedUp !== '' ? $fldMedUp : 'media');
+            $msg = "🖼️ {$nUp} file terunggah & masuk Media Library.";
+            if ($reg < $nUp) {
+                $msg .= " ({$reg} baru tercatat, sisanya sudah ada)";
             }
-            aflash(t('a_saved_ok'));
+            if ($failMed !== '') {
+                $msg .= ' ⚠️ Sebagian gagal: ' . $failMed;
+            }
+            aflash($msg);
         } else {
-            aflash('Upload gagal — format harus JPG/PNG/WebP.', false);
+            aflash('Upload gagal — ' . ($failMed !== '' ? $failMed : 'format harus JPG/PNG/WebP/GIF.'), false);
         }
         aback(u('/admin/media', ['q' => $_GET['q'] ?? '', 'folder' => $_GET['folder'] ?? '']));
     }
@@ -1828,8 +1848,102 @@ if ($aroute === '/media') {
     $st->execute($paramsMed);
     $items = $st->fetchAll();
     $folders = $pdo->query("SELECT COALESCE(NULLIF(folder, ''), '—') f, COUNT(*) n FROM media GROUP BY COALESCE(NULLIF(folder, ''), '—') ORDER BY f")->fetchAll();
+    /* Statistik storage (v1.19.0): total file + total MB dari tabel media */
+    $medStats = ['files' => 0, 'mb' => 0.0];
+    try {
+        $stM = $pdo->query('SELECT COUNT(*) c, COALESCE(SUM(size),0) b FROM media');
+        $rM = $stM->fetch();
+        $medStats = ['files' => (int)$rM['c'], 'mb' => round((int)$rM['b'] / 1048576, 1)];
+    } catch (Throwable) {
+    }
+    /* Peta pemakaian (v1.19.0): dihitung SEKALI per halaman dari 3 query ringan,
+       bukan per kartu — tetap cepat walau 20K SKU. */
+    $usageMap = [];
+    try {
+        foreach ($pdo->query('SELECT images FROM products') as $rU) {
+            foreach ((array)(json_decode((string)$rU['images'], true) ?: []) as $imU) {
+                if (is_string($imU)) {
+                    $usageMap[$imU] = ($usageMap[$imU] ?? 0) + 1;
+                }
+            }
+        }
+        foreach ($pdo->query('SELECT cover FROM articles') as $rU) {
+            if (!empty($rU['cover'])) {
+                $usageMap[$rU['cover']] = ($usageMap[$rU['cover']] ?? 0) + 1;
+            }
+        }
+        foreach ($pdo->query('SELECT image FROM banners') as $rU) {
+            if (!empty($rU['image'])) {
+                $usageMap[$rU['image']] = ($usageMap[$rU['image']] ?? 0) + 1;
+            }
+        }
+    } catch (Throwable) {
+    }
     aview('media', ['items' => $items, 'folders' => $folders, 'qMed' => $qMed, 'fldMed' => $fldMed,
-        'totalMed' => $totalMed, 'pageMed' => $pageMed, 'pagesMed' => $pagesMed]);
+        'totalMed' => $totalMed, 'pageMed' => $pageMed, 'pagesMed' => $pagesMed,
+        'medStats' => $medStats, 'usageMap' => $usageMap]);
+    exit;
+}
+
+/* 🔄 Sinkron Media Library (v1.19.0): daftarkan SELURUH gambar galeri semua
+   produk + pindai file di data/uploads yang belum tercatat — galeri media
+   selalu lengkap tanpa kerja manual. */
+if ($aroute === '/media/sinkron' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_guard();
+    $nProd = media_sync_products();
+    $scan  = media_scan_disk();
+    audit('sync', 'media');
+    aflash("🔄 Sinkron selesai — {$nProd} gambar produk terdaftar, {$scan['added']} file dari disk tercatat"
+        . ($scan['orphan'] > 0 ? ", {$scan['orphan']} baris yatim (file hilang) — bersihkan via tombol Yatim." : '.'));
+    aback(u('/admin/media'));
+}
+
+/* 🧹 Bersihkan baris yatim (file-nya sudah tidak ada di disk). */
+if ($aroute === '/media/yatim' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_guard();
+    $nDel = 0;
+    try {
+        foreach ($pdo->query('SELECT id, path FROM media') as $r) {
+            if (!is_file(KOMPRESA_ROOT . $r['path'])) {
+                $pdo->prepare('DELETE FROM media WHERE id = ?')->execute([(int)$r['id']]);
+                $nDel++;
+            }
+        }
+    } catch (Throwable) {
+    }
+    audit('prune', 'media');
+    aflash("🧹 {$nDel} baris yatim dihapus (file-nya tidak ada di disk).");
+    aback(u('/admin/media'));
+}
+
+/* 🔎 Endpoint Media Picker (v1.19.0): JSON untuk modal "Pilih dari Media"
+   di form produk — WordPress-style, paging + pencarian. */
+if ($aroute === '/media/pilih') {
+    header('Content-Type: application/json; charset=utf-8');
+    $qPick = trim((string)($_GET['q'] ?? ''));
+    $pagePick = max(1, (int)($_GET['p'] ?? 1));
+    $perPick = 24;
+    $wPick = '1=1';
+    $pr = [];
+    if ($qPick !== '') {
+        $wPick .= ' AND (title LIKE ? OR path LIKE ?)';
+        $pr = ["%{$qPick}%", "%{$qPick}%"];
+    }
+    $st = $pdo->prepare("SELECT path, title, folder FROM media WHERE {$wPick} ORDER BY id DESC LIMIT " . ($perPick + 1) . ' OFFSET ' . (($pagePick - 1) * $perPick));
+    $st->execute($pr);
+    $rows = $st->fetchAll();
+    $nextPick = count($rows) > $perPick ? $pagePick + 1 : null;
+    $outPick = [];
+    foreach (array_slice($rows, 0, $perPick) as $r) {
+        $thumb = preg_replace('~\.(webp|jpe?g|png|gif)$~i', '-thumb.webp', (string)$r['path']);
+        $outPick[] = [
+            'path'  => $r['path'],
+            'thumb' => is_file(KOMPRESA_ROOT . $thumb) ? $thumb : $r['path'],
+            'title' => (string)$r['title'],
+            'folder'=> (string)$r['folder'],
+        ];
+    }
+    echo json_encode(['items' => $outPick, 'next' => $nextPick], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     exit;
 }
 
@@ -1902,11 +2016,16 @@ if (preg_match('~^/media/hapus/(\d+)$~', $aroute, $m) && $_SERVER['REQUEST_METHO
     $st = $pdo->prepare('SELECT * FROM media WHERE id = ?');
     $st->execute([(int)$m[1]]);
     if ($row = $st->fetch()) {
+        $usedMed = media_usage_count((string)$row['path']);
         @unlink(KOMPRESA_ROOT . $row['path']);
         @unlink(KOMPRESA_ROOT . preg_replace('~\.[a-z]+$~i', '-thumb.webp', (string)$row['path']));
         $pdo->prepare('DELETE FROM media WHERE id = ?')->execute([(int)$m[1]]);
+        aflash(t('a_deleted_ok') . ($usedMed > 0
+            ? " ⚠️ File ini masih dirujuk di {$usedMed} konten — gambar di konten itu kini hilang; ganti gambar produk/artikel terkait."
+            : ''), $usedMed === 0);
+    } else {
+        aflash(t('a_deleted_ok'));
     }
-    aflash(t('a_deleted_ok'));
     aback(u('/admin/media'));
 }
 

@@ -153,6 +153,7 @@ $compText = implode("\n", json_decode((string)($row['compatible'] ?? ''), true) 
                 <div class="media-urlrow">
                     <input type="url" id="mediaUrl" placeholder="Tempel URL gambar — https://… atau /assets/img/…" inputmode="url">
                     <button type="button" class="btn btn-ghost btn-sm" id="mediaAddUrl">+ Tambah</button>
+                    <button type="button" class="btn btn-outline btn-sm" id="mediaPickBtn">🖼️ Pilih dari Media</button>
                 </div>
 
                 <div class="media-meta">
@@ -161,6 +162,22 @@ $compText = implode("\n", json_decode((string)($row['compatible'] ?? ''), true) 
                 </div>
                 <div id="imgUploadInfo" class="img-upload-info"></div>
                 <textarea name="images" id="imgUrls" hidden><?= e($imagesText) ?></textarea>
+
+                <?php /* 🖼️ Media Picker (v1.19.0 KUCIAK EMAS) — pilih gambar dari Media Library */ ?>
+                <div class="pick-modal" id="mediaPickModal" hidden>
+                    <div class="pick-box" role="dialog" aria-label="Pilih dari Media">
+                        <div class="pick-head">
+                            <b>🖼️ Pilih dari Media</b>
+                            <button type="button" class="btn btn-ghost btn-sm" id="mediaPickClose">✕ Tutup</button>
+                        </div>
+                        <input type="search" id="mediaPickQ" class="pick-q" placeholder="Cari gambar di Media Library…" autocomplete="off">
+                        <div class="pick-grid" id="mediaPickGrid"></div>
+                        <div style="text-align:center;padding:6px 12px 12px">
+                            <button type="button" class="btn btn-ghost btn-sm" id="mediaPickMore" hidden>Muat lagi</button>
+                            <span class="muted small" id="mediaPickEmpty" hidden>Belum ada hasil — upload di menu 🖼️ Media atau klik 🔄 Sinkron dari Produk.</span>
+                        </div>
+                    </div>
+                </div>
             </div>
             <script>
             /* Galeri 1–7 WordPress-style (v1.11.0 ELANG JAWA):
@@ -331,6 +348,69 @@ $compText = implode("\n", json_decode((string)($row['compatible'] ?? ''), true) 
             })();
             </script>
         </div>
+
+    <script>
+    /* Media Picker (v1.19.0 KUCIAK EMAS) — pilih gambar dari Media Library:
+       modal + pencarian + paging, klik → masuk galeri (terhubung ke
+       window.__mediaMgr, ikut drag-reorder & sinkron textarea). */
+    (function () {
+        var btn = document.getElementById('mediaPickBtn');
+        var modal = document.getElementById('mediaPickModal');
+        if (!btn || !modal || !window.__mediaMgr) { return; }
+        var grid = document.getElementById('mediaPickGrid');
+        var qIn = document.getElementById('mediaPickQ');
+        var moreBtn = document.getElementById('mediaPickMore');
+        var emptyEl = document.getElementById('mediaPickEmpty');
+        var page = 1, timer = null;
+        function esc(s) {
+            return String(s == null ? '').replace(/[&<>"']/g, function (c) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+            });
+        }
+        function close() { modal.hidden = true; }
+        function load(reset) {
+            if (reset) { page = 1; grid.innerHTML = ''; emptyEl.textContent = 'Memuat…'; emptyEl.hidden = false; }
+            var url = <?= json_encode(u('/admin/media/pilih')) ?> + '?p=' + page + '&q=' + encodeURIComponent(qIn.value.trim());
+            fetch(url, { headers: { 'Accept': 'application/json' } })
+                .then(function (r) { return r.json(); })
+                .then(function (d) {
+                    if (reset) { grid.innerHTML = ''; }
+                    emptyEl.hidden = d.items.length > 0;
+                    if (reset && !d.items.length) { emptyEl.textContent = 'Media Library kosong — upload di menu 🖼️ Media atau klik 🔄 Sinkron dari Produk.'; }
+                    d.items.forEach(function (it) {
+                        var f = document.createElement('button');
+                        f.type = 'button';
+                        f.className = 'pick-item';
+                        f.title = it.title || '';
+                        f.innerHTML = '<img src="' + esc(it.thumb) + '" alt="" loading="lazy">' +
+                            '<small>' + esc((it.title || '').length > 22 ? it.title.slice(0, 22) + '…' : it.title) + '</small>';
+                        f.addEventListener('click', function () {
+                            var items = window.__mediaMgr.getItems();
+                            if (items.length >= 7) { alert('Galeri penuh — maksimal 7 gambar.'); return; }
+                            if (items.indexOf(it.path) !== -1) { alert('Gambar ini sudah ada di galeri produk.'); return; }
+                            items.push(it.path);
+                            window.__mediaMgr.setItems(items);
+                            close();
+                        });
+                        grid.appendChild(f);
+                    });
+                    moreBtn.hidden = !d.next;
+                    moreBtn.onclick = function () { if (d.next) { page = d.next; load(false); } };
+                })
+                .catch(function () { emptyEl.hidden = false; emptyEl.textContent = 'Gagal memuat Media Library — coba lagi.'; });
+        }
+        btn.addEventListener('click', function () { modal.hidden = false; load(true); });
+        document.getElementById('mediaPickClose').addEventListener('click', close);
+        qIn.addEventListener('input', function () {
+            if (timer) { clearTimeout(timer); }
+            timer = setTimeout(function () { load(true); }, 300);
+        });
+        modal.addEventListener('click', function (ev) { if (ev.target === modal) { close(); } });
+        document.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Escape' && !modal.hidden) { close(); }
+        });
+    })();
+    </script>
 
     <script>
     /* ═══════════ DRAF OTOMATIS DI BROWSER (v1.13.0 KEPODANG JAWA) ═══════════

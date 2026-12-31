@@ -270,29 +270,33 @@ function image_save_upload(array $f, string $subdir, bool $chip = false, string 
     if (!in_array($mime, ['image/jpeg', 'image/png', 'image/webp', 'image/gif'], true)) {
         return null;
     }
-    /* Album/folder media (Roadmap #52): label logis di DB (param $folder di wrapper),
-       file tetap di uploads — tidak dipakai di path, tetap identik perilaku lama */
-
-    $dirAbs  = KOMPRESA_ROOT . "/data/uploads/{$subdir}/" . date('Ym');
-    if (!is_dir($dirAbs)) {
-        @mkdir($dirAbs, 0775, true);
+    /* v1.19.0 KUCIAK EMAS — anti "path hantu": kegagalan disk (folder tak
+       writable, disk penuh, GD gagal menulis) kini WAJIB mengembalikan null
+       + ALASAN spesifik di $GLOBALS['kompresa_upload_fail']. Dulu path hantu
+       tersimpan rapi di DB tanpa peringatan → gambar diam-diam rusak di
+       halaman produk. Kini admin selalu melihat penyebabnya di flash. */
+    $fail = function (string $msg): null {
+        $GLOBALS['kompresa_upload_fail'] = $msg;
+        return null;
+    };
+    $subMonth = date('Ym');
+    $dirAbs = KOMPRESA_ROOT . "/data/uploads/{$subdir}/{$subMonth}";
+    if (!is_dir($dirAbs) && !@mkdir($dirAbs, 0775, true) && !is_dir($dirAbs)) {
+        return $fail("folder upload tidak bisa dibuat: data/uploads/{$subdir}/{$subMonth} — periksa izin folder (755) di File Manager");
     }
-    /* Nama file (v1.14.0 GARUDA EMAS): bila $nameBase diisi (slug produk),
-       nama file = nama-produk-kompresornusa-NN — SEO penuh di URL gambar
-       (Google Image Search membaca nama file). Random hex hanya disematkan
-       saat nama sudah terpakai (anti overwrite), bukan di setiap file. */
-    $name = '';
-    if ($nameBase !== '') {
-        $name = mb_substr(slugify($nameBase), 0, 80);
+    if (!is_writable($dirAbs)) {
+        return $fail("folder upload tidak writable: data/uploads/{$subdir}/{$subMonth} — File Manager → Permissions → 755");
     }
+    /* Nama file (v1.14.0 GARUDA EMAS): $nameBase = slug produk →
+       nama-produk-kompresornusa-NN (SEO Google Image Search). Random hex
+       hanya saat nama sudah terpakai (anti overwrite file lama). */
+    $name = $nameBase !== '' ? mb_substr(slugify($nameBase), 0, 80) : '';
     if ($name === '') {
         $name = date('Ymd-His') . '-' . bin2hex(random_bytes(4));
     } else {
-        /* anti tabrakan nama: file lama bernama sama tidak boleh tertimpa */
-        $dirNm = KOMPRESA_ROOT . "/data/uploads/{$subdir}/" . date('Ym');
         $bentrok = false;
         foreach (['webp', 'jpg', 'png', 'gif'] as $eNm) {
-            if (is_file("{$dirNm}/{$name}.{$eNm}") || is_file("{$dirNm}/{$name}-thumb.{$eNm}")) {
+            if (is_file("{$dirAbs}/{$name}.{$eNm}") || is_file("{$dirAbs}/{$name}-thumb.{$eNm}")) {
                 $bentrok = true;
                 break;
             }
@@ -306,8 +310,10 @@ function image_save_upload(array $f, string $subdir, bool $chip = false, string 
     if (!$img) {
         // gambar valid tapi GD gagal proses → simpan apa adanya
         $ext = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'image/gif' => 'gif'][$mime];
-        $rel = "/data/uploads/{$subdir}/" . date('Ym') . "/{$name}.{$ext}";
-        move_uploaded_file($f['tmp_name'], KOMPRESA_ROOT . $rel);
+        $rel = "/data/uploads/{$subdir}/{$subMonth}/{$name}.{$ext}";
+        if (!@move_uploaded_file($f['tmp_name'], KOMPRESA_ROOT . $rel) || !is_file(KOMPRESA_ROOT . $rel)) {
+            return $fail('file tidak bisa ditulis ke ' . $rel . ' — disk penuh / izin folder salah');
+        }
         return $rel;
     }
 
@@ -338,28 +344,34 @@ function image_save_upload(array $f, string $subdir, bool $chip = false, string 
         imagefilledrectangle($img, $bx, $by, $bx + $bw, $by + $bh, $bg);
         imagestring($img, 3, $bx + $pad, $by + $pad, $txt, $fg);
     }
-    /* Fallback ramah hosting tanpa WebP (BUG-6 v1.7.0 — ditemukan uji runtime
-       di PHP tanpa GD-webp): tanpa imagewebp upload sebelumnya 500 fatal.
-       Sekarang simpan format asli JPG/PNG/GIF — situs tetap jalan. */
+    /* Fallback ramah hosting tanpa WebP (BUG-6 v1.7.0): simpan format asli
+       JPG/PNG/GIF — situs tetap jalan. Kini dengan verifikasi tulis. */
     if (!function_exists('imagewebp')) {
         $extFb = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/gif' => 'gif'][$mime] ?? 'jpg';
-        $relFb = "/data/uploads/{$subdir}/" . date('Ym') . "/{$name}.{$extFb}";
-        switch ($extFb) {
-            case 'png':  imagepng($img, KOMPRESA_ROOT . $relFb, 6); break;
-            case 'gif':  imagegif($img, KOMPRESA_ROOT . $relFb); break;
-            default:     imagejpeg($img, KOMPRESA_ROOT . $relFb, 86);
-        }
+        $relFb = "/data/uploads/{$subdir}/{$subMonth}/{$name}.{$extFb}";
+        $okFb = match ($extFb) {
+            'png' => imagepng($img, KOMPRESA_ROOT . $relFb, 6),
+            'gif' => imagegif($img, KOMPRESA_ROOT . $relFb),
+            default => imagejpeg($img, KOMPRESA_ROOT . $relFb, 86),
+        };
         imagedestroy($img);
+        if (!$okFb || !is_file(KOMPRESA_ROOT . $relFb)) {
+            return $fail('GD gagal menulis ' . $relFb . ' — disk penuh / izin folder salah');
+        }
         return $relFb;
     }
-    $rel = "/data/uploads/{$subdir}/" . date('Ym') . "/{$name}.webp";
-    imagewebp($img, KOMPRESA_ROOT . $rel, 86);
-    /* Thumbnail 400px untuk grid katalog (Roadmap #14) — $w/$h tetap dimensi asli */
-    if ($w > 400 && function_exists('imagewebp')) {
+    $rel = "/data/uploads/{$subdir}/{$subMonth}/{$name}.webp";
+    if (@imagewebp($img, KOMPRESA_ROOT . $rel, 86) === false || !is_file(KOMPRESA_ROOT . $rel)) {
+        imagedestroy($img);
+        return $fail('GD gagal menulis WebP ke ' . $rel . ' — disk penuh / izin folder / memori kurang');
+    }
+    /* Thumbnail 400px untuk grid katalog (Roadmap #14) — kegagalan thumb
+       tidak fatal (bukan bagian dari data produk). */
+    if ($w > 400) {
         $th = (int)round($h * 400 / $w);
         $timg = imagecreatetruecolor(400, $th);
         imagecopyresampled($timg, $img, 0, 0, 0, 0, 400, $th, $w, $h);
-        imagewebp($timg, KOMPRESA_ROOT . str_replace('.webp', '-thumb.webp', $rel), 82);
+        @imagewebp($timg, KOMPRESA_ROOT . str_replace('.webp', '-thumb.webp', $rel), 82);
         imagedestroy($timg);
     }
     imagedestroy($img);
@@ -439,6 +451,137 @@ function handle_image_uploads(string $field, string $subdir = 'media', int $max 
     }
     $GLOBALS['__upload_warn'] = array_merge($GLOBALS['__upload_warn'] ?? [], $warn);
     return $out;
+}
+
+
+/* ---------- Media Library v3 (v1.19.0 KUCIAK EMAS) ----------
+   Satu sumber kebenaran: SEMUA gambar (produk, media manual, file di
+   data/uploads) terdaftar di tabel media. WordPress-class, shared-hosting
+   aman — tanpa symlink, tanpa dependency. */
+
+/** Daftarkan path gambar ke tabel media. Idempoten (sudah ada = dilewati). */
+function media_register_bulk(array $paths, string $folder = 'produk', string $titleBase = ''): int
+{
+    $n = 0;
+    foreach ($paths as $i => $p) {
+        $p = trim((string)$p);
+        if ($p === '' || $p[0] !== '/' || mb_strlen($p) > 255) {
+            continue;
+        }
+        $abs = KOMPRESA_ROOT . $p;
+        $title = $titleBase !== ''
+            ? sprintf('%s — gambar %02d', $titleBase, (int)$i + 1)
+            : (string)pathinfo($p, PATHINFO_FILENAME);
+        try {
+            $st = db()->prepare('SELECT id FROM media WHERE path = ? LIMIT 1');
+            $st->execute([$p]);
+            if ($st->fetch()) {
+                continue;
+            }
+            db()->prepare('INSERT INTO media (path, title, size, mime, folder, created_at) VALUES (?,?,?,?,?,?)')
+                ->execute([$p, mb_substr($title, 0, 190), (int)(@filesize($abs) ?: 0),
+                    (function_exists('imagewebp') && str_ends_with($p, '.webp')) ? 'image/webp' : 'image', $folder, date('c')]);
+            $n++;
+        } catch (Throwable) {
+            /* tabel media belum ada (DB lama setengah upgrade) — lewati */
+        }
+    }
+    return $n;
+}
+
+/** Berapa konten memakai file media ini? (produk + cover artikel + banner) */
+function media_usage_count(string $path): int
+{
+    $n = 0;
+    try {
+        $like = '%' . $path . '%';
+        $st = db()->prepare('SELECT COUNT(*) c FROM products WHERE images LIKE ?');
+        $st->execute([$like]);
+        $n += (int)$st->fetch()['c'];
+        $st = db()->prepare('SELECT COUNT(*) c FROM articles WHERE cover = ?');
+        $st->execute([$path]);
+        $n += (int)$st->fetch()['c'];
+        $st = db()->prepare('SELECT COUNT(*) c FROM banners WHERE image = ?');
+        $st->execute([$path]);
+        $n += (int)$st->fetch()['c'];
+    } catch (Throwable) {
+    }
+    return $n;
+}
+
+/** Sinkron: daftarkan SELURUH gambar dari galeri produk ke Media Library. */
+function media_sync_products(): int
+{
+    $n = 0;
+    try {
+        foreach (db()->query('SELECT id, name_id, images FROM products ORDER BY id') as $r) {
+            $imgs = json_decode((string)($r['images'] ?? ''), true);
+            if (!is_array($imgs) || !$imgs) {
+                continue;
+            }
+            $imgs = array_filter($imgs, fn($x) => is_string($x) && str_starts_with($x, '/'));
+            $n += media_register_bulk(array_values($imgs), 'produk', (string)$r['name_id']);
+        }
+    } catch (Throwable) {
+    }
+    return $n;
+}
+
+/**
+ * Pindai folder data/uploads/ — daftarkan file yang belum tercatat di tabel
+ * media (menangkap file lama/manual/FTP), plus hitung baris yatim (file hilang).
+ * @return array{added:int, orphan:int}
+ */
+function media_scan_disk(): array
+{
+    $added = 0;
+    $base = KOMPRESA_ROOT . '/data/uploads';
+    $known = [];
+    try {
+        foreach (db()->query('SELECT path FROM media') as $r) {
+            $known[$r['path']] = true;
+        }
+    } catch (Throwable) {
+        return ['added' => 0, 'orphan' => 0];
+    }
+    if (!is_dir($base)) {
+        return ['added' => 0, 'orphan' => 0];
+    }
+    $ri = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($base, FilesystemIterator::SKIP_DOTS));
+    foreach ($ri as $file) {
+        if (!$file->isFile()) {
+            continue;
+        }
+        $ext = strtolower($file->getExtension());
+        if (!in_array($ext, ['webp', 'jpg', 'jpeg', 'png', 'gif'], true)) {
+            continue;
+        }
+        $rel = str_replace(KOMPRESA_ROOT, '', $file->getPathname());
+        $rel = '/' . ltrim(str_replace(DIRECTORY_SEPARATOR, '/', $rel), '/');
+        if (str_contains($rel, '-thumb.')) {
+            continue;
+        }
+        if (isset($known[$rel])) {
+            continue;
+        }
+        $seg = explode('/', trim($rel, '/'));
+        $folder = ($seg[1] ?? '') !== 'uploads' ? '' : ($seg[2] ?? 'lainnya');
+        if (preg_match('~^\d{6}$~', $folder)) {
+            $folder = 'produk';
+        }
+        $n = media_register_bulk([$rel], $folder);
+        $added += $n;
+    }
+    $orphan = 0;
+    try {
+        foreach (db()->query('SELECT id, path FROM media') as $r) {
+            if (!is_file(KOMPRESA_ROOT . $r['path'])) {
+                $orphan++;
+            }
+        }
+    } catch (Throwable) {
+    }
+    return ['added' => $added, 'orphan' => $orphan];
 }
 
 /* ---------- WhatsApp ---------- */

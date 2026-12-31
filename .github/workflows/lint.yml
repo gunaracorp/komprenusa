@@ -105,7 +105,7 @@ jobs:
           grep -Fq 'navPages' views/partials/header.php
           grep -Fq 'header-drop, .site-header .m-drop' assets/js/kompresa.js
           grep -Fq 'focus trap' docs/HEADER-UX.md
-          grep -Fq 'kompresa-v1.19.1' assets/sw.js
+          grep -Fq 'kompresa-v1.21.1' assets/sw.js
           if grep -Eq 'header-fav|fav-badge|header-wa|m-wa|wa_link\(|/favorit' views/partials/header.php; then
             echo "::error::Kontrol favorit/WhatsApp masih ditemukan di header"
             exit 1

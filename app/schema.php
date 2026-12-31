@@ -151,6 +151,15 @@ function install_schema(): void
         "customer_quotes (id $auto, customer_id INT NOT NULL, subject VARCHAR(255) DEFAULT '',
             message $text NOT NULL, status VARCHAR(12) DEFAULT 'baru',
             admin_note VARCHAR(500) DEFAULT '', created_at VARCHAR(30), updated_at VARCHAR(30))",
+
+        /* v1.17.0 KUNTUL EMAS — sistem pengunjung first-party TANPA PII:
+           tanpa IP, tanpa UA mentah (hanya kelas perangkat + browser),
+           sid pseudonim dirotasi harian, bot dipisah (is_bot=1). */
+        "visits (id $auto, d VARCHAR(10) NOT NULL, ts INT NOT NULL,
+            sid CHAR(32) NOT NULL, path VARCHAR(190) NOT NULL,
+            ref_host VARCHAR(120) DEFAULT '', ref_path VARCHAR(190) DEFAULT '',
+            dev CHAR(1) DEFAULT 'd', br VARCHAR(24) DEFAULT '', lang VARCHAR(5) DEFAULT '',
+            is_bot TINYINT DEFAULT 0, created_at VARCHAR(30))",
     ];
 
     foreach ($tables as $t) {
@@ -228,6 +237,25 @@ function install_schema(): void
     /* Index portal reseller (Roadmap #97) */
     try {
         $pdo->exec('CREATE INDEX idx_custquotes_cust ON customer_quotes (customer_id, created_at)');
+    } catch (Throwable) {
+    }
+
+    /* Index sistem pengunjung (v1.17.0) — query per hari/unik/path cepat
+       walau tabel tumbuh puluhan ribu baris per bulan */
+    try {
+        $pdo->exec('CREATE INDEX idx_visits_d ON visits (d)');
+    } catch (Throwable) {
+    }
+    try {
+        $pdo->exec('CREATE INDEX idx_visits_path_d ON visits (path, d)');
+    } catch (Throwable) {
+    }
+    try {
+        $pdo->exec('CREATE INDEX idx_visits_ts ON visits (ts)');
+    } catch (Throwable) {
+    }
+    try {
+        $pdo->exec('CREATE INDEX idx_visits_sid ON visits (sid, d)');
     } catch (Throwable) {
     }
 

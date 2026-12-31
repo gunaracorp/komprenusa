@@ -497,6 +497,243 @@ function view_stats_hit(string $path, string $kind = 'page'): void
     }
 }
 
+/* ============ Sistem Pengunjung first-party (v1.17.0 KUNTUL EMAS) ============
+   Telemetri pengunjung TANPA PII: tidak ada IP yang disimpan, tidak ada UA
+   mentah (hanya kelas perangkat + keluarga browser), tanpa identitas apa pun.
+   Cookie vid pseudonim acak di-hash dengan salt harian → sid tidak bisa
+   dipakai menautkan kunjungan lintas hari (privacy by design). Bot dipisah
+   ke is_bot=1. Header Do Not Track dihormati: kunjungan tidak direkam. */
+
+function visit_is_bot(string $ua): bool
+{
+    if ($ua === '') {
+        return true;
+    }
+    return (bool)preg_match(
+        '~bot|crawl|spider|slurp|curl|wget|python-requests|httpclient|monitor|uptime'
+        . '|facebookexternalhit|preview|headless|phantom|lighthouse|pagespeed'
+        . '|semrush|ahrefs|mj12|dotbot|petalbot|bytespider|yandex|bingpreview~i',
+        $ua
+    );
+}
+
+/** Kelas perangkat: m = mobile, t = tablet, d = desktop */
+function visit_device(string $ua): string
+{
+    if (preg_match('~iPad|Tablet|Silk|Kindle~i', $ua)) {
+        return 't';
+    }
+    if (preg_match('~Mobi|iPhone|Windows Phone~i', $ua)) {
+        return 'm';
+    }
+    return 'd';
+}
+
+/** Keluarga browser — cukup utk agregat, UA mentah tidak disimpan */
+function visit_browser(string $ua): string
+{
+    foreach ([
+        'Edge'    => '~Edg(e|A|iOS)?/~',
+        'Opera'   => '~OPR/|Opera~',
+        'Samsung' => '~SamsungBrowser~',
+        'Firefox' => '~Firefox|FxiOS~',
+        'Chrome'  => '~CriOS|Chrome~',
+        'Safari'  => '~Safari~',
+        'curl'    => '~^curl/~',
+        'Wget'    => '~^Wget/~',
+    ] as $br => $re) {
+        if (preg_match($re, $ua)) {
+            return $br;
+        }
+    }
+    return 'Other';
+}
+
+/** Rekam kunjungan baris mentah. Dipanggil dari front controller (GET publik). */
+function visit_record(string $path, string $lang): void
+{
+    static $done = false;
+    if ($done) {
+        return;
+    }
+    $done = true;
+    try {
+        if (setting('visits_enabled') !== '1') {
+            return;
+        }
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {
+            return;
+        }
+        /* Hormati Do Not Track — pengunjung yang meminta tidak dilacak */
+        if (($_SERVER['HTTP_DNT'] ?? '') === '1') {
+            return;
+        }
+        $ua = $_SERVER['HTTP_USER_AGENT'] ?? '';
+        if ($ua === '' || str_contains($ua, 'KOMPRESA-CMS/')) {
+            return;
+        }
+        $path = '/' . trim(parse_url($path, PHP_URL_PATH) ?: '/', '/');
+        /* Aset, API, feed & file teknis bukan "pengunjung halaman" */
+        if (preg_match('~^/(assets|api|admin|data)(/|$)~', $path)
+            || preg_match('~^/(status\.json|robots\.txt|favicon|install\.php|sw\.js|manifest)~', $path)
+            || preg_match('~^/(sitemap|feed\.xml|llms\.txt)~', $path)) {
+            return;
+        }
+        /* vid pseudonim: acak 32 hex, tanpa kaitan identitas; sid = hash harian */
+        $vid = (string)($_COOKIE['kompresa_vid'] ?? '');
+        if (!preg_match('~^[a-f0-9]{32}$~', $vid)) {
+            $vid = bin2hex(random_bytes(16));
+            setcookie('kompresa_vid', $vid, [
+                'expires'  => time() + 31536000,
+                'path'     => '/',
+                'httponly' => true,
+                'samesite' => 'Lax',
+                'secure'   => (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'),
+            ]);
+        }
+        $sid = md5($vid . '|' . date('Ymd') . '|' . KOMPRESA_ROOT);
+        /* Referrer: host eksternal + path saja; query string dibuang (bisa
+           berisi token). Referrer internal → dianggap navigasi langsung. */
+        $refHost = '';
+        $refPath = '';
+        $ref = (string)($_SERVER['HTTP_REFERER'] ?? '');
+        if ($ref !== '' && ($rp = parse_url($ref)) && !empty($rp['host'])) {
+            $self = strtolower((string)parse_url(base_url(), PHP_URL_HOST));
+            $rh = strtolower((string)$rp['host']);
+            if ($self === '' || ($rh !== $self && !str_ends_with($rh, '.' . $self))) {
+                $refHost = mb_substr($rh, 0, 120);
+                $refPath = mb_substr('/' . ltrim((string)($rp['path'] ?? ''), '/'), 0, 190);
+            }
+        }
+        db()->prepare('INSERT INTO visits (d, ts, sid, path, ref_host, ref_path, dev, br, lang, is_bot, created_at)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?)')
+            ->execute([
+                date('Y-m-d'), time(), $sid, mb_substr($path, 0, 190) ?: '/',
+                $refHost, $refPath, visit_device($ua), visit_browser($ua),
+                mb_substr($lang, 0, 5), visit_is_bot($ua) ? 1 : 0, date('c'),
+            ]);
+    } catch (Throwable) {
+        /* Analitik tidak boleh pernah membuat halaman gagal */
+    }
+}
+
+/** Seri harian utk grafik & CSV: pageview manusia, unik, bot per tanggal */
+function visits_series(int $days = 30): array
+{
+    $start = date('Y-m-d', time() - ($days - 1) * 86400);
+    $map = [];
+    for ($i = $days - 1; $i >= 0; $i--) {
+        $map[date('Y-m-d', time() - $i * 86400)] = ['d' => date('Y-m-d', time() - $i * 86400), 'pv' => 0, 'u' => 0, 'bot' => 0];
+    }
+    try {
+        $st = db()->prepare('SELECT d, COUNT(*) pv, COUNT(DISTINCT sid) u,
+            SUM(CASE WHEN is_bot = 1 THEN 1 ELSE 0 END) bot
+            FROM visits WHERE d >= ? GROUP BY d');
+        $st->execute([$start]);
+        foreach ($st->fetchAll() as $r) {
+            if (isset($map[$r['d']])) {
+                $map[$r['d']] = ['d' => $r['d'], 'pv' => (int)$r['pv'], 'u' => (int)$r['u'], 'bot' => (int)$r['bot']];
+            }
+        }
+    } catch (Throwable) {
+    }
+    return array_values($map);
+}
+
+/** Statistik lengkap utk modul admin Pengunjung */
+function visits_summary(int $days = 7): array
+{
+    $start = date('Y-m-d', time() - ($days - 1) * 86400);
+    $today = date('Y-m-d');
+    $out = ['days' => $days, 'series' => visits_series($days),
+        'pv' => 0, 'uniq' => 0, 'bots' => 0,
+        'todayPv' => 0, 'todayUniq' => 0, 'todayBot' => 0, 'online' => 0,
+        'topPaths' => [], 'topRefs' => [], 'devs' => [], 'brs' => [], 'langs' => [], 'hours' => [], 'live' => []];
+    try {
+        $q = function (string $sql, array $p = []): array {
+            $st = db()->prepare($sql);
+            $st->execute($p);
+            return $st->fetchAll();
+        };
+        $row = $q('SELECT COUNT(*) pv, COUNT(DISTINCT sid) uniq,
+            SUM(CASE WHEN is_bot = 1 THEN 1 ELSE 0 END) bots FROM visits WHERE d >= ?', [$start]);
+        $out['pv'] = (int)($row[0]['pv'] ?? 0);
+        $out['uniq'] = (int)($row[0]['uniq'] ?? 0);
+        $out['bots'] = (int)($row[0]['bots'] ?? 0);
+        $row = $q('SELECT COUNT(*) pv, COUNT(DISTINCT sid) uniq,
+            SUM(CASE WHEN is_bot = 1 THEN 1 ELSE 0 END) bots FROM visits WHERE d = ?', [$today]);
+        $out['todayPv'] = (int)($row[0]['pv'] ?? 0);
+        $out['todayUniq'] = (int)($row[0]['uniq'] ?? 0);
+        $out['todayBot'] = (int)($row[0]['bots'] ?? 0);
+        $row = $q('SELECT COUNT(DISTINCT sid) n FROM visits WHERE ts > ? AND is_bot = 0', [time() - 300]);
+        $out['online'] = (int)($row[0]['n'] ?? 0);
+        $out['topPaths'] = $q('SELECT path, COUNT(*) n, COUNT(DISTINCT sid) u FROM visits
+            WHERE d >= ? AND is_bot = 0 GROUP BY path ORDER BY n DESC LIMIT 10', [$start]);
+        $out['topRefs'] = $q("SELECT ref_host, COUNT(*) n FROM visits
+            WHERE d >= ? AND is_bot = 0 AND ref_host != '' GROUP BY ref_host ORDER BY n DESC LIMIT 10", [$start]);
+        $out['devs'] = $q('SELECT dev, COUNT(*) n FROM visits WHERE d >= ? AND is_bot = 0 GROUP BY dev ORDER BY n DESC', [$start]);
+        $out['brs'] = $q('SELECT br, COUNT(*) n FROM visits WHERE d >= ? AND is_bot = 0 GROUP BY br ORDER BY n DESC LIMIT 8', [$start]);
+        $out['langs'] = $q('SELECT lang, COUNT(*) n FROM visits WHERE d >= ? AND is_bot = 0 GROUP BY lang ORDER BY n DESC', [$start]);
+        $hx = db_driver() === 'mysql' ? "FROM_UNIXTIME(ts, '%H')" : "strftime('%H', ts, 'unixepoch')";
+        $out['hours'] = $q("SELECT {$hx} h, COUNT(*) n FROM visits WHERE d >= ? AND is_bot = 0 GROUP BY h ORDER BY h", [$start]);
+        $out['live'] = $q('SELECT path, dev, br, lang, ts, ref_host FROM visits
+            WHERE ts > ? AND is_bot = 0 ORDER BY ts DESC LIMIT 12', [time() - 300]);
+    } catch (Throwable) {
+    }
+    return $out;
+}
+
+/** Widget dashboard: pengunjung hari ini (unik + pageview + bot) + online */
+function visits_today_stats(): array
+{
+    $out = ['pv' => 0, 'uniq' => 0, 'bots' => 0, 'online' => 0];
+    try {
+        $st = db()->prepare('SELECT COUNT(*) pv, COUNT(DISTINCT sid) uniq,
+            SUM(CASE WHEN is_bot = 1 THEN 1 ELSE 0 END) bots FROM visits WHERE d = ?');
+        $st->execute([date('Y-m-d')]);
+        $r = $st->fetch() ?: [];
+        $out['pv'] = (int)($r['pv'] ?? 0);
+        $out['uniq'] = (int)($r['uniq'] ?? 0);
+        $out['bots'] = (int)($r['bots'] ?? 0);
+        $st = db()->prepare('SELECT COUNT(DISTINCT sid) n FROM visits WHERE ts > ? AND is_bot = 0');
+        $st->execute([time() - 300]);
+        $out['online'] = (int)($st->fetch()['n'] ?? 0);
+    } catch (Throwable) {
+    }
+    return $out;
+}
+
+/** Data endpoint live (dipakai /api/kunjungan/live + badge footer) */
+function visits_live_stats(): array
+{
+    $out = ['online' => 0, 'today' => 0, 'pv' => 0];
+    try {
+        $st = db()->prepare('SELECT COUNT(DISTINCT sid) n FROM visits WHERE ts > ? AND is_bot = 0');
+        $st->execute([time() - 300]);
+        $out['online'] = (int)($st->fetch()['n'] ?? 0);
+        $st = db()->prepare('SELECT COUNT(DISTINCT sid) u, COUNT(*) pv FROM visits WHERE d = ? AND is_bot = 0');
+        $st->execute([date('Y-m-d')]);
+        $r = $st->fetch() ?: [];
+        $out['today'] = (int)($r['u'] ?? 0);
+        $out['pv'] = (int)($r['pv'] ?? 0);
+    } catch (Throwable) {
+    }
+    return $out;
+}
+
+/** Hapus data lebih tua dari $keepDays hari (retensi bawaan 180 hari) */
+function visits_prune(int $keepDays = 180): int
+{
+    try {
+        $cut = date('Y-m-d', time() - $keepDays * 86400);
+        $st = db()->prepare('DELETE FROM visits WHERE d < ?');
+        $st->execute([$cut]);
+        return $st->rowCount();
+    } catch (Throwable) {
+        return 0;
+    }
+}
+
 /* ================= FAQ per kategori (Roadmap #60) ================= */
 
 /** FAQ untuk landing kategori: FAQ terikat kategori itu + FAQ global */

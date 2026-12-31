@@ -15,9 +15,9 @@ declare(strict_types=1);
 date_default_timezone_set('Asia/Jakarta');
 
 define('KOMPRESA_ROOT', dirname(__DIR__));
-define('KOMPRESA_VERSION', '1.16.2');
-define('KOMPRESA_CODENAME', 'PENGAWAL EMAS');
-define('KOMPRESA_ASSET_VER', '1.16.0');
+define('KOMPRESA_VERSION', '1.17.0');
+define('KOMPRESA_CODENAME', 'KUNTUL EMAS');
+define('KOMPRESA_ASSET_VER', '1.17.0');
 define('KOMPRESA_LANGS', ['id', 'en', 'zh']);
 
 error_reporting(E_ALL);
@@ -229,6 +229,11 @@ function default_settings(): array
 
         // Heatmap-lite (Roadmap #67) — default MATI, aktifkan via Pengaturan
         'heat_enabled'     => '0',
+
+        // Sistem Pengunjung (v1.17.0 KUNTUL EMAS) — first-party tanpa PII;
+        // rekam kunjungan + badge live di footer, matikan via Pengaturan
+        'visits_enabled'   => '1',
+        'visits_live_badge' => '1',
 
         // Lingkungan (Roadmap #72): production | staging — staging = noindex otomatis
         'app_env'          => 'production',

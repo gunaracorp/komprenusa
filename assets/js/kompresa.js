@@ -834,6 +834,30 @@
         })();
     }
 
+    /* ---------- Pengunjung live (v1.17.0 KUNTUL EMAS) ----------
+       Badge footer: 🔴 N orang online · 👥 N pengunjung hari ini.
+       Data dari /api/kunjungan/live (agregat tanpa PII), refresh 60 dtk.
+       Hormat Do Not Track browser: badge tidak diisi bila DNT aktif. */
+    if (KB.visits && KB.liveBadge && !KB.staticSite) {
+        (function () {
+            var el = document.getElementById('kunjunganBadge');
+            if (!el || navigator.doNotTrack === '1') return;
+            var lblOn = KB.lang === 'zh' ? '人在线' : (KB.lang === 'en' ? 'online now' : 'orang online');
+            var lblToday = KB.lang === 'zh' ? '今日访客' : (KB.lang === 'en' ? 'visitors today' : 'pengunjung hari ini');
+            var load = function () {
+                fetch((KB.base || '') + '/api/kunjungan/live', { headers: { 'Accept': 'application/json' } })
+                    .then(function (r) { return r.json(); })
+                    .then(function (d) {
+                        if (!d || d.ok !== true) return;
+                        el.textContent = '🔴 ' + d.online + ' ' + lblOn + ' · 👥 ' + d.today + ' ' + lblToday;
+                        el.hidden = false;
+                    }).catch(function () { });
+            };
+            load();
+            setInterval(load, 60000);
+        })();
+    }
+
     /* ---------- Tab login/daftar portal reseller (Roadmap #97) ---------- */
     $$('.res-tab').forEach(function (tab) {
         tab.addEventListener('click', function () {

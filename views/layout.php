@@ -134,7 +134,7 @@ foreach ($splashes as [$sz, $mq]): if (is_file(KOMPRESA_ROOT . "/assets/img/bran
 
 <button class="to-top" id="toTop" aria-label="<?= e(t('scroll_top')) ?>">↑</button>
 
-<script>window.KOMPRESA = { base: '<?= e(base_url()) ?>', lang: '<?= e(current_lang()) ?>', waNumber: '<?= e(preg_replace('/\D/', '', setting('wa_number'))) ?>', heat: <?= setting('heat_enabled') === '1' ? 'true' : 'false' ?>, ga: <?= json_encode($GLOBALS['__ga_page'] ?? null, JSON_UNESCAPED_UNICODE) ?: 'null' ?> };</script>
+<script>window.KOMPRESA = { base: '<?= e(base_url()) ?>', lang: '<?= e(current_lang()) ?>', waNumber: '<?= e(preg_replace('/\D/', '', setting('wa_number'))) ?>', heat: <?= setting('heat_enabled') === '1' ? 'true' : 'false' ?>, visits: <?= setting('visits_enabled') === '1' ? 'true' : 'false' ?>, liveBadge: <?= setting('visits_live_badge') === '1' ? 'true' : 'false' ?>, ga: <?= json_encode($GLOBALS['__ga_page'] ?? null, JSON_UNESCAPED_UNICODE) ?: 'null' ?> };</script>
 <script src="<?= e($distJs) ?>?v=<?= KOMPRESA_ASSET_VER ?>" defer></script>
 <script>
 /* PWA: registrasi service worker (hanya HTTPS — Roadmap #45) */

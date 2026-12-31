@@ -181,6 +181,7 @@ return [
     'a_redirects'       => 'Redirect',
     'a_welcome'         => 'Selamat datang kembali',
     'a_save'            => 'Simpan',
+    'a_publish_now'     => '🚀 Publish Sekarang',
     'a_cancel'          => 'Batal',
     'a_edit'            => 'Edit',
     'a_delete'          => 'Hapus',

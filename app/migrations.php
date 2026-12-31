@@ -367,6 +367,31 @@ function migrations_registry(): array
             },
         ],
 
+        /* v1.17.0 KUNTUL EMAS — sistem pengunjung first-party TANPA PII:
+           tabel visits (tanpa IP; sid pseudonim = hash cookie acak + salt
+           harian sehingga tidak bisa menautkan kunjungan lintas hari;
+           bot dipisah di is_bot). Idempoten — DB lama ikut upgrade otomatis. */
+        '202612310001-visits-pengunjung' => [
+            'note' => 'v1.17.0: tabel visits + index — pengunjung first-party tanpa PII',
+            'fn'   => function (): void {
+                $auto = db_driver() === 'mysql'
+                    ? 'INT UNSIGNED AUTO_INCREMENT PRIMARY KEY'
+                    : 'INTEGER PRIMARY KEY AUTOINCREMENT';
+                db()->exec("CREATE TABLE IF NOT EXISTS visits (id $auto, d VARCHAR(10) NOT NULL,
+                    ts INT NOT NULL, sid CHAR(32) NOT NULL, path VARCHAR(190) NOT NULL,
+                    ref_host VARCHAR(120) DEFAULT '', ref_path VARCHAR(190) DEFAULT '',
+                    dev CHAR(1) DEFAULT 'd', br VARCHAR(24) DEFAULT '', lang VARCHAR(5) DEFAULT '',
+                    is_bot TINYINT DEFAULT 0, created_at VARCHAR(30))");
+                foreach (['d', 'path_d', 'ts', 'sid'] as $ix) {
+                    $def = ['d' => '(d)', 'path_d' => '(path, d)', 'ts' => '(ts)', 'sid' => '(sid, d)'][$ix];
+                    try {
+                        db()->exec("CREATE INDEX idx_visits_{$ix} ON visits {$def}");
+                    } catch (Throwable) {
+                    }
+                }
+            },
+        ],
+
         /* Produk unggulan pemilik (30-12-2026): Copeland Scroll ZR250KCE-TWD-522
            20PK 3 fase R22 — 6 foto unit ASLI ber-watermark Kompresor Nusa
            (assets/img/products/kompresor/zr250kce-twd-522-…, ikut deploy git).

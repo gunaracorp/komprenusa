@@ -181,6 +181,7 @@ return [
     'a_redirects'       => 'Redirects',
     'a_welcome'         => 'Welcome back',
     'a_save'            => 'Save',
+    'a_publish_now'     => '🚀 Publish Now',
     'a_cancel'          => 'Cancel',
     'a_edit'            => 'Edit',
     'a_delete'          => 'Delete',

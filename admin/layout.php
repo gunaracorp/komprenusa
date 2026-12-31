@@ -19,6 +19,7 @@ $navItems = [
     ['/gudang', '🏬', t('a_branches')],
     ['/analitik', '📈', 'Analitik'],
     ['/heat', '🔥', 'Heatmap'],
+    ['/pengunjung', '👥', 'Pengunjung'],
     ['/seo', '🚀', 'SEO Center'],
     ['/audit', '🧭', 'Log Aktivitas'],
     ['/logs', '🧾', 'Log Error'],

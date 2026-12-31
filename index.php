@@ -203,6 +203,10 @@ $lang = current_lang();
 /* Pageview agregat harian (Roadmap #64) — tanpa PII, hanya hitung per path */
 view_stats_hit($path, 'page');
 
+/* Sistem pengunjung first-party (v1.17.0 KUNTUL EMAS) — baris mentah tanpa
+   PII utk unik/referrer/perangkat/live; hormati DNT, bot dipisah. */
+visit_record($path, $lang);
+
 seo_set([
     'alternates' => seo_alternates($path),
 ]);
@@ -664,6 +668,24 @@ switch (true) {
         [$hOk, $hBad] = heat_record_batch($evs, $lang);
         $_SESSION['heat_hits'][] = time();
         echo json_encode(['ok' => true, 'saved' => $hOk, 'rejected' => $hBad], JSON_UNESCAPED_UNICODE);
+        break;
+
+    /* Pengunjung live (v1.17.0 KUNTUL EMAS) — JSON publik tanpa PII utk
+       badge footer: 🔴 online 5 menit + 👥 unik hari ini. Cache 20 dtk. */
+    case $path === '/api/kunjungan/live':
+        header('Content-Type: application/json; charset=UTF-8');
+        header('X-Robots-Tag: noindex');
+        header('Cache-Control: no-store');
+        if (setting('visits_enabled') !== '1') {
+            echo json_encode(['ok' => false, 'reason' => 'disabled']);
+            break;
+        }
+        $live = cache_get('visits_live');
+        if (!is_array($live)) {
+            $live = visits_live_stats();
+            cache_set('visits_live', $live, 20);
+        }
+        echo json_encode(['ok' => true] + $live, JSON_UNESCAPED_UNICODE);
         break;
 
     /* Portal reseller — landing + login/registrasi (Roadmap #97).

@@ -126,6 +126,9 @@ $compText = implode("\n", json_decode((string)($row['compatible'] ?? ''), true) 
                 <label class="check"><input type="checkbox" name="featured" <?= (int)($row['featured'] ?? 0) ? 'checked' : '' ?>> <?= e(t('a_featured')) ?></label>
                 <label class="check"><input type="checkbox" name="is_new" <?= (int)($row['is_new'] ?? 0) ? 'checked' : '' ?>> <?= e(t('new_label')) ?></label>
             </div>
+            <?php if (!$isEditor): ?>
+            <p class="muted small">💡 Tombol <b>🚀 Publish Sekarang</b> di bawah form menyimpan sekaligus menerbitkan langsung — jadwal publikasi diganti waktu sekarang.</p>
+            <?php endif; ?>
         </div>
     </div>
 
@@ -594,6 +597,13 @@ $compText = implode("\n", json_decode((string)($row['compatible'] ?? ''), true) 
     <div class="form-actions">
         <span id="draftStatus" class="draft-status" aria-live="polite"></span>
         <button class="btn btn-glow btn-lg" type="submit">💾 <?= e(t('a_save')) ?></button>
+        <?php /* 🚀 Publish sekarang (v1.17.0 KUNTUL EMAS) — submit kedua native
+           HTML: tombol membawa name=publish_now, handler simpan menerbitkan
+           langsung. Tanpa JS, draf otomatis tetap bekerja. */ ?>
+        <?php if (($GLOBALS['__admin_role'] ?? '') !== 'editor'): ?>
+        <button class="btn btn-lg btn-outline" type="submit" name="publish_now" value="1"
+                title="Simpan + langsung terbit sekarang — jadwal publikasi diganti waktu sekarang">🚀 <?= e(t('a_publish_now')) ?></button>
+        <?php endif; ?>
         <a class="btn btn-ghost" href="<?= u('/admin/produk') ?>"><?= e(t('a_cancel')) ?></a>
     </div>
 </form>

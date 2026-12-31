@@ -84,6 +84,6 @@ $wa3 = setting('wa_name_3') ? ['n' => setting('wa_name_3'), 'v' => setting('wa_n
 
     <div class="footer-bottom wrap">
         <small><?= e(sprintf(t('footer_rights'), date('Y'))) ?></small>
-        <small><a href="/sitemap.xml">Sitemap</a> · <a href="/feed.xml">RSS</a> · <a href="/llms.txt">LLM</a> · <?= e(KOMPRESA_VERSION . ' «' . KOMPRESA_CODENAME . '»') ?></small>
+        <small><span id="kunjunganBadge" hidden></span> <a href="/sitemap.xml">Sitemap</a> · <a href="/feed.xml">RSS</a> · <a href="/llms.txt">LLM</a> · <?= e(KOMPRESA_VERSION . ' «' . KOMPRESA_CODENAME . '»') ?></small>
     </div>
 </footer>

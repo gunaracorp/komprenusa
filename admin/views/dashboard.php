@@ -4,6 +4,7 @@
     <div class="stat-card"><span class="stat-num"><?= $stats['articles'] ?></span><span class="stat-label">📰 <?= e(t('a_articles')) ?></span></div>
     <div class="stat-card"><span class="stat-num"><?= $stats['pages'] ?></span><span class="stat-label">📄 <?= e(t('a_pages')) ?></span></div>
     <div class="stat-card <?= $stats['unread'] ? 'attention' : '' ?>"><span class="stat-num"><?= $stats['unread'] ?></span><span class="stat-label">✉️ <?= e(t('a_unread_msgs')) ?></span></div>
+    <div class="stat-card"><span class="stat-num"><?= number_format($visitToday['uniq']) ?></span><span class="stat-label">👥 Pengunjung Hari Ini</span><small><?= number_format($visitToday['pv']) ?> pageview · <span style="color:#e4573d">● <?= (int)$visitToday['online'] ?> online</span></small></div>
     <div class="stat-card"><span class="stat-num"><?= $stats['total_views'] ?></span><span class="stat-label">👁️ Total Views Produk</span></div>
     <div class="stat-card"><span class="stat-num"><?= $stats['brands'] ?></span><span class="stat-label">🏷️ <?= e(t('a_brands')) ?></span></div>
 </div>

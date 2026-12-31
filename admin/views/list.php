@@ -73,6 +73,14 @@ $isProd = $entity === 'produk';
                 <td class="row-actions">
                     <a class="btn btn-ghost btn-sm" href="<?= $editUrl((int)$it['id']) ?>"><?= e(t('a_edit')) ?></a>
                     <?php if ($entity === 'produk'): ?>
+                    <?php /* 🚀/⬇ Toggle tayang cepat (v1.17.0) — terbitkan sekarang / tarik ke draf */ ?>
+                    <?php if (($GLOBALS['__admin_role'] ?? '') !== 'editor'): ?>
+                    <form method="post" class="inline" action="<?= u('/admin/produk/publish/' . (int)$it['id']) ?>"
+                          title="<?= (int)($it['published'] ?? 0) ? 'Tarik ke draf' : '🚀 Publish sekarang' ?>">
+                        <?= csrf_field() ?>
+                        <button class="btn btn-ghost btn-sm" type="submit"><?= (int)($it['published'] ?? 0) ? '⬇' : '🚀' ?></button>
+                    </form>
+                    <?php endif; ?>
                     <a class="btn btn-ghost btn-sm" target="_blank" href="<?= u('/produk/' . $it['slug']) ?>">↗</a>
                     <a class="btn btn-ghost btn-sm" href="<?= u('/admin/produk/qr/' . $it['id']) ?>" download="qr-<?= e($it['sku'] ?: 'produk-' . $it['id']) ?>.png" title="Unduh QR PNG (Roadmap #40)">▦</a>
                     <a class="btn btn-ghost btn-sm" target="_blank" href="<?= u('/admin/produk/qr-label/' . $it['id']) ?>" title="Cetak label QR 88×50 mm (Roadmap #40)">🏷</a>

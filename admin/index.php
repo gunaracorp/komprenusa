@@ -165,7 +165,10 @@ if ($aroute === '/' || $aroute === '') {
     /* Widget stok gudang (Roadmap #61 lanjutan): ringkasan per gudang + peringatan stok menipis */
     $whSummary = warehouse_summary();
     $whLow     = warehouse_low_stock(5, 8);
-    aview('dashboard', ['stats' => $stats, 'byCat' => $byCat, 'whSummary' => $whSummary, 'whLow' => $whLow]);
+    /* Widget pengunjung (v1.17.0): hari ini + online 5 menit */
+    $visitToday = visits_today_stats();
+    aview('dashboard', ['stats' => $stats, 'byCat' => $byCat, 'whSummary' => $whSummary, 'whLow' => $whLow,
+        'visitToday' => $visitToday]);
     exit;
 }
 
@@ -364,6 +367,14 @@ if ($aroute === '/produk/simpan' && $_SERVER['REQUEST_METHOD'] === 'POST') {
             ? date('c', strtotime(post_str('published_at')) ?: time())
             : null,
     ];
+    /* 🚀 Publish sekarang (v1.17.0 KUNTUL EMAS) — tombol kedua di form:
+       simpan + langsung terbit, jadwal masa depan diganti waktu sekarang.
+       Editor tetap dipaksa draft (workflow reviewer Roadmap #55). */
+    $publishNow = isset($_POST['publish_now']) && ($GLOBALS['__admin_role'] ?? '') !== 'editor';
+    if ($publishNow) {
+        $vals['published'] = 1;
+        $vals['published_at'] = $now;
+    }
     if ($id) {
         /* Riwayat harga (Roadmap #37): catat SAAT nilai berubah, khusus internal admin.
            Produk lama (sebelum v1.6.0) belum punya titik awal → baseline harga lama
@@ -406,8 +417,37 @@ if ($aroute === '/produk/simpan' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
     product_stock_sync($id, $branchQty);
-    aflash(t('a_saved_ok') . $imgNote);
+    aflash(t('a_saved_ok') . ($publishNow ? ' 🚀 Produk langsung diterbitkan.' : '') . $imgNote);
     aback(u('/admin/produk/edit/' . $id));
+}
+
+/* 🚀 Toggle tayang cepat per baris (v1.17.0 KUNTUL EMAS) — tombol 🚀/⬇ di
+   daftar produk: terbitkan SEKARANG (jadwal masa depan diganti waktu
+   sekarang) atau tarik balik ke draf. Admin-only; editor pakai workflow. */
+if (preg_match('~^/produk/publish/(\d+)$~', $aroute, $m) && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_guard();
+    if (($GLOBALS['__admin_role'] ?? '') === 'editor') {
+        http_response_code(403);
+        aview('403', ['title' => 'Akses Terbatas']);
+        exit;
+    }
+    $pid = (int)$m[1];
+    $st = $pdo->prepare('SELECT published, name_id, published_at FROM products WHERE id = ?');
+    $st->execute([$pid]);
+    $prow = $st->fetch();
+    if (!$prow) {
+        aback(u('/admin/produk'));
+    }
+    $toLive = !(int)$prow['published'];
+    $pdo->prepare('UPDATE products SET published = ?, published_at = ?, updated_at = ? WHERE id = ?')
+        ->execute([
+            $toLive ? 1 : 0,
+            $toLive ? date('c') : $prow['published_at'],   /* tarik ke draf: jadwal lama dipertahankan */
+            date('c'), $pid,
+        ]);
+    audit($toLive ? 'publish' : 'unpublish', 'product', $pid, (string)$prow['name_id']);
+    aflash($toLive ? '🚀 Produk langsung diterbitkan.' : '⬇ Produk ditarik ke draf.');
+    aback(u('/admin/produk'));
 }
 
 if (preg_match('~^/produk/hapus/(\d+)$~', $aroute, $m) && $_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -1605,6 +1645,38 @@ if ($aroute === '/analitik') {
     exit;
 }
 
+/* ═════════════════ PENGUNJUNG (v1.17.0 KUNTUL EMAS) ═════════════════ */
+/* Laporan sistem pengunjung first-party tanpa PII (tabel visits):
+   unik, pageview, bot, referrer, perangkat, browser, bahasa, jam
+   tersibuk, dan pengunjung aktif 5 menit terakhir. */
+
+if ($aroute === '/pengunjung') {
+    $daysV = in_array((int)($_GET['d'] ?? 7), [7, 30], true) ? (int)$_GET['d'] : 7;
+    if (($_GET['export'] ?? '') === 'csv') {
+        /* Export CSV seri harian — read-only, di dalam sesi admin */
+        header('Content-Type: text/csv; charset=UTF-8');
+        header('Content-Disposition: attachment; filename="kompresa-pengunjung-' . $daysV . 'hari-' . date('Ymd-His') . '.csv"');
+        $out = fopen('php://output', 'w');
+        fputcsv($out, ['tanggal', 'pageview', 'unik', 'bot']);
+        foreach (visits_series($daysV) as $r) {
+            fputcsv($out, [$r['d'], $r['pv'], $r['u'], $r['bot']]);
+        }
+        fclose($out);
+        exit;
+    }
+    $vdata = visits_summary($daysV);
+    aview('pengunjung', ['v' => $vdata]);
+    exit;
+}
+
+if ($aroute === '/pengunjung/bersihkan' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_guard();
+    $nPruned = visits_prune(180);
+    audit('prune', 'visits');
+    aflash('🧹 Data pengunjung lebih tua dari 180 hari dibersihkan (' . number_format($nPruned) . ' baris).');
+    aback(u('/admin/pengunjung'));
+}
+
 /* ═════════════════ HEATMAP-LITE (Roadmap #67) ═════════════════ */
 
 if ($aroute === '/heat') {
@@ -2084,6 +2156,9 @@ if ($aroute === '/pengaturan') {
         save_setting('tg_notify_messages', isset($_POST['tg_notify_messages']) ? '1' : '0');
         /* Toggle heatmap-lite #67 (v1.9.0): pola sama — default mati */
         save_setting('heat_enabled', isset($_POST['heat_enabled']) ? '1' : '0');
+        /* Toggle sistem pengunjung (v1.17.0 KUNTUL EMAS): pola sama — default nyala */
+        save_setting('visits_enabled', isset($_POST['visits_enabled']) ? '1' : '0');
+        save_setting('visits_live_badge', isset($_POST['visits_live_badge']) ? '1' : '0');
         audit('update', 'settings');
         aflash(t('a_saved_ok'));
         aback(u('/admin/pengaturan'));

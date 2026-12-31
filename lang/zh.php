@@ -180,6 +180,7 @@ return [
     'a_redirects'       => '重定向',
     'a_welcome'         => '欢迎回来',
     'a_save'            => '保存',
+    'a_publish_now'     => '🚀 立即发布',
     'a_cancel'          => '取消',
     'a_edit'            => '编辑',
     'a_delete'          => '删除',

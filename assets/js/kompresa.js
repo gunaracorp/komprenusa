@@ -25,7 +25,7 @@
     if (toTop) toTop.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }); });
 
     /* ---------- Desktop menus, mobile dropdown accordions + accessible drawer (v1.19.1) ---------- */
-    var headerDrops = $('.site-header .header-drop, .site-header .m-drop');
+    var headerDrops = $$('.site-header .header-drop, .site-header .m-drop');
     var closeHeaderDrops = function (except) {
         headerDrops.forEach(function (drop) {
             if (drop !== except && drop.open) { drop.open = false; }

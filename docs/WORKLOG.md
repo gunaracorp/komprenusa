@@ -8,6 +8,30 @@
 
 ---
 
+## Sesi 2026-12-31 (XVII) — v1.21.3 «KUCIAK EMAS III»: hotfix beranda & halaman blank
+
+**Permintaan pemilik (PANIC, URGENT):** "beranda tidak tampil, banyak halaman blank semenjak chat dengan ChatGPT" — situs live putih sejak rilis header 1.21.x.
+
+### Diagnosis (reproduksi lokal PHP 8.3 + SQLite + browser headless, config production `debug=false`)
+- **Beranda HTTP 200 tapi konten kosong di bawah header** → console: `TypeError: headerDrops.forEach is not a function` (`assets/dist/kompresa.min.js?v=1.21.2`).
+  Akar: `assets/js/kompresa.js` baris 28 memakai helper `$` (`querySelector` → elemen tunggal/null) untuk selektor multi-elemen, lalu `.forEach()` dipanggil → TypeError → **seluruh IIFE mati** → IntersectionObserver `.reveal` tak terpasang → semua elemen `.reveal` (hero, grid kategori, kartu produk…) tetap `opacity:0` → halaman tampak blank. Bug masuk pada komit "feat(header): improve dropdown and accessible mobile drawer" (28f23b3) dan tidak tertangkap recovery 1.21.1 (file yang "dipulihkan" masih membawa blok rusak).
+- **`PHP Warning: Undefined variable $langShort`** di `views/partials/header.php` baris 149 & 237 (cetak ke markup saat debug; di production tombol bahasa kosong). Definisi hilang saat header ditulis ulang ("introduce KOMPRESA Signature navigation").
+
+### Perubahan per file
+- `assets/js/kompresa.js` — baris 28: `$(…)` → `$$(…)`.
+- `assets/dist/kompresa.min.js` — perbaikan identis pada deklarasi `headerDrops`.
+- `views/partials/header.php` — kembalikan `$langShort = ['id'=>'ID','en'=>'EN','zh'=>'中文']` di prolog + komentar penyebab.
+- `app/bootstrap.php` — `KOMPRESA_VERSION`/`CODENAME`/`ASSET_VER` → 1.21.3 (cache-bust aset front+admin).
+- `assets/sw.js` — `CACHE` → `kompresa-v1.21.3` (hapus cache SW lama saat aktivasi).
+- `VERSION` → `v1.21.3 (KUCIAK EMAS III)`; CHANGELOG [1.21.3].
+
+### Verifikasi dan batasan
+- `php -l` seluruh PHP repo: tanpa error.
+- Browser headless setelah fix: console bersih (tanpa error) di beranda; screenshot beranda ter-render penuh; katalog/produk/kontak 200.
+- **Batasan:** verifikasi dilakukan di lingkungan lokal (SQLite), bukan di hosting live — pemulihan live baru sah dinyatakan setelah deploy cPanel sukses dan beranda diuji langsung.
+
+---
+
 ## Sesi 2026-12-31 (XVI) — v1.21.2 «KUCIAK EMAS II»: patch Media Picker menutupi form edit produk
 
 **Permintaan pemilik (URGENT):** saat mengedit produk muncul "media gallery yang tidak bisa di apa-apakan".

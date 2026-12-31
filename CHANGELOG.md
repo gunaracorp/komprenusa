@@ -2,6 +2,23 @@
 
 Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer 2.0.0 · zona waktu Asia/Jakarta.
 
+## [1.21.3] — 2026-12-31 (KUCIAK EMAS III)
+
+> **Hotfix storefront** atas laporan pemilik: beranda tidak tampil dan banyak halaman blank sejak rilis header 1.21.x. Dua bug akar ditemukan dan diperbaiki.
+
+### Fixed — penyebab halaman blank
+- **TypeError JS fatal** di `assets/js/kompresa.js` (dan dist `kompresa.min.js`): `var headerDrops = $('.site-header .header-drop, .site-header .m-drop')` memakai helper `$` (= `querySelector`, mengembalikan **elemen tunggal**) lalu dipanggil `headerDrops.forEach` → `TypeError: headerDrops.forEach is not a function` → **seluruh IIFE JS mati sejak baris 28** → IntersectionObserver scroll-reveal tidak pernah terpasang → semua elemen `.reveal` (hero beranda, grid kategori, kartu produk, dst.) tetap `opacity: 0` → **halaman tampak kosong di bawah header**. Diperbaiki: `$` → `$$` (= `querySelectorAll` → array). Bug ini masuk pada komit "feat(header): improve dropdown and accessible mobile drawer" dan selamat dari recovery 1.21.1.
+- **PHP warning "Undefined variable $langShort"** di `views/partials/header.php` baris 149 & 237: definisi `$langShort = ['id' => 'ID', 'en' => 'EN', 'zh' => '中文']` hilang saat header Signature ditulis ulang, padahal pemakaiannya tetap → warning tercetak ke dalam markup header (mode debug) dan tombol pilihan bahasa dirender **kosong** (production). Definisi dikembalikan di prolog header.
+
+### Cache & deployment
+- `KOMPRESA_VERSION`, `KOMPRESA_CODENAME`, dan `KOMPRESA_ASSET_VER` dinaikkan ke **1.21.3** → URL aset berubah (`?v=1.21.3`) sehingga browser pengunjung tidak lagi memakai JS rusak yang ter-cache.
+- Service Worker cache dinaikkan ke `kompresa-v1.21.3` → cache SW lama dihapus saat aktivasi.
+
+### Verification
+- Reproduksi sebelum fix (browser headless, konfigurasi identik production): beranda HTTP 200 namun konten di bawah header kosong; console `TypeError: headerDrops.forEach is not a function` (kompresa.min.js).
+- Sesudah fix: console bersih, beranda/katalog/produk/kontak ter-render penuh (screenshot), dropdown menu & drawer mobile berfungsi.
+- `php -l` seluruh file PHP OK.
+
 ## [1.21.2] — 2026-12-31 (KUCIAK EMAS II)
 
 > Patch kritis atas laporan pemilik: **saat mengedit produk, panel "Media Picker" muncul sendiri menutupi seluruh form dan tidak bisa ditutup**.

@@ -12,6 +12,10 @@ $navCatalogActive = active_nav('/produk')
     || active_nav('/area-layanan');
 $navMoreLabel = ['id' => 'Informasi', 'en' => 'Discover', 'zh' => '更多'][$lang] ?? 'Informasi';
 $navCatalogLabel = ['id' => 'Katalog', 'en' => 'Catalog', 'zh' => '产品目录'][$lang] ?? 'Katalog';
+/* v1.21.3 fix: $langShort dipakai tombol pilihan bahasa (desktop & mobile)
+   tetapi definisinya hilang saat header Signature ditulis ulang → PHP
+   warning + tombol bahasa kosong. Definisi dikembalikan seperti v1.9.2. */
+$langShort = ['id' => 'ID', 'en' => 'EN', 'zh' => '中文'];
 $catalogCopy = [
     'id' => [
         'eyebrow' => 'KATALOG TERKURASI',

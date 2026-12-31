@@ -114,7 +114,7 @@ jobs:
           assert_contains 'aria-modal="true"' views/partials/header.php
           assert_contains 'data-close-label' views/partials/header.php
           assert_contains 'aria-hidden="true"' views/partials/header.php
-          assert_contains "querySelectorAll('.site-header .header-drop, .site-header .m-drop')" assets/js/kompresa.js
+          assert_contains "$('.site-header .header-drop, .site-header .m-drop')" assets/js/kompresa.js
           assert_contains 'headerTickerMove' assets/css/kompresa.css
           assert_contains 'max-width: 1199px' assets/css/kompresa.css
           assert_contains 'focus trap' docs/HEADER-UX.md

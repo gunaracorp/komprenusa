@@ -760,7 +760,6 @@ a:hover { color: var(--cyan); }
 .m-lang a { min-width: 35px; padding: 10px 8px; }
 body.nav-locked {
     overflow: hidden;
-    touch-action: none;
 }
 @media (max-width: 1390px) {
     .header-inner { gap: 20px; }

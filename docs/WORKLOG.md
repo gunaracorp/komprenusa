@@ -6,6 +6,42 @@
 
 ---
 
+## Sesi 2026-12-31 (XIV) — v1.21.0 «NUSA SIGNATURE REFINED»: redesain header & navigasi storefront
+
+**Permintaan pemilik:** header masih terasa murahan/berantakan; dropdown tidak teratur; minta standar profesional internasional, responsif, animasi informasi/branding di atas header, dan push ke GitHub.
+
+### Diagnosis berbasis source
+- Mega-menu lama memakai offset tetap `left: -90px`, sehingga posisinya tidak mengikuti lebar dan pusat header.
+- Navigasi desktop memiliki dropdown Katalog dan Informasi yang berdiri sendiri, sehingga pola interaksi tidak terasa sebagai satu sistem.
+- JavaScript memilih dropdown dengan `querySelector` tunggal; hanya satu elemen yang tertangkap, bukan semua dropdown/accordion.
+- Aturan breakpoint lama memiliki selector yang salah sasaran, sehingga sebagian deklarasi tablet tidak mengatur elemen header yang dimaksud.
+- URL situs produksi tidak dapat dibaca oleh alat browser audit pada sesi ini; penilaian visual live tidak diklaim. Perubahan didasarkan pada source aktif di `main`.
+
+### Perubahan per file
+- `views/partials/header.php` — satu desktop mega-menu terpusat berisi Katalog, Kebutuhan & Pengiriman, dan halaman CMS dinamis; information ribbon; drawer mobile dengan close button, search, accordion, keranjang dan bahasa.
+- `assets/css/kompresa.css` — seluruh blok header Signature lama diganti dengan sistem editorial bersih: white main bar, navy identity ribbon, panel mega-menu yang terikat pada header, side drawer fixed, responsive breakpoints dan motion/accessibility states.
+- `assets/js/kompresa.js` — seluruh dropdown/accordion didaftarkan melalui `querySelectorAll`; sinkronisasi aria-expanded, single-open, klik-luar, Escape, focus trap, restore focus, inert, dan label drawer multibahasa.
+- `assets/dist/kompresa.min.css|js` — dibangun ulang dengan algoritma yang sama dengan `tools/minify.php`.
+- `app/bootstrap.php`, `VERSION`, `assets/sw.js` — rilis, asset version dan cache Service Worker dinaikkan menjadi 1.21.0.
+- `README.md`, `CHANGELOG.md`, `docs/HEADER-UX.md`, `.github/workflows/lint.yml` — dokumentasi, spesifikasi desain, dan regression guard diperbarui.
+
+### Sistem desain yang diterapkan
+- Logo/brand tetap menggunakan warna asli KompresorNusa; tidak mengubah identitas logo.
+- Navy `#0A2550` menjadi bidang identitas ribbon dan panel; biru `#0D47A1` dipakai selektif untuk interaksi; latar utama putih.
+- Rasio kontras terhitung untuk kombinasi kunci: `#D7E5F5` di `#0A2550` = 11.78:1; `#D6E4F3` di `#0A2550` = 11.66:1; `#244364` di putih = 10.18:1; `#5E748F` di putih = 4.80:1.
+- Ribbon menggunakan gerakan horizontal lambat, pause saat hover, dan non-animated ketika reduced-motion aktif.
+
+### Fitur yang dipertahankan
+- Semua route katalog, artikel/kontak, halaman CMS dinamis, search autocomplete `#dq/#suggest`, badge keranjang `#cartBadge`, dan bahasa ID/EN/ZH.
+- Ikon favorit/WhatsApp tetap tidak ditampilkan di header; fitur kartu produk dan CTA di konten halaman tidak dihapus.
+
+### Verifikasi dan batasan
+- Preflight statis memastikan hanya satu desktop dropdown, menu mobile memiliki close control, dan tidak ada markup favorit/WhatsApp.
+- Hasil dist cocok dengan algoritma minifier repository.
+- GitHub Actions menjadi sumber verifikasi sintaks/regression. Screenshot visual lintas perangkat memerlukan browser runtime; tidak dinyatakan lulus tanpa hasil aktual.
+
+---
+
 ## Sesi 2026-12-31 (XIII) — v1.20.0 «KUCIAK EMAS»: akar masalah gambar produk tuntas + Media Hub v3
 
 **Permintaan pemilik (URGENT):** (1) gambar produk 6 sekaligus tidak tampil di halaman produk; (2) Media Library mati total — minta WordPress-class, semua gambar produk ada di galeri, berfungsi nyata di shared hosting.

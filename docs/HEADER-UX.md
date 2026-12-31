@@ -1,70 +1,91 @@
-# KOMPRESA Signature Header — UX & Implementation Notes
+# KOMPRESA Signature Refined — Header Design & Interaction Specification
 
-## Tujuan
+## Design direction
 
-Header storefront harus ringkas, mudah dipindai, dan nyaman digunakan pada desktop, tablet, maupun ponsel. Navigasi mengelompokkan jalur katalog dan informasi tanpa menumpuk terlalu banyak tombol pada bar utama.
+**Corporate editorial.** The header should communicate a specialist cooling-components supplier with restraint and clarity: a white primary navigation surface, the existing KompresorNusa navy/blue identity, precise spacing, crisp typography, and minimal shadows. The official logo and brand palette remain unchanged.
 
-## Struktur desktop
+The animated strip is an information/identity device, not a flashing promotion. It repeats product categories (compressors, AC spare parts, cooling components) at a slow pace; it pauses on hover and becomes static when `prefers-reduced-motion: reduce` is active.
 
-1. Utility rail navy: tagline brand dan pintasan Area Kirim.
-2. Bar utama: logo resmi, Beranda, mega-menu Katalog, Artikel, menu Informasi dinamis, dan Kontak.
-3. Aksi kanan: pencarian katalog, keranjang, serta pemilih bahasa ID/EN/ZH.
+## Desktop architecture
 
-Ikon favorit/love dan tombol WhatsApp tidak ditampilkan di area header. Fitur favorit pada kartu produk dan tombol WhatsApp di bagian konten situs tetap berfungsi.
+The header has three aligned zones:
+1. Official brand logo.
+2. Primary navigation: Home, one Catalog mega-menu, Articles, Contact.
+3. Search, Cart, and ID/EN/ZH language switch.
 
-Mega-menu Katalog menyediakan:
-- Semua Produk — `/produk`
-- Kategori — `/kategori`
-- Merek — `/merek`
-- Paket Bundling — `/bundling`
-- Area Kirim — `/area-layanan`
+The single mega-menu is anchored to the full header row rather than a fixed negative left offset. Its structure:
+- Editorial introduction and all-products link.
+- Catalog: Products, Categories, Brands.
+- Needs & delivery: Bundling and Delivery Areas.
+- Information: CMS pages dynamically configured for navigation.
 
-## Tablet dan mobile
+The previous separate desktop Information dropdown is intentionally removed. CMS pages remain accessible within the Catalog mega-menu's Information column. The header contains no favorite/love icon or WhatsApp button.
 
-Di bawah 1280px navigasi desktop berubah menjadi tombol menu agar label tidak dipadatkan atau terpotong. Drawer berisi:
-- Pencarian produk.
-- Beranda, Artikel, dan Kontak.
-- Dropdown accordion Katalog berisi Produk, Kategori, Merek, Bundling, dan Area Kirim.
-- Dropdown accordion Informasi yang membaca halaman CMS dinamis.
-- Keranjang dan pemilih bahasa ID/EN/ZH.
+## Tablet and mobile architecture
 
-Pintasan favorit dan CTA WhatsApp tidak disediakan di header/drawer.
+At `max-width: 1199px`, desktop navigation and desktop search are replaced by a dedicated right-side navigation drawer. The drawer contains:
+- Brand lockup and a visible close control.
+- Product search.
+- Home, Articles, and Contact.
+- One accordion for Catalog routes.
+- One accordion for dynamic CMS Information pages (when configured).
+- Cart and language switch.
 
-## Interaksi dan aksesibilitas
+The drawer uses a fixed viewport layer and scrim instead of a dropdown panel attached under the header. At small phone widths it expands to the full viewport.
 
-- Desktop memakai native `details/summary` sehingga menu bisa dibuka dengan keyboard.
-- Dropdown desktop dan accordion mobile menggunakan perilaku single-open.
-- Klik di luar dan Escape menutup dropdown; Escape mengembalikan fokus ke pemicu.
-- Drawer mobile memakai `aria-modal` dan `aria-hidden`, fokus awal ke pencarian, focus trap dengan Tab/Shift+Tab, Escape, scrim, dan scroll lock.
-- Semua link dan kontrol mempunyai focus-visible.
-- Animasi dibatasi ketika `prefers-reduced-motion: reduce` aktif.
-- Navigasi dasar tidak bergantung pada JavaScript; JavaScript mengelola perilaku single-open, penutupan, dan drawer.
+## Brand and contrast
 
-## Kompatibilitas fitur
+The design keeps the existing logo-derived palette:
+- Navy: `#0A2550`
+- Blue: `#0D47A1`
+- Main surface: `#FFFFFF`
+- Secondary surface: `#F8FAFC`
+- Body/nav text: `#244364`
+- Muted text: `#5E748F`
 
-ID hook berikut dipertahankan karena dipakai oleh JavaScript storefront:
-- Search autocomplete: `#dq`, `#suggest`
-- Cart count: `#cartBadge`
-- Mobile drawer: `#burger`, `#mobileNav`, `#navScrim`
-- Sticky header: `#siteHeader`
+Calculated contrast ratios for key combinations:
+- `#D7E5F5` on `#0A2550`: **11.78:1**
+- `#D6E4F3` on `#0A2550`: **11.66:1**
+- `#244364` on `#FFFFFF`: **10.18:1**
+- `#0D47A1` on `#FFFFFF`: **8.63:1**
+- `#5E748F` on `#FFFFFF`: **4.80:1**
 
-Semua link mempertahankan helper URL, terjemahan, dan daftar halaman dinamis dari CMS. Fitur favorit produk dan CTA WhatsApp di konten halaman tidak termasuk dalam penghapusan ini.
+These are color-pair calculations, not a claim of a complete WCAG audit of every site component.
 
-## Breakpoints
+## Interaction and accessibility
 
-- Desktop: mulai 1280px.
-- Tablet: 981–1279px, nav desktop diganti drawer.
-- Mobile: sampai 980px, pencarian dan quick actions berpindah ke drawer.
-- Small mobile: sampai 420px, ukuran logo dan target kontrol disesuaikan.
-- Drawer membatasi tinggi berdasarkan viewport dinamis dan menghormati safe-area bawah.
+- Native `details/summary` for Catalog and mobile accordions.
+- JavaScript registers every open menu through `querySelectorAll`; one menu remains open at a time.
+- Outside click closes menus; Escape closes the open dropdown first, then the drawer.
+- Drawer semantics: `role=dialog`, `aria-modal`, `aria-hidden`, `inert`, visible close button, focus on search when opened, Tab/Shift+Tab focus trap, and focus restoration.
+- The burger button label and drawer labels follow the active language.
+- Focus-visible indicators, safe-area padding, and reduced-motion behavior are retained.
+- No framework or external animation dependency is added.
 
-## QA sebelum/selepas rilis
+## Compatibility contract
 
-- PHP lint seluruh repo.
-- `node --check` source dan dist JavaScript.
-- JSON validation dan CI regression checks.
-- Pastikan header tidak mengandung tombol favorit maupun WhatsApp.
-- Browser E2E pada lebar 1440, 1366, 1280, 1180, 1024, 820, 768, 390, dan 360px.
-- Uji dropdown keyboard, klik luar, Escape, drawer focus trap, link close, scroll lock, language switch, autocomplete, dan cart badge.
-- Pastikan screenshot desktop, tablet, mobile, drawer terbuka, dan state scrolled.
-- Uji staging/live setelah deployment; jangan menyamakan lint CI dengan verifikasi tampilan visual.
+The redesign preserves:
+- Routes: `/`, `/produk`, `/kategori`, `/merek`, `/bundling`, `/area-layanan`, `/artikel`, `/kontak`, and configured `/halaman/{slug}`.
+- Desktop autocomplete: `#dq`, `#suggest`.
+- Cart count: `#cartBadge`.
+- Drawer controls: `#burger`, `#mobileNav`, `#mobileNavClose`, `#navScrim`.
+- Sticky header state: `#siteHeader`.
+
+Favorite actions inside product cards and WhatsApp actions in page content are outside the header and are not removed by this redesign.
+
+## Responsive breakpoints
+
+- Desktop: `min-width: 1200px`.
+- Tablet / mobile drawer: `max-width: 1199px`.
+- Compact phones: `max-width: 760px`.
+- Small phones: `max-width: 420px`.
+
+## Quality assurance
+
+Run before and after release:
+- PHP lint and JavaScript syntax checks for source and dist.
+- JSON validation and maintenance security regression checks.
+- CI header assertions use literal string checks for the ribbon, exactly one desktop mega-menu, drawer, core routes/hooks, and absence of header favorite/WhatsApp controls.
+- Browser visual checks at 1440, 1366, 1280, 1200, 1180, 1024, 820, 768, 390, and 360px.
+- Interaction checks: mega-menu alignment, outside click, Escape, language labels, drawer close/scrim, keyboard focus trap, route navigation, search autocomplete and cart count.
+- Validate production rendering after cPanel deployment. Static CI checks do not substitute for screenshot-based browser review.

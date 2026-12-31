@@ -95,26 +95,38 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          grep -Fq 'header-ribbon-track' views/partials/header.php
-          grep -Fq 'nav-mega-panel' views/partials/header.php
-          grep -Fq 'catalogMegaMenu' views/partials/header.php
-          grep -Fq 'id="dq"' views/partials/header.php
-          grep -Fq 'id="suggest"' views/partials/header.php
-          grep -Fq 'id="cartBadge"' views/partials/header.php
-          grep -Fq 'id="mobileNavClose"' views/partials/header.php
-          grep -Fq 'aria-modal="true"' views/partials/header.php
-          grep -Fq 'data-close-label' views/partials/header.php
-          grep -Fq 'aria-hidden="true"' views/partials/header.php
-          grep -Fq "querySelectorAll('.site-header .header-drop, .site-header .m-drop')" assets/js/kompresa.js
-          grep -Fq 'headerTickerMove' assets/css/kompresa.css
-          grep -Fq 'max-width: 1199px' assets/css/kompresa.css
-          grep -Fq 'focus trap' docs/HEADER-UX.md
-          grep -Fq 'kompresa-v1.21.0' assets/sw.js
-          DROP_COUNT=$(awk 'index($0, "class=\"header-drop") { n++ } END { print n+0 }' views/partials/header.php)
-          if [ "$DROP_COUNT" -ne 1 ]; then
+          assert_contains() {
+            local needle="$1"
+            local file="$2"
+            if ! grep -Fq "$needle" "$file"; then
+              echo "::error::Missing expected header contract: $needle ($file)"
+              exit 1
+            fi
+          }
+
+          assert_contains 'header-ribbon-track' views/partials/header.php
+          assert_contains 'nav-mega-panel' views/partials/header.php
+          assert_contains 'catalogMegaMenu' views/partials/header.php
+          assert_contains 'id="dq"' views/partials/header.php
+          assert_contains 'id="suggest"' views/partials/header.php
+          assert_contains 'id="cartBadge"' views/partials/header.php
+          assert_contains 'id="mobileNavClose"' views/partials/header.php
+          assert_contains 'aria-modal="true"' views/partials/header.php
+          assert_contains 'data-close-label' views/partials/header.php
+          assert_contains 'aria-hidden="true"' views/partials/header.php
+          assert_contains "querySelectorAll('.site-header .header-drop, .site-header .m-drop')" assets/js/kompresa.js
+          assert_contains 'headerTickerMove' assets/css/kompresa.css
+          assert_contains 'max-width: 1199px' assets/css/kompresa.css
+          assert_contains 'focus trap' docs/HEADER-UX.md
+          assert_contains 'kompresa-v1.21.0' assets/sw.js
+
+          DROP_COUNT=$(php -r 'echo substr_count(file_get_contents("views/partials/header.php"), "class=\"header-drop");')
+          echo "Desktop mega-menu count: $DROP_COUNT"
+          if [ "$DROP_COUNT" != "1" ]; then
             echo "::error::Desktop harus memiliki tepat satu mega-menu terpusat (ditemukan $DROP_COUNT)"
             exit 1
           fi
+
           for prohibited in header-fav fav-badge header-wa m-wa 'wa_link(' '/favorit' nav-info-panel; do
             if grep -Fq "$prohibited" views/partials/header.php; then
               echo "::error::Kontrol header terlarang ditemukan: $prohibited"

@@ -8,7 +8,7 @@
 **PUSAT SPAREPART AC & KOMPRESOR AC**
 *« CMS PHP murni — ringan, elegan, animasi penuh, SEO penuh, 3 bahasa, jalan di shared hosting mana pun »*
 
-[![Versi](https://img.shields.io/badge/versi-v1.19.1_NUSA_SIGNATURE_FLEX-4f46e5?style=for-the-badge&labelColor=1e1b4b)](#-riwayat-rilis)
+[![Versi](https://img.shields.io/badge/versi-v1.20.0_KUCIAK_EMAS-4f46e5?style=for-the-badge&labelColor=1e1b4b)](#-riwayat-rilis)
 [![PHP](https://img.shields.io/badge/PHP-8.2-777bb3?style=for-the-badge&logo=php&logoColor=white)](#persyaratan)
 [![MySQL](https://img.shields.io/badge/DB-MySQL__utf8mb4-4479a1?style=for-the-badge&logo=mysql&logoColor=white)](#-instalasi-5-menit)
 [![Bahasa](https://img.shields.io/badge/i18n-ID_·_EN_·_中文-e4002b?style=for-the-badge)](#-tiga-bahasa)
@@ -428,6 +428,7 @@ Data & aset dipanen lalu diperluas terus-menerus: kini **739 produk ter-seed + m
 
 | Versi | Codename | Tanggal | Ringkasan |
 |---|---|---|---|
+| v1.20.0 | 🐦 **KUCIAK EMAS** | 2026-12-31 | **Bug gambar produk tuntas + Media Hub v3** — anti "path hantu" (alasan gagal upload selalu terlihat), sanitasi galeri, sinkron otomatis seluruh gambar produk & disk ke Media Library, upload multi 24 file, badge "dipakai di N konten", 🖼️ Media Picker di form produk. |
 | v1.19.1 | ✦ **NUSA SIGNATURE FLEX** | 2026-12-31 | **Header lebih ringkas & responsif** — ikon favorit dan tombol WhatsApp dikeluarkan dari header/drawer; mega-menu desktop dipertahankan, katalog serta informasi CMS menjadi dropdown accordion di tablet/mobile; pencarian, keranjang, bahasa, dan semua route tetap tersedia. |
 | v1.19.0 | ✦ **NUSA SIGNATURE** | 2026-12-31 | **Header Signature** — utility rail identitas, katalog mega-menu (Produk/Kategori/Merek/Bundling/Area Kirim), menu Informasi dinamis, search dan quick actions lebih proporsional; drawer tablet/mobile dengan focus management, focus trap, Esc, scrim, scroll lock; cache aset + service worker diperbarui. |
 | v1.18.0 | 🪶 **CENDERAWASIH EMAS** | 2026-12-31 | **Header standar internasional** — logo resmi KompresorNusa (webp 34KB), nav berikon, drawer mobile penuh fitur (search/nav/bahasa/WA + scrim + Esc + scroll-lock), palet situs dimigrasi ke biru-hijau brand hasil sampling logo, kontras WCAG AA terverifikasi. |

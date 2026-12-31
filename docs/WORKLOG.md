@@ -4,6 +4,28 @@
 
 ---
 
+---
+
+## Sesi 2026-12-31 (XIII) — v1.20.0 «KUCIAK EMAS»: akar masalah gambar produk tuntas + Media Hub v3
+
+**Permintaan pemilik (URGENT):** (1) gambar produk 6 sekaligus tidak tampil di halaman produk; (2) Media Library mati total — minta WordPress-class, semua gambar produk ada di galeri, berfungsi nyata di shared hosting.
+
+### Diagnosis (direproduksi nyata)
+- **Bug 1 (kritis)**: folder tak-writable (`chmod 555` uji) → upload "sukses" tapi **path hantu** tersimpan di DB tanpa peringatan → gambar tidak muncul di hosting bila izin salah.
+- **Bug 2**: tabel `media` = 0 baris — upload produk tak pernah didaftarkan → library tampak mati.
+- **Bug 3**: entri sampah (bukan path) lolos ke JSON `images` → `<img>` rusak.
+
+### Perubahan per file
+- `app/helpers.php` — `image_save_upload()` anti path hantu (verifikasi mkdir/is_file/ukuran; alasan eksplisit di `$GLOBALS['kompresa_upload_fail']`) + helper `media_register_bulk`, `media_usage_count`, `media_sync_products`, `media_scan_disk`.
+- `admin/index.php` — sanitasi galeri; auto-register; editor flash "menunggu admin menerbitkan"; media multi-upload 24 file; stats storage; peta pemakaian 3 query/halaman; route `/media/sinkron`, `/media/yatim`, `/media/pilih`; hapus memperingatkan pemakaian; urutan flash alasan gagal diperbaiki (ditemukan di QA).
+- `admin/views/media.php` — Media Hub v3 (stats, sinkron, yatim, multi-upload, badge 📌, salin URL, lihat penuh, konfirmasi hapus kontekstual).
+- `admin/views/form-product.php` — Media Picker (modal + search + paging) terhubung `window.__mediaMgr`.
+- `assets/css/admin.css` — gaya grid picker + badge.
+- Catatan integrasi: dirilis di atas NUSA SIGNATURE FLEX (sesi paralel); `KOMPRESA_ASSET_VER` tetap 1.19.1 (tidak ada perubahan aset front).
+
+### Verifikasi dan batasan
+- QA penuh: editor 6 gambar → draft + 6 register; admin publish → publik 200 dengan 6 URL gambar semuanya HTTP 200; folder 555 → flash "UPLOAD GAGAL… chmod 755" + placeholder; sinkron idempoten; picker JSON 200; multi-upload 3 file; hapus terpakai → peringatan. Lint/node/guard/regresi header OK. Hosting cPanel belum diuji dari sesi ini.
+
 ## Sesi 2026-12-31 (XII) — v1.19.1 «NUSA SIGNATURE FLEX»: header ringkas + dropdown mobile
 
 **Permintaan pemilik:** hapus ikon favorit/love dan tombol WhatsApp dari header; tambahkan dropdown jika memungkinkan; pastikan responsif di semua perangkat; dorong perubahan langsung ke `main`.

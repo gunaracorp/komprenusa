@@ -2,6 +2,29 @@
 
 Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer 2.0.0 · zona waktu Asia/Jakarta.
 
+## [1.20.0] — 2026-12-31 (KUCIAK EMAS)
+
+> Perbaikan kritis atas laporan pemilik: **gambar produk yang diupload tidak muncul di halaman produk**, dan **Media Library tidak berfungsi** (kosong padahal ratusan gambar produk pernah diunggah). Dibangun ulang menjadi **Media Hub v3** kelas WordPress yang benar-benar berfungsi di shared hosting.
+
+### Fixed — akar masalah gambar produk (direproduksi & teruji)
+- **"Path hantu"**: bila folder upload tidak writable (izin/disk), upload dulu "sukses" tapi file tidak tertulis — path hantu tersimpan di DB, gambar diam-diam rusak di halaman produk, tanpa peringatan. Kini `image_save_upload()` memverifikasi `mkdir` + `is_file` + ukuran; kegagalan mengembalikan **alasan eksplisit** di flash admin (mis. "folder upload tidak writable — File Manager → Permissions → 755"), produk disimpan dengan placeholder yang jujur.
+- Pesan alasan gagal **tidak pernah tertimpa** pesan placeholder (bug urutan — ditemukan di QA dan diperbaiki).
+- **Sanitasi galeri**: entri bukan-path (sampah/token sisa) tidak pernah lagi masuk JSON `images` — wajib path `/…` atau URL http, ≤255 karakter.
+- **Editor**: flash jelas — "⏳ Tersimpan sebagai DRAF — menunggu admin menerbitkan".
+
+### Added — Media Hub v3 (front-CMS menyatu)
+- **🔄 Sinkron dari Produk & Disk** (idempoten): SELURUH gambar galeri semua produk + file di `data/uploads/` yang belum tercatat otomatis masuk Media Library.
+- **Auto-register**: gambar produk yang baru diupload langsung terdaftar (folder `produk`, judul "Nama Produk — gambar NN").
+- **Upload multi** hingga 24 file (album + chip watermark).
+- **Badge pemakaian** "📌 N" (produk + cover artikel + banner) via peta 3 query per halaman — cepat di 20K SKU. Konfirmasi hapus memuat jumlah pemakaian.
+- **🖼️ Media Picker** di form produk: modal search + paging (`/admin/media/pilih`) → masuk galeri drag-reorder (maks 7, anti duplikat).
+- Kartu: thumbnail 400px, 🔗 salin URL absolut, ↗ lihat penuh, metadata alt 3 bahasa, regenerasi WebP, aksi massal.
+- Statistik storage (file + MB) + 🧹 Bersihkan Baris Yatim.
+
+### Verification
+- QA runtime SQLite (HTTP penuh): editor 6 gambar → 6 file + 6 thumb + 6 baris media; admin publish → halaman publik 200 dengan 6 URL gambar semuanya HTTP 200; folder 555 → flash "UPLOAD GAGAL: folder tidak writable…" + placeholder; sinkron idempoten; picker JSON 200; multi-upload 3 file; hapus terpakai → peringatan "dirujuk di 1 konten".
+- Lint seluruh repo OK, node OK, guard keamanan + regresi header OK. `KOMPRESA_ASSET_VER` tetap 1.19.1 (tidak ada perubahan aset front — cache & sw.js Signature FLEX tidak disentuh). Hosting cPanel belum diuji dari sesi ini.
+
 ## [1.19.1] — 2026-12-31 (NUSA SIGNATURE FLEX)
 
 > Penyempurnaan lanjutan KOMPRESA Signature: header lebih bersih, hirarki menu lebih jelas, dan dropdown yang nyaman digunakan pada tablet serta ponsel.

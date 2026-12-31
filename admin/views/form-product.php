@@ -334,13 +334,33 @@ $compText = implode("\n", json_decode((string)($row['compatible'] ?? ''), true) 
                 var formEl = mgr.closest('form');
                 if (formEl && window.DataTransfer) {
                     formEl.addEventListener('submit', function () {
+                        var pending = 0;
                         try {
                             var dt = new DataTransfer();
                             items.forEach(function (it) {
-                                if (typeof it !== 'string' && it.file) { dt.items.add(it.file); }
+                                if (typeof it !== 'string' && it.file) { dt.items.add(it.file); pending++; }
                             });
                             pick.files = dt.files;
-                        } catch (e) { /* browser tanpa DataTransfer: input dibiarkan */ }
+                        } catch (e) { /* browser tanpa DataTransfer: input dibiarkan */
+                            items.forEach(function (it) { if (typeof it !== 'string' && it.file) { pending++; } });
+                        }
+                        /* v1.23.0 — umpan balik upload jujur: bila ada file yang
+                           diunggah bersama form, tampilkan overlay (gambar berarti
+                           proses sedang berjalan di belakang layar — GD encode WebP
+                           + thumbnail per file). Tanpa overlay, submit terasa
+                           "instan palsu" dan pengguna mengira upload tidak jalan. */
+                        if (pending > 0 && !document.getElementById('kUploadOverlay')) {
+                            var ov = document.createElement('div');
+                            ov.id = 'kUploadOverlay';
+                            ov.style.cssText = 'position:fixed;inset:0;background:rgba(8,12,24,.74);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;font:600 15px/1.5 system-ui,sans-serif;text-align:center;padding:20px';
+                            ov.innerHTML = '<div style="width:min(320px,80vw);height:8px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden">'
+                                + '<div style="height:100%;width:38%;background:linear-gradient(90deg,#3b82f6,#22d3ee);border-radius:99px;animation:kUpSlide 1.1s ease-in-out infinite alternate"></div></div>'
+                                + '<div>⏳ Mengunggah ' + pending + ' gambar & menyimpan produk…<br><small style="opacity:.8">mohon tunggu — jangan tutup atau refresh halaman ini</small></div>';
+                            var stl = document.createElement('style');
+                            stl.textContent = '@keyframes kUpSlide{from{margin-left:-38%}to{margin-left:100%}}';
+                            document.head.appendChild(stl);
+                            document.body.appendChild(ov);
+                        }
                     });
                 }
 

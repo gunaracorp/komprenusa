@@ -2,6 +2,27 @@
 
 Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer 2.0.0 · zona waktu Asia/Jakarta.
 
+## [1.23.0] — 2026-12-31 (JALAK EMAS)
+
+> Fase kritis (laporan pemilik): gambar & thumbnail upload masih tidak tampil, hapus gambar di Media "sulit", upload terasa instan tanpa proses. Rombakan menyeluruh jalur gambar CMS.
+
+### Added — tombol 🛠 Perbaiki Izin File (perbaikan massal sekali klik)
+- Endpoint baru `/admin/media/izin` (POST, CSRF): rekursif memindai `data/uploads` — folder → **755**, file → **644** — dan melaporkan jumlah yang diperbaiki di flash + audit log.
+- **Ini perbaikan untuk semua file LAMA** yang terkunci (penyebab 403 di v1.22.0): gambar produk, thumbnail, seluruh folder upload — tanpa File Manager, tanpa Terminal, satu klik di panel 🖼️ Media.
+
+### Fixed — Regenerasi WebP mengunci ulang izin (penyebab thumbnail rusak lagi)
+- `/media/regen/{id}` dan bulk regen menulis ulang file WebP + thumbnail **tanpa chmod** → file hasil regen kembali 600/640 → 403. Kini setiap penulisan diakhiri `chmod 0644`. (Ini menjelaskan "thumbnail-nya pun tidak ada" setelah mencoba memperbaiki gambar.)
+
+### Fixed — hapus gambar memunculkan DUA dialog konfirmasi bertumpuk
+- Form hapus per-item di Media memakai handler global `.a-confirm` **dan** `onsubmit` inline → setiap 🗑 memunculkan 2 confirm berbeda; menjawab yang pertama lalu menolak yang kedua membuat pengguna menyangka hapus gagal. Kini satu konfirmasi saja (yang kontekstual: memperingatkan bila file dipakai N konten).
+
+### Added — progress upload yang jujur
+- 🖼️ Media Hub: upload kini memakai XHR + **progress bar byte nyata** (`upload.onprogress`): "Mengunggah… 64% (1.234/1.930 KB)" → "Memproses di server (WebP + thumbnail)…" → redirect ke flash hasil. Tanpa jeda palsu — file kecil memang selesai cepat, file besar terlihat berjalan. Tombol dinonaktifkan saat proses; kegagalan koneksi ditampilkan.
+- Form produk: bila ada file yang menunggu upload saat tombol 💾 Simpan ditekan, tampil overlay "⏳ Mengunggah N gambar & menyimpan produk… jangan tutup halaman" (bar animasi indeterminate) — mencegah kesan "instan palsu" dan mencegah klik ganda. Alur native submit tidak diubah (draft, flash, workflow editor aman).
+
+### Verification
+- End-to-end lokal (sesi admin nyata): upload via XHR sukses + file 644; kunci file 600 → klik 🛠 Perbaiki Izin → kembali 644 + flash "N diperbaiki"; regen → file tetap 644; hapus per-item satu konfirmasi & file+baris terhapus; bulk hapus 2 file sekaligus; form produk dengan file tertunda menampilkan overlay lalu tersimpan; php -l & node --check seluruh repo OK.
+
 ## [1.22.0] — 2026-12-31 (MURAI EMAS)
 
 > Laporan pemilik: **gambar produk hasil upload tidak muncul di storefront** (contoh `/produk/copeland-zr250kce-twd-522-20hp`) padahal Media Library berisi banyak gambar; plus permintaan **tolak upload gambar duplikat** dan **tolak produk duplikat**.

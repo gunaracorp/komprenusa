@@ -41,16 +41,73 @@ $thumbOf = function (string $path): string {
             <button class="btn btn-ghost btn-sm" type="submit">🧹 Bersihkan Baris Yatim</button>
         </form>
         <span class="muted small">· sinkron idempoten — aman diulang kapan pun</span>
+        <form method="post" action="<?= u('/admin/media/izin') ?>" style="display:inline;margin-left:8px"
+              onsubmit="return confirm('🛠 Perbaiki izin SELURUH file & folder di data/uploads?\n\nFolder → 755, file → 644.\nIni memperbaiki gambar/thumbnail LAMA yang tidak tampil (403) di storefront — aman, tidak mengubah isi file.')">
+            <?= csrf_field() ?>
+            <button class="btn btn-outline btn-sm" type="submit" title="chmod rekursif data/uploads — perbaiki gambar lama yang 403">🛠 Perbaiki Izin File</button>
+        </form>
     </div>
 
-    <form method="post" action="<?= u('/admin/media', ['q' => $qMed, 'folder' => $fldMed]) ?>" enctype="multipart/form-data" class="upload-row">
+    <form method="post" action="<?= u('/admin/media', ['q' => $qMed, 'folder' => $fldMed]) ?>" enctype="multipart/form-data" class="upload-row" id="mediaUpForm">
         <?= csrf_field() ?>
         <input type="file" name="file[]" accept="image/jpeg,image/png,image/webp,image/gif" multiple required>
         <input type="text" name="folder" value="<?= e($fldMed === '__root__' ? '' : $fldMed) ?>" placeholder="Album (opsional)" maxlength="120" style="max-width:180px">
         <label class="check" title="Sematkan chip KOMPRESA kecil di sudut gambar" style="white-space:nowrap"><input type="checkbox" name="chip"> Chip KOMPRESA</label>
-        <button class="btn btn-glow btn-sm" type="submit"><?= e(t('a_upload')) ?></button>
+        <button class="btn btn-glow btn-sm" type="submit" id="mediaUpBtn"><?= e(t('a_upload')) ?></button>
         <small class="muted">JPG/PNG/WebP/GIF → WebP max 1600px + thumbnail 400px · maks 24 file/unggah · 5 MB/file</small>
     </form>
+    <div id="mediaUpProgress" hidden style="display:flex;align-items:center;gap:10px;margin:8px 0 0;max-width:640px">
+        <div style="flex:1;height:8px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden">
+            <div id="mediaUpBar" style="height:100%;width:0%;background:linear-gradient(90deg,#3b82f6,#22d3ee);border-radius:99px;transition:width .2s"></div>
+        </div>
+        <small id="mediaUpStatus" class="muted" style="min-width:180px">Mengunggah… 0%</small>
+    </div>
+    <script>
+    /* v1.23.0 — progress upload NYATA (XHR upload.onprogress): byte yang
+       terkirim ditampilkan apa adanya, lalu tahap "memproses di server"
+       (GD → WebP + thumbnail) sambil menunggu redirect. Tanpa jeda palsu:
+       file kecil memang selesai cepat. */
+    (function () {
+        var f = document.getElementById('mediaUpForm');
+        if (!f) { return; }
+        var btn = document.getElementById('mediaUpBtn');
+        var wrap = document.getElementById('mediaUpProgress');
+        var bar = document.getElementById('mediaUpBar');
+        var st = document.getElementById('mediaUpStatus');
+        f.addEventListener('submit', function (ev) {
+            var inp = f.querySelector('input[type=file]');
+            if (!inp || !inp.files.length || f.dataset.busy === '1') { return; }
+            ev.preventDefault();
+            f.dataset.busy = '1';
+            btn.disabled = true;
+            wrap.hidden = false;
+            bar.style.width = '0%';
+            st.textContent = 'Mengunggah… 0%';
+            var x = new XMLHttpRequest();
+            x.open('POST', f.action);
+            x.upload.addEventListener('progress', function (e) {
+                if (e.lengthComputable) {
+                    var p = Math.round(e.loaded / e.total * 100);
+                    bar.style.width = p + '%';
+                    st.textContent = 'Mengunggah… ' + p + '% (' + Math.round(e.loaded / 1024) + '/' + Math.round(e.total / 1024) + ' KB)';
+                }
+            });
+            x.upload.addEventListener('load', function () {
+                bar.style.width = '100%';
+                st.textContent = 'Memproses di server (WebP + thumbnail)…';
+            });
+            x.addEventListener('load', function () {
+                location.href = x.responseURL || <?= json_encode(u('/admin/media')) ?>;
+            });
+            x.addEventListener('error', function () {
+                f.dataset.busy = '';
+                btn.disabled = false;
+                st.textContent = '❌ Gagal — koneksi terputus, coba lagi.';
+            });
+            x.send(new FormData(f));
+        });
+    })();
+    </script>
 
     <?php /* Filter folder/album (Roadmap #52) */ ?>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px;align-items:center">
@@ -117,7 +174,7 @@ $thumbOf = function (string $path): string {
                         <?= csrf_field() ?>
                         <button class="btn btn-ghost btn-sm" type="submit" title="Regenerasi WebP + thumbnail">♻️</button>
                     </form>
-                    <form method="post" class="inline a-confirm" action="<?= u('/admin/media/hapus/' . $md['id'], ['q' => $qMed, 'folder' => $fldMed]) ?>"
+                    <form method="post" class="inline" action="<?= u('/admin/media/hapus/' . $md['id'], ['q' => $qMed, 'folder' => $fldMed]) ?>"
                           onsubmit="return confirm('Hapus permanen file ini<?= $usedN > 0 ? " — DIPAKAI di {$usedN} konten, gambar di konten itu akan hilang!" : '' ?>?')">
                         <?= csrf_field() ?>
                         <button class="btn btn-danger btn-sm" type="submit">🗑</button>

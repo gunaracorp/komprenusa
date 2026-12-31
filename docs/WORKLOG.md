@@ -80,6 +80,28 @@
 
 ---
 
+## Sesi 2026-12-31 (XX) — v1.23.0 «JALAK EMAS»: perbaiki izin massal sekali klik + regen re-lock + UX upload/hapus
+
+**Permintaan pemilik (fase kritis):** gambar & thumbnail upload masih tidak tampil; hapus gambar di Media sulit (bug baru); upload terasa instan tanpa proses — minta proses upload yang jujur; perbaiki semua jalur produk & gambar.
+
+### Diagnosis
+- File lama masih 600/640 (belum chmod rekursif di hosting) → 403 storefront & thumbnail di grid Media (grid memakai <img> via HTTP).
+- **Regen WebP (per-item & bulk) menulis tanpa chmod** → setiap ♻️ mengunci ulang file → thumbnail "rusak lagi" setelah percobaan perbaikan.
+- Hapus per-item memicu DUA confirm bertumpuk (global `.a-confirm` di layout + inline onsubmit) → dianggap gagal.
+- Upload = form POST polos tanpa umpan balik → terasa "instan palsu".
+
+### Perubahan per file
+- `admin/index.php` — endpoint baru `/media/izin` (POST/CSRF): rekursif chmod data/uploads (folder 755, file 644) + laporan & audit; chmod 0644 setelah setiap penulisan di `/media/regen/{id}` dan bulk regen.
+- `admin/views/media.php` — tombol 🛠 Perbaiki Izin File; upload XHR + progress bar byte nyata (onprogress) + tahap "memproses di server" + status gagal; hapus konfirmasi ganda dihilangkan.
+- `admin/views/form-product.php` — overlay "⏳ Mengunggah N gambar…" saat submit dengan file tertunda (alur native tidak diubah).
+- `app/bootstrap.php` + `VERSION` — 1.23.0 JALAK EMAS.
+
+### Verifikasi dan batasan
+- Semua diverifikasi end-to-end lokal (admin nyata + headless): XHR upload sukses, perbaikan izin 600→644 via tombol, regen tidak mengunci ulang, hapus 1× confirm sukses file+baris, bulk hapus 2 file, overlay produk tampil saat ada file, lint PHP/JS bersih.
+- **Aksi pemilik setelah deploy:** klik sekali **🛠 Perbaiki Izin File** di panel Media → semua gambar/thumbnail lama langsung bisa tampil di storefront.
+
+---
+
 ## Sesi 2026-12-31 (XVI) — v1.21.2 «KUCIAK EMAS II»: patch Media Picker menutupi form edit produk
 
 **Permintaan pemilik (URGENT):** saat mengedit produk muncul "media gallery yang tidak bisa di apa-apakan".

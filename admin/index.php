@@ -2008,12 +2008,14 @@ if (preg_match('~^/media/regen/(\d+)$~', $aroute, $m) && $_SERVER['REQUEST_METHO
             }
             $isWebp = str_ends_with((string)$row['path'], '.webp');
             imagewebp($img, $src, 86);
+            @chmod($src, 0644);   /* v1.23.0 — regen tanpa chmod mengunci ulang file → 403 di storefront */
             if ($w > 400) {
                 $th = (int)round($h * 400 / $w);
                 $timg = imagecreatetruecolor(400, $th);
                 imagecopyresampled($timg, $img, 0, 0, 0, 0, 400, $th, $w, $h);
                 imagewebp($timg, KOMPRESA_ROOT . preg_replace('~\.[a-z]+$~i', '-thumb.webp', (string)$row['path']), 82);
                 imagedestroy($timg);
+                @chmod(KOMPRESA_ROOT . preg_replace('~\.[a-z]+$~i', '-thumb.webp', (string)$row['path']), 0644);
             }
             imagedestroy($img);
             $pdo->prepare('UPDATE media SET size = ?, mime = ? WHERE id = ?')
@@ -2088,12 +2090,14 @@ if ($aroute === '/media/bulk' && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 [$w, $h] = [$nw, $nh];
             }
             imagewebp($img, $src, 86);
+            @chmod($src, 0644);   /* v1.23.0 — anti 403 (lihat /media/regen) */
             if ($w > 400) {
                 $th   = (int)round($h * 400 / $w);
                 $timg = imagecreatetruecolor(400, $th);
                 imagecopyresampled($timg, $img, 0, 0, 0, 0, 400, $th, $w, $h);
                 imagewebp($timg, KOMPRESA_ROOT . preg_replace('~\.[a-z]+$~i', '-thumb.webp', (string)$row['path']), 82);
                 imagedestroy($timg);
+                @chmod(KOMPRESA_ROOT . preg_replace('~\.[a-z]+$~i', '-thumb.webp', (string)$row['path']), 0644);
             }
             imagedestroy($img);
             $pdo->prepare('UPDATE media SET size = ?, mime = ? WHERE id = ?')
@@ -2129,6 +2133,46 @@ if ($aroute === '/media/bulk' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         aflash('Aksi massal tidak dikenal.', false);
     }
     $back();
+}
+
+/* v1.23.0 — Perbaiki izin file upload (sekali klik): rekursif chmod
+   data/uploads → folder 0755, file 0644. Memperbaiki file LAMA yang
+   terkunci (600/640) sehingga web server 403 dan gambar/thumbnail tidak
+   tampil di storefront (insiden cPanel PHP-FPM, user PHP ≠ user web). */
+if ($aroute === '/media/izin' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_guard();
+    $nDirIz = 0;
+    $nFileIz = 0;
+    $nFixIz = 0;
+    $baseUp = KOMPRESA_ROOT . '/data/uploads';
+    if (is_dir($baseUp)) {
+        $riIz = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator($baseUp, FilesystemIterator::SKIP_DOTS),
+            RecursiveIteratorIterator::CHILD_FIRST
+        );
+        foreach ($riIz as $fIz) {
+            $pIz = $fIz->getPathname();
+            if ($fIz->isDir()) {
+                $nDirIz++;
+                if ((fileperms($pIz) & 0777) !== 0755 && @chmod($pIz, 0755)) {
+                    $nFixIz++;
+                }
+            } else {
+                $nFileIz++;
+                if ((fileperms($pIz) & 0777) !== 0644 && @chmod($pIz, 0644)) {
+                    $nFixIz++;
+                }
+            }
+        }
+        if ((fileperms($baseUp) & 0777) !== 0755 && @chmod($baseUp, 0755)) {
+            $nFixIz++;
+        }
+        $nDirIz++;
+    }
+    audit('media-izin', 'media', null, "{$nFixIz} diperbaiki dari {$nDirIz} folder/{$nFileIz} file");
+    aflash("🛠 Izin selesai diperiksa: {$nDirIz} folder & {$nFileIz} file dipindai, {$nFixIz} diperbaiki (folder 755, file 644). "
+        . 'Gambar/thumbnail lama kini bisa dibaca web server — refresh storefront (Ctrl+F5) bila masih tampak rusak.', true);
+    aback(u('/admin/media'));
 }
 
 /* ═════════════════ GUDANG (multi-gudang stok, Roadmap #95) ═════════════════ */

@@ -9,6 +9,7 @@ Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer
 ### Fixed
 - **`data/.htaccess`** — penolakan menyeluruh diganti allow-list `mod_rewrite`: hanya `uploads/**. (webp|jpg|jpeg|png|gif)` (termasuk `-thumb.webp`) yang dilayani; sqlite, log, backup, daftar harga (`data/lists`, `data/seed`), skrip, dan daftar folder tetap 403. Bila server tanpa `mod_rewrite`: kembali menolak semuanya (aman).
 - **`data/uploads/.htaccess`** — `Require all granted` eksplisit di folder unggahan (menimpa penolakan warisan bila `.htaccess` induk masih lama); skrip tetap ditolak.
+- **Lapis kedua tanpa rewrite di `data/.htaccess`** — berkas non-gambar (log, json, xlsx, csv, sqlite, sql, teks, arsip, skrip; tidak peka huruf) di bawah `data/` ditolak lewat `<FilesMatch>`, sekalipun aturan rewrite dilompati.
 - **`.cpanel/deploy.sh`** — rsync kini menyalin `data/uploads/.htaccess` (sebelumnya seluruh `data/uploads/` dikecualikan) tanpa menyentuh gambar unggahan situs; diverifikasi dengan dry-run.
 
 ### Added — supaya cacat seperti ini tak tersembunyi lagi
@@ -20,7 +21,7 @@ Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer
 - Server pengembangan (`php -S router.php`) dan demo statis **mengabaikan `.htaccess`** — smoke 23/23 dan e2e 130/130 selalu hijau. Yang menemukannya adalah pengujian dari luar ke produksi (Chromium headless, semua 482 URL gambar).
 
 ### Verification
-- Lokal (PHP 8.2 + SQLite): `tools/check_upload_access.php` OK dengan berkas baru dan GAGAL (3 temuan) dengan berkas lama; uji unit `aw_upload_check` 5 skenario (lama→bad, tanpa unggahan→info, terlayani→ok, lama+unggahan→bad, file hilang→404 bad); lint, smoke, e2e, log PHP kosong. Perilaku nyata `.htaccess` hanya bisa dibuktikan di LiteSpeed produksi — lihat WORKLOG Sesi XXIV.
+- Lokal (PHP 8.2 + SQLite): `tools/check_upload_access.php` OK dengan berkas baru dan GAGAL (3 temuan) dengan berkas lama; uji unit `aw_upload_check` 5 skenario (lama→bad, tanpa unggahan→info, terlayani→ok, lama+unggahan→bad, file hilang→404 bad); lint, smoke, e2e, log PHP kosong. Di LiteSpeed produksi (setelah deploy 22:15 WIB): path gambar unggahan yang tidak ada → **404** (sebelumnya 403 — aturan allow-list aktif), `/data/seed/products.json` & `/data/kompresa.sqlite` → **403**.
 
 ## [1.24.2] — 2026-12-31 (KASUARI EMAS III)
 

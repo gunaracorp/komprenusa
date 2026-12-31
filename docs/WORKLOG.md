@@ -28,6 +28,8 @@
 
 ### Bukti (lokal)
 - Guard: OK (berkas baru) · FAIL 3 temuan (berkas lama). Unit `aw_upload_check`: 5/5 skenario. Smoke, e2e, `php -l`, log PHP kosong.
+- **Produksi (22:16–22:30 WIB, setelah cron 22:15):** `main` 92fcb4c. Dari luar: `/data/uploads/products/202612/does-not-exist.webp` → 404 halaman kustom (sebelumnya 403 → allow-list aktif & lolos ke pemroses statis); `/data/seed/products.json` → 403; `/data/kompresa.sqlite` → 403. Dari sandbox, WAF menghantui semua permintaan setelah pemindaian 482 gambar (halaman tantangan/timeout) — situs sendiri sehat (TCP/TLS nyambung, aset 200, homepage dimuat dari jaringan luar).
+- Lapis kedua: `<FilesMatch "(?i)\.(log|json|…)$"> Require all denied` di `data/.htaccess`; guard & `aw_upload_check` kini mengabaikan blok `<FilesMatch>` saat mendeteksi penolakan menyeluruh (FAIL 3 temuan pada berkas v1.24.2, OK pada berkas baru).
 
 ## Sesi 2026-12-31 (XXIII) — v1.24.2 «KASUARI EMAS III»: statistik hero beranda ("2.008 tahun", "0 0 0 0")
 

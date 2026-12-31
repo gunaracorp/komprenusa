@@ -471,6 +471,7 @@ function aw_upload_check(): array
     $htUp   = $read(KOMPRESA_ROOT . '/data/uploads/.htaccess');
     /* Bagian data/.htaccess yang aktif pada server dengan mod_rewrite (sebelum blok "tanpa mod_rewrite") */
     $active = (string)explode('<IfModule !mod_rewrite.c>', $htData, 2)[0];
+    $active = (string)preg_replace('~<FilesMatch\b[^>]*>.*?</FilesMatch>~s', '', $active);   /* penolakan per ekstensi bukan penolakan menyeluruh */
     $denyAll    = (bool)preg_match('~^\s*(Require all denied|Deny from all)\s*$~mi', $active);
     $allowList  = str_contains($active, 'uploads/');
     $childGrant = (bool)preg_match('~^\s*(Require all granted|Allow from all)\s*$~mi', $htUp);

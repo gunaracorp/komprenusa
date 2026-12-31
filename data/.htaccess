@@ -27,3 +27,16 @@
         Deny from all
     </IfModule>
 </IfModule>
+
+# Lapis kedua (tanpa mod_rewrite): berkas non-gambar di bawah folder ini ditolak sekalipun
+# aturan rewrite dilompati — log, json, xlsx, csv, sqlite, sql, teks, arsip, skrip.
+# Nama berkas saja yang dicocokkan, jadi berlaku untuk semua subfolder termasuk uploads/.
+<FilesMatch "(?i)\.(log|json|xlsx?|xlsm|csv|tsv|sqlite3?|db|sql|txt|md|ya?ml|ini|conf|env|lock|bak|orig|save|swp|tar|gz|bz2|zip|7z|rar|php\d?|phtml|phar|cgi|pl|py|sh)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>

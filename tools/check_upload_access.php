@@ -21,6 +21,8 @@ $data = $read($root . '/data/.htaccess');
 $uploads = $read($root . '/data/uploads/.htaccess');
 /* Bagian data/.htaccess yang aktif di server dengan mod_rewrite (sebelum blok "tanpa mod_rewrite") */
 $active = explode('<IfModule !mod_rewrite.c>', $data, 2)[0];
+/* blok <FilesMatch …> (penolakan per ekstensi) bukan penolakan menyeluruh — buang sebelum analisis */
+$active = (string)preg_replace('~<FilesMatch\b[^>]*>.*?</FilesMatch>~s', '', $active);
 
 if (!preg_match('~RewriteRule\s+\^\(\?:\.\*/\)\?uploads/\.\+\\\.\(webp\|jpe\?g\|png\|gif\)\$\s+-\s+\[L\]~', $active)) {
     $errs[] = 'data/.htaccess: aturan allow-list gambar uploads/ (RewriteRule … - [L]) hilang';

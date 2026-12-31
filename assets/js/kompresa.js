@@ -24,12 +24,33 @@
     onScroll();
     if (toTop) toTop.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }); });
 
-    /* ---------- Burger mobile ---------- */
-    var burger = $('#burger'), mnav = $('#mobileNav');
+    /* ---------- Drawer menu mobile (v1.18.0 CENDERAWASIH EMAS) ----------
+       Buka/tutup + scrim + Esc + klik-luar + klik-tautan menutup +
+       scroll-lock body + tutup otomatis saat viewport kembali desktop. */
+    var burger = $('#burger'), mnav = $('#mobileNav'), scrim = $('#navScrim');
     if (burger && mnav) {
-        burger.addEventListener('click', function () {
-            var open = mnav.classList.toggle('open');
+        var setDrawer = function (open) {
+            mnav.classList.toggle('open', open);
+            if (scrim) { scrim.classList.toggle('show', open); }
             burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+            burger.setAttribute('aria-label', open ? 'Tutup menu' : 'Buka menu');
+            document.body.classList.toggle('nav-locked', open);
+        };
+        burger.addEventListener('click', function () {
+            setDrawer(!mnav.classList.contains('open'));
+        });
+        if (scrim) scrim.addEventListener('click', function () { setDrawer(false); });
+        document.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Escape' && mnav.classList.contains('open')) {
+                setDrawer(false);
+                burger.focus();
+            }
+        });
+        mnav.addEventListener('click', function (ev) {
+            if (ev.target.closest('a')) { setDrawer(false); }
+        });
+        window.addEventListener('resize', function () {
+            if (window.innerWidth > 980 && mnav.classList.contains('open')) { setDrawer(false); }
         });
     }
 

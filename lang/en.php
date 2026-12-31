@@ -21,6 +21,7 @@ return [
     'area_note'         => 'Delivery by courier, cargo, and container across Indonesia. COD for Greater Jakarta, official invoice for institutional and corporate projects.',
     'area_notfound'     => 'No region matches your search.',
     'nav_search'        => 'Search products, brands, or SKU…',
+    'nav_search_short'  => 'Search products / SKU…',
 
     /* Hero */
     'hero_badge'        => '❄️ Since 2008 · Trusted across 38 Provinces',

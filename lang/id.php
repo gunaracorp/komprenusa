@@ -21,6 +21,7 @@ return [
     'area_note'         => 'Pengiriman via ekspedisi, kargo, dan kontainer ke seluruh Indonesia. COD area Jabodetabek, invoice & faktur resmi untuk proyek instansi dan korporasi.',
     'area_notfound'     => 'Tidak ada wilayah yang cocok dengan pencarian.',
     'nav_search'        => 'Cari produk, merek, atau SKU…',
+    'nav_search_short'  => 'Cari produk / SKU…',
 
     /* Hero */
     'hero_badge'        => '❄️ Sejak 2008 · Terpercaya di 38 Provinsi',

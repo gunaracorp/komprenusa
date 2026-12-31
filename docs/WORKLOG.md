@@ -6,6 +6,26 @@
 
 ---
 
+---
+
+## Sesi 2026-12-31 (XVI) — v1.21.2 «KUCIAK EMAS II»: patch Media Picker menutupi form edit produk
+
+**Permintaan pemilik (URGENT):** saat mengedit produk muncul "media gallery yang tidak bisa di apa-apakan".
+
+### Diagnosis (reproduksi browser headless, halaman edit produk)
+- `#mediaPickModal` beratribut `hidden=true` TAPI computed `display:flex, z-index:900, lebar = viewport` — CSS `.pick-modal { display:flex }` mengalahkan atribut `hidden` → panel "Pilih dari Media" dirender permanen menutupi form, ✕/Esc tak berefek (screenshot bukti tersimpan).
+- Bonus: fungsi `esc()` di skrip picker kehilangan cabang ternary → `SyntaxError` → seluruh skrip picker gagal parse (tombol picker mati).
+
+### Perubahan per file
+- `assets/css/admin.css` — `.pick-modal[hidden] { display:none !important }` + komentar penyebab.
+- `admin/views/form-product.php` — perbaiki `esc()` (`: s`).
+- `app/bootstrap.php` + `VERSION` — 1.21.2 KUCIAK EMAS II; `ASSET_VER` 1.21.2 (admin.css berubah → cache-bust admin). `sw.js` tidak disentuh (aset front tetap).
+- CHANGELOG [1.21.2] + README badge/riwayat.
+
+### Verifikasi dan batasan
+- Sesudah patch: form edit bersih (`display:none, lebar 0`); klik 🖼️ → modal terbuka 24 gambar nyata (library 482 hasil sinkron); klik gambar → masuk galeri (textarea berubah) + modal tertutup; Esc menutup; 7/7 inline script halaman edit parse bersih (node --check); lint repo + guard + regresi header OK.
+- Hosting cPanel produksi belum diuji dari sesi ini.
+
 ## Sesi 2026-12-31 (XV) — v1.21.1 «SIGNATURE RECOVERY»: pemulihan header stabil
 
 **Insiden:** setelah redesain header v1.21.0 masuk ke `main`, pemilik melaporkan beranda tampil putih/kosong. Permintaan awal hanya mengubah header; konten beranda tidak boleh ikut berubah.

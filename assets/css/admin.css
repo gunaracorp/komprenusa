@@ -468,3 +468,9 @@ html[data-theme="dark"] .q-item:hover, html[data-theme="dark"] .q-item.on { back
 .pick-item img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 6px; }
 .pick-item:hover { border-color: #8b95f6; background: rgba(139,149,246,.14); }
 .pick-item small { font-size: .68rem; opacity: .75; }
+
+/* ── v1.21.2 (KUCIAK EMAS II) — perbaikan kritis Media Picker ──
+   Atribut [hidden] harus selalu menang atas display CSS. Tanpa rule ini,
+   display:flex pada .pick-modal mengalahkan [hidden] → modal Media Picker
+   selalu terlihat menutupi form edit produk dan tidak bisa ditutup. */
+.pick-modal[hidden] { display: none !important; }

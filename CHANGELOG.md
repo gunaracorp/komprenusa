@@ -2,6 +2,19 @@
 
 Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer 2.0.0 · zona waktu Asia/Jakarta.
 
+## [1.21.2] — 2026-12-31 (KUCIAK EMAS II)
+
+> Patch kritis atas laporan pemilik: **saat mengedit produk, panel "Media Picker" muncul sendiri menutupi seluruh form dan tidak bisa ditutup**.
+
+### Fixed
+- **Benturan `[hidden]` vs `display:flex`**: CSS `.pick-modal { display: flex }` mengalahkan atribut HTML `hidden` (spesifisitas UA stylesheet lebih rendah) → modal Media Picker dirender TERUS-MENERUS di atas form edit produk (z-index 900, menutupi layar, tombol ✕ & Esc "tidak berfungsi" karena `hidden=true` tetap dirender). Kini `.pick-modal[hidden] { display: none !important; }` — modal hanya muncul saat tombol **🖼️ Pilih dari Media** diklik.
+- **SyntaxError JS di form produk**: fungsi `esc()` Media Picker kehilangan cabang ternary (`String(s == null ? '')` tanpa `: s`) → seluruh skrip picker gagal parse → tombol picker mati. Diperbaiki; verifikasi `node --check` 7/7 inline script halaman edit parse bersih.
+
+### Verification
+- Reproduksi sebelum perbaikan (browser headless, halaman edit produk): `display:flex, z-index:900, lebar = viewport` — overlay menutupi form (screenshot tersimpan).
+- Sesudah: form edit bersih (`display:none, lebar 0`); klik 🖼️ Pilih dari Media → modal terbuka dengan **24 gambar nyata** (library 482 gambar hasil Sinkron); klik gambar → path masuk galeri produk (textarea `images` berubah) + modal tertutup; Esc menutup; tanpa syntax error.
+- Lint seluruh repo OK, node OK, guard keamanan + regresi header OK.
+
 ## [1.21.1] — 2026-12-31 (SIGNATURE RECOVERY)
 
 > **Emergency recovery** setelah pemilik melaporkan beranda tampil putih setelah rilis header 1.21.0.

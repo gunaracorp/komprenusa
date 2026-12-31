@@ -8,7 +8,7 @@
 **PUSAT SPAREPART AC & KOMPRESOR AC**
 *« CMS PHP murni — ringan, elegan, animasi penuh, SEO penuh, 3 bahasa, jalan di shared hosting mana pun »*
 
-[![Versi](https://img.shields.io/badge/versi-v1.21.1_SIGNATURE_RECOVERY-4f46e5?style=for-the-badge&labelColor=1e1b4b)](#-riwayat-rilis)
+[![Versi](https://img.shields.io/badge/versi-v1.21.2_KUCIAK_EMAS_II-4f46e5?style=for-the-badge&labelColor=1e1b4b)](#-riwayat-rilis)
 [![PHP](https://img.shields.io/badge/PHP-8.2-777bb3?style=for-the-badge&logo=php&logoColor=white)](#persyaratan)
 [![MySQL](https://img.shields.io/badge/DB-MySQL__utf8mb4-4479a1?style=for-the-badge&logo=mysql&logoColor=white)](#-instalasi-5-menit)
 [![Bahasa](https://img.shields.io/badge/i18n-ID_·_EN_·_中文-e4002b?style=for-the-badge)](#-tiga-bahasa)
@@ -428,6 +428,7 @@ Data & aset dipanen lalu diperluas terus-menerus: kini **739 produk ter-seed + m
 
 | Versi | Codename | Tanggal | Ringkasan |
 |---|---|---|---|
+| v1.21.2 | 🐦 **KUCIAK EMAS II** | 2026-12-31 | **Patch kritis Media Picker** — modal tidak lagi muncul sendiri menutupi form edit produk (benturan `[hidden]` vs `display:flex`) + perbaikan SyntaxError JS picker; alur pilih-gambar→galeri diverifikasi browser. |
 | v1.21.1 | ◈ **SIGNATURE RECOVERY** | 2026-12-31 | **Pemulihan storefront header** — mengembalikan template, CSS dan JavaScript header ke versi stabil 1.19.1 setelah laporan beranda putih; aset minified dibangun ulang, cache dinaikkan, isi beranda dan fitur non-header tidak disentuh. |
 | v1.21.0 | ◈ **NUSA SIGNATURE REFINED** | 2026-12-31 | **Redesain menyeluruh header storefront** — information ribbon branding bergerak, satu mega-menu katalog terpadu (Produk/Kategori/Merek/Bundling/Area Kirim + halaman CMS dinamis), nav desktop tertata, dan side drawer mobile/tablet; kontras brand dan reduced-motion dijaga. |
 | v1.20.0 | 🐦 **KUCIAK EMAS** | 2026-12-31 | **Bug gambar produk tuntas + Media Hub v3** — anti "path hantu" (alasan gagal upload selalu terlihat), sanitasi galeri, sinkron otomatis seluruh gambar produk & disk ke Media Library, upload multi 24 file, badge "dipakai di N konten", 🖼️ Media Picker di form produk. |

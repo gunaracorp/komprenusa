@@ -363,7 +363,7 @@ $compText = implode("\n", json_decode((string)($row['compatible'] ?? ''), true) 
         var emptyEl = document.getElementById('mediaPickEmpty');
         var page = 1, timer = null;
         function esc(s) {
-            return String(s == null ? '').replace(/[&<>"']/g, function (c) {
+            return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
                 return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
             });
         }

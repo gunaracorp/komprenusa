@@ -7,6 +7,26 @@ Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer
 > Permintaan pemilik: "susun ulang, lengkapi kekosongan 1 ke 5, tidak boleh ada kekosongan atau kepalsuan."
 > Dua tindakan transparan: **(1)** `v5.0.0–v5.2.0` disusun ulang menjadi `v1.14.0–v1.16.0` (kelanjutan alami v1.13.0 — tidak ada lonjakan mayor tanpa perubahan besar tambahan); **(2)** nomor `v1.9.1` yang terlewat dirapikan dengan menggeser `v1.9.2–v1.9.9 → v1.9.1–v1.9.8`, dan `v1.0.1` (IMAGE AUTOPILOT — nyata di git, sebelumnya tak masuk tabel) dilengkapi. **Tidak ada satu pun perubahan kode atau tanggal; commit git lama menyimpan nomor asli sebagai jejak audit.**
 
+## [1.18.0] — 2026-12-31 (CENDERAWASIH EMAS)
+
+> Redesain **header storefront** ke standar internasional + migrasi palet situs ke identitas warna asli logo KompresorNusa (atas laporan pemilik: header desktop tidak nyaman, warna lama tidak sesuai).
+
+### Changed — Header baru (front)
+- **Logo resmi KompresorNusa** (lockup horizontal dari master 2146×733, di-crop alpha-bbox + resize) sebagai aset header: `logo-kompresornusa.webp` **528×168, 34 KB** (dari PNG 1,4 MB — hemat 97%) + pasangan PNG, rasio display tetap via `width`/`height` (anti-CLS).
+- Desktop: bar putih sticky 68px + `backdrop-blur` + bayangan saat scroll, nav **berikon** dengan pil aktif + garis bawah gradien, pencarian ringkas (placeholder pendek, fokus melebar + ring), chip keranjang/favorit 40px, segmented bahasa, **CTA WhatsApp hijau brand**.
+- Mobile (≤980px): bar ramping 58px + `safe-area-inset`, drawer **penuh fitur** — search 48px, nav berikon dengan status aktif, keranjang/favorit, bahasa, CTA WhatsApp — plus **scrim**, tutup via **Esc/klik-luar/klik-tautan**, **scroll-lock**, tutup otomatis saat kembali ke desktop. Burger → animasi X.
+- Breakpoint tunggal yang benar: nav utama tampil ≥981px (sebelumnya hilang sejak 1366px — akar "desktop terasa kosong"), skala mengecil di ≤1200px, ikon nav mundur di ≤1100px **agar label tidak pernah terpotong** (bug lama: "Cari produk, n…" & "Contact" terpotong).
+- A11y: `focus-visible` seragam biru brand, `aria-expanded`/`aria-controls`, target sentuh ≥38px, `prefers-reduced-motion` tetap dihormati; bottom-nav ikut palet brand.
+
+### Changed — Sistem warna (OMNIBRAND audit)
+- Palet migrasi dari **ungu-indigo (#4f46e5)** ke **biru-hijau asli logo** — disarikan lewat **sampling piksel** master logo (bukan tebakan): navy `#0a2550`, biru `#0d47a1`/`#1976d2`, sky `#29a5f0`, hijau WA `#15803d`. Seluruh 58 referensi indigo (token `:root`, aurora, bayangan, shimmer, footer) diganti via token — seluruh halaman konsisten tanpa mengubah komponen satu per satu.
+- Kontras WCAG diverifikasi: navy di putih **15,07:1**, nav idle **8,14:1**, link `#0f6bce` **5,23:1**, putih di `#0d47a1` **8,63:1**, putih di `#1976d2` **4,60:1**, putih di hijau WA `#15803d` **5,02:1** — semua lolos AA.
+
+### Verification
+- Screenshot runtime sebelum/sesudah pada 1440/1200/1024/820/768/390 + drawer terbuka + state scrolled (browser headless): nav tidak pernah overflow (`scrollWidth ≤ clientWidth`), drawer, scrim, bahasa EN/ID tampil benar.
+- Lint seluruh repo OK (PHP 8.2.32), `node --check` OK, dist di-build ulang (`tools/minify.php`), guard keamanan OK.
+- Halaman hero memakai gambar lencana lama (konten DB) — opsional diganti pemilik via Media Manager; di luar lingkup header.
+
 ## [1.17.0] — 2026-12-31 (KUNTUL EMAS)
 
 > Fitur dua arah atas permintaan pemilik: tombol **Publish Sekarang** di CMS produk + **sistem pengunjung** first-party yang menyatu dari front hingga CMS.

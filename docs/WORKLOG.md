@@ -4,6 +4,30 @@
 
 ---
 
+## Sesi 2026-12-31 (X) — v1.18.0 «CENDERAWASIH EMAS»: header standar internasional + migrasi palet brand
+
+**Permintaan pemilik:** header rapi standar internasional di semua device (desktop terasa tidak nyaman, mobile harus terbaik), warna disesuaikan logo resmi; 5 file logo master dilampirkan.
+
+### Audit (sebelum mengubah apa pun)
+- Screenshot runtime desktop 1440 & mobile 390 + drawer (browser headless, SQLite demo): search desktop terpotong ("Cari produk, n…"), nav hilang sejak ≤1366px (desktop terasa kosong), drawer polos tanpa ikon/CTA/scrim, palet ungu-indigo #4f46e5 bentrok dengan logo biru-hijau.
+- 5 file logo diperiksa: semua transparan (alpha); dipilih varian horizontal 2146×733; palet disarikan via sampling piksel GD (bukan tebakan).
+
+### Perubahan per file
+- `assets/img/brand/logo-kompresornusa.webp|png` (baru) — crop bbox alpha + resize 528×168; webp 34KB.
+- `views/partials/header.php` — struktur baru: logo resmi, nav berikon, chip, bahasa, CTA WA, scrim + drawer penuh fitur (search/nav/keranjang/favorit/bahasa/WA).
+- `assets/css/kompresa.css` — blok Header v2 (68px desktop / 58px mobile + safe-area, breakpoint tunggal 1200/1100/980/760), 58 referensi indigo → palet brand via token `:root`, footer & aurora & shimmer ikut, bottom-nav otomatis; blok adaptif lama @1600/@1366 dihapus.
+- `assets/js/kompresa.js` + `assets/dist/*` — drawer manager (Esc/klik-luar/klik-tautan/scroll-lock/resize), dist di-build ulang.
+- `lang/id|en|zh.php` — kunci `nav_search_short` (placeholder pendek anti-terpotong).
+- `app/bootstrap.php` + `VERSION` — 1.18.0 CENDERAWASIH EMAS, ASSET_VER 1.18.0; README + CHANGELOG sinkron.
+
+### Verifikasi dan batasan
+- Screenshot sesudah: 1440/1200/1024/820/768/390 + drawer + scrolled + halaman EN; `scrollWidth ≤ clientWidth` (nav tidak pernah terpotong); kontras AA terverifikasi numerik.
+- Lint seluruh repo, node --check, guard CI OK; dist rebuild.
+- Gambar lencana di hero = konten DB (bukan header) — opsional diganti via Media Manager oleh pemilik.
+- Hosting cPanel produksi belum diuji dari sesi ini.
+
+---
+
 ## Sesi 2026-12-31 (IX) — v1.17.0 «KUNTUL EMAS»: sistem pengunjung front+CMS & tombol Publish Sekarang
 
 **Permintaan pemilik:** upgrade versi terbaru, tombol publish sekarang di CMS produk, integrasi sistem pengunjung di front dan CMS dengan fitur penuh.

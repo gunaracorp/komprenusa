@@ -6,6 +6,32 @@
 
 ---
 
+## Sesi 2026-12-31 (XV) — v1.21.1 «SIGNATURE RECOVERY»: pemulihan header stabil
+
+**Insiden:** setelah redesain header v1.21.0 masuk ke `main`, pemilik melaporkan beranda tampil putih/kosong. Permintaan awal hanya mengubah header; konten beranda tidak boleh ikut berubah.
+
+### Temuan
+- PR #3 telah merged ke `main` pada merge commit `0881238c83dcebbb8a47849b9d9b47c18f48453f`.
+- GitHub Actions Lint #123 lulus. Ini hanya menguji sintaks dan regression guard, bukan rendering PHP di hosting.
+- cPanel Autodeploy #57 berstatus success karena job `continue-on-error`; log langkah UAPI berisi peringatan bahwa cPanel menolak trigger. Status workflow tidak dianggap bukti bahwa file live sudah ter-deploy.
+- Browser audit tidak dapat membuka URL produksi dari sesi ini. Penyebab final layar putih belum dikonfirmasi dari PHP error log/runtime hosting; karena itu recovery memilih source header yang terakhir dikenal stabil, bukan mengklaim diagnosis pasti.
+
+### Tindakan pemulihan yang dipilih
+- `views/partials/header.php` dikembalikan persis ke versi pada commit `92509185089b4bbb6152561c8279b8e0481d21ad` (basis stabil sebelum 1.21.0).
+- Hanya blok header pada `assets/css/kompresa.css` yang dikembalikan; CSS konten/beranda di luar blok tersebut dipertahankan.
+- Hanya blok pengelola header pada `assets/js/kompresa.js` yang dikembalikan; skrip fitur lain dipertahankan.
+- `assets/dist/kompresa.min.css|js` dibangun ulang dari source setelah recovery.
+- `app/bootstrap.php`, `VERSION`, `assets/sw.js` dinaikkan ke 1.21.1 agar browser mendapat cache baru.
+- `README.md`, `CHANGELOG.md`, `docs/HEADER-UX.md`, dan regression CI diselaraskan.
+
+### Batasan dan verifikasi
+- Tidak ada perubahan pada template home, hero, konten produk, database, routing atau footer.
+- Fitur favorit/WhatsApp pada header tetap dihapus sesuai instruksi sebelumnya; area konten non-header tidak dimodifikasi.
+- CI harus lulus sebelum recovery masuk `main`.
+- Deployment cPanel/cron dan tampilan homepage live harus diperiksa terpisah. Jangan menyebut situs pulih sebelum uji HTTP/runtime aktual memastikan halaman beranda tampil normal.
+
+---
+
 ## Sesi 2026-12-31 (XIV) — v1.21.0 «NUSA SIGNATURE REFINED»: redesain header & navigasi storefront
 
 **Permintaan pemilik:** header masih terasa murahan/berantakan; dropdown tidak teratur; minta standar profesional internasional, responsif, animasi informasi/branding di atas header, dan push ke GitHub.

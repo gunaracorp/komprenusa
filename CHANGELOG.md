@@ -2,6 +2,26 @@
 
 Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer 2.0.0 · zona waktu Asia/Jakarta.
 
+## [1.21.1] — 2026-12-31 (SIGNATURE RECOVERY)
+
+> **Emergency recovery** setelah pemilik melaporkan beranda tampil putih setelah rilis header 1.21.0.
+
+### Fixed — storefront availability
+- Mengembalikan `views/partials/header.php` ke versi header stabil 1.19.1 yang menjadi dasar rilis 1.20.0.
+- Mengembalikan hanya blok CSS header di `assets/css/kompresa.css` dan hanya pengelola menu header di `assets/js/kompresa.js` ke implementasi stabil tersebut.
+- Membangun ulang `assets/dist/kompresa.min.css` dan `assets/dist/kompresa.min.js` dari source yang dipulihkan.
+- Isi beranda, hero, section halaman, katalog, data produk, database, footer, dan modul bisnis lain tidak diubah oleh recovery ini.
+- Ketentuan pemilik tetap berlaku: ikon favorit dan tombol WhatsApp tidak ditampilkan di header.
+
+### Cache & deployment
+- `KOMPRESA_VERSION` dan `KOMPRESA_ASSET_VER` dinaikkan ke 1.21.1.
+- Service Worker cache dinaikkan ke `kompresa-v1.21.1`.
+
+### Verification & incident notes
+- GitHub Actions cPanel autodeploy untuk merge 1.21.0 melaporkan workflow success, tetapi log UAPI menyatakan cPanel menolak trigger. Karena job bersifat non-fatal, status hijau tidak membuktikan file sudah terpasang di hosting; cron Tier 2 tetap mekanisme cadangan.
+- Recovery dikirim melalui branch terpisah; PHP lint, JavaScript syntax, JSON, security regression dan header regression wajib lulus.
+- Situs live tidak dapat diinspeksi dari browser audit pada sesi ini; pemulihan live hanya boleh dinyatakan setelah deploy hosting terkonfirmasi dan homepage diuji langsung.
+
 ## [1.21.0] — 2026-12-31 (NUSA SIGNATURE REFINED)
 
 > Redesain menyeluruh header KOMPRESORNUSA untuk memberi hierarki yang lebih tenang, profesional, konsisten, dan mudah digunakan lintas perangkat.

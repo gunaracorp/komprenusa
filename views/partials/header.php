@@ -1,9 +1,9 @@
 <?php
 /**
  * KOMPRESA — Signature storefront navigation.
- * Desktop: utility rail, brand lockup, grouped catalog mega-menu,
- * search, quick actions, language and WhatsApp.
- * Mobile/tablet: focused bar + accessible full-featured navigation drawer.
+ * Desktop: utility rail, brand lockup, catalog mega-menu, search,
+ * cart and language controls. Mobile/tablet: accessible drawer with
+ * collapsible catalog and dynamic information menus.
  */
 $navCatalogActive = active_nav('/produk')
     || active_nav('/kategori')
@@ -11,6 +11,7 @@ $navCatalogActive = active_nav('/produk')
     || active_nav('/bundling')
     || active_nav('/area-layanan');
 $navMoreLabel = ['id' => 'Informasi', 'en' => 'Discover', 'zh' => '更多'][$lang] ?? 'Informasi';
+$navCatalogLabel = ['id' => 'Katalog', 'en' => 'Catalog', 'zh' => '产品目录'][$lang] ?? 'Katalog';
 $catalogCopy = [
     'id' => [
         'eyebrow' => 'KATALOG TERKURASI',
@@ -141,24 +142,14 @@ $catalogText = $catalogCopy[$lang] ?? $catalogCopy['id'];
             <a class="hchip header-cart" href="<?= u('/keranjang') ?>" aria-label="<?= e(t('cart_title')) ?>" title="<?= e(t('cart_title')) ?>">
                 <?= icon_svg('cart') ?><span class="cart-badge" id="cartBadge" style="display:none">0</span>
             </a>
-            <a class="hchip header-fav" href="<?= u('/favorit') ?>" aria-label="<?= e(t('fav_label')) ?>" title="<?= e(t('fav_label')) ?>">
-                <?= icon_svg('heart') ?><span class="fav-badge" style="display:none">0</span>
-            </a>
-
-            <div class="lang-switch" role="group" aria-label="Language">
+<div class="lang-switch" role="group" aria-label="Language">
                 <?php foreach (['id', 'en', 'zh'] as $lg): ?>
                 <a href="<?= e(lang_switch_url($lg)) ?>" class="<?= $lg === $lang ? 'on' : '' ?>"
                    hreflang="<?= $lg ?>" lang="<?= $lg === 'zh' ? 'zh-CN' : $lg ?>"
                    title="<?= e(t('lang_' . $lg)) ?>"<?= $lg === $lang ? ' aria-current="true"' : '' ?>><?= e($langShort[$lg]) ?></a>
                 <?php endforeach; ?>
             </div>
-
-            <a class="header-wa" target="_blank" rel="noopener"
-               href="<?= e(wa_link(setting('wa_number'), t('hero_sub'), true)) ?>">
-                <?= icon_svg('wa') ?><span>WhatsApp</span>
-            </a>
-
-            <button class="burger" id="burger" type="button"
+<button class="burger" id="burger" type="button"
                     aria-label="Buka navigasi utama" aria-expanded="false"
                     aria-controls="mobileNav">
                 <span></span><span></span><span></span>
@@ -180,9 +171,6 @@ $catalogText = $catalogCopy[$lang] ?? $catalogCopy['id'];
             <a href="<?= u('/') ?>" class="<?= active_nav('/') ? 'active' : '' ?>">
                 <?= icon_svg('home') ?><span><?= e(t('nav_home')) ?></span>
             </a>
-            <a href="<?= u('/produk') ?>" class="<?= active_nav('/produk') ? 'active' : '' ?>">
-                <?= icon_svg('box') ?><span><?= e(t('nav_products')) ?></span>
-            </a>
             <a href="<?= u('/artikel') ?>" class="<?= active_nav('/artikel') ? 'active' : '' ?>">
                 <?= icon_svg('tag') ?><span><?= e(t('nav_articles')) ?></span>
             </a>
@@ -191,36 +179,55 @@ $catalogText = $catalogCopy[$lang] ?? $catalogCopy['id'];
             </a>
         </nav>
 
-        <p class="m-section-label"><?= e(t('nav_categories')) ?> &amp; <?= e(t('nav_brands')) ?></p>
-        <div class="m-shortcuts">
-            <a href="<?= u('/kategori') ?>" class="<?= active_nav('/kategori') ? 'active' : '' ?>">
-                <span><?= e(t('nav_categories')) ?></span><b aria-hidden="true">↗</b>
-            </a>
-            <a href="<?= u('/merek') ?>" class="<?= active_nav('/merek') ? 'active' : '' ?>">
-                <span><?= e(t('nav_brands')) ?></span><b aria-hidden="true">↗</b>
-            </a>
-            <a href="<?= u('/bundling') ?>" class="<?= active_nav('/bundling') ? 'active' : '' ?>">
-                <span><?= e(t('bundling_title')) ?></span><b aria-hidden="true">↗</b>
-            </a>
-            <a href="<?= u('/area-layanan') ?>" class="<?= active_nav('/area-layanan') ? 'active' : '' ?>">
-                <span><?= e(t('nav_area')) ?></span><b aria-hidden="true">↗</b>
-            </a>
-        </div>
+        <p class="m-section-label"><?= e($navCatalogLabel) ?></p>
+        <details class="m-drop m-catalog-drop">
+            <summary>
+                <span><?= e(t('nav_products')) ?></span>
+                <span class="m-drop-caret" aria-hidden="true"></span>
+            </summary>
+            <div class="m-drop-content">
+                <a href="<?= u('/produk') ?>" class="<?= active_nav('/produk') ? 'active' : '' ?>">
+                    <span class="m-drop-copy"><strong><?= e(t('nav_products')) ?></strong><small><?= e($catalogText['all']) ?></small></span>
+                    <span class="m-drop-arrow" aria-hidden="true">↗</span>
+                </a>
+                <a href="<?= u('/kategori') ?>" class="<?= active_nav('/kategori') ? 'active' : '' ?>">
+                    <span class="m-drop-copy"><strong><?= e(t('nav_categories')) ?></strong><small><?= e($catalogText['categories']) ?></small></span>
+                    <span class="m-drop-arrow" aria-hidden="true">↗</span>
+                </a>
+                <a href="<?= u('/merek') ?>" class="<?= active_nav('/merek') ? 'active' : '' ?>">
+                    <span class="m-drop-copy"><strong><?= e(t('nav_brands')) ?></strong><small><?= e($catalogText['brands']) ?></small></span>
+                    <span class="m-drop-arrow" aria-hidden="true">↗</span>
+                </a>
+                <a href="<?= u('/bundling') ?>" class="<?= active_nav('/bundling') ? 'active' : '' ?>">
+                    <span class="m-drop-copy"><strong><?= e(t('bundling_title')) ?></strong><small><?= e($catalogText['bundles']) ?></small></span>
+                    <span class="m-drop-arrow" aria-hidden="true">↗</span>
+                </a>
+                <a href="<?= u('/area-layanan') ?>" class="<?= active_nav('/area-layanan') ? 'active' : '' ?>">
+                    <span class="m-drop-copy"><strong><?= e(t('nav_area')) ?></strong><small><?= e($catalogText['shipping']) ?></small></span>
+                    <span class="m-drop-arrow" aria-hidden="true">↗</span>
+                </a>
+            </div>
+        </details>
 
         <?php if (!empty($navPages)): ?>
         <p class="m-section-label"><?= e($navMoreLabel) ?></p>
-        <nav class="m-pages" aria-label="<?= e($navMoreLabel) ?>">
-            <?php foreach ($navPages as $np): ?>
-            <a href="<?= u('/halaman/' . $np['slug']) ?>" class="<?= active_nav('/halaman/' . $np['slug']) ? 'active' : '' ?>">
-                <?= e(tf($np, 'title')) ?><span aria-hidden="true">→</span>
-            </a>
-            <?php endforeach; ?>
-        </nav>
+        <details class="m-drop m-info-drop">
+            <summary>
+                <span><?= e($navMoreLabel) ?></span>
+                <span class="m-drop-caret" aria-hidden="true"></span>
+            </summary>
+            <div class="m-drop-content m-pages">
+                <?php foreach ($navPages as $np): ?>
+                <a href="<?= u('/halaman/' . $np['slug']) ?>" class="<?= active_nav('/halaman/' . $np['slug']) ? 'active' : '' ?>">
+                    <?= e(tf($np, 'title')) ?><span aria-hidden="true">→</span>
+                </a>
+                <?php endforeach; ?>
+            </div>
+        </details>
         <?php endif; ?>
 
         <div class="m-actions-row">
             <a href="<?= u('/keranjang') ?>"><?= icon_svg('cart') ?><span><?= e(t('cart_title')) ?></span></a>
-            <a href="<?= u('/favorit') ?>"><?= icon_svg('heart') ?><span><?= e(t('fav_label')) ?></span></a>
         </div>
 
         <div class="lang-switch m-lang" role="group" aria-label="Language">
@@ -230,10 +237,5 @@ $catalogText = $catalogCopy[$lang] ?? $catalogCopy['id'];
                title="<?= e(t('lang_' . $lg)) ?>"><?= e($langShort[$lg]) ?></a>
             <?php endforeach; ?>
         </div>
-
-        <a class="m-wa" target="_blank" rel="noopener"
-           href="<?= e(wa_link(setting('wa_number'), t('hero_sub'), true)) ?>">
-            <?= icon_svg('wa') ?><span>WhatsApp</span>
-        </a>
     </div>
 </header>

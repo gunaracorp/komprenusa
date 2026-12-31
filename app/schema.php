@@ -87,7 +87,7 @@ function install_schema(): void
             type INT DEFAULT 301, active INT DEFAULT 1)",
 
         "media (id $auto, path VARCHAR(255) UNIQUE, title VARCHAR(190),
-            alt VARCHAR(255), size INT DEFAULT 0, mime VARCHAR(80), created_at VARCHAR(30))",
+            alt VARCHAR(255), size INT DEFAULT 0, mime VARCHAR(80), hash CHAR(40) DEFAULT '', created_at VARCHAR(30))",
 
         "audit_log (id $auto, user_id INT NULL, user_name VARCHAR(120),
             action VARCHAR(60), entity VARCHAR(60), entity_id INT NULL,

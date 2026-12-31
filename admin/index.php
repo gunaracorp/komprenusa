@@ -259,6 +259,20 @@ if ($aroute === '/produk/baru' || preg_match('~^/produk/edit/(\d+)$~', $aroute, 
 if ($aroute === '/produk/simpan' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_guard();
     $id = (int)($_POST['id'] ?? 0);
+    /* v1.22.0 — anti produk duplikat: SKU wajib unik. Kesalahan umum admin:
+       produk yang sudah ada di-upload ulang → katalog dobel, statistik view
+       terpecah, WhatsApp order salah arah. Saat mengedit, produk itu sendiri
+       tidak dianggap duplikat; produk tanpa SKU tidak dicek (opsional). */
+    $skuNew = post_str('sku');
+    if ($skuNew !== '') {
+        $stSku = db()->prepare('SELECT id, name_id, slug FROM products WHERE LOWER(sku) = LOWER(?) AND id != ? LIMIT 1');
+        $stSku->execute([$skuNew, $id]);
+        if ($rowSku = $stSku->fetch()) {
+            aflash('❌ Produk TIDAK disimpan — SKU "' . $skuNew . '" sudah dipakai oleh produk #'
+                . $rowSku['id'] . ' "' . tf($rowSku, 'name') . '". Buka produk itu via tombol Edit untuk mengubahnya, atau pakai SKU lain.', false);
+            aback(u('/admin/produk'));
+        }
+    }
     $nameId = post_str('name_id');
     $slug = slugify((string)(post_str('slug') ?: $nameId));
     // pastikan slug unik

@@ -2,6 +2,31 @@
 
 Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer 2.0.0 · zona waktu Asia/Jakarta.
 
+## [1.22.0] — 2026-12-31 (MURAI EMAS)
+
+> Laporan pemilik: **gambar produk hasil upload tidak muncul di storefront** (contoh `/produk/copeland-zr250kce-twd-522-20hp`) padahal Media Library berisi banyak gambar; plus permintaan **tolak upload gambar duplikat** dan **tolak produk duplikat**.
+
+### Fixed — penyebab gambar upload 403 (root cause ditemukan via API publik + uji lokal)
+- Diagnosa: API `/api/v1/produk/{slug}.json` situs live memperlihatkan galeri produk terisi 6 path `/data/uploads/products/202612/…webp`; file `.webp` di `/assets/img/products/` (bawaan repo) **tampil normal**, tetapi file hasil upload di `/data/uploads/` mendapat **HTTP 403** dari server.
+- **Akar:** `image_save_upload()` tidak pernah `chmod` file/folder hasil tulis. Pada cPanel + PHP-FPM, PHP dan web server berjalan sebagai **user berbeda**; file baru mengikuti umask (600/640) → web server tidak boleh membaca → 403. Di panel admin gambar tampak normal karena admin membaca file lewat PHP (user yang sama) — itulah mengapa "sudah masuk galeri" tetapi tidak muncul di halaman produk.
+- Perbaikan: `chmod 0775` eksplisit untuk folder upload + `chmod 0644` untuk **setiap file** yang ditulis (move_uploaded_file fallback, GD fallback JPG/PNG/GIF, WebP utama, thumbnail). Berlaku untuk semua jalur upload (produk, media, banner, bundling, merek, kategori, artikel, testimoni).
+- **Aksi wajib pemilik sekali saja setelah deploy** (untuk file yang SUDAH ter-upload): File Manager → `data/uploads` → Permissions **755** rekursif, atau Terminal: `find data/uploads -type d -exec chmod 755 {} + ; find data/uploads -type f -exec chmod 644 {} +`.
+
+### Added — anti gambar duplikat
+- `media.hash` (sha1 konten file): kolom baru + migrasi `202612310002-media-hash` (backfill hash seluruh gambar terdaftar; `media_register_bulk` ikut mengisi hash).
+- Upload file yang identik dengan gambar yang sudah ada di Media Library → **DITOLAK** dengan alasan eksplisit di flash admin: *"gambar identik sudah ada di Media Library: … (path) — pakai 🖼️ Pilih dari Media"*.
+- Duplikat dalam satu batch upload (file sama dua kali) juga ditolak.
+- Alasan penolakan upload kini selalu tampil spesifik di flash (dulu generik "format tidak dikenali").
+
+### Added — anti produk duplikat
+- `/admin/produk/simpan`: bila SKU sudah dipakai produk lain (case-insensitive), penyimpanan **ditolak** dengan pesan: nomor produk pemilik SKU + instruksi Edit/Ganti SKU. (Edit produk itu sendiri tidak dianggap duplikat; produk tanpa SKU tidak dicek.) Bulk import CSV tetap upsert seperti sebelumnya.
+
+### Fixed — panel Media
+- TypeError JS mematikan skrip halaman 🖼️ Media saat hasil pencarian kosong (`mediaGrid` hanya dirender bila ada item, JS memasang listener tanpa guard) — dulu tombol "Pilih semua"/pilih-banyak mati diam-diam di kondisi itu. Kini ber-guard; kondisi kosong diverifikasi bersih.
+
+### Verification
+- Uji end-to-end lokal (browser headless, sesi admin nyata): upload gambar → file 644 & tampil di halaman produk; upload file sama → ditolak dengan pesan "gambar identik sudah ada di Media Library"; simpan produk SKU yang sudah ada → ditolak dengan pesan produk #id; migrasi `media.hash` jalan + backfill; php -l & node --check seluruh repo OK.
+
 ## [1.21.4] — 2026-12-31 (KUCIAK EMAS IV)
 
 > Pengerasan setelah insiden blank: memastikan kegagalan JavaScript **tidak akan pernah lagi** membuat halaman blank, dan guard regresi berhenti mengunci versi cache.

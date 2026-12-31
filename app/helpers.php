@@ -279,11 +279,47 @@ function image_save_upload(array $f, string $subdir, bool $chip = false, string 
         $GLOBALS['kompresa_upload_fail'] = $msg;
         return null;
     };
+    /* v1.22.0 — anti gambar duplikat: hash DIBANDINGKAN dari file hasil simpan
+       (bukan file asli — asli diubah GD ke WebP sehingga bytes-nya beda).
+       Bila identik dengan gambar lain di Media Library / batch yang sama,
+       file kembar dihapus dan upload DITOLAK dengan alasan jelas. */
+    $dedupe = function (string $rel): bool {
+        $savedHash = @sha1_file(KOMPRESA_ROOT . $rel) ?: '';
+        if ($savedHash === '') {
+            return false;   /* tak bisa hash — biarkan lolos (dedupe best-effort) */
+        }
+        try {
+            $stD = db()->prepare('SELECT path, title FROM media WHERE hash = ? AND path != ? LIMIT 1');
+            $stD->execute([$savedHash, $rel]);
+            if ($rowD = $stD->fetch()) {
+                @unlink(KOMPRESA_ROOT . $rel);
+                @unlink(KOMPRESA_ROOT . str_replace('.webp', '-thumb.webp', $rel));
+                $GLOBALS['kompresa_upload_fail'] = 'gambar identik sudah ada di Media Library: "'
+                    . mb_substr((string)$rowD['title'], 0, 60) . '" (' . $rowD['path']
+                    . ') — pakai tombol 🖼️ Pilih dari Media, tidak perlu upload ulang';
+                return true;
+            }
+        } catch (Throwable) {
+            /* tabel media belum ada — lewati cek DB */
+        }
+        if (!empty($GLOBALS['__upload_hashes_seen'][$savedHash])) {
+            @unlink(KOMPRESA_ROOT . $rel);
+            @unlink(KOMPRESA_ROOT . str_replace('.webp', '-thumb.webp', $rel));
+            $GLOBALS['kompresa_upload_fail'] = 'file duplikat — identik dengan file #' . $GLOBALS['__upload_hashes_seen'][$savedHash] . ' di batch upload yang sama';
+            return true;
+        }
+        $GLOBALS['kompresa_last_upload_hash'] = $savedHash;
+        return false;
+    };
     $subMonth = date('Ym');
     $dirAbs = KOMPRESA_ROOT . "/data/uploads/{$subdir}/{$subMonth}";
     if (!is_dir($dirAbs) && !@mkdir($dirAbs, 0775, true) && !is_dir($dirAbs)) {
         return $fail("folder upload tidak bisa dibuat: data/uploads/{$subdir}/{$subMonth} — periksa izin folder (755) di File Manager");
     }
+    /* v1.22.0 — chmod folder eksplisit: umask hosting (mis. 0077 di PHP-FPM
+       cPanel) bisa membuat mkdir 0775 menjadi 700 → web server 403 dan
+       SEMUA gambar upload tidak tampil di storefront (insiden v1.21.x). */
+    @chmod($dirAbs, 0775);
     if (!is_writable($dirAbs)) {
         return $fail("folder upload tidak writable: data/uploads/{$subdir}/{$subMonth} — File Manager → Permissions → 755");
     }
@@ -313,6 +349,10 @@ function image_save_upload(array $f, string $subdir, bool $chip = false, string 
         $rel = "/data/uploads/{$subdir}/{$subMonth}/{$name}.{$ext}";
         if (!@move_uploaded_file($f['tmp_name'], KOMPRESA_ROOT . $rel) || !is_file(KOMPRESA_ROOT . $rel)) {
             return $fail('file tidak bisa ditulis ke ' . $rel . ' — disk penuh / izin folder salah');
+        }
+        @chmod(KOMPRESA_ROOT . $rel, 0644);   /* v1.22.0 — wajib: web server beda user dgn PHP-FPM */
+        if ($dedupe($rel)) {
+            return null;
         }
         return $rel;
     }
@@ -358,12 +398,22 @@ function image_save_upload(array $f, string $subdir, bool $chip = false, string 
         if (!$okFb || !is_file(KOMPRESA_ROOT . $relFb)) {
             return $fail('GD gagal menulis ' . $relFb . ' — disk penuh / izin folder salah');
         }
+        @chmod(KOMPRESA_ROOT . $relFb, 0644);   /* v1.22.0 — anti 403 web server */
+        if ($dedupe($relFb)) {
+            imagedestroy($img);
+            return null;
+        }
         return $relFb;
     }
     $rel = "/data/uploads/{$subdir}/{$subMonth}/{$name}.webp";
     if (@imagewebp($img, KOMPRESA_ROOT . $rel, 86) === false || !is_file(KOMPRESA_ROOT . $rel)) {
         imagedestroy($img);
         return $fail('GD gagal menulis WebP ke ' . $rel . ' — disk penuh / izin folder / memori kurang');
+    }
+    @chmod(KOMPRESA_ROOT . $rel, 0644);   /* v1.22.0 — anti 403 web server */
+    if ($dedupe($rel)) {
+        imagedestroy($img);
+        return null;
     }
     /* Thumbnail 400px untuk grid katalog (Roadmap #14) — kegagalan thumb
        tidak fatal (bukan bagian dari data produk). */
@@ -373,6 +423,7 @@ function image_save_upload(array $f, string $subdir, bool $chip = false, string 
         imagecopyresampled($timg, $img, 0, 0, 0, 0, 400, $th, $w, $h);
         @imagewebp($timg, KOMPRESA_ROOT . str_replace('.webp', '-thumb.webp', $rel), 82);
         imagedestroy($timg);
+        @chmod(KOMPRESA_ROOT . str_replace('.webp', '-thumb.webp', $rel), 0644);   /* v1.22.0 — anti 403 */
     }
     imagedestroy($img);
     return $rel;
@@ -413,6 +464,7 @@ function handle_image_uploads(string $field, string $subdir = 'media', int $max 
     $out = [];
     $warn = [];
     $GLOBALS['__upload_map'] = [];
+    $GLOBALS['__upload_hashes_seen'] = [];   /* v1.22.0 — dedupe antar-file batch */
     $f = $_FILES[$field] ?? null;
     if (!$f || !is_array($f) || !is_array($f['error'] ?? null)) {
         $GLOBALS['__upload_warn'] = array_merge($GLOBALS['__upload_warn'] ?? [], $warn);
@@ -439,14 +491,20 @@ function handle_image_uploads(string $field, string $subdir = 'media', int $max 
            ditolak server (finfo) di tengah antrean — urutan galeri tidak
            pernah melompat. */
         $nmF = $nameBase !== '' ? sprintf('%s-%02d', $nameBase, $i + 1) : '';
+        $GLOBALS['kompresa_upload_fail'] = null;   /* v1.22.0 — alasan spesifik per file */
         $p = image_save_upload(['tmp_name' => $f['tmp_name'][$i], 'size' => $f['size'][$i], 'error' => $err], $subdir, $chip, $nmF);
         if ($p !== null) {
             $out[] = $p;
             $GLOBALS['__upload_map'][$i] = $p;
+            if (!empty($GLOBALS['kompresa_last_upload_hash'])) {
+                $GLOBALS['__upload_hashes_seen'][$GLOBALS['kompresa_last_upload_hash']] = $i + 1;
+            }
         } else {
             $sz = (int)($f['size'][$i] ?? 0);
+            $alasan = $GLOBALS['kompresa_upload_fail'] ?? null;
             $warn[] = 'file #' . ($i + 1) . '/' . $total . ' ditolak'
-                . ($sz > 5 * 1024 * 1024 ? ' — melebihi 5 MB' : ' — format tidak dikenali (bukan JPG/PNG/WebP/GIF valid)');
+                . ($alasan !== null ? ' — ' . $alasan
+                    : ($sz > 5 * 1024 * 1024 ? ' — melebihi 5 MB' : ' — format tidak dikenali (bukan JPG/PNG/WebP/GIF valid)'));
         }
     }
     $GLOBALS['__upload_warn'] = array_merge($GLOBALS['__upload_warn'] ?? [], $warn);
@@ -478,9 +536,10 @@ function media_register_bulk(array $paths, string $folder = 'produk', string $ti
             if ($st->fetch()) {
                 continue;
             }
-            db()->prepare('INSERT INTO media (path, title, size, mime, folder, created_at) VALUES (?,?,?,?,?,?)')
+            db()->prepare('INSERT INTO media (path, title, size, mime, folder, hash, created_at) VALUES (?,?,?,?,?,?,?)')
                 ->execute([$p, mb_substr($title, 0, 190), (int)(@filesize($abs) ?: 0),
-                    (function_exists('imagewebp') && str_ends_with($p, '.webp')) ? 'image/webp' : 'image', $folder, date('c')]);
+                    (function_exists('imagewebp') && str_ends_with($p, '.webp')) ? 'image/webp' : 'image', $folder,
+                    (is_file($abs) ? (@sha1_file($abs) ?: '') : ''), date('c')]);
             $n++;
         } catch (Throwable) {
             /* tabel media belum ada (DB lama setengah upgrade) — lewati */

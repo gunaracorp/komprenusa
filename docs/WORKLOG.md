@@ -55,6 +55,31 @@
 
 ---
 
+## Sesi 2026-12-31 (XIX) — v1.22.0 «MURAI EMAS»: fix gambar upload 403 + anti duplikat gambar & produk
+
+**Permintaan pemilik:** (1) gambar produk hasil upload tidak muncul di storefront (contoh /produk/copeland-zr250kce-twd-522-20hp) padahal Media Library penuh; (2) tolak upload gambar yang sama; (3) tolak produk yang sudah ada.
+
+### Diagnosis (API publik live + reproduksi lokal)
+- `/api/v1/produk/copeland-zr250kce-twd-522-20hp.json` (live) → galeri = 6 path `/data/uploads/products/202612/…webp` (hasil upload admin, tersimpan benar di DB).
+- WebFetch file `/assets/img/products/…webp` (bawaan repo) → 200 image/webp ✓. WebFetch file `/data/uploads/…webp` → **403 Forbidden** ✗.
+- Kesimpulan: file upload ADA, tetapi web server menolak. Akar: `image_save_upload()` tanpa chmod — cPanel PHP-FPM user PHP ≠ user web server; umask membuat file 600/640 → 403. Admin melihat galeri normal (baca via PHP user sama) → ilusi "masuk galeri tapi tidak muncul".
+
+### Perubahan per file
+- `app/helpers.php` — `image_save_upload()`: chmod folder 0775 + file 0644 di semua jalur tulis (move_uploaded_file fallback, GD fallback, WebP utama, thumb); dedupe upload via sha1 (cek `media.hash` + batch `__upload_hashes_seen`); alasan penolakan spesifik ke `kompresa_upload_fail`. `handle_image_uploads()`: reset batch hash, alasan penolakan spesifik di `$warn`. `media_register_bulk()`: isi kolom `hash` saat registrasi.
+- `app/schema.php` — media CREATE + `hash CHAR(40) DEFAULT ''`.
+- `app/migrations.php` — migrasi `202612310002-media-hash` (ALTER + backfill sha1 file terdaftar, LIMIT 2000).
+- `admin/index.php` — `/produk/simpan`: guard SKU unik (case-insensitive) → aflash error + aback; edit produk sendiri dikecualikan.
+- `admin/views/media.php` — guard null untuk `mediaGrid`/tombol aksi massal (hasil cari kosong dulu melempar TypeError dan mematikan skrip halaman).
+- `app/bootstrap.php` + `VERSION` — 1.22.0 MURAI EMAS (ASSET_VER ikut; aset tak berubah, hanya konsistensi versi).
+
+### Verifikasi dan batasan
+- Uji nyata lokal (admin login → upload → produk): file hasil upload 644; halaman produk menampilkan gambar; upload ulang file sama ditolak dgn pesan "gambar identik sudah ada di Media Library"; simpan produk SKU duplikat ditolak dgn pesan #id.
+- Migrasi hash jalan otomatis via bootstrap; `php -l` + `node --check` OK.
+- **Aksi pemilik setelah deploy:** chmod rekursif `data/uploads` (755 dir / 644 file) sekali saja untuk file lama — tanpa ini gambar LAMA tetap 403.
+- **Batasan:** 403 live diverifikasi via WebFetch (origin 403, bukan Cloudflare — aset repo 200 pada fetcher yang sama); konfirmasi akhir di hosting pemilik.
+
+---
+
 ## Sesi 2026-12-31 (XVI) — v1.21.2 «KUCIAK EMAS II»: patch Media Picker menutupi form edit produk
 
 **Permintaan pemilik (URGENT):** saat mengedit produk muncul "media gallery yang tidak bisa di apa-apakan".

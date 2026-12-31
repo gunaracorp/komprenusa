@@ -159,15 +159,18 @@ $thumbOf = function (string $path): string {
         btnRegen.disabled = btnMove.disabled = btnDel.disabled = ids.length === 0;
         btnAll.textContent = ids.length && ids.length === document.querySelectorAll('.media-cb').length ? '☐ Batal pilih' : '☑ Pilih semua';
     }
-    document.getElementById('mediaGrid').addEventListener('change', sync);
-    btnAll.addEventListener('click', function () {
+    /* v1.22.0 — grid hanya dirender bila ada item (hasil cari kosong = null)
+       → wajib guard, dulu TypeError mematikan seluruh skrip halaman. */
+    const gridEl = document.getElementById('mediaGrid');
+    if (gridEl) { gridEl.addEventListener('change', sync); }
+    if (btnAll) btnAll.addEventListener('click', function () {
         const boxes = Array.from(document.querySelectorAll('.media-cb'));
         const allOn = boxes.length && boxes.every(cb => cb.checked);
         boxes.forEach(cb => cb.checked = !allOn);
         sync();
     });
-    btnRegen.addEventListener('click', function () { if (confirm('Regenerasi WebP + thumbnail untuk file terpilih?')) form.submit(); });
-    btnMove.addEventListener('click', function () { form.submit(); });
+    if (btnRegen) btnRegen.addEventListener('click', function () { if (confirm('Regenerasi WebP + thumbnail untuk file terpilih?')) form.submit(); });
+    if (btnMove) btnMove.addEventListener('click', function () { form.submit(); });
     btnDel.addEventListener('click', function () {
         if (confirm('HAPUS PERMANEN file terpilih beserta thumbnail? Tindakan ini tidak bisa dibatalkan.')) form.submit();
     });

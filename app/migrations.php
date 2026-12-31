@@ -543,6 +543,34 @@ function migrations_registry(): array
                 error_log('[KOMPRESA] migrasi copeland-zr250kce: produk ' . ($exist ? '#' . (int)$exist['id'] . ' diperbarui' : 'dibuat baru'));
             },
         ],
+
+        /* v1.22.0 — anti gambar duplikat: kolom media.hash (sha1 konten) +
+           backfill hash untuk seluruh gambar yang sudah terdaftar. */
+        '202612310002-media-hash' => [
+            'note' => 'Kolom media.hash + backfill sha1 file yang ada (dedupe upload)',
+            'fn'   => function (): void {
+                try {
+                    db()->exec("ALTER TABLE media ADD COLUMN hash CHAR(40) DEFAULT ''");
+                } catch (Throwable) {
+                    /* kolom sudah ada */
+                }
+                try {
+                    $rows = db()->query("SELECT id, path FROM media WHERE hash IS NULL OR hash = '' LIMIT 2000")->fetchAll();
+                    foreach ($rows as $r) {
+                        $abs = KOMPRESA_ROOT . (string)$r['path'];
+                        if (is_file($abs)) {
+                            $h = @sha1_file($abs);
+                            if ($h) {
+                                db()->prepare('UPDATE media SET hash = ? WHERE id = ?')
+                                    ->execute([$h, (int)$r['id']]);
+                            }
+                        }
+                    }
+                } catch (Throwable) {
+                    /* file hilang/tabel belum siap — backfill bisa diulang */
+                }
+            },
+        ],
     ];
 }
 

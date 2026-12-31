@@ -8,6 +8,27 @@
 
 ---
 
+## Sesi 2026-12-31 (XXIV) — v1.24.3 «KASUARI EMAS IV»: SEMUA gambar unggahan 403 (data/.htaccess)
+
+**Permintaan pemilik:** "tadi posting, tetap penyakitnya gambar tidak tampil padahal sudah diupload" — jangan sampai bug sebesar itu tak terlihat.
+
+### Pencarian
+- Halaman utama, katalog, 3 artikel & 3 produk terbaru: nol gambar gagal. Pemeriksaan massal 482 URL gambar dari `/sitemap-gambar.xml`: **6 berstatus 403** — semuanya `data/uploads/products/202612/kompresor-ac-copeland-…` (foto unggahan admin); gambar bawaan `assets/…` 200. Jadi: semua unggahan 403, bawaan aman → masalah di jalur `data/uploads/`, bukan file tertentu.
+- Izin file bukan penyebabnya (`upload()` sudah `chmod 0644`, folder `0775`, alat "Perbaiki izin" rekursif). `/app/admin_widgets.php` juga 403 dengan halaman LiteSpeed yang identik → aturan `.htaccess` `Require all denied` dipatuhi server.
+- Akar: `data/.htaccess` = `Require all denied` untuk seluruh `data/` (sejak v1.4.0 "keamanan & fondasi"), tanpa pengecualian untuk `data/uploads/` tempat CMS menyimpan unggahan; `data/uploads/.htaccess` tidak pernah menambahkan `Require all granted`; dan deploy.sh mengecualikan `data/uploads/` sehingga `.htaccess` unggahan tak pernah diperbarui di situs.
+- Tak terlihat di uji lokal: `php -S` mengabaikan `.htaccess`.
+
+### Perubahan per file
+- `data/.htaccess` — allow-list mod_rewrite (`RewriteRule ^(?:.*/)?uploads/.+\.(webp|jpe?g|png|gif)$ - [L]` lalu `RewriteRule ^ - [F]`); tanpa mod_rewrite kembali menolak semuanya.
+- `data/uploads/.htaccess` — `Require all granted` (webp/jpg/png/gif publik), skrip tetap ditolak.
+- `.cpanel/deploy.sh` — rsync repo→situs: `--include data/uploads/ --include data/uploads/.htaccess --exclude data/uploads/*` (dry-run: `.htaccess` tersalin, 0 file unggahan situs tersentuh; `bash -n` OK).
+- `app/admin_widgets.php` — `aw_upload_check()` + baris "Gambar unggahan" di `aw_health()` (analisis `.htaccess` + uji HTTP loopback, cache 15 menat yang gagal menyimpan pun tak mengganggu dasbor).
+- `tools/check_upload_access.php` (baru) + langkah CI `Upload access regression check`; `tools/smoke_test.php` cek "Gambar unggahan".
+- `app/bootstrap.php`, `VERSION` — 1.24.3 «KASUARI EMAS IV». `README.md` (91 file PHP, lint + guard unggahan, smoke, baris rilis), `CHANGELOG.md`.
+
+### Bukti (lokal)
+- Guard: OK (berkas baru) · FAIL 3 temuan (berkas lama). Unit `aw_upload_check`: 5/5 skenario. Smoke, e2e, `php -l`, log PHP kosong.
+
 ## Sesi 2026-12-31 (XXIII) — v1.24.2 «KASUARI EMAS III»: statistik hero beranda ("2.008 tahun", "0 0 0 0")
 
 **Pemicu:** pengukuran hitungan hero di produksi setelah deploy v1.24.1 menunjukkan hitungan pertama berakhir di "2.008" (tahun berdiri 2008 diformat pemisah ribuan) dan — dari screenshot awal — semua angka "0" sebelum animasi (arti: tanpa-JS/crawler melihat "0").

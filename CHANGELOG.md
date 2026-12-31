@@ -2,6 +2,26 @@
 
 Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer 2.0.0 · zona waktu Asia/Jakarta.
 
+## [1.24.3] — 2026-12-31 (KASUARI EMAS IV)
+
+> **Perbaikan penting — semua gambar hasil unggah admin 403 di storefront.** Akar masalahnya `data/.htaccess`: sejak v1.4.0 berkas itu menolak seluruh folder `data/` ("Require all denied"), padahal `data/uploads/` — tempat semua unggahan disimpan — ada di dalamnya. Perbaikan `chmod` sebelumnya (v1.22.0, v1.23.0) tidak berdampak karena izin file bukan penyebabnya. Bukti di produksi: 6 dari 482 gambar produk 403 — semuanya foto unggahan admin (produk Copeland ZR250KCE-TWD-522 20PK, `data/uploads/products/202612/…`); gambar bawaan dari `assets/` aman karena tidak lewat `data/`.
+
+### Fixed
+- **`data/.htaccess`** — penolakan menyeluruh diganti allow-list `mod_rewrite`: hanya `uploads/**. (webp|jpg|jpeg|png|gif)` (termasuk `-thumb.webp`) yang dilayani; sqlite, log, backup, daftar harga (`data/lists`, `data/seed`), skrip, dan daftar folder tetap 403. Bila server tanpa `mod_rewrite`: kembali menolak semuanya (aman).
+- **`data/uploads/.htaccess`** — `Require all granted` eksplisit di folder unggahan (menimpa penolakan warisan bila `.htaccess` induk masih lama); skrip tetap ditolak.
+- **`.cpanel/deploy.sh`** — rsync kini menyalin `data/uploads/.htaccess` (sebelumnya seluruh `data/uploads/` dikecualikan) tanpa menyentuh gambar unggahan situs; diverifikasi dengan dry-run.
+
+### Added — supaya cacat seperti ini tak tersembunyi lagi
+- **Dasbor → Kesehatan Sistem → baris "Gambar unggahan"**: analisis statis `.htaccess` (deteksi deterministik penolakan menyeluruh) + uji HTTP loopback ke satu gambar unggahan (cache 15 menit): ok / DITOLAK (403) / file hilang (404) / info bila tak dapat disimpulkan (bot-protection, loopback diblokir).
+- `tools/check_upload_access.php` — guard statis yang sama untuk manusia & server; langkah CI **"Upload access regression check"** (lint kini 7 langkah).
+- `tools/smoke_test.php` — cek "Gambar unggahan" (bila sitemap gambar memuat unggahan) wajib 200.
+
+### Kenapa tak terlihat sebelumnya
+- Server pengembangan (`php -S router.php`) dan demo statis **mengabaikan `.htaccess`** — smoke 23/23 dan e2e 130/130 selalu hijau. Yang menemukannya adalah pengujian dari luar ke produksi (Chromium headless, semua 482 URL gambar).
+
+### Verification
+- Lokal (PHP 8.2 + SQLite): `tools/check_upload_access.php` OK dengan berkas baru dan GAGAL (3 temuan) dengan berkas lama; uji unit `aw_upload_check` 5 skenario (lama→bad, tanpa unggahan→info, terlayani→ok, lama+unggahan→bad, file hilang→404 bad); lint, smoke, e2e, log PHP kosong. Perilaku nyata `.htaccess` hanya bisa dibuktikan di LiteSpeed produksi — lihat WORKLOG Sesi XXIV.
+
 ## [1.24.2] — 2026-12-31 (KASUARI EMAS III)
 
 > **Perbaikan statistik hero beranda** — dua cacat lama pada deretan angka "Tahun Pengalaman · Proyek Selesai · Provinsi · Produk" di hero homepage. Tanpa migrasi; `kompresa.js` berubah satu blok (hitungan), sisanya PHP di `views/home.php`.

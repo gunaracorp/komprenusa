@@ -8,7 +8,7 @@
 **PUSAT SPAREPART AC & KOMPRESOR AC**
 *« CMS PHP murni — ringan, elegan, animasi penuh, SEO penuh, 3 bahasa, jalan di shared hosting mana pun »*
 
-[![Versi](https://img.shields.io/badge/versi-v1.24.2_KASUARI_EMAS_III-4f46e5?style=for-the-badge&labelColor=1e1b4b)](#-riwayat-rilis)
+[![Versi](https://img.shields.io/badge/versi-v1.24.3_KASUARI_EMAS_IV-4f46e5?style=for-the-badge&labelColor=1e1b4b)](#-riwayat-rilis)
 [![PHP](https://img.shields.io/badge/PHP-8.2-777bb3?style=for-the-badge&logo=php&logoColor=white)](#persyaratan)
 [![MySQL](https://img.shields.io/badge/DB-MySQL__utf8mb4-4479a1?style=for-the-badge&logo=mysql&logoColor=white)](#-instalasi-5-menit)
 [![Bahasa](https://img.shields.io/badge/i18n-ID_·_EN_·_中文-e4002b?style=for-the-badge)](#-tiga-bahasa)
@@ -18,7 +18,7 @@
 
 **🌐 Situs resmi: [kompresornusa.web.id](https://kompresornusa.web.id) · 📍 Harco Glodok Lt.5 Blok F10, Jl. Hayam Wuruk, Jakarta Barat**
 
-`0 dependensi composer` · `0 build step wajib` · `0 biaya bulanan` · `90 file PHP` · `1 CSS + 1 JS` (storefront) + `1 CSS + 1 JS` konsol admin · `10 animasi @keyframes + 10 interaksi JS` · `Installer web 4 langkah`
+`0 dependensi composer` · `0 build step wajib` · `0 biaya bulanan` · `91 file PHP` · `1 CSS + 1 JS` (storefront) + `1 CSS + 1 JS` konsol admin · `10 animasi @keyframes + 10 interaksi JS` · `Installer web 4 langkah`
 
 **[🚀 Mulai](#-instalasi-5-menit) · [✨ Fitur](#-fitur-dari-hulu-ke-hilir) · [💬 Sistem WhatsApp](#-sistem-whatsapp-dari-hulu-ke-hilir) · [🎬 Animasi](#-animasi--interaksi-lengkap) · [🗺️ Peta Kode](#-peta-kode) · [🌍 Tiga Bahasa](#-tiga-bahasa) · [📈 SEO](#-seo-5-lapis) · [🛠️ Admin](#-admin-cms) · [📖 Tutorial](docs/TUTORIAL-LENGKAP.md) · [🚢 Deploy](#-devops-dari-git-ke-situs-live)**
 
@@ -48,7 +48,7 @@
 
 | Item | Nilai | Catatan |
 |---|---|---|
-| **PHP** | **8.2** — standar yang diuji & disarankan | 8.1/8.3 juga lolos; installer menolak < 8.0 secara keras (halaman 503 trilingual). **Seluruh repo di-lint `php -l` di PHP 8.2 — 90/90 file OK, tanpa fitur PHP 8.3+.** |
+| **PHP** | **8.2** — standar yang diuji & disarankan | 8.1/8.3 juga lolos; installer menolak < 8.0 secara keras (halaman 503 trilingual). **Seluruh repo di-lint `php -l` di PHP 8.2 — 91/91 file OK, tanpa fitur PHP 8.3+.** |
 | **Ekstensi PHP** | `pdo_mysql` *atau* `pdo_sqlite`, `mbstring`, `gd` (WebP aktif), `json` | Semua default di shared hosting umum; installer memeriksa di Langkah 1 |
 | **Database** | MySQL 5.7+ / MariaDB 10.3+ (`utf8mb4`) **atau SQLite** | SQLite = mode demo/dev tanpa server DB |
 | **Web server** | Apache + `mod_rewrite` (pretty URL) | Tanpa mod_rewrite pun jalan: mode kompatibilitas `/index.php/produk` |
@@ -390,7 +390,7 @@ flowchart LR
     LIVE -.->|masalah| RB["↩️ rollback.sh 1-klik"]
 ```
 
-- **CI**: `.github/workflows/lint.yml` — lint 90 file PHP di PHP 8.2 + guard regresi admin tiap push; `.github/workflows/cpanel-deploy.yml` — autodeploy best-effort (WAF hosting bisa menantang UAPI GitHub — makanya ada **cron Tier 2** sebagai jalur utama, terbukti deploy ≤15 menit).
+- **CI**: `.github/workflows/lint.yml` — lint 91 file PHP di PHP 8.2 + guard regresi admin & akses unggahan tiap push; `.github/workflows/cpanel-deploy.yml` — autodeploy best-effort (WAF hosting bisa menantang UAPI GitHub — makanya ada **cron Tier 2** sebagai jalur utama, terbukti deploy ≤15 menit).
 - **Health**: `GET /status.json` → `{"version":"1.16.0","codename":"BEO EMAS","database":"ok","php":"8.2.37"}`.
 - **Staging**: `deploy.sh --staging` → subdomain staging dengan `noindex` otomatis (#72).
 - **Rollback**: `rollback.sh` 1-klik ke rilis sebelumnya (#73).
@@ -400,14 +400,14 @@ flowchart LR
 
 ## 🧪 Pengujian
 
-- **Lint**: 90 file PHP di-lint `php -l` di **PHP 8.2** — semua OK; tanpa fitur PHP 8.3+ (scan `json_validate`, `#[\Override]`, dll bersih).
-- **Smoke test resmi**: 23 cek storefront/API di server `php -S router.php` (PHP 8.2 + SQLite) — semua 200/302 benar, log error bersih.
+- **Lint**: 91 file PHP di-lint `php -l` di **PHP 8.2** — semua OK; tanpa fitur PHP 8.3+ (scan `json_validate`, `#[\Override]`, dll bersih).
+- **Smoke test resmi**: 23 cek storefront/API (+1 "Gambar unggahan" bila situs memuat unggahan) di server `php -S router.php` (PHP 8.2 + SQLite) — semua 200/302 benar, log error bersih.
 - **QA visual**: beranda, katalog, detail produk, artikel, admin — di-screenshot desktop 1440px & mobile 390px dengan browser sungguhan.
 - **Uji interaksi WA**: headless — klik CTA WA produk → panel 2 akun terbuka, pesan produk asli tersalin ke kedua kontak (2 kontak resmi sejak v1.9.6).
 - **Uji v5 (headless, browser asli)**: upload 2 file galeri → tersimpan 2 gambar urut benar (fix token `{{upload:N}}`); draf otomatis → reload → panel "Pulihkan" mengembalikan seluruh field + urutan galeri; pencari global `?q=copeland` → 8 kandidat → klik → `/admin/produk/edit/{id}`; import 20.096 baris CSV → 2 detik, 0 ditolak; slug kapital → 301.
-- **CI**: `.github/workflows/lint.yml` menjalankan lint PHP 8.2 + JS/JSON + guard keamanan, storefront, dan **konsol admin** di setiap push.
+- **CI**: `.github/workflows/lint.yml` menjalankan lint PHP 8.2 + JS/JSON + guard keamanan, storefront, **konsol admin**, dan **akses gambar unggahan** (`php tools/check_upload_access.php`) di setiap push.
 - **Uji konsol admin v1.24.0 (headless, browser asli)**: 108 pemeriksaan end-to-end — menu/rail/tema/aksen, alat kartu + persistensi, panel kanan, tugas via API (CSRF), palet ⌘K, Kanban seret-letakkan, kotak masuk, peran editor, ponsel 390px, tanpa-JavaScript, sapuan 37 rute admin — semua lolos, log error PHP kosong.
-- **Uji storefront v1.24.1–v1.24.2 (headless)**: total 130 pemeriksaan end-to-end — +22: indeks kategori (10 kartu) & merek (58 logo) dalam ID/EN/ZH, **seluruh 108 tautan internal beranda bukan 404/5xx**, daftar isi artikel = jumlah heading & anchor cocok, statistik hero (dengan JS dianimasikan ke nilai benar; tanpa-JS tampil utuh, HTML mentah memuat angka asli); smoke 23/23; log error PHP kosong.
+- **Uji storefront v1.24.1–v1.24.3 (headless)**: total 132 pemeriksaan end-to-end — +24: indeks kategori (10 kartu) & merek (58 logo) dalam ID/EN/ZH, **seluruh 108 tautan internal beranda bukan 404/5xx**, daftar isi artikel = jumlah heading & anchor cocok, statistik hero (dengan JS dianimasikan ke nilai benar; tanpa-JS tampil utuh, HTML mentah memuat angka asli); smoke 23/23; log error PHP kosong.
 - Alat bantu: `tools/smoke_test.php` · `tools/check_links.php` · `cek-kompresa.php` (diagnosa mandiri) · `scripts/uptime_monitor.py` (monitor uptime).
 
 ---
@@ -433,6 +433,7 @@ Data & aset dipanen lalu diperluas terus-menerus: kini **739 produk ter-seed + m
 
 | Versi | Codename | Tanggal | Ringkasan |
 |---|---|---|---|
+| v1.24.3 | 🦤 **KASUARI EMAS IV** | 2026-12-31 | **Perbaikan penting — semua gambar unggahan 403** — `data/.htaccess` menolak seluruh `data/` termasuk `data/uploads/` (sejak v1.4.0); kini allow-list gambar unggahan + `Require all granted` di folder unggahan, deploy menyalin `.htaccess` unggahan. **Kesehatan Sistem** kini memeriksa akses gambar unggahan; guard CI + smoke test ditambah. |
 | v1.24.2 | 🦤 **KASUARI EMAS III** | 2026-12-31 | **Perbaikan statistik hero beranda** — "Tahun Pengalaman" kini = tahun berjalan − tahun berdiri (dulu tampil "2.008" karena tahun diformat pemisah ribuan); angka statistik dirender server sehingga tanpa-JS/mesin pencari melihat nilai asli (dulu "0"), JS menganimasikan dari 0; e2e 130. |
 | v1.24.1 | 🦤 **KASUARI EMAS II** | 2026-12-31 | **Perbaikan storefront** — tautan menu "Kategori" & "Merek" yang 404 kini membuka halaman indeks kategori & merek (trilingual, masuk sitemap), daftar isi artikel yang tak pernah tampil diperbaiki; smoke 23 cek, e2e 124. Tanpa perubahan header/CSS/JS. |
 | v1.24.0 | 🦤 **KASUARI EMAS** | 2026-12-31 | **Konsol Admin** — pola AdminLTE 4 + Gentelella v4 (MIT) diadopsi ke panel admin: menu berkelompok + mode rail + cari menu, breadcrumb, dropdown notifikasi/akun, panel kanan Preferensi/Tugas/Pintasan, palet perintah Ctrl+K, alat kartu, toast, tema terang/gelap/otomatis, 8 warna aksen; dasbor baru (KPI + sparkline, grafik/donat SVG, feed, tugas, kalender, **Kesehatan Sistem**); Papan Kanban penjualan seret-letakkan; kotak masuk berfolder. Fix: dasbor 500 bila ada dokumen, dan halaman Pengunjung 500 sejak v1.17.0 (tanpa `?d=`). Hanya panel admin — storefront tak tersentuh. |

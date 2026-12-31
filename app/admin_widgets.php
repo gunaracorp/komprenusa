@@ -456,7 +456,91 @@ function aw_last_backup(): ?array
 }
 
 /**
- * Pemeriksaan kesehatan: PHP, ekstensi, izin folder, disk, batas upload,
+ * Uji "gambar unggahan dilayani web server" — v1.24.3 (insiden 403: data/.htaccess
+ * "Require all denied" tanpa pengecualian membuat SEMUA gambar unggahan 403 di storefront
+ * sejak v1.4.0; tak terlihat di uji lokal karena php -S mengabaikan .htaccess).
+ *  1) Analisis statis .htaccess — murah & deterministik: penolakan menyeluruh tanpa allow-list.
+ *  2) Uji HTTP loopback ke satu gambar unggahan (cache 15 menit). Hasil yang tak pasti
+ *     (bot-protection/WAF, loopback diblokir) dilaporkan 'info' — bukan alarm palsu.
+ *  @return array{status: string, value: string, hint: string}
+ */
+function aw_upload_check(): array
+{
+    $read = static fn(string $p): string => is_file($p) ? (string)file_get_contents($p) : '';
+    $htData = $read(KOMPRESA_ROOT . '/data/.htaccess');
+    $htUp   = $read(KOMPRESA_ROOT . '/data/uploads/.htaccess');
+    /* Bagian data/.htaccess yang aktif pada server dengan mod_rewrite (sebelum blok "tanpa mod_rewrite") */
+    $active = (string)explode('<IfModule !mod_rewrite.c>', $htData, 2)[0];
+    $denyAll    = (bool)preg_match('~^\s*(Require all denied|Deny from all)\s*$~mi', $active);
+    $allowList  = str_contains($active, 'uploads/');
+    $childGrant = (bool)preg_match('~^\s*(Require all granted|Allow from all)\s*$~mi', $htUp);
+    if ($denyAll && !$allowList && !$childGrant) {
+        return ['status' => 'bad', 'value' => 'ditolak .htaccess', 'hint' => 'data/.htaccess menolak seluruh folder data/ tanpa pengecualian data/uploads/ — SEMUA gambar unggahan 403 di storefront. Perbarui data/.htaccess & data/uploads/.htaccess dari repo (v1.24.3+).'];
+    }
+
+    $cached = cache_get('health_upload');
+    if (is_array($cached)) {
+        return $cached;
+    }
+    $path = '';
+    try {
+        $row = db()->query("SELECT images FROM products WHERE published = 1 AND images LIKE '%/data/uploads/%' ORDER BY id DESC LIMIT 1")->fetch();
+        if (is_array($row)) {
+            foreach ((json_decode((string)$row['images'], true) ?: []) as $im) {
+                if (is_string($im) && preg_match('~^/data/uploads/.+\.(webp|jpe?g|png|gif)$~i', $im)) {
+                    $path = $im;
+                    break;
+                }
+            }
+        }
+    } catch (Throwable) {
+        $path = '';
+    }
+    /* Cache 15 menit; kegagalan menyimpan cache tidak boleh mengganggu dasbor. */
+    $save = static function (array $r): array {
+        try {
+            cache_set('health_upload', $r, 900);
+        } catch (Throwable) {
+        }
+        return $r;
+    };
+    if ($path === '') {
+        return $save(['status' => 'info', 'value' => 'belum ada unggahan', 'hint' => 'uji otomatis dimulai setelah gambar pertama diunggah lewat admin']);
+    }
+    $code = 0;
+    $ct = '';
+    if (function_exists('curl_init')) {
+        $ch = curl_init(base_url() . $path);
+        curl_setopt_array($ch, [
+            CURLOPT_TIMEOUT => 6,
+            CURLOPT_CONNECTTIMEOUT => 4,
+            CURLOPT_FOLLOWLOCATION => true,
+            CURLOPT_MAXREDIRS => 2,
+            CURLOPT_USERAGENT => 'Mozilla/5.0 (compatible; KOMPRESA-CMS-HealthCheck)',
+            CURLOPT_WRITEFUNCTION => static fn($h, string $d): int => (int)strlen($d),   /* isi dibuang */
+        ]);
+        @curl_exec($ch);
+        $code = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+        $ct   = (string)curl_getinfo($ch, CURLINFO_CONTENT_TYPE);
+        curl_close($ch);
+    }
+    $isImg = str_starts_with(strtolower($ct), 'image/');
+    if ($code === 200 && $isImg) {
+        $r = ['status' => 'ok', 'value' => 'dilayani (200)', 'hint' => basename($path) . ' terjangkau lewat HTTP — gambar unggahan tampil di storefront'];
+    } elseif ($code === 403) {
+        $r = ['status' => 'bad', 'value' => 'DITOLAK (403)', 'hint' => 'web server menolak gambar unggahan — periksa data/.htaccess (tidak boleh menolak data/uploads/), lalu Media → Perbaiki izin (folder 755, file 644)'];
+    } elseif ($code === 404) {
+        $r = ['status' => 'bad', 'value' => 'file hilang (404)', 'hint' => basename($path) . ' tercatat di produk tetapi tidak ada di data/uploads — unggah ulang gambarnya'];
+    } elseif ($code === 0) {
+        $r = ['status' => 'info', 'value' => 'tak bisa diuji', 'hint' => 'server tidak dapat meminta URL situsnya sendiri (loopback) — buka satu gambar unggahan di browser untuk memastikan'];
+    } else {
+        $r = ['status' => 'info', 'value' => 'HTTP ' . $code . ' (' . trim((string)strtok($ct, ';')) . ')', 'hint' => 'dijawab halaman non-gambar (bot-protection/WAF) — tak dapat disimpulkan dari dalam server; buka satu gambar unggahan di browser'];
+    }
+    return $save($r);
+}
+
+/**
+ * Pemeriksaan kesehatan: PHP, ekstensi, izin folder, gambar unggahan, disk, batas upload,
  * log error, database, backup, konfigurasi. Status: ok | warn | bad | info.
  */
 function aw_health(): array
@@ -521,6 +605,10 @@ function aw_health(): array
     if ($allOk) {
         $add('Folder data', 'ok', implode(' · ', $vals), 'semua folder kerja bisa ditulis oleh PHP');
     }
+
+    /* Gambar unggahan dilayani web server — v1.24.3 (lihat aw_upload_check()) */
+    $upc = aw_upload_check();
+    $add('Gambar unggahan', $upc['status'], $upc['value'], $upc['hint'], (string)u('/admin/media'), 'upload');
 
     /* Disk */
     $free = @disk_free_space(KOMPRESA_ROOT);

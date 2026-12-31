@@ -113,7 +113,9 @@ if command -v rsync >/dev/null 2>&1; then
         --exclude='*.sqlite-journal' \
         --exclude='*.sqlite-wal' \
         --exclude='*.sqlite-shm' \
-            --exclude='data/uploads/' \
+            --include='data/uploads/' \
+            --include='data/uploads/.htaccess' \
+            --exclude='data/uploads/*' \
             --exclude='data/logs/' \
             --exclude='data/backup/' \
             --exclude='data/*.log' \
@@ -121,7 +123,8 @@ if command -v rsync >/dev/null 2>&1; then
             "$REPO/" "$DEST/"
     MODE="rsync"
 else
-    # Fallback tanpa rsync: salin EKSPLISIT per item (tanpa wildcard!)
+    # Fallback tanpa rsync: salin EKSPLISIT per item (tanpa wildcard!) — `cp -a data/.` membawa
+    # data/uploads/.htaccess dari repo (repo tak pernah memuat gambar unggahan).
     # views/ + router.php WAJIB (template & router app) — jangan dihapus
     for item in index.php install.php .htaccess app admin assets data lang views router.php migrate.php cek-kompresa.php fix-kompresa.php; do
         [ -e "$item" ] || continue

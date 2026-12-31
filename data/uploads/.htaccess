@@ -1,6 +1,17 @@
 # Hardening folder uploads (Roadmap #8) — PHP TIDAK BOLEH dieksekusi di sini.
 # Semua file di data/uploads/* hanya boleh dilayani sebagai gambar statis.
 
+# v1.24.3 «KASUARI EMAS IV»: folder ini berisi gambar PUBLIK hasil unggah — akses web
+# diizinkan secara eksplisit. Tanpa ini, "Require all denied" warisan dari data/.htaccess
+# versi lama (v1.4.0–v1.24.2) membuat SEMUA gambar unggahan 403 di storefront.
+<IfModule mod_authz_core.c>
+    Require all granted
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Allow from all
+</IfModule>
+
 # Apache mod_php: matikan engine di folder ini
 <IfModule mod_php7.c>
     php_flag engine off

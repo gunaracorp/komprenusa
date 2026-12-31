@@ -89,6 +89,13 @@ if ($smCore[0] === 200 && preg_match('~<loc>' . preg_quote($base, '~') . '(/tag/
     $checks[] = ['Sitemap tag cluster', '/sitemap.xml', 200, ['/tag/']];
 }
 
+/* v1.24.3 — gambar unggahan pertama dari sitemap gambar (bila ada) wajib 200. Menangkap
+   kelas bug "data/.htaccess menolak data/uploads/": SEMUA gambar hasil unggah 403 di storefront. */
+$smImg = $fetch('/sitemap-gambar.xml');
+if ($smImg[0] === 200 && preg_match('~<image:loc>' . preg_quote($base, '~') . '(/data/uploads/[^<]+)</image:loc>~', $smImg[1], $mImg)) {
+    $checks[] = ['Gambar unggahan', $mImg[1], 200, []];
+}
+
 $fail = 0;
 echo "Smoke test → {$base}\n";
 foreach ($checks as [$nama, $path, $want, $markers]) {

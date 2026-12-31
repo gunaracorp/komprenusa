@@ -149,3 +149,13 @@ jobs:
             exit 1
           fi
           echo "ADMIN_CONSOLE_REGRESSION_OK"
+
+      - name: Upload access regression check
+        shell: bash
+        run: |
+          set -euo pipefail
+          # v1.24.3 «KASUARI EMAS IV» — data/.htaccess "Require all denied" tanpa pengecualian
+          # membuat SEMUA gambar hasil unggah admin 403 di storefront (v1.4.0–v1.24.2). Server
+          # pengembangan (php -S) mengabaikan .htaccess, jadi hanya pemeriksaan statis ini yang
+          # menangkapnya. Tools yang sama bisa dijalankan manual di server: php tools/check_upload_access.php
+          php tools/check_upload_access.php

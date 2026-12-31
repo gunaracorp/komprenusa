@@ -1,8 +1,29 @@
-# Blokir semua akses web ke folder data (database, log, upload privat)
-<IfModule mod_authz_core.c>
-    Require all denied
+# Blokir akses web ke folder data (database, log, backup, daftar harga) — KECUALI gambar hasil unggahan.
+#
+# v1.24.3 «KASUARI EMAS IV»: sejak v1.4.0 berkas ini berisi "Require all denied" tanpa
+# pengecualian. Padahal data/uploads/ — tempat SEMUA gambar hasil unggah admin disimpan —
+# ikut di dalamnya, sehingga setiap gambar unggahan ditolak web server (403) di storefront
+# walaupun file & izinnya benar. Server pengembangan (php -S) mengabaikan .htaccess, jadi
+# cacat ini tak pernah kelihatan saat uji lokal. Kini: allow-list — hanya gambar unggahan
+# yang dilayani; sqlite, log, backup, daftar harga, skrip, dan daftar folder tetap ditolak.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    # 1) Gambar unggahan di uploads/**. (webp|jpg|jpeg|png|gif) — termasuk -thumb.webp: layani apa adanya.
+    #    (pola relatif terhadap folder ini: "uploads/…"; awalan (?:.*/)? mentoleransi server yang
+    #    tidak memotong awalan direktori, dan pemasangan di subfolder apa pun)
+    RewriteRule ^(?:.*/)?uploads/.+\.(webp|jpe?g|png|gif)$ - [L]
+    # 2) Selain itu: tolak (403)
+    RewriteRule ^ - [F]
 </IfModule>
-<IfModule !mod_authz_core.c>
-    Order allow,deny
-    Deny from all
+
+# Tanpa mod_rewrite: tolak semuanya demi keamanan. Unggahan tetap dilayani lewat
+# data/uploads/.htaccess ("Require all granted" menimpa penolakan ini di subfolder).
+<IfModule !mod_rewrite.c>
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
 </IfModule>

@@ -382,7 +382,7 @@ if ($step === 3 && $_SERVER['REQUEST_METHOD'] === 'POST') {
             <?php if ($seedInfo && (int)($seedInfo[0] ?? 0) > 0): ?>
             <p>📦 <?= e($L['done_seed']) ?> Terverifikasi: <b><?= (int)$seedInfo[0] ?> produk</b>, <?= (int)$seedInfo[1] ?> merek, <?= (int)$seedInfo[2] ?> artikel.</p>
             <?php else: ?>
-            <p style="background:#fff3cd;border:1px solid #e0a800;border-radius:8px;padding:.75rem 1rem;color:#664d03">⚠️ Instalasi inti sukses, tapi <b>produk belum ter-seed (0)</b>. Buka <a href="/cek-kompresa.php?kunci=BUAYA2026">cek-kompresa.php?kunci=BUAYA2026</a> → "Jalankan ulang seeding", dan pastikan folder <code>data/seed/</code> berisi 9 file JSON di File Manager.</p>
+            <p style="background:#fff3cd;border:1px solid #e0a800;border-radius:8px;padding:.75rem 1rem;color:#664d03">⚠️ Instalasi inti sukses, tapi <b>produk belum ter-seed (0)</b>. Jalankan di Terminal cPanel: <code>php cek-kompresa.php --reseed --yes</code> → seeding ulang (aman, tanpa duplikat), dan pastikan folder <code>data/seed/</code> berisi 9 file JSON di File Manager. (Sejak v1.16.1 alat ini CLI-only — tidak bisa dibuka lewat browser; lihat <code>docs/SECURITY.md</code>.)</p>
             <?php endif; ?>
             <p>🔐 <?= e($L['done_lock']) ?></p>
         </div>

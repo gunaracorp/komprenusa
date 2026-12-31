@@ -149,18 +149,18 @@ hanyalah "mesinnya"; isi 739 produk disemai ke database oleh **`install.php`** (
 dari `data/seed/products.json`. Website hidup tapi 0 produk = installer belum sukses dijalankan
 di hosting, atau file seed hilang saat upload manual lama.
 
-Diagnosa 1 halaman (buka di browser):
+Diagnosa via Terminal cPanel/SSH (sejak v1.16.1 alat ini CLI-only — akses HTTP ditolak `.htaccess`):
 
 ```
-https://domainanda.com/cek-kompresa.php?kunci=BUAYA2026
+php cek-kompresa.php
+php cek-kompresa.php --reseed --yes
 ```
 
 | Hasil di layar cek-kompresa | Arti | Solusi |
 |---|---|---|
 | Koneksi DB gagal / Access denied | `config.php` salah kredensial | Perbaiki `config.php` via File Manager (user/pass MySQL cPanel) |
 | File seed `HILANG ❌` | Folder `data/seed/` tidak lengkap di public_html | Deploy ulang lewat Git (repo berisi 9 file seed) |
-| `0 produk di database` | DB kosong / seeding gagal | Buka `cek-kompresa.php?kunci=BUAYA2026&reseed=1` (aman, tanpa duplikat) |
+| `0 produk di database` | DB kosong / seeding gagal | `php cek-kompresa.php --reseed --yes` (aman, tanpa duplikat) |
 | Semua ✅ tapi homepage kosong | Cache/URL base salah | Hard-refresh (Ctrl+Shift+R); cek `base_url` di `config.php` |
 
-Setelah produk tampil, **hapus `fix-kompresa.php` dan `cek-kompresa.php` dari `public_html`**
-(File Manager → delete) — kunci `BUAYA2026` bersifat publik, dua file ini hanya alat diagnostik.
+Kedua skrip (`cek-kompresa.php`, `fix-kompresa.php`) tidak bisa dibuka lewat browser dan tidak menyimpan kunci apa pun, jadi tidak wajib dihapus dari hosting — boleh dihapus via File Manager bila diinginkan. Rincian keamanan: `docs/SECURITY.md`.

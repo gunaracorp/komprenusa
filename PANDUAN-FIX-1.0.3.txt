@@ -4,6 +4,16 @@
  Semua file PHP di-lint dan diuji dengan binary PHP 8.2 asli (8.2.32).
 ════════════════════════════════════════════════════════════════════════
 
+⚠️ DOKUMEN HISTORIS (era v1.0.3, 2026). Sejak v1.16.1 (GARDA EMAS),
+   cek-kompresa.php & fix-kompresa.php hanya berjalan via PHP CLI,
+   akses HTTP ditolak, dan kunci lama dicabut. Langkah "buka URL di
+   browser" di bawah TIDAK BERLAKU lagi — gunakan Terminal cPanel:
+     php fix-kompresa.php --yes             (pemulihan izin)
+     php cek-kompresa.php                   (diagnosa)
+     php cek-kompresa.php --reseed --yes    (seeding ulang)
+   Rincian: docs/SECURITY.md.
+════════════════════════════════════════════════════════════════════════
+
 ■ SEBELUM UPLOAD (1 menit, di cPanel)
 
  1. MultiPHP Manager → pilih domain kompresornusa.web.id → PHP 8.2 (atau
@@ -18,10 +28,11 @@
 ■ UPLOAD & INSTALL (5 menit)
 
  1. cPanel → File Manager → public_html.
-    MASALAH LAMA "Permission denied" saat extract? Jalankan dulu:
-    upload fix-kompresa.php (ada di paket) → buka
-      https://kompresornusa.web.id/fix-kompresa.php?kunci=BUAYA2026
+    MASALAH LAMA "Permission denied" saat extract? Jalankan dulu via
+    Terminal cPanel:  php fix-kompresa.php --yes
     → izin folder/file dibebaskan 755/644 → upload & extract ZIP ini.
+    (Catatan historis: era lama menjalankan skrip ini lewat URL browser
+    dengan kunci — cara itu sudah ditutup sejak v1.16.1.)
  2. Upload kompresa-cms-v1.0.3-cpanel-ready.zip → klik kanan → Extract
     → isi ZIP masuk LANGSUNG di public_html (index.php harus ada di
     public_html, bukan di dalam subfolder).
@@ -34,10 +45,11 @@
 
 ■ BAGIAN FIX — PRODUK MASIH 0? (2 menit, tanpa phpMyAdmin)
 
- 1. Buka  https://kompresornusa.web.id/cek-kompresa.php?kunci=BUAYA2026
+ 1. Di Terminal cPanel:  php cek-kompresa.php
     → laporan: PHP, ekstensi, file seed, jumlah baris per tabel, log.
- 2. Klik tautan  &reseed=1  di halaman itu ("Jalankan ulang seeding").
-    Aman diulang berkali-kali — TIDAK membuat duplikat (INSERT IGNORE).
+ 2. Jalankan  php cek-kompresa.php --reseed --yes  ("Jalankan ulang
+    seeding"). Aman diulang berkali-kali — TIDAK membuat duplikat
+    (INSERT IGNORE).
  3. Tunggu sampai "✅ Seeding LENGKAP — 739 produk" lalu buka situs.
     Browser masih terlihat lama? Hard refresh: Ctrl+F5.
 
@@ -65,6 +77,7 @@
    CMS tinggal overwrite file di assets/img/products/.
  • Hapus file ini setelah situs normal: install.php (auto-lock),
    cek-kompresa.php, fix-kompresa.php.
- • Log error: data/logs/php-error.log (bisa dilihat via cek-kompresa).
+ • Log error: data/logs/php-error.log (bisa dilihat via Terminal:
+   php cek-kompresa.php).
 
 Deploy v1.0.3 (RAJAWAL) · base v1.0.2 (BUAYA LAUT) · PT Sentra Indoklima

@@ -4,6 +4,30 @@
 
 ---
 
+## Sesi 2026-12-31 (IX) — v1.17.0 «KUNTUL EMAS»: sistem pengunjung front+CMS & tombol Publish Sekarang
+
+**Permintaan pemilik:** upgrade versi terbaru, tombol publish sekarang di CMS produk, integrasi sistem pengunjung di front dan CMS dengan fitur penuh.
+
+### Perubahan per file
+- `app/models.php` — engine pengunjung: `visit_record()` (baris mentah tanpa PII; sid = hash cookie pseudonim + salt harian; bot dipisah; DNT dihormati), `visit_is_bot/device/browser()`, `visits_series/summary/today_stats/live_stats/prune()`.
+- `app/schema.php` — tabel `visits` + 4 index (instalasi baru); `app/migrations.php` — `202612310001-visits-pengunjung` (DB lama).
+- `index.php` — hook `visit_record()` setelah `view_stats_hit()` + endpoint `GET /api/kunjungan/live` (noindex, cache 20 dtk).
+- `assets/js/kompresa.js` + `assets/dist/*` — badge live footer (fetch API, refresh 60 dtk, label ID/EN/中文, DNT browser dihormat); dist di-build ulang via `tools/minify.php` (KOMPRESA_ASSET_VER → 1.17.0).
+- `views/layout.php` + `views/partials/footer.php` — flag config JS `visits/liveBadge` + placeholder badge.
+- `admin/index.php` — modul `/pengunjung` (+ export CSV, bersihkan >180 hari), dukungan `publish_now` di `/produk/simpan` (jadwal diganti waktu sekarang; editor tetap draft), route baru `/produk/publish/{id}` (toggle tayang cepat, admin-only, CSRF, audit), data dashboard `visits_today_stats()`, whitelist toggle Pengaturan.
+- `admin/views/pengunjung.php` (baru) — kartu, grafik SVG pageview vs unik, top halaman, referrer, perangkat/browser, bahasa, histogram jam WIB, pengunjung aktif 5 menit, retensi.
+- `admin/views/dashboard.php` — kartu 👥 pengunjung hari ini + ● online; `admin/layout.php` — nav 👥 Pengunjung; `admin/views/settings.php` — toggle `visits_enabled`/`visits_live_badge`.
+- `admin/views/form-product.php` — tombol **🚀 Publish Sekarang** (submit native kedua, tersembunyi utk editor) + hint; `admin/views/list.php` — toggle 🚀/⬇ per baris.
+- `lang/id|en|zh.php` — kunci `a_publish_now`; `app/bootstrap.php` + `VERSION` — 1.17.0 KUNTUL EMAS; README + CHANGELOG sinkron.
+
+### Verifikasi dan batasan
+- QA runtime SQLite penuh (740 produk): login CSRF → dashboard (kartu baru) → modul Pengunjung 7/30 hari → tombol publish tampil → toggle 2 arah → simpan+publish_now mengabaikan jadwal 2027 → simpan tanpa publish_now mempertahankan jadwal → pengunjung manusia (Chrome, referrer google) tercatat & API live `{online:1,today:1,pv:4}` → curl terdeteksi bot → DNT dihormati (0 baris) → editor: tombol tersembunyi + route 403.
+- Jalur upgrade: DB era 1.16.2 + kode baru → tabel visits otomatis, ledger tercatat, data utuh.
+- Lint seluruh repo OK (PHP 8.2.32), node --check OK, JSON OK.
+- Hosting cPanel produksi belum diuji dari sesi ini; badge live butuh trafik nyata utk terlihat.
+
+---
+
 ## Sesi 2026-12-31 (VIII) — v1.16.2 «PENGAWAL EMAS»: tuntaskan sweep + guard CI yang benar-benar menegakkan
 
 **Permintaan pemilik:** merge seluruh branch ke main, hapus branch sisa, dan rapikan platform agar siap dilanjutkan.

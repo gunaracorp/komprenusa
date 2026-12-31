@@ -8,7 +8,7 @@
 **PUSAT SPAREPART AC & KOMPRESOR AC**
 *« CMS PHP murni — ringan, elegan, animasi penuh, SEO penuh, 3 bahasa, jalan di shared hosting mana pun »*
 
-[![Versi](https://img.shields.io/badge/versi-v1.16.2_PENGAWAL_EMAS-4f46e5?style=for-the-badge&labelColor=1e1b4b)](#-riwayat-rilis)
+[![Versi](https://img.shields.io/badge/versi-v1.17.0_KUNTUL_EMAS-4f46e5?style=for-the-badge&labelColor=1e1b4b)](#-riwayat-rilis)
 [![PHP](https://img.shields.io/badge/PHP-8.2-777bb3?style=for-the-badge&logo=php&logoColor=white)](#persyaratan)
 [![MySQL](https://img.shields.io/badge/DB-MySQL__utf8mb4-4479a1?style=for-the-badge&logo=mysql&logoColor=white)](#-instalasi-5-menit)
 [![Bahasa](https://img.shields.io/badge/i18n-ID_·_EN_·_中文-e4002b?style=for-the-badge)](#-tiga-bahasa)
@@ -293,7 +293,7 @@ Satu tema terang untuk storefront (mode gelap dihapus sejak v1.9.1 demi konsiste
 
 ## 🛠️ Admin CMS
 
-Login di `/admin` — sesi `httponly` + regenerasi ID saat login + *throttle* anti brute-force + idle timeout 60 menit. **24 modul**, tema **cerah default + toggle ☀️/🌙** (v1.14.0), **pencari produk global ⌕ di topbar** (v1.16.0 — ketik nama/SKU dari halaman mana pun → langsung ke halaman edit), semua editor konten punya **tab 3 bahasa** (kosong = fallback otomatis) + **riwayat revisi 5 terakhir** (artikel/halaman):
+Login di `/admin` — sesi `httponly` + regenerasi ID saat login + *throttle* anti brute-force + idle timeout 60 menit. **25 modul**, tema **cerah default + toggle ☀️/🌙** (v1.14.0), **pencari produk global ⌕ di topbar** (v1.16.0 — ketik nama/SKU dari halaman mana pun → langsung ke halaman edit), **tombol 🚀 Publish Sekarang + toggle tayang cepat di produk** (v1.17.0), semua editor konten punya **tab 3 bahasa** (kosong = fallback otomatis) + **riwayat revisi 5 terakhir** (artikel/halaman):
 
 | Modul | Kemampuan |
 |---|---|
@@ -428,6 +428,7 @@ Data & aset dipanen lalu diperluas terus-menerus: kini **739 produk ter-seed + m
 
 | Versi | Codename | Tanggal | Ringkasan |
 |---|---|---|---|
+| v1.17.0 | 🦢 **KUNTUL EMAS** | 2026-12-31 | **Sistem pengunjung first-party** — tanpa IP & identitas (unik, referrer, perangkat/browser, jam tersibuk, pengunjung aktif live, modul 👥 Pengunjung, badge footer 🔴/👥, retensi 180 hari, DNT dihormati) + tombol **🚀 Publish Sekarang** di CMS produk & toggle tayang cepat di daftar. |
 | v1.16.2 | 🛡️ **PENGAWAL EMAS** | 2026-12-31 | **Tuntaskan sweep keamanan** — sisa kunci lama di 3 berkas dibersihkan (`install.php`, panduan autodeploy, panduan v1.0.3); guard CI kini benar-benar menegakkan (bug `!`+`set -e` diperbaiki, pemindaian diperluas seluruh repo); arahan installer & panduan diganti instruksi CLI sesuai SECURITY.md. |
 | v1.16.1 | 🦅 **GARDA EMAS** | 2026-12-31 | **Patch keamanan kritis** — `cek-kompresa.php` dan `fix-kompresa.php` hanya CLI; kunci statis dihapus; mode purge HTTP dihapus; aturan `.htaccess` menolak akses web; CI memeriksa regresi; panduan cPanel diperbarui. |
 | v1.16.0 | 🦜 **BEO EMAS** | 2026-12-31 | **Pencari produk global di topbar** — ketik nama/SKU/slug dari halaman admin mana pun → dropdown 8 kandidat (pratinjau gambar + status Live/Draft/Terjadwal) → langsung ke halaman edit; navigasi keyboard ↑↓ Enter Esc; endpoint JSON `/admin/cari-produk` |

@@ -7,6 +7,31 @@ Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer
 > Permintaan pemilik: "susun ulang, lengkapi kekosongan 1 ke 5, tidak boleh ada kekosongan atau kepalsuan."
 > Dua tindakan transparan: **(1)** `v5.0.0–v5.2.0` disusun ulang menjadi `v1.14.0–v1.16.0` (kelanjutan alami v1.13.0 — tidak ada lonjakan mayor tanpa perubahan besar tambahan); **(2)** nomor `v1.9.1` yang terlewat dirapikan dengan menggeser `v1.9.2–v1.9.9 → v1.9.1–v1.9.8`, dan `v1.0.1` (IMAGE AUTOPILOT — nyata di git, sebelumnya tak masuk tabel) dilengkapi. **Tidak ada satu pun perubahan kode atau tanggal; commit git lama menyimpan nomor asli sebagai jejak audit.**
 
+## [1.17.0] — 2026-12-31 (KUNTUL EMAS)
+
+> Fitur dua arah atas permintaan pemilik: tombol **Publish Sekarang** di CMS produk + **sistem pengunjung** first-party yang menyatu dari front hingga CMS.
+
+### Added — CMS
+- Tombol **🚀 Publish Sekarang** di form produk: satu klik menyimpan sekaligus menerbitkan — jadwal publikasi masa depan otomatis diganti waktu sekarang. Editor tetap dipaksa draft (workflow reviewer Roadmap #55).
+- Toggle tayang cepat 🚀/⬇ per baris di daftar produk (terbitkan sekarang / tarik ke draf) — admin-only, CSRF, tercatat di audit log.
+
+### Added — Sistem Pengunjung (front + CMS)
+- Telemetri first-party **tanpa PII**: tidak ada IP, tanpa UA mentah (hanya kelas perangkat + keluarga browser), tanpa identitas apa pun. Cookie pseudonim acak di-hash dengan salt harian → tidak bisa menautkan kunjungan lintas hari (privacy by design).
+- Pencatatan otomatis semua halaman publik; **bot dicatat terpisah** (`is_bot`) dan tidak dihitung sebagai pengunjung; header **Do Not Track dihormati**.
+- Badge live di footer situs (🔴 orang online · 👥 pengunjung hari ini) via `/api/kunjungan/live` (noindex, cache 20 detik, refresh 60 detik) — bisa dimatikan via Pengaturan.
+- Modul admin baru **👥 Pengunjung**: kartu hari ini/online/rentang, grafik SVG pageview vs pengunjung unik, halaman terpopuler, referrer eksternal, perangkat & browser, bahasa, histogram jam tersibuk (WIB), daftar pengunjung aktif 5 menit, export CSV, retensi otomatis 180 hari + bersihkan manual.
+- Widget pengunjung di dashboard (unik hari ini + pageview + online).
+- Tabel `visits` + index dibuat otomatis: instalasi baru langsung punya, DB lama di-upgrade oleh migration `202612310001-visits-pengunjung`.
+- Toggle `visits_enabled` & `visits_live_badge` di Pengaturan → 🔒 Mode Situs.
+
+### Changed
+- `KOMPRESA_ASSET_VER` naik ke 1.17.0 — `assets/dist/kompresa.min.css|js` di-build ulang via `tools/minify.php`.
+
+### Verification
+- PHP 8.2.32: lint seluruh repo OK. QA runtime SQLite (740 produk): login CSRF admin, dashboard, modul Pengunjung 7/30 hari, tombol publish tampil di form, toggle 2 arah (live↔draf, `published_at` diset waktu sekarang), simpan + `publish_now` mengabaikan jadwal 2027 (langsung terbit), simpan tanpa `publish_now` mempertahankan jadwal (terjadwal), pengunjung manusia tercatat (Chrome + referrer google), curl terdeteksi bot & dipisah, DNT dihormati (0 baris baru), editor: tombol disembunyikan + route 403, API live `{"ok":true,"online":1,"today":1,"pv":4}`.
+- Jalur upgrade: DB era 1.16.2 + kode baru → tabel `visits` dibuat otomatis, ledger migrasi tercatat, 740 produk utuh.
+- Hosting cPanel produksi belum diuji dari sesi ini.
+
 ## [1.16.2] — 2026-12-31 (PENGAWAL EMAS)
 
 > Patch tindak lanjut GARDA EMAS: audit ulang menemukan sisa redaksi kunci lama di tiga berkas dan guard CI yang diam-diam tidak pernah menegakkan.

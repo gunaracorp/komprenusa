@@ -28,7 +28,7 @@
 ### Sistem desain yang diterapkan
 - Logo/brand tetap menggunakan warna asli KompresorNusa; tidak mengubah identitas logo.
 - Navy `#0A2550` menjadi bidang identitas ribbon dan panel; biru `#0D47A1` dipakai selektif untuk interaksi; latar utama putih.
-- Rasio kontras terhitung untuk kombinasi kunci: `#E8F1FA` di `#0A2550` = 13.20:1; `#244364` di putih = 10.18:1; `#5E748F` di putih = 4.80:1.
+- Rasio kontras terhitung untuk kombinasi kunci: `#D7E5F5` di `#0A2550` = 11.78:1; `#D6E4F3` di `#0A2550` = 11.66:1; `#244364` di putih = 10.18:1; `#5E748F` di putih = 4.80:1.
 - Ribbon menggunakan gerakan horizontal lambat, pause saat hover, dan non-animated ketika reduced-motion aktif.
 
 ### Fitur yang dipertahankan

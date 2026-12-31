@@ -105,7 +105,7 @@ jobs:
           grep -Fq 'navPages' views/partials/header.php
           grep -Fq 'header-drop, .site-header .m-drop' assets/js/kompresa.js
           grep -Fq 'focus trap' docs/HEADER-UX.md
-          grep -Eq "const CACHE[[:space:]]*=[[:space:]]*'kompresa-v[0-9]+'" assets/sw.js
+          grep -Eq "const CACHE[[:space:]]*=[[:space:]]*'kompresa-v[0-9.]+'" assets/sw.js
           # Guard anti-kejadian insiden blank v1.21.x (2026-12-31):
           if grep -Fq 'var headerDrops = $(' assets/js/kompresa.js; then
             echo "::error::headerDrops memakai \$ (querySelector, elemen tunggal) — wajib \$\$ (koleksi); pola \$ + .forEach adalah bug penyebab halaman blank"

@@ -21,7 +21,7 @@ Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer
 - Server pengembangan (`php -S router.php`) dan demo statis **mengabaikan `.htaccess`** — smoke 23/23 dan e2e 130/130 selalu hijau. Yang menemukannya adalah pengujian dari luar ke produksi (Chromium headless, semua 482 URL gambar).
 
 ### Verification
-- Lokal (PHP 8.2 + SQLite): `tools/check_upload_access.php` OK dengan berkas baru dan GAGAL (3 temuan) dengan berkas lama; uji unit `aw_upload_check` 5 skenario (lama→bad, tanpa unggahan→info, terlayani→ok, lama+unggahan→bad, file hilang→404 bad); lint, smoke, e2e, log PHP kosong. Di LiteSpeed produksi (setelah deploy 22:15 WIB): path gambar unggahan yang tidak ada → **404** (sebelumnya 403 — aturan allow-list aktif), `/data/seed/products.json` & `/data/kompresa.sqlite` → **403**.
+- Lokal (PHP 8.2 + SQLite): `tools/check_upload_access.php` OK dengan berkas baru dan GAGAL (3 temuan) dengan berkas lama; uji unit `aw_upload_check` 5 skenario (lama→bad, tanpa unggahan→info, terlayani→ok, lama+unggahan→bad, file hilang→404 bad); lint, smoke, e2e, log PHP kosong. Di LiteSpeed produksi (setelah deploy 22:15 WIB): path gambar unggahan yang tidak ada → **404** (sebelumnya 403 — aturan allow-list aktif), `/data/seed/products.json`, `/data/logs/app.log` & `/data/kompresa.sqlite` → **403**. Verifikasi akhir: 6/6 foto unggahan **200 `image/webp`**, galeri produk 7/7 gambar termuat, halaman utama 200.
 
 ## [1.24.2] — 2026-12-31 (KASUARI EMAS III)
 

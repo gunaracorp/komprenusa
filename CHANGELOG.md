@@ -2,6 +2,33 @@
 
 Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer 2.0.0 · zona waktu Asia/Jakarta.
 
+## [1.19.1] — 2026-12-31 (NUSA SIGNATURE FLEX)
+
+> Penyempurnaan lanjutan KOMPRESA Signature: header lebih bersih, hirarki menu lebih jelas, dan dropdown yang nyaman digunakan pada tablet serta ponsel.
+
+### Changed — Header & navigasi
+- Ikon hati/favorit dan tombol WhatsApp di header desktop dihapus agar bar utama lebih ringan dan fokus.
+- Pintasan favorit dan WhatsApp juga dihapus dari drawer mobile; keranjang dan pemilih bahasa tetap tersedia.
+- Mega-menu Katalog dan dropdown Informasi desktop dipertahankan.
+- Drawer tablet/mobile kini memiliki dropdown accordion Katalog (Produk, Kategori, Merek, Bundling, Area Kirim) dan Informasi (halaman CMS dinamis).
+- Fitur favorit pada kartu produk dan tombol WhatsApp pada konten halaman tetap dipertahankan; yang dihapus hanya kontrol di area header/drawer.
+
+### Accessibility & responsive behavior
+- Accordion memakai native `details/summary`, sehingga tetap dapat dibuka dengan keyboard tanpa dependensi baru.
+- Hanya satu dropdown header/accordion yang terbuka pada satu waktu; klik di luar dan Escape menutup menu.
+- Target sentuh, focus-visible, drawer focus trap, scroll lock, safe-area dan reduced-motion tetap dijaga.
+
+### Performance & compatibility
+- CSS/JS dist dibangun ulang menggunakan algoritma `tools/minify.php`.
+- Asset version dan Service Worker cache dinaikkan ke 1.19.1.
+- Route katalog, halaman CMS dinamis, pencarian autocomplete, badge keranjang, dan bahasa ID/EN/ZH tetap dipertahankan.
+
+### Verification
+- CI regression guard diperbarui untuk memastikan ikon favorit dan CTA WhatsApp tidak muncul di header.
+- Pemeriksaan PHP/JavaScript dan deployment otomatis dijalankan melalui GitHub Actions.
+- Screenshot/browser visual lintas ukuran layar dan pemeriksaan live hosting tetap perlu dipastikan setelah deployment; tidak diklaim sudah dilakukan dari sesi ini.
+
+
 ## [1.19.0] — 2026-12-31 (NUSA SIGNATURE)
 
 > Penyempurnaan besar navigasi storefront: identitas, hierarki katalog, keterbacaan desktop, dan pengalaman mobile dirancang sebagai satu sistem.

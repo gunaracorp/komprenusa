@@ -44,7 +44,8 @@ The design keeps the existing logo-derived palette:
 - Muted text: `#5E748F`
 
 Calculated contrast ratios for key combinations:
-- `#E8F1FA` on `#0A2550`: **13.20:1**
+- `#D7E5F5` on `#0A2550`: **11.78:1**
+- `#D6E4F3` on `#0A2550`: **11.66:1**
 - `#244364` on `#FFFFFF`: **10.18:1**
 - `#0D47A1` on `#FFFFFF`: **8.63:1**
 - `#5E748F` on `#FFFFFF`: **4.80:1**

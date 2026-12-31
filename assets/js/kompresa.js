@@ -24,8 +24,8 @@
     onScroll();
     if (toTop) toTop.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }); });
 
-    /* ---------- Desktop catalog/info menus + accessible mobile drawer (v1.19.0) ---------- */
-    var headerDrops = $$('.site-header .header-drop');
+    /* ---------- Desktop menus, mobile dropdown accordions + accessible drawer (v1.19.1) ---------- */
+    var headerDrops = $('.site-header .header-drop, .site-header .m-drop');
     var closeHeaderDrops = function (except) {
         headerDrops.forEach(function (drop) {
             if (drop !== except && drop.open) { drop.open = false; }
@@ -40,7 +40,7 @@
         });
     });
     document.addEventListener('click', function (ev) {
-        if (!ev.target.closest('.site-header .header-drop')) { closeHeaderDrops(null); }
+        if (!ev.target.closest('.site-header .header-drop, .site-header .m-drop')) { closeHeaderDrops(null); }
     });
     document.addEventListener('keydown', function (ev) {
         if (ev.key === 'Escape') {

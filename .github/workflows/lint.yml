@@ -110,13 +110,15 @@ jobs:
           grep -Fq 'max-width: 1199px' assets/css/kompresa.css
           grep -Fq 'focus trap' docs/HEADER-UX.md
           grep -Fq 'kompresa-v1.21.0' assets/sw.js
-          DROP_COUNT=$(grep -o 'class="header-drop' views/partials/header.php | wc -l)
+          DROP_COUNT=$(awk 'index($0, "class=\"header-drop") { n++ } END { print n+0 }' views/partials/header.php)
           if [ "$DROP_COUNT" -ne 1 ]; then
             echo "::error::Desktop harus memiliki tepat satu mega-menu terpusat (ditemukan $DROP_COUNT)"
             exit 1
           fi
-          if grep -Eq 'header-fav|fav-badge|header-wa|m-wa|wa_link\(|/favorit|nav-info-panel' views/partials/header.php; then
-            echo "::error::Aksi favorit/WhatsApp atau dropdown lama masih ada di header"
-            exit 1
-          fi
+          for prohibited in header-fav fav-badge header-wa m-wa 'wa_link(' '/favorit' nav-info-panel; do
+            if grep -Fq "$prohibited" views/partials/header.php; then
+              echo "::error::Kontrol header terlarang ditemukan: $prohibited"
+              exit 1
+            fi
+          done
           echo "STOREFRONT_HEADER_REGRESSION_OK"

@@ -96,13 +96,18 @@ jobs:
         run: |
           set -euo pipefail
           grep -Fq 'nav-mega-panel' views/partials/header.php
+          grep -Fq 'm-drop m-catalog-drop' views/partials/header.php
+          grep -Fq 'm-drop m-info-drop' views/partials/header.php
           grep -Fq 'id="dq"' views/partials/header.php
           grep -Fq 'id="suggest"' views/partials/header.php
           grep -Fq 'id="cartBadge"' views/partials/header.php
-          grep -Fq 'class="fav-badge"' views/partials/header.php
           grep -Fq 'aria-modal="true"' views/partials/header.php
           grep -Fq 'navPages' views/partials/header.php
-          grep -Fq 'header-drop' assets/js/kompresa.js
+          grep -Fq 'header-drop, .site-header .m-drop' assets/js/kompresa.js
           grep -Fq 'focus trap' docs/HEADER-UX.md
-          grep -Fq 'kompresa-v1.19.0' assets/sw.js
+          grep -Fq 'kompresa-v1.19.1' assets/sw.js
+          if grep -Eq 'header-fav|fav-badge|header-wa|m-wa|wa_link\(|/favorit' views/partials/header.php; then
+            echo "::error::Kontrol favorit/WhatsApp masih ditemukan di header"
+            exit 1
+          fi
           echo "STOREFRONT_HEADER_REGRESSION_OK"

@@ -10,6 +10,7 @@ $navCatalogActive = active_nav('/produk')
     || active_nav('/bundling')
     || active_nav('/area-layanan');
 $navMoreLabel = ['id' => 'Informasi', 'en' => 'Information', 'zh' => '信息'][$lang] ?? 'Informasi';
+$navCatalogLabel = ['id' => 'Katalog', 'en' => 'Catalog', 'zh' => '产品目录'][$lang] ?? 'Katalog';
 $headerCopy = [
     'id' => [
         'ribbon' => ['KOMPRESOR AC', 'SPAREPART AC', 'KOMPONEN PENDINGIN', 'PILIH PRODUK SESUAI KEBUTUHAN'],
@@ -64,7 +65,7 @@ $hc = $headerCopy[$lang] ?? $headerCopy['id'];
             <div class="ribbon-viewport" aria-hidden="true">
                 <div class="header-ribbon-track">
                     <?php for ($copy = 0; $copy < 2; $copy++): ?>
-                    <div class="header-ribbon-group">
+                    <div class="header-ribbon-group"<?= $copy === 1 ? ' aria-hidden="true"' : '' ?>>
                         <?php foreach ($hc['ribbon'] as $item): ?>
                         <span class="ribbon-item"><?= e($item) ?></span>
                         <span class="ribbon-separator" aria-hidden="true">/</span>
@@ -179,7 +180,8 @@ $hc = $headerCopy[$lang] ?? $headerCopy['id'];
             </div>
 
             <button class="burger" id="burger" type="button"
-                    aria-label="<?= e($hc['menu']) ?>" aria-expanded="false"
+                    aria-label="<?= e($hc['menu']) ?>" data-open-label="<?= e($hc['menu']) ?>"
+                    data-close-label="<?= e($hc['close']) ?>" aria-expanded="false"
                     aria-controls="mobileNav">
                 <span></span><span></span><span></span>
             </button>

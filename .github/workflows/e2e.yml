@@ -21,7 +21,9 @@ concurrency:
 jobs:
   e2e:
     name: Browser E2E (PHP 8.2 + SQLite)
-    runs-on: ubuntu-latest
+    # Ubuntu 24.04 dikunci: Playwright 1.57.0 belum punya paket sistem untuk ubuntu-latest
+    # yang kini 26.04 ("does not support chromium on ubuntu26.04-x64") — naikkan bersama Playwright.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - name: Checkout

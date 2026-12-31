@@ -20,6 +20,11 @@
 ### Bukti (lokal)
 - HTML server: `19 · 7.439 · 38 · 151` (DB dev berdiri 2007); log error PHP kosong; `/en/`, `/zh/` utuh.
 - e2e 130/130 (+6: nilai target & format id-ID, tahun tanpa pemisah ribuan, HTML mentah memuat angka asli, tanpa-JS tampil utuh) · smoke 23/23 · CI lokal 6/6.
+- Produksi (22:04 WIB): cron Tier 2 menarik `66db557` pada siklus 22:00 WIB — aset `?v=1.24.2`, hitungan berakhir "18 · 7.439 · 38 · 151" (sebelumnya "2.008"); sapuan 8 halaman (beranda, indeks kategori/merek ID/EN/ZH, artikel, sitemap, login admin) semua 200, sitemap 869 `<loc>` memuat `/kategori` & `/merek`, nol error konsol, `status.json` 1.24.2 di PHP 8.2.37.
+
+### Temuan terbuka (prase-ada, di luar perubahan sesi ini — perlu akses hosting)
+- **Teks Tionghoa dari database produksi tampil "?????"** di halaman `/zh/` — nama kategori di `/zh/kategori` "?????", judul artikel `/zh/artikel/cara-memilih-kompresor-ac` "?? Memilih ????? Tepat: ?? Praktis 2026" (setiap aksara → satu "?"), sedangkan teks Tionghoa dari `lang/zh.php` tampil benar ("分类 — 产品目录") dan di SQLite lokal utuh ("分体式空调"). Artinya data kolom `*_zh` di MySQL produksi tersimpan sebagai "?" (dulu ditulis lewat koneksi non-UTF-8) **atau** koneksi membaca dengan charset salah. Cara membedakan (phpMyAdmin): `SELECT name_zh, HEX(name_zh) FROM categories LIMIT 3;` — bila `3F3F3F…` data rusak → isi ulang nama zh (seed `app/schema.php` memuat terjemahannya); bila `E58886…` data utuh → pastikan `config.php` memuat `'charset' => 'utf8mb4'` dan tabel ber-collation `utf8mb4_*`.
+- Judul artikel bahasa Inggris di DB setengah terjemah ("How to Memilih AC Compressor Tepat: Guide Praktis 2026") — kualitas data demo, bukan bug kode.
 
 ## Sesi 2026-12-31 (XXII) — v1.24.1 «KASUARI EMAS II»: tautan menu Kategori/Merek (404) + daftar isi artikel
 
@@ -38,6 +43,8 @@
 - `/kategori` 200 (10 kartu), `/merek` 200 (58 logo), `/en/…` & `/zh/…` 200; log error PHP kosong sebelum & sesudah.
 - Smoke 23/23 · e2e 124/124 (108 lama + 16 baru, termasuk "108 tautan internal beranda bukan 404/5xx" dan TOC artikel 12/12) · screenshot desktop 1366px & ponsel 390px diperiksa.
 - Cabang `fix/hub-kategori-merek-v1.24.1` → CI Lint → fast-forward ke `main` (cron Tier 2 menarik ≤15 menit).
+- Produksi (21:50 WIB): CI Lint di branch 9/9 step sukses; `main` `0849d0a`; Lint sukses + Autodeploy "success" (trigger UAPI kembali ditolak WAF); cron menarik pada siklus 21:45 WIB → 15 halaman publik semua 200 di `?v=1.24.1`, `/kategori` (10 kartu) & `/merek` (58), `/en/`, `/zh/` 200, TOC artikel 12/12.
+- Catatan jendela deploy: pada 21:46:43 WIB, saat `rsync` deploy masih berjalan, tiga route baru sempat membalas 500 beberapa detik (`index.php` sudah baru sementara `views/hub.php` belum tersalin) — pulih sendiri. Sifat bawaan deploy non-atomik; tidak mengubah kode.
 
 ### Keputusan
 - Header storefront **tidak** disentuh: perbaikan berupa rute baru, bukan mengubah tautan (kebijakan guard regresi header setelah insiden v1.21.0).

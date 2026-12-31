@@ -8,7 +8,7 @@
 **PUSAT SPAREPART AC & KOMPRESOR AC**
 *« CMS PHP murni — ringan, elegan, animasi penuh, SEO penuh, 3 bahasa, jalan di shared hosting mana pun »*
 
-[![Versi](https://img.shields.io/badge/versi-v1.24.1_KASUARI_EMAS_II-4f46e5?style=for-the-badge&labelColor=1e1b4b)](#-riwayat-rilis)
+[![Versi](https://img.shields.io/badge/versi-v1.24.2_KASUARI_EMAS_III-4f46e5?style=for-the-badge&labelColor=1e1b4b)](#-riwayat-rilis)
 [![PHP](https://img.shields.io/badge/PHP-8.2-777bb3?style=for-the-badge&logo=php&logoColor=white)](#persyaratan)
 [![MySQL](https://img.shields.io/badge/DB-MySQL__utf8mb4-4479a1?style=for-the-badge&logo=mysql&logoColor=white)](#-instalasi-5-menit)
 [![Bahasa](https://img.shields.io/badge/i18n-ID_·_EN_·_中文-e4002b?style=for-the-badge)](#-tiga-bahasa)
@@ -407,7 +407,7 @@ flowchart LR
 - **Uji v5 (headless, browser asli)**: upload 2 file galeri → tersimpan 2 gambar urut benar (fix token `{{upload:N}}`); draf otomatis → reload → panel "Pulihkan" mengembalikan seluruh field + urutan galeri; pencari global `?q=copeland` → 8 kandidat → klik → `/admin/produk/edit/{id}`; import 20.096 baris CSV → 2 detik, 0 ditolak; slug kapital → 301.
 - **CI**: `.github/workflows/lint.yml` menjalankan lint PHP 8.2 + JS/JSON + guard keamanan, storefront, dan **konsol admin** di setiap push.
 - **Uji konsol admin v1.24.0 (headless, browser asli)**: 108 pemeriksaan end-to-end — menu/rail/tema/aksen, alat kartu + persistensi, panel kanan, tugas via API (CSRF), palet ⌘K, Kanban seret-letakkan, kotak masuk, peran editor, ponsel 390px, tanpa-JavaScript, sapuan 37 rute admin — semua lolos, log error PHP kosong.
-- **Uji storefront v1.24.1 (headless)**: total 124 pemeriksaan end-to-end — +16: indeks kategori (10 kartu) & merek (58 logo) dalam ID/EN/ZH, **seluruh 108 tautan internal beranda bukan 404/5xx**, daftar isi artikel = jumlah heading & anchor cocok; smoke 23/23; log error PHP kosong.
+- **Uji storefront v1.24.1–v1.24.2 (headless)**: total 130 pemeriksaan end-to-end — +22: indeks kategori (10 kartu) & merek (58 logo) dalam ID/EN/ZH, **seluruh 108 tautan internal beranda bukan 404/5xx**, daftar isi artikel = jumlah heading & anchor cocok, statistik hero (dengan JS dianimasikan ke nilai benar; tanpa-JS tampil utuh, HTML mentah memuat angka asli); smoke 23/23; log error PHP kosong.
 - Alat bantu: `tools/smoke_test.php` · `tools/check_links.php` · `cek-kompresa.php` (diagnosa mandiri) · `scripts/uptime_monitor.py` (monitor uptime).
 
 ---
@@ -433,6 +433,7 @@ Data & aset dipanen lalu diperluas terus-menerus: kini **739 produk ter-seed + m
 
 | Versi | Codename | Tanggal | Ringkasan |
 |---|---|---|---|
+| v1.24.2 | 🦤 **KASUARI EMAS III** | 2026-12-31 | **Perbaikan statistik hero beranda** — "Tahun Pengalaman" kini = tahun berjalan − tahun berdiri (dulu tampil "2.008" karena tahun diformat pemisah ribuan); angka statistik dirender server sehingga tanpa-JS/mesin pencari melihat nilai asli (dulu "0"), JS menganimasikan dari 0; e2e 130. |
 | v1.24.1 | 🦤 **KASUARI EMAS II** | 2026-12-31 | **Perbaikan storefront** — tautan menu "Kategori" & "Merek" yang 404 kini membuka halaman indeks kategori & merek (trilingual, masuk sitemap), daftar isi artikel yang tak pernah tampil diperbaiki; smoke 23 cek, e2e 124. Tanpa perubahan header/CSS/JS. |
 | v1.24.0 | 🦤 **KASUARI EMAS** | 2026-12-31 | **Konsol Admin** — pola AdminLTE 4 + Gentelella v4 (MIT) diadopsi ke panel admin: menu berkelompok + mode rail + cari menu, breadcrumb, dropdown notifikasi/akun, panel kanan Preferensi/Tugas/Pintasan, palet perintah Ctrl+K, alat kartu, toast, tema terang/gelap/otomatis, 8 warna aksen; dasbor baru (KPI + sparkline, grafik/donat SVG, feed, tugas, kalender, **Kesehatan Sistem**); Papan Kanban penjualan seret-letakkan; kotak masuk berfolder. Fix: dasbor 500 bila ada dokumen, dan halaman Pengunjung 500 sejak v1.17.0 (tanpa `?d=`). Hanya panel admin — storefront tak tersentuh. |
 | v1.23.0 | 🐦 **JALAK EMAS** | 2026-12-31 | Tombol 🛠 Perbaiki Izin File (chmod massal sekali klik), regen tidak mengunci ulang file, satu konfirmasi hapus, progress upload jujur |

@@ -2,6 +2,21 @@
 
 Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer 2.0.0 · zona waktu Asia/Jakarta.
 
+## [1.24.2] — 2026-12-31 (KASUARI EMAS III)
+
+> **Perbaikan statistik hero beranda** — dua cacat lama pada deretan angka "Tahun Pengalaman · Proyek Selesai · Provinsi · Produk" di hero homepage. Tanpa migrasi; `kompresa.js` berubah satu blok (hitungan), sisanya PHP di `views/home.php`.
+
+### Fixed
+- **"Tahun Pengalaman" tampil "2.008"** — `stat_year` adalah tahun berdiri (label admin "Berdiri Tahun"), dirender dengan `data-plain` yang mestinya "tampil apa adanya", tetapi JS tetap memformat `toLocaleString('id-ID')` → "2.008". Kini dihitung server: **tahun berjalan − tahun berdiri** (2026 − 2008 = 18); bila admin mengisi angka kecil (mis. 18) dipakai sebagai jumlah tahun apa adanya. Label "Tahun Pengalaman" (ID/EN/ZH) akhirnya sesuai isinya. Nilai `data-plain` bila masih dipakai ditampilkan tanpa pemisah ribuan.
+- **Statistik tampil "0 0 0 0" tanpa JavaScript & bagi mesin pencari** — keempat angka hanya diisi oleh JS saat elemen terlihat. Kini nilai akhir dirender server (format id-ID: 7.439); bila JS aktif angka direset ke 0 lalu dianimasikan ke nilai target saat elemen masuk viewport (perilaku visual sama seperti sebelumnya).
+
+### Changed
+- Versi **1.24.2 «KASUARI EMAS III»** (`KOMPRESA_VERSION`, `KOMPRESA_CODENAME`, `KOMPRESA_ASSET_VER` → URL aset berganti `?v=1.24.2` agar cache browser/SW mengambil `kompresa.js` baru).
+
+### Verification
+- Lokal (SQLite, PHP 8.2, Chromium headless): server merender `19` (DB dev: berdiri 2007), `7.439`, `38`, `151`; dengan JS animasi berakhir tepat pada nilai target dan hitungan tahun tanpa pemisah ribuan; **tanpa-JS** angka tampil utuh; varian `/en/`, `/zh/` sama; `php -l` + `node --check` bersih; langkah CI lint 6/6; smoke 23/23; e2e 130/130 (+6 untuk statistik hero); `data/logs/app.log` kosong.
+- Produksi sebelum patch: hitungan pertama "2.008" (diamati 2026-12-31 20:5x WIB). Produksi sesudah patch: lihat WORKLOG Sesi XXIII.
+
 ## [1.24.1] — 2026-12-31 (KASUARI EMAS II)
 
 > **Perbaikan storefront** — dua tautan menu yang 404 dan daftar isi artikel yang tidak pernah tampil, ditemukan saat memeriksa situs produksi setelah deploy v1.24.0. Tanpa perubahan pada header, CSS, JS, panel admin, dan tanpa migrasi.

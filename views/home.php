@@ -1,6 +1,13 @@
 <?php
 /** Home — hero futuristik, kategori, unggulan, merek, artikel, testimoni, FAQ, CTA */
 $banners = $banners ?? [];
+/* v1.24.2: statistik hero dirender utuh dari server — tanpa-JS & mesin pencari melihat angka
+   asli (dulu "0"); JS hanya menganimasikan 0 → nilai saat elemen terlihat.
+   stat_year = tahun berdiri (label admin "Berdiri Tahun", mis. 2008) → dihitung jadi jumlah
+   tahun pengalaman; bila diisi angka kecil (mis. 18) dipakai sebagai jumlah tahun apa adanya. */
+$statFmt = static fn(string $v): string => number_format((float)$v, 0, ',', '.');
+$statFounded = (int)setting('stat_year');
+$statYears   = $statFounded >= 1900 ? max(0, (int)date('Y') - $statFounded) : max(0, $statFounded);
 ?>
 
 <!-- ═══════════ HERO ═══════════ -->
@@ -23,10 +30,10 @@ $banners = $banners ?? [];
                    href="<?= e(wa_link(setting('wa_number'))) ?>"><?= icon_svg('wa') ?> <?= e(t('hero_cta_wa')) ?></a>
             </div>
             <dl class="hero-stats reveal" id="heroStats">
-                <div><dt class="counter" data-count="<?= e(setting('stat_year')) ?>" data-plain="<?= e(setting('stat_year')) ?>">0</dt><dd><?= e(t('stat_years')) ?></dd></div>
-                <div><dt class="counter" data-count="<?= e(setting('stat_projects')) ?>">0</dt><dd><?= e(t('stat_projects')) ?></dd></div>
-                <div><dt class="counter" data-count="<?= e(setting('stat_provinces')) ?>">0</dt><dd><?= e(t('stat_provinces')) ?></dd></div>
-                <div><dt class="counter" data-count="<?= e(setting('stat_products')) ?>">0</dt><dd><?= e(t('stat_products')) ?></dd></div>
+                <div><dt class="counter" data-count="<?= $statYears ?>"><?= e($statFmt((string)$statYears)) ?></dt><dd><?= e(t('stat_years')) ?></dd></div>
+                <div><dt class="counter" data-count="<?= e((string)setting('stat_projects')) ?>"><?= e($statFmt((string)setting('stat_projects'))) ?></dt><dd><?= e(t('stat_projects')) ?></dd></div>
+                <div><dt class="counter" data-count="<?= e((string)setting('stat_provinces')) ?>"><?= e($statFmt((string)setting('stat_provinces'))) ?></dt><dd><?= e(t('stat_provinces')) ?></dd></div>
+                <div><dt class="counter" data-count="<?= e((string)setting('stat_products')) ?>"><?= e($statFmt((string)setting('stat_products'))) ?></dt><dd><?= e(t('stat_products')) ?></dd></div>
             </dl>
         </div>
         <div class="hero-visual reveal" data-tilt-max="8">

@@ -8,6 +8,19 @@
 
 ---
 
+## Sesi 2026-12-31 (XXIII) — v1.24.2 «KASUARI EMAS III»: statistik hero beranda ("2.008 tahun", "0 0 0 0")
+
+**Pemicu:** pengukuran hitungan hero di produksi setelah deploy v1.24.1 menunjukkan hitungan pertama berakhir di "2.008" (tahun berdiri 2008 diformat pemisah ribuan) dan — dari screenshot awal — semua angka "0" sebelum animasi (arti: tanpa-JS/crawler melihat "0").
+
+### Perubahan per file
+- `views/home.php` — statistik dirender utuh dari server (`$statFmt` format id-ID); `$statYears` = tahun berjalan − tahun berdiri (≥1900) atau angka apa adanya; `data-plain` dihapus.
+- `assets/js/kompresa.js` — blok "Animated counters": nilai `data-plain` tanpa pemisah ribuan; reset ke '0' hanya bila JS aktif; animasi & IntersectionObserver tidak berubah.
+- `app/bootstrap.php`, `VERSION` — 1.24.2 «KASUARI EMAS III». `README.md`, `CHANGELOG.md`.
+
+### Bukti (lokal)
+- HTML server: `19 · 7.439 · 38 · 151` (DB dev berdiri 2007); log error PHP kosong; `/en/`, `/zh/` utuh.
+- e2e 130/130 (+6: nilai target & format id-ID, tahun tanpa pemisah ribuan, HTML mentah memuat angka asli, tanpa-JS tampil utuh) · smoke 23/23 · CI lokal 6/6.
+
 ## Sesi 2026-12-31 (XXII) — v1.24.1 «KASUARI EMAS II»: tautan menu Kategori/Merek (404) + daftar isi artikel
 
 **Pemicu:** setelah v1.24.0 tayang, situs produksi dirayapi dengan Chromium headless (curl mentah hanya mendapat challenge WAF "One moment, please…"). Hasil: 13 halaman publik 200 dengan aset `?v=1.24.0`, tetapi dua tautan menu "Produk" (`/kategori`, `/merek`) 404, dan sapuan tautan membuka peringatan PHP di halaman artikel. Keduanya sudah ada sebelum rilis ini (commit v1.24.0 tidak menyentuh storefront).

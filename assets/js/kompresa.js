@@ -259,11 +259,14 @@
     }
 
     /* ---------- Animated counters ---------- */
+    /* v1.24.2: angka akhir sudah dirender server (tanpa-JS & mesin pencari melihat nilai asli);
+       bila JS aktif, mulai dari 0 lalu dianimasikan saat elemen terlihat. */
     var counters = $$('.counter');
     var animateCount = function (el) {
         var target = parseInt(el.dataset.count || '0', 10);
-        var plain = el.dataset.plain; // tahun: tampil apa adanya
-        if (plain || reduced || target > 100000) { el.textContent = target.toLocaleString('id-ID'); return; }
+        var plain = el.dataset.plain; // nilai "apa adanya": tanpa pemisah ribuan
+        if (plain) { el.textContent = String(target); return; }
+        if (reduced || target > 100000) { el.textContent = target.toLocaleString('id-ID'); return; }
         var dur = 1600, start = null;
         var step = function (ts) {
             if (!start) start = ts;
@@ -274,6 +277,7 @@
         };
         requestAnimationFrame(step);
     };
+    counters.forEach(function (el) { el.textContent = '0'; });
     if ('IntersectionObserver' in window && !reduced) {
         var cio = new IntersectionObserver(function (entries) {
             entries.forEach(function (en) {

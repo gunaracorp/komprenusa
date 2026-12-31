@@ -8,7 +8,7 @@
 **PUSAT SPAREPART AC & KOMPRESOR AC**
 *« CMS PHP murni — ringan, elegan, animasi penuh, SEO penuh, 3 bahasa, jalan di shared hosting mana pun »*
 
-[![Versi](https://img.shields.io/badge/versi-v1.18.0_CENDERAWASIH_EMAS-4f46e5?style=for-the-badge&labelColor=1e1b4b)](#-riwayat-rilis)
+[![Versi](https://img.shields.io/badge/versi-v1.19.0_NUSA_SIGNATURE-4f46e5?style=for-the-badge&labelColor=1e1b4b)](#-riwayat-rilis)
 [![PHP](https://img.shields.io/badge/PHP-8.2-777bb3?style=for-the-badge&logo=php&logoColor=white)](#persyaratan)
 [![MySQL](https://img.shields.io/badge/DB-MySQL__utf8mb4-4479a1?style=for-the-badge&logo=mysql&logoColor=white)](#-instalasi-5-menit)
 [![Bahasa](https://img.shields.io/badge/i18n-ID_·_EN_·_中文-e4002b?style=for-the-badge)](#-tiga-bahasa)
@@ -26,7 +26,7 @@
 
 ---
 
-> **KOMPRESA CMS** adalah gabungan & penyempurnaan dari tiga repositori sebelumnya — [gunaracorp/bmp](https://github.com/gunaracorp/bmp), [gunaracorp/komprenusa](https://github.com/gunaracorp/komprenusa), dan [gunaracorp/sentra-sagara-klima](https://github.com/gunaracorp/sentra-sagara-klima) — di-*convert* menjadi **satu sistem CMS PHP + MySQL** yang bisa berjalan di shared hosting standar (cPanel), tanpa Node.js, tanpa Composer, tanpa VPS. CMS-nya "seperti WordPress, tapi bukan WordPress": lebih ringan (satu file CSS + satu file JS + pipeline minify dist), sudah **tiga bahasa** (Indonesia / English / 中文), satu tema terang identitas **biru-hijau KompresorNusa** (v1.18.0 — disarikan dari logo resmi via sampling piksel) dengan **10 animasi @keyframes + 10 interaksi JavaScript** yang tetap hormat ke `prefers-reduced-motion`, mesin SEO 5 lapis dari pabriknya, panel admin **tema cerah + mode gelap** (v1.14.0) dengan **Media Manager drag & drop**, **draf otomatis anti mati lampu**, **pencari produk global**, dan **nama file gambar SEO otomatis**, dan **sistem WhatsApp 2 akun resmi** yang mengalir dari klik tombol mana pun sampai pesan kontekstual per produk masuk ke WA sales.
+> **KOMPRESA CMS** adalah gabungan & penyempurnaan dari tiga repositori sebelumnya — [gunaracorp/bmp](https://github.com/gunaracorp/bmp), [gunaracorp/komprenusa](https://github.com/gunaracorp/komprenusa), dan [gunaracorp/sentra-sagara-klima](https://github.com/gunaracorp/sentra-sagara-klima) — di-*convert* menjadi **satu sistem CMS PHP + MySQL** yang bisa berjalan di shared hosting standar (cPanel), tanpa Node.js, tanpa Composer, tanpa VPS. CMS-nya "seperti WordPress, tapi bukan WordPress": lebih ringan (satu file CSS + satu file JS + pipeline minify dist), sudah **tiga bahasa** (Indonesia / English / 中文), satu tema terang identitas **biru-hijau KompresorNusa** (v1.18.0 — disarikan dari logo resmi via sampling piksel), serta navigasi storefront **KOMPRESA Signature** (v1.19.0 — mega-menu katalog, utility rail, dan drawer mobile yang aksesibel) dengan **10 animasi @keyframes + 10 interaksi JavaScript** yang tetap hormat ke `prefers-reduced-motion`, mesin SEO 5 lapis dari pabriknya, panel admin **tema cerah + mode gelap** (v1.14.0) dengan **Media Manager drag & drop**, **draf otomatis anti mati lampu**, **pencari produk global**, dan **nama file gambar SEO otomatis**, dan **sistem WhatsApp 2 akun resmi** yang mengalir dari klik tombol mana pun sampai pesan kontekstual per produk masuk ke WA sales.
 
 ---
 
@@ -428,6 +428,7 @@ Data & aset dipanen lalu diperluas terus-menerus: kini **739 produk ter-seed + m
 
 | Versi | Codename | Tanggal | Ringkasan |
 |---|---|---|---|
+| v1.19.0 | ✦ **NUSA SIGNATURE** | 2026-12-31 | **Header Signature** — utility rail identitas, katalog mega-menu (Produk/Kategori/Merek/Bundling/Area Kirim), menu Informasi dinamis, search dan quick actions lebih proporsional; drawer tablet/mobile dengan focus management, focus trap, Esc, scrim, scroll lock; cache aset + service worker diperbarui. |
 | v1.18.0 | 🪶 **CENDERAWASIH EMAS** | 2026-12-31 | **Header standar internasional** — logo resmi KompresorNusa (webp 34KB), nav berikon, drawer mobile penuh fitur (search/nav/bahasa/WA + scrim + Esc + scroll-lock), palet situs dimigrasi ke biru-hijau brand hasil sampling logo, kontras WCAG AA terverifikasi. |
 | v1.17.0 | 🦢 **KUNTUL EMAS** | 2026-12-31 | **Sistem pengunjung first-party** — tanpa IP & identitas (unik, referrer, perangkat/browser, jam tersibuk, pengunjung aktif live, modul 👥 Pengunjung, badge footer 🔴/👥, retensi 180 hari, DNT dihormati) + tombol **🚀 Publish Sekarang** di CMS produk & toggle tayang cepat di daftar. |
 | v1.16.2 | 🛡️ **PENGAWAL EMAS** | 2026-12-31 | **Tuntaskan sweep keamanan** — sisa kunci lama di 3 berkas dibersihkan (`install.php`, panduan autodeploy, panduan v1.0.3); guard CI kini benar-benar menegakkan (bug `!`+`set -e` diperbaiki, pemindaian diperluas seluruh repo); arahan installer & panduan diganti instruksi CLI sesuai SECURITY.md. |

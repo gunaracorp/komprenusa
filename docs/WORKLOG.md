@@ -32,6 +32,29 @@
 
 ---
 
+## Sesi 2026-12-31 (XVIII) — v1.21.4 «KUCIAK EMAS IV»: jaring pengaman anti-blank + guard CI diperbaiki
+
+**Konteks:** pemilik melaporkan situs "masih sama". Faktanya perbaikan 1.21.3 perlu waktu sampai ke hosting (cron Tier 2 ≤15 menit atau pull manual cPanel) + browser bisa masih menyimpan aset rusak. Sementara itu ditemukan `Lint` workflow GAGAL di commit 1.21.3.
+
+### Temuan
+- `Lint` gagal di a5dbaad: guard regresi `grep -Fq 'kompresa-v1.21.1' assets/sw.js` mem-pin versi cache literal → bump versi yang sah dianggap error. (Lint TIDAK memblokir deploy — workflow deploy berdiri sendiri.)
+- Autodeploy Tier 3 (UAPI) memang by-design non-fatal ("success" ≠ ter-deploy); jalur resmi: cron Tier 2 `autopull.sh` di server (≤15 mnt) atau pull manual cPanel Git.
+
+### Perubahan per file
+- `assets/js/kompresa.js` + `assets/dist/kompresa.min.js` — reveal dibalik jadi progressive enhancement: JS menandai `.pre` sesaat sebelum observer, `.in` saat terlihat, timer 2,5 dtk + try/catch menjamin tampil; JS mati = konten tetap tampak.
+- `assets/css/kompresa.css` + `assets/dist/kompresa.min.css` — hapus penyembunyian permanen `.reveal` → `.reveal.pre:not(.in)`.
+- `.github/workflows/lint.yml` — pin SW versi → pola `kompresa-v[0-9]+`; guard baru: tolak `var headerDrops = $(` dan tolak `.reveal { opacity: 0` permanen.
+- `app/bootstrap.php` + `VERSION` + `assets/sw.js` — 1.21.4 / KUCIAK EMAS IV; SW CACHE `kompresa-v1.21.4`.
+- CHANGELOG [1.21.4].
+
+### Verifikasi dan batasan
+- Simulasi JS mati (blokir kompresa.min.js di headless): beranda tampil penuh, hero opacity=1, 0 elemen tersembunyi.
+- JS normal: console bersih; semua .reveal tampil ≤2,5 dtk.
+- node --check 3 file JS OK; php -l seluruh repo OK.
+- **Batasan:** situs live tetap tak terverifikasi dari sandbox (Cloudflare challenge) — kepastian deploy hanya bisa dilihat dari cPanel/hosting atau uji langsung pemilik.
+
+---
+
 ## Sesi 2026-12-31 (XVI) — v1.21.2 «KUCIAK EMAS II»: patch Media Picker menutupi form edit produk
 
 **Permintaan pemilik (URGENT):** saat mengedit produk muncul "media gallery yang tidak bisa di apa-apakan".

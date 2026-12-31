@@ -224,17 +224,38 @@
         }, { passive: true });
     }
 
-    /* ---------- Reveal on scroll ---------- */
+    /* ---------- Reveal on scroll ----------
+       v1.21.4 jaring pengaman anti-blank (insiden v1.21.x): CSS tidak lagi
+       menyembunyikan .reveal secara permanen. Penyembunyian HANYA dilakukan
+       JS ini lewat kelas .pre sesaat sebelum observasi — bila skrip mati
+       sebelum blok ini (contoh nyata: headerDrops.forEach TypeError),
+       tidak ada yang menyembunyikan konten → halaman tidak pernah blank.
+       Timer 2,5 dtk menjamin semua .reveal tampil walau observer bermasalah. */
     var reveals = $$('.reveal');
-    if (reduced || !('IntersectionObserver' in window)) {
-        reveals.forEach(function (el) { el.classList.add('in'); });
-    } else {
-        var io = new IntersectionObserver(function (entries) {
-            entries.forEach(function (en) {
-                if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
-            });
-        }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-        reveals.forEach(function (el) { io.observe(el); });
+    if (reveals.length) {
+        var showAllReveals = function () {
+            reveals.forEach(function (el) { el.classList.add('in'); el.classList.remove('pre'); });
+        };
+        if (reduced || !('IntersectionObserver' in window)) {
+            showAllReveals();
+        } else {
+            try {
+                reveals.forEach(function (el) { el.classList.add('pre'); });
+                var io = new IntersectionObserver(function (entries) {
+                    entries.forEach(function (en) {
+                        if (en.isIntersecting) {
+                            en.target.classList.add('in');
+                            en.target.classList.remove('pre');
+                            io.unobserve(en.target);
+                        }
+                    });
+                }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+                reveals.forEach(function (el) { io.observe(el); });
+                setTimeout(showAllReveals, 2500);   /* alarm anti-blank: maks 2,5 dtk semua tampak */
+            } catch (err) {
+                showAllReveals();
+            }
+        }
     }
 
     /* ---------- Animated counters ---------- */

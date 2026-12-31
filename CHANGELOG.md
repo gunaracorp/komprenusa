@@ -2,6 +2,27 @@
 
 Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer 2.0.0 · zona waktu Asia/Jakarta.
 
+## [1.21.4] — 2026-12-31 (KUCIAK EMAS IV)
+
+> Pengerasan setelah insiden blank: memastikan kegagalan JavaScript **tidak akan pernah lagi** membuat halaman blank, dan guard regresi berhenti mengunci versi cache.
+
+### Changed — jaring pengaman anti-blank (breaking-proof)
+- **Mekanisme reveal dibalik (progressive enhancement)**: sebelumnya CSS menyembunyikan `.reveal` secara permanen (`opacity: 0`) dan menunggu JS menampilkannya → JS mati = halaman blank (insiden 1.21.0–1.21.3). Kini CSS tidak menyembunyikan apa pun; JS-lah yang sesaat menandai elemen dengan `.pre` sebelum observasi, lalu `.in` saat masuk viewport + **timer 2,5 detik** menjamin semua elemen tampak walau IntersectionObserver gagal, dan `try/catch` menampilkan semua bila observer error. **JS mati sebelum blok reveal = konten tetap tampil.**
+- `assets/css/kompresa.css` + `assets/dist/kompresa.min.css`: `.reveal { opacity: 0 … }` → `.reveal { transition … }` + `.reveal.pre:not(.in) { opacity: 0 … }`.
+- `assets/js/kompresa.js` + `assets/dist/kompresa.min.js`: blok reveal ditulis ulang dengan pola di atas.
+
+### Fixed — CI
+- `Lint` workflow gagal di 1.21.3 karena guard regresi mem-pin literal `kompresa-v1.21.1` pada `assets/sw.js` — kenaikan versi cache yang sah dianggap error. Kini dipola `kompresa-v[0-9]+` (versi bebas berubah).
+- Guard baru yang persis mencegah kedua insiden terulang: (1) tolak `var headerDrops = $(` (pola `$` + `.forEach` penyebab blank), (2) tolak `.reveal { opacity: 0` permanen di CSS.
+
+### Cache & deployment
+- `KOMPRESA_VERSION`/`KOMPRESA_ASSET_VER` → **1.21.4**; SW `CACHE` → `kompresa-v1.21.4`; `VERSION` → `v1.21.4 (KUCIAK EMAS IV)`.
+
+### Verification
+- **Simulasi JS mati total** (file `kompresa.min.js` diblokir di browser headless): beranda tetap ter-render penuh, `opacity` hero = 1, `.reveal.pre:not(.in)` = 0 — **blank tidak mungkin terulang oleh kegagalan JS**.
+- Mode JS normal: console bersih, semua `.reveal` tampil (`:not(.in)` = 0 setelah 2,5 dtk), animasi berjalan.
+- `node --check` kompresa.js/min.js/sw.js OK; `php -l` seluruh repo OK.
+
 ## [1.21.3] — 2026-12-31 (KUCIAK EMAS III)
 
 > **Hotfix storefront** atas laporan pemilik: beranda tidak tampil dan banyak halaman blank sejak rilis header 1.21.x. Dua bug akar ditemukan dan diperbaiki.

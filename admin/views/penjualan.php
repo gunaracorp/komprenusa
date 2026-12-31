@@ -27,6 +27,7 @@ $badge = fn(string $j) => ['penawaran' => '🧾 Penawaran', 'invoice' => '💰 I
         </select>
     </label>
     <button class="btn" type="submit">Filter</button>
+    <a class="btn btn-outline" href="<?= u('/admin/penjualan/kanban') ?>" title="Tampilan papan per status">Papan Kanban</a>
     <a class="btn btn-glow" href="<?= u('/admin/penjualan/baru') ?>" style="margin-left:auto">➕ Dokumen Baru</a>
 </form>
 

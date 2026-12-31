@@ -8,7 +8,7 @@
 **PUSAT SPAREPART AC & KOMPRESOR AC**
 *« CMS PHP murni — ringan, elegan, animasi penuh, SEO penuh, 3 bahasa, jalan di shared hosting mana pun »*
 
-[![Versi](https://img.shields.io/badge/versi-v1.21.2_KUCIAK_EMAS_II-4f46e5?style=for-the-badge&labelColor=1e1b4b)](#-riwayat-rilis)
+[![Versi](https://img.shields.io/badge/versi-v1.24.0_KASUARI_EMAS-4f46e5?style=for-the-badge&labelColor=1e1b4b)](#-riwayat-rilis)
 [![PHP](https://img.shields.io/badge/PHP-8.2-777bb3?style=for-the-badge&logo=php&logoColor=white)](#persyaratan)
 [![MySQL](https://img.shields.io/badge/DB-MySQL__utf8mb4-4479a1?style=for-the-badge&logo=mysql&logoColor=white)](#-instalasi-5-menit)
 [![Bahasa](https://img.shields.io/badge/i18n-ID_·_EN_·_中文-e4002b?style=for-the-badge)](#-tiga-bahasa)
@@ -18,7 +18,7 @@
 
 **🌐 Situs resmi: [kompresornusa.web.id](https://kompresornusa.web.id) · 📍 Harco Glodok Lt.5 Blok F10, Jl. Hayam Wuruk, Jakarta Barat**
 
-`0 dependensi composer` · `0 build step wajib` · `0 biaya bulanan` · `86 file PHP` · `1 CSS + 1 JS` · `10 animasi @keyframes + 10 interaksi JS` · `Installer web 4 langkah`
+`0 dependensi composer` · `0 build step wajib` · `0 biaya bulanan` · `89 file PHP` · `1 CSS + 1 JS` (storefront) + `1 CSS + 1 JS` konsol admin · `10 animasi @keyframes + 10 interaksi JS` · `Installer web 4 langkah`
 
 **[🚀 Mulai](#-instalasi-5-menit) · [✨ Fitur](#-fitur-dari-hulu-ke-hilir) · [💬 Sistem WhatsApp](#-sistem-whatsapp-dari-hulu-ke-hilir) · [🎬 Animasi](#-animasi--interaksi-lengkap) · [🗺️ Peta Kode](#-peta-kode) · [🌍 Tiga Bahasa](#-tiga-bahasa) · [📈 SEO](#-seo-5-lapis) · [🛠️ Admin](#-admin-cms) · [📖 Tutorial](docs/TUTORIAL-LENGKAP.md) · [🚢 Deploy](#-devops-dari-git-ke-situs-live)**
 
@@ -48,7 +48,7 @@
 
 | Item | Nilai | Catatan |
 |---|---|---|
-| **PHP** | **8.2** — standar yang diuji & disarankan | 8.1/8.3 juga lolos; installer menolak < 8.0 secara keras (halaman 503 trilingual). **Seluruh repo di-lint `php -l` di PHP 8.2 — 86/86 file OK, tanpa fitur PHP 8.3+.** |
+| **PHP** | **8.2** — standar yang diuji & disarankan | 8.1/8.3 juga lolos; installer menolak < 8.0 secara keras (halaman 503 trilingual). **Seluruh repo di-lint `php -l` di PHP 8.2 — 89/89 file OK, tanpa fitur PHP 8.3+.** |
 | **Ekstensi PHP** | `pdo_mysql` *atau* `pdo_sqlite`, `mbstring`, `gd` (WebP aktif), `json` | Semua default di shared hosting umum; installer memeriksa di Langkah 1 |
 | **Database** | MySQL 5.7+ / MariaDB 10.3+ (`utf8mb4`) **atau SQLite** | SQLite = mode demo/dev tanpa server DB |
 | **Web server** | Apache + `mod_rewrite` (pretty URL) | Tanpa mod_rewrite pun jalan: mode kompatibilitas `/index.php/produk` |
@@ -213,9 +213,11 @@ komprenusa/
 ├── app/
 │   ├── bootstrap.php       ← config, session, PDO MySQL/SQLite, settings, i18n, v1.9.4
 │   ├── schema.php          ← 32 tabel + index + seeding trilingual
-│   ├── migrations.php      ← 18 migrasi formal (idempoten, jalan otomatis tiap request)
+│   ├── migrations.php      ← 21 migrasi formal (idempoten, jalan otomatis tiap request)
 │   ├── helpers.php         ← e(), slugify, markdown aman, CSRF, upload WebP, wa_link/wa_order_text/wa_context_text
 │   ├── models.php          ← katalog facet, home, artikel, statistik
+│   ├── admin_widgets.php    ← data widget dasbor (tren, audit, dokumen, jadwal, kalender, kesehatan, tugas, notifikasi) — v1.24.0, hanya admin
+│   ├── svg_charts.php       ← grafik SVG sisi server (sparkline, area, donat, gauge) tanpa library — v1.24.0
 │   ├── seo.php             ← meta/OG/hreflang/JSON-LD/sitemap/robots/RSS/llms.txt
 │   ├── pdf.php + docs_pdf.php ← penawaran/invoice/faktur PDF murni-PHP
 │   └── qrcode.php          ← QR per produk murni-PHP (diverifikasi ZXing)
@@ -223,10 +225,11 @@ komprenusa/
 │   ├── id.php · en.php · zh.php    ← 325 kunci UI × 3 bahasa (sama persis)
 │   └── installer.php        ← teks installer × 3 bahasa
 ├── views/                  ← 20 view storefront + 5 partial (header, footer, product-card, bottom-nav, wa-widget)
-├── admin/                  ← front controller + layout + 31 view (24 modul)
+├── admin/                  ← front controller + layout konsol (treeview, rail, ⌘K, panel kanan) + 32 view (25 modul)
 ├── assets/
 │   ├── css/kompresa.css    ← design system «UNGU BIRU» (72,6 KB sumber — 10 keyframes)
-│   ├── css/admin.css       ← panel admin — tema CERAH default + mode gelap ☀️/🌙 (v1.14.0)
+│   ├── css/admin.css       ← konsol admin (v1.24.0 «KASUARI EMAS») — tema terang default + gelap/otomatis, 8 warna aksen (token --acc-rgb)
+│   ├── js/admin.js         ← konsol admin vanilla: treeview, rail, cari menu, dropdown, panel kanan, toast, alat kartu, palet ⌘K, kanban, tugas
 │   ├── js/kompresa.js      ← reveal, partikel, cart, GA4, heatmap, intercept WA (44,5 KB sumber)
 │   ├── dist/               ← kompresa.min.css (66,5 KB) + .min.js (32,1 KB) — hasil build
 │   ├── img/brand/          ← logo resmi, lencana, favicon, OG image
@@ -293,25 +296,25 @@ Satu tema terang untuk storefront (mode gelap dihapus sejak v1.9.1 demi konsiste
 
 ## 🛠️ Admin CMS
 
-Login di `/admin` — sesi `httponly` + regenerasi ID saat login + *throttle* anti brute-force + idle timeout 60 menit. **25 modul**, tema **cerah default + toggle ☀️/🌙** (v1.14.0), **pencari produk global ⌕ di topbar** (v1.16.0 — ketik nama/SKU dari halaman mana pun → langsung ke halaman edit), **tombol 🚀 Publish Sekarang + toggle tayang cepat di produk** (v1.17.0), semua editor konten punya **tab 3 bahasa** (kosong = fallback otomatis) + **riwayat revisi 5 terakhir** (artikel/halaman):
+Login di `/admin` — sesi `httponly` + regenerasi ID saat login + *throttle* anti brute-force + idle timeout 60 menit. **25 modul**, **konsol admin v1.24.0 «KASUARI EMAS»** (pola AdminLTE 4 + Gentelella v4: menu berkelompok + mode rail, breadcrumb, dropdown notifikasi/akun, panel kanan Preferensi/Tugas/Pintasan, palet perintah Ctrl+K, alat kartu, toast, warna aksen — semua vanilla & progressive enhancement), tema **cerah default + terang/gelap/otomatis ☀️/🌙** (v1.14.0, v1.24.0), **pencari produk global ⌕ di topbar** (v1.16.0 — ketik nama/SKU dari halaman mana pun → langsung ke halaman edit), **tombol 🚀 Publish Sekarang + toggle tayang cepat di produk** (v1.17.0), semua editor konten punya **tab 3 bahasa** (kosong = fallback otomatis) + **riwayat revisi 5 terakhir** (artikel/halaman):
 
 | Modul | Kemampuan |
 |---|---|
-| 📊 **Dashboard** | Statistik konten, pesan belum dibaca, produk terpopuler, grafik produk per kategori, **widget Stok Gudang & peringatan Stok Menipis**, aksi cepat |
+| 📊 **Dashboard** | **Kartu KPI + sparkline, grafik area 7/30 hari & donat SVG, feed aktivitas, pesan, tugas (todo), kalender jadwal, Kesehatan Sistem** (v1.24.0), widget Stok Gudang & peringatan Stok Menipis, aksi cepat; panel bisa dilipat/diperbesar |
 | 📦 **Produk** | CRUD + tab 3 bahasa + spesifikasi `kunci = nilai` + fitur + **Media Manager galeri 1–7 gambar ala WordPress** (thumbnail grid, drag & drop reorder, slot 1 berbadge ★ UTAMA, pratinjau upload instan, paste URL, draf otomatis anti mati lampu 💾) + **nama file otomatis SEO `{slug}-kompresornusa-01..07`** + harga diskon + badge + meta SEO + **status ketersediaan** (ready/pre-order/habis) + **duplikasi 1-klik** ⧉ + **tag bebas** (many-to-many → kluster `/tag/{slug}`) + **grafik riwayat harga internal** 📉 (sparkline SVG) + **QR & label cetak 88×50 mm** + **import/export CSV & bulk edit** (#31 #32 #34 — import kini 30.000 baris, commit per 500) + **filter status Live/Draft/Terjadwal** + **guard 413/419 ramah** + penjadwalan publikasi + diagnostik "Cari Produk" di `cek-kompresa.php` |
 | 🗂️ **Kategori / 🏷️ Merek** | CRUD trilingual + icon + logo upload |
 | 🎁 **Bundling** | Paket 2+ SKU: picker produk, qty per komponen, halaman publik + strip beranda (#39) |
 | 📰 **Artikel / 📄 Halaman** | Editor markdown trilingual + tag + cover + penjadwalan + `in_nav` + **🕓 riwayat revisi 5 terakhir dengan restore 1-klik** (#56) |
 | ❓ **FAQ / ⭐ Testimoni** | CRUD trilingual (FAQPage JSON-LD otomatis di beranda) + **foto pelanggan** + gerbang moderasi → `aggregateRating` JSON-LD |
-| ✉️ **Pesan Masuk** | Inbox dari form kontak + tombol langsung WhatsApp ke pengirim + baca/hapus + **notifikasi otomatis ke Telegram** |
+| ✉️ **Pesan Masuk** | Kotak masuk dengan folder Semua/Belum dibaca/Sudah dibaca + tandai semua + balas WA (v1.24.0), tombol WhatsApp ke pengirim + baca/hapus + **notifikasi otomatis ke Telegram** |
 | 📢 **Banner Promo** | Banner berperiode untuk beranda & katalog: gambar/URL, tautan, rentang tanggal, urutan (#69) |
-| 💰 **Penjualan** | Surat Penawaran / Invoice / Faktur Jalan PDF (nomor KN-PEN/INV/SJ otomatis, murni-PHP) |
+| 💰 **Penjualan** | Surat Penawaran / Invoice / Faktur Jalan PDF (nomor KN-PEN/INV/SJ otomatis, murni-PHP) + **Papan Kanban seret-letakkan per status** (v1.24.0) |
 | 🤝 **Reseller & Pelanggan** | Aktivasi portal reseller, status permintaan penawaran (baru→diproses→selesai), catatan admin (#97) |
 | 🏭 **Gudang** | Stok per lokasi (Glodok & Timur), 🔀 transfer antar gudang atomic, 📜 riwayat mutasi berfilter (#95) |
 | 📈 **Analitik** | Grafik SVG 30 hari (pageview/pesan/404), export CSV, konten terpopuler 7 hari, funnel internal |
 | 🔥 **Heatmap** | Halaman & zona klik terpanas — self-hosted, tanpa PII (#67) |
 | 🖼️ **Media v2** | Upload JPG/PNG → otomatis WebP max 1600px, album, alt-text 3 bahasa, regenerasi, **aksi massal pilih-banyak** (#52) |
-| 👥 **Pengguna** | Admin/Editor, `password_hash`, proteksi hapus akun sendiri |
+| 👥 **Pengguna** | Admin/Editor, `password_hash`, proteksi hapus akun sendiri, meter kekuatan sandi + sortir kolom |
 | ↪️ **Redirect** | 301/302 manager — penting saat migrasi dari situs lama |
 | ⚙️ **Pengaturan** | Identitas trilingual, **2 kontak WhatsApp (nama/nomor/peran)**, sosial/marketplace, GA4/Meta Pixel, statistik resmi, maintenance mode, **toggle notifikasi Telegram**, catatan staging |
 | 🧭 **Log Aktivitas** | Audit trail semua aksi admin/editor + filter aksi/entitas/tanggal (#6) |
@@ -387,7 +390,7 @@ flowchart LR
     LIVE -.->|masalah| RB["↩️ rollback.sh 1-klik"]
 ```
 
-- **CI**: `.github/workflows/lint.yml` — lint 86 file PHP di PHP 8.2 tiap push; `.github/workflows/cpanel-deploy.yml` — autodeploy best-effort (WAF hosting bisa menantang UAPI GitHub — makanya ada **cron Tier 2** sebagai jalur utama, terbukti deploy ≤15 menit).
+- **CI**: `.github/workflows/lint.yml` — lint 89 file PHP di PHP 8.2 + guard regresi admin tiap push; `.github/workflows/cpanel-deploy.yml` — autodeploy best-effort (WAF hosting bisa menantang UAPI GitHub — makanya ada **cron Tier 2** sebagai jalur utama, terbukti deploy ≤15 menit).
 - **Health**: `GET /status.json` → `{"version":"1.16.0","codename":"BEO EMAS","database":"ok","php":"8.2.37"}`.
 - **Staging**: `deploy.sh --staging` → subdomain staging dengan `noindex` otomatis (#72).
 - **Rollback**: `rollback.sh` 1-klik ke rilis sebelumnya (#73).
@@ -397,12 +400,13 @@ flowchart LR
 
 ## 🧪 Pengujian
 
-- **Lint**: 86 file PHP di-lint `php -l` di **PHP 8.2** — semua OK; tanpa fitur PHP 8.3+ (scan `json_validate`, `#[\Override]`, dll bersih).
+- **Lint**: 89 file PHP di-lint `php -l` di **PHP 8.2** — semua OK; tanpa fitur PHP 8.3+ (scan `json_validate`, `#[\Override]`, dll bersih).
 - **Smoke test resmi**: 17 rute storefront/API di server `php -S router.php` (PHP 8.2 + SQLite) — semua 200/302 benar, log error bersih.
 - **QA visual**: beranda, katalog, detail produk, artikel, admin — di-screenshot desktop 1440px & mobile 390px dengan browser sungguhan.
 - **Uji interaksi WA**: headless — klik CTA WA produk → panel 2 akun terbuka, pesan produk asli tersalin ke kedua kontak (2 kontak resmi sejak v1.9.6).
 - **Uji v5 (headless, browser asli)**: upload 2 file galeri → tersimpan 2 gambar urut benar (fix token `{{upload:N}}`); draf otomatis → reload → panel "Pulihkan" mengembalikan seluruh field + urutan galeri; pencari global `?q=copeland` → 8 kandidat → klik → `/admin/produk/edit/{id}`; import 20.096 baris CSV → 2 detik, 0 ditolak; slug kapital → 301.
-- **CI**: `.github/workflows/lint.yml` menjalankan lint PHP 8.2 di setiap push.
+- **CI**: `.github/workflows/lint.yml` menjalankan lint PHP 8.2 + JS/JSON + guard keamanan, storefront, dan **konsol admin** di setiap push.
+- **Uji konsol admin v1.24.0 (headless, browser asli)**: 108 pemeriksaan end-to-end — menu/rail/tema/aksen, alat kartu + persistensi, panel kanan, tugas via API (CSRF), palet ⌘K, Kanban seret-letakkan, kotak masuk, peran editor, ponsel 390px, tanpa-JavaScript, sapuan 37 rute admin — semua lolos, log error PHP kosong.
 - Alat bantu: `tools/smoke_test.php` · `tools/check_links.php` · `cek-kompresa.php` (diagnosa mandiri) · `scripts/uptime_monitor.py` (monitor uptime).
 
 ---
@@ -428,6 +432,9 @@ Data & aset dipanen lalu diperluas terus-menerus: kini **739 produk ter-seed + m
 
 | Versi | Codename | Tanggal | Ringkasan |
 |---|---|---|---|
+| v1.24.0 | 🦤 **KASUARI EMAS** | 2026-12-31 | **Konsol Admin** — pola AdminLTE 4 + Gentelella v4 (MIT) diadopsi ke panel admin: menu berkelompok + mode rail + cari menu, breadcrumb, dropdown notifikasi/akun, panel kanan Preferensi/Tugas/Pintasan, palet perintah Ctrl+K, alat kartu, toast, tema terang/gelap/otomatis, 8 warna aksen; dasbor baru (KPI + sparkline, grafik/donat SVG, feed, tugas, kalender, **Kesehatan Sistem**); Papan Kanban penjualan seret-letakkan; kotak masuk berfolder. Fix: dasbor 500 bila ada dokumen, dan halaman Pengunjung 500 sejak v1.17.0 (tanpa `?d=`). Hanya panel admin — storefront tak tersentuh. |
+| v1.23.0 | 🐦 **JALAK EMAS** | 2026-12-31 | Tombol 🛠 Perbaiki Izin File (chmod massal sekali klik), regen tidak mengunci ulang file, satu konfirmasi hapus, progress upload jujur |
+| v1.22.0 | 🐦 **MURAI EMAS** | 2026-12-31 | Fix gambar upload 403 di storefront (chmod setelah tulis), anti gambar duplikat (sha1), anti produk duplikat (SKU) |
 | v1.21.2 | 🐦 **KUCIAK EMAS II** | 2026-12-31 | **Patch kritis Media Picker** — modal tidak lagi muncul sendiri menutupi form edit produk (benturan `[hidden]` vs `display:flex`) + perbaikan SyntaxError JS picker; alur pilih-gambar→galeri diverifikasi browser. |
 | v1.21.1 | ◈ **SIGNATURE RECOVERY** | 2026-12-31 | **Pemulihan storefront header** — mengembalikan template, CSS dan JavaScript header ke versi stabil 1.19.1 setelah laporan beranda putih; aset minified dibangun ulang, cache dinaikkan, isi beranda dan fitur non-header tidak disentuh. |
 | v1.21.0 | ◈ **NUSA SIGNATURE REFINED** | 2026-12-31 | **Redesain menyeluruh header storefront** — information ribbon branding bergerak, satu mega-menu katalog terpadu (Produk/Kategori/Merek/Bundling/Area Kirim + halaman CMS dinamis), nav desktop tertata, dan side drawer mobile/tablet; kontras brand dan reduced-motion dijaga. |

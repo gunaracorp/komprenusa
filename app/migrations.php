@@ -571,6 +571,22 @@ function migrations_registry(): array
                 }
             },
         ],
+
+        /* v1.24.0 «KASUARI EMAS» — widget Tugas (todo) per-admin di dasbor
+           dan panel kanan: tabel admin_todos + index per pengguna. */
+        '202612310003-admin-todos' => [
+            'note' => 'Tabel admin_todos (todo pribadi per admin) + index user_id',
+            'fn'   => function (): void {
+                $auto = db_driver() === 'mysql' ? 'INT UNSIGNED AUTO_INCREMENT PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT';
+                db()->exec("CREATE TABLE IF NOT EXISTS admin_todos (id $auto, user_id INT NOT NULL, text VARCHAR(300) NOT NULL,
+                    done INT DEFAULT 0, created_at VARCHAR(30), done_at VARCHAR(30) NULL)");
+                try {
+                    db()->exec('CREATE INDEX idx_admin_todos_user ON admin_todos (user_id)');
+                } catch (Throwable) {
+                    /* index sudah ada */
+                }
+            },
+        ],
     ];
 }
 

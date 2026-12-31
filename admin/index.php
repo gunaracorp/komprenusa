@@ -43,6 +43,10 @@ if ($__kLen > 0 && $__kPmaxB > 0 && $__kLen > $__kPmaxB) {
 }
 
 require_once dirname(__DIR__) . '/app/bootstrap.php';
+/* v1.24.0 «KASUARI EMAS» — grafik SVG + data widget panel admin.
+   Hanya dimuat di panel admin (storefront tidak menyentuh file ini). */
+require_once dirname(__DIR__) . '/app/svg_charts.php';
+require_once dirname(__DIR__) . '/app/admin_widgets.php';
 
 /* ---------- Route admin ---------- */
 
@@ -147,6 +151,7 @@ try {
 $GLOBALS['__admin_role'] = $__me['role'] ?? 'admin';
 if ($GLOBALS['__admin_role'] !== 'admin'
     && $aroute !== '/'
+    && $aroute !== '/todo'   /* v1.24.0: widget tugas di dasbor — per-editor, aman */
     && !preg_match('~^/(produk|media|artikel|halaman)(/|$)~', $aroute)) {
     http_response_code(403);
     aview('403', ['title' => 'Akses Terbatas']);
@@ -154,6 +159,48 @@ if ($GLOBALS['__admin_role'] !== 'admin'
 }
 
 $table = fn(string $t) => $pdo; // helper kecil biar rapi
+
+/* ═══════════════ TUGAS (todo) — API JSON (v1.24.0 «KASUARI EMAS») ═══════════════
+   Widget "Tugas" di dasbor & panel kanan (pola Todo AdminLTE/Gentelella).
+   CSRF wajib (token dari sesi, dikirim JSON) — bukan form biasa. */
+if ($aroute === '/todo' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    header('Content-Type: application/json; charset=utf-8');
+    $json = static function (array $d, int $code = 200): never {
+        http_response_code($code);
+        echo json_encode($d, JSON_UNESCAPED_UNICODE);
+        exit;
+    };
+    $raw = (string)file_get_contents('php://input');
+    $in = json_decode($raw, true);
+    if (!is_array($in)) {
+        $json(['ok' => false, 'msg' => 'permintaan bukan JSON'], 400);
+    }
+    if (!isset($in['_csrf'], $_SESSION['csrf']) || !is_string($in['_csrf']) || !hash_equals($_SESSION['csrf'], $in['_csrf'])) {
+        $json(['ok' => false, 'msg' => 'token kedaluwarsa — muat ulang halaman lalu ulangi'], 419);
+    }
+    if (todo_uid() <= 0) {
+        $json(['ok' => false, 'msg' => 'sesi berakhir'], 403);
+    }
+    $op = (string)($in['op'] ?? '');
+    $ok = true;
+    $msg = 'ok';
+    if ($op === 'add') {
+        $ok = todo_add((string)($in['text'] ?? '')) > 0;
+        if (!$ok) {
+            $msg = 'teks tugas kosong';
+        }
+    } elseif ($op === 'toggle') {
+        $ok = todo_set((int)($in['id'] ?? 0), ((int)($in['done'] ?? 0)) === 1 ? 1 : 0);
+    } elseif ($op === 'delete') {
+        $ok = todo_delete((int)($in['id'] ?? 0));
+    } elseif ($op === 'clear') {
+        todo_clear_done();
+    } else {
+        $ok = false;
+        $msg = 'operasi tidak dikenal';
+    }
+    $json(['ok' => $ok, 'msg' => $msg, 'list' => todo_list(), 'open' => todo_open_count()], $ok ? 200 : 422);
+}
 
 /* ═════════════════ DASHBOARD ═════════════════ */
 
@@ -1201,6 +1248,18 @@ if ($aroute === '/penjualan') {
     aview('penjualan', ['docs' => $st->fetchAll(), 'fjenis' => $fjenis, 'fstatus' => $fstatus]);
     exit;
 }
+/* v1.24.0 «KASUARI EMAS» — Papan Kanban (Gentelella kanban / AdminLTE kanban):
+   kartu dokumen per kolom status. Seret-letakkan mengirim POST /penjualan/status
+   (form fallback <select> tetap jalan tanpa JS). */
+if ($aroute === '/penjualan/kanban') {
+    $fjenis = (string)($_GET['jenis'] ?? '');
+    $fjOk = in_array($fjenis, ['penawaran', 'invoice', 'faktur'], true);
+    $st = $pdo->prepare('SELECT id, jenis, nomor, tanggal, customer, items, status, updated_at FROM documents'
+        . ($fjOk ? ' WHERE jenis = ?' : '') . ' ORDER BY id DESC LIMIT 300');
+    $st->execute($fjOk ? [$fjenis] : []);
+    aview('penjualan-kanban', ['docs' => $st->fetchAll(), 'fjenis' => $fjOk ? $fjenis : '']);
+    exit;
+}
 if ($aroute === '/penjualan/baru' || preg_match('~^/penjualan/edit/(\d+)$~', $aroute, $pm)) {
     $row = null;
     $docId = 0;
@@ -1294,11 +1353,15 @@ if ($aroute === '/penjualan/status' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_guard();
     $id = (int)($_POST['id'] ?? 0);
     $st2 = trim((string)($_POST['status'] ?? ''));
-    if ($id && $st2 !== '') {
+    $validSt = ['draft', 'terkirim', 'disepakati', 'batal', 'terbit', 'lunas', 'dikirim'];
+    if ($id && in_array($st2, $validSt, true)) {   /* v1.24.0: whitelist status (dulu string apa pun disimpan) */
         $pdo->prepare('UPDATE documents SET status = ?, updated_at = ? WHERE id = ?')->execute([$st2, date('c'), $id]);
         audit('status', 'documents', $id, $st2);
     }
-    aback(u('/admin/penjualan'));
+    /* v1.24.0: dari papan kanban → kembali ke kanban (bukan ke tabel) */
+    $to = '/admin/penjualan' . ((string)($_POST['back'] ?? '') === 'kanban' ? '/kanban' : '');
+    $bkJenis = (string)($_POST['jenis'] ?? '');
+    aback(u($to, in_array($bkJenis, ['penawaran', 'invoice', 'faktur'], true) ? ['jenis' => $bkJenis] : []));
 }
 if (preg_match('~^/penjualan/hapus/(\d+)$~', $aroute, $pm) && $_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_guard();
@@ -1686,7 +1749,10 @@ if ($aroute === '/analitik') {
    tersibuk, dan pengunjung aktif 5 menit terakhir. */
 
 if ($aroute === '/pengunjung') {
-    $daysV = in_array((int)($_GET['d'] ?? 7), [7, 30], true) ? (int)$_GET['d'] : 7;
+    /* v1.24.0 fix: tanpa ?d= → (int)$_GET['d'] = 0 (warning) → visits_series(0) kosong → max([]) 500.
+       Halaman /admin/pengunjung (tautan sidebar) 500 sejak v1.17. */
+    $daysReq = (int)($_GET['d'] ?? 7);
+    $daysV = in_array($daysReq, [7, 30], true) ? $daysReq : 7;
     if (($_GET['export'] ?? '') === 'csv') {
         /* Export CSV seri harian — read-only, di dalam sesi admin */
         header('Content-Type: text/csv; charset=UTF-8');
@@ -1794,9 +1860,21 @@ if (preg_match('~^/pelanggan/hapus/(\d+)$~', $aroute, $mPd) && $_SERVER['REQUEST
 /* ═════════════════ PESAN MASUK ═════════════════ */
 
 if ($aroute === '/pesan') {
-    $items = $pdo->query('SELECT * FROM contact_messages ORDER BY id DESC LIMIT 200')->fetchAll();
-    aview('messages', ['items' => $items]);
+    /* v1.24.0 «KASUARI EMAS» — kotak masuk (pola Gentelella inbox): folder Semua / Belum dibaca / Sudah dibaca */
+    $folder = (string)($_GET['folder'] ?? '');
+    $where = $folder === 'unread' ? ' WHERE is_read = 0' : ($folder === 'read' ? ' WHERE is_read = 1' : '');
+    $items = $pdo->query('SELECT * FROM contact_messages' . $where . ' ORDER BY id DESC LIMIT 200')->fetchAll();
+    $nUnread = (int)$pdo->query('SELECT COUNT(*) n FROM contact_messages WHERE is_read = 0')->fetch()['n'];
+    $nTotal = (int)$pdo->query('SELECT COUNT(*) n FROM contact_messages')->fetch()['n'];
+    aview('messages', ['items' => $items, 'folder' => $folder, 'nUnread' => $nUnread, 'nRead' => max(0, $nTotal - $nUnread), 'nTotal' => $nTotal]);
     exit;
+}
+if ($aroute === '/pesan/baca-semua' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_guard();
+    $pdo->exec('UPDATE contact_messages SET is_read = 1 WHERE is_read = 0');
+    audit('update', 'contact_messages', null, 'tandai semua pesan dibaca');
+    aflash('Semua pesan ditandai sudah dibaca.');
+    aback(u('/admin/pesan'));
 }
 if (preg_match('~^/pesan/baca/(\d+)$~', $aroute, $m)) {
     $pdo->prepare('UPDATE contact_messages SET is_read = 1 WHERE id = ?')->execute([(int)$m[1]]);

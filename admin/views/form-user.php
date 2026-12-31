@@ -13,7 +13,7 @@
             </select>
         </label>
         <label>Kata Sandi <?= $id ? '(kosongkan bila tidak diganti)' : '*' ?>
-            <input type="password" name="password" minlength="8" <?= $id ? '' : 'required' ?>>
+            <input type="password" name="password" minlength="8" autocomplete="new-password" data-strength <?= $id ? '' : 'required' ?>>
         </label>
     </div>
     <div class="form-actions">

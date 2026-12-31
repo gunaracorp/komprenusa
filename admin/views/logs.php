@@ -5,8 +5,8 @@ $events = $events ?? [];
 <h1 style="margin:0 0 4px">🧾 Log Error Terpusat</h1>
 <p class="muted" style="margin-top:0">Semua error & exception tidak tertangani dicatat ke <code>data/logs/app.log</code> (JSON per baris) — Roadmap #79. 200 event terakhir:</p>
 
-<form method="post" action="<?= u('/admin/logs') ?>" style="margin:10px 0"><?= csrf_field() ?>
-    <button class="btn" type="submit">🧹 Bersihkan Log</button>
+<form method="post" action="<?= u('/admin/logs') ?>" class="a-confirm" style="margin:10px 0"><?= csrf_field() ?>
+    <button class="btn btn-danger btn-sm" type="submit">🧹 Bersihkan Log</button>
 </form>
 
 <div class="panel">

@@ -2,6 +2,60 @@
 
 Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer 2.0.0 · zona waktu Asia/Jakarta.
 
+## [1.24.0] — 2026-12-31 (KASUARI EMAS)
+
+> **Konsol Admin** — fitur & pola interaksi dari [AdminLTE 4](https://adminlte.io/themes/v4/) (MIT) dan [Gentelella v4](https://github.com/ColorlibHQ/gentelella) (MIT) diadopsi ke panel admin KOMPRESA: menu berkelompok + mode rail, palet perintah ⌘K, panel preferensi, kartu KPI + grafik/donat SVG, tugas, kalender jadwal, Kesehatan Sistem, papan Kanban, kotak masuk, tema Light/Dark/Auto dan warna aksen. **Semuanya vanilla (tanpa jQuery/CDN), progressive enhancement, dan hanya menyentuh panel admin — storefront, header, dan jalur bisnis lain tidak diubah.**
+
+### Added — kerangka admin (`admin/layout.php`, `assets/css/admin.css`, `assets/js/admin.js`)
+- **Menu berkelompok ala treeview AdminLTE**: 25 menu datar → 6 grup (Katalog, Konten, Bisnis, Inventaris, Data, Sistem) dengan akordeon; grup berisi halaman aktif otomatis terbuka. Emoji menu diganti **ikon SVG inline** (`a_icon()`), mengikuti kebijakan v1.9.2 (emoji bisa rusak jadi "?" di sebagian hosting). Peran editor tetap hanya melihat Dashboard, Produk, Media.
+- **Mode rail (ikon saja)** — AdminLTE `sidebar-mini` / Gentelella "rail mode": sidebar 68px, melebar penuh saat kursor menyentuh; tersimpan di `localStorage`. Hanya di desktop; sidebar rail berada **di bawah** topbar agar tombol rail & breadcrumb tetap bisa diklik.
+- **Cari menu** (AdminLTE `sidebar-search`): kotak di sisi atas sidebar menyaring tautan menu saat mengetik.
+- **Breadcrumb + judul halaman** di topbar (AdminLTE breadcrumb): Beranda / Grup / Halaman · sub-halaman (Baru, Edit #id, Papan Kanban…).
+- **Dropdown topbar**: notifikasi (pesan belum dibaca, jadwal terbit, draf, stok tracked menipis), menu akun (nama, peran, Pengguna, Lihat situs, Keluar), **layar penuh**, dan tema.
+- **Panel kanan / control sidebar** (AdminLTE) dengan 3 tab: **Preferensi** (tema, warna aksen, tata letak, pulihkan panel), **Tugas**, **Pintasan keyboard**.
+- **Tema Light / Dark / Auto** (AdminLTE `color-mode`): tombol ☀️/🌙 kini berputar terang → gelap → **otomatis (ikut sistem)**, tanpa kedipan; bawaan tetap terang (ketentuan v1.14.0).
+- **Warna aksen** (Gentelella "theme generator"): 8 pilihan — warna ungu yang sebelumnya di-hardcode di `admin.css` (±65 tempat) diubah menjadi token `--acc-rgb`/`var(--cyan*)` sehingga bawaan tetap identik.
+- **Opsi tata letak** (AdminLTE "Layout options"): menu ringkas, lebar terbatas (1240px), footer tetap, mode padat.
+- **Alat kartu** (AdminLTE `card-tools`): lipat / perbesar / sembunyikan panel dasbor, status tersimpan per browser; "Pulihkan panel" di Preferensi.
+- **Toast** (AdminLTE toasts): pesan flash tampil sebagai notifikasi kanan-atas yang menutup sendiri. Elemen flash **tidak dihapus** dari DOM — skrip draf otomatis `form-product.php` memeriksanya.
+- **Palet perintah Ctrl/⌘+K** (Gentelella ⌘K palette): pencarian fuzzy menu + aksi cepat + produk (fetch `/admin/cari-produk`, pilih dengan ↑↓ Enter); pintasan `/` memfokuskan pencari produk.
+- **Aksesibilitas** (Gentelella): skip-link, focus ring keyboard, `aria-expanded/aria-pressed/aria-sort`, Esc menutup panel/menu/palet, drawer ponsel dengan scrim (klik luar menutup).
+
+### Added — dasbor (`admin/views/dashboard.php`, `app/svg_charts.php`, `app/admin_widgets.php`)
+- **Kartu KPI** (AdminLTE small-box + sparkline Gentelella): Produk, Pesan, Pengunjung hari ini (sparkline 7 hari + delta), Dokumen penjualan (7 hari, bernilai Rp), Belum tayang (terjadwal + draf), Kesehatan sistem — tiap kartu tertaut ke halamannya.
+- **Grafik area 7/30 hari** (tab tanpa reload), **donat Produk per Kategori** + legenda, **gauge** — semuanya **SVG sisi server** (tanpa library JS): tetap tampil tanpa JS, bisa dicetak, tooltip asli browser.
+- **Feed Aktivitas Terbaru** (timeline, AdminLTE), **Pesan Terbaru**, **Tugas Saya** (todo per-admin, tabel `admin_todos`, API JSON `/admin/todo` + CSRF), **Dokumen Penjualan Terbaru**, **Kalender jadwal** (penanda produk terjadwal & dokumen per tanggal, navigasi bulan).
+- **Kesehatan Sistem** (Gentelella "system health"): PHP, ekstensi, folder writable, ruang disk, batas unggah/memori, error 24 jam, database, **umur backup** (dibaca dari stempel nama berkas, bukan `mtime` yang berubah saat `git pull`), mode debug, lingkungan — khusus admin.
+- Widget admin-only disembunyikan untuk peran editor (editor mendapat kartu Media Hub).
+
+### Added — halaman lain
+- **Papan Kanban Penjualan** `/admin/penjualan/kanban` (Gentelella kanban): kartu dokumen per kolom status; **seret-letakkan** mengubah status (POST + CSRF + audit), fallback `<select>` di tiap kartu untuk tanpa-JS/layar sentuh; filter jenis.
+- **Kotak masuk pesan** (Gentelella inbox): folder Semua / Belum dibaca / Sudah dibaca, **tandai semua dibaca**, tombol **Balas WA** dengan teks sudah terisi.
+- **Kekuatan sandi + tampilkan sandi** di form pengguna; **sakelar** di Pengaturan; **sortir kolom** di tabel Pengguna (DataTables "simple").
+- Tombol `.btn` tanpa varian (Filter, ✓, 🗑, Bersihkan Log…) kini punya gaya dasar lewat satu aturan CSS.
+
+### Fixed
+- **Halaman `/admin/pengunjung` 500 sejak v1.17.0** (bug yang sudah ada, ditemukan oleh sapuan rute): tanpa `?d=` nilai `$_GET['d']` dibaca tanpa `??` → `$daysV = 0` → `visits_series(0)` kosong → `max([])` melempar. Tautan Pengunjung di sidebar selalu membuka rute tanpa `?d=`. Kini default 7 hari (guard CI).
+- **Dasbor 500 begitu ada dokumen penjualan**: `doc_total()`/`doc_items()` (dari `app/docs_pdf.php`) tidak pernah dimuat di bootstrap — hanya dimuat malas di rute PDF. Kini dimuat eksplisit oleh `app/admin_widgets.php`. (Ditemukan saat uji dengan data uji.)
+- **Bar progres upload Media** (`media.php`) memakai `hidden` + `style="display:flex"` — sama dengan kelas bug v1.21.2: elemen tampil padahal "tersembunyi". Aturan global `[hidden] { display:none !important }` menutup kelas bug ini.
+- **`/penjualan/status` menyimpan string status apa pun** → kini daftar-pilih (`draft … dikirim`).
+- **Tombol "Bersihkan Log"** tanpa gaya & tanpa konfirmasi → gaya danger + konfirmasi.
+- Tombol rail tampil di ponsel (urutan sumber `.top-btn` menimpa `.a-rail-btn`); grafik SVG melebarkan halaman di layar sempit (kini gulir di dalam pane).
+
+### Security
+- API tugas & semua handler baru memakai CSRF; `admin_todos` selalu dibatasi `user_id` sesi (admin tidak dapat menyentuh tugas admin lain). Tanpa token → 419 (JSON).
+
+### Changed
+- `KOMPRESA_VERSION`/`KOMPRESA_ASSET_VER` → **1.24.0**; `VERSION` → `v1.24.0 (KASUARI EMAS)`. Service worker storefront tidak diubah (`kompresa-v1.21.4`) karena aset storefront tidak berubah.
+- CI: langkah **"Admin console regression checks"** di `lint.yml` (7 guard: kerangka + `kaData`, tema otomatis di `<head>`, CSRF API tugas + pembatasan `user_id`, migrasi `admin_todos`, pemuatan `docs_pdf`, daftar-pilih status, default hari `/pengunjung`, atribut SVG valid).
+- Hitungan file: **89 file PHP** (3 baru: `app/admin_widgets.php`, `app/svg_charts.php`, `admin/views/penjualan-kanban.php`), 2 file CSS/JS admin.
+
+### Verification (lokal, PHP 8.2.32 statis + SQLite demo + Chromium headless)
+- `php -l` seluruh repo OK · `node --check` OK · guard CI lama + baru OK · `tools/smoke_test.php` 21/21 lolos.
+- **Uji end-to-end 108 pemeriksaan, 108 lolos**, log error PHP kosong: menu & akordeon & cari menu, rail, tema 3-keadaan, dropdown, alat kartu + persistensi, panel kanan, warna aksen, tata letak; tugas (tambah/centang/bersihkan, 419 tanpa CSRF, 422 teks kosong); palet (menu, aksi, produk, Enter, `/`); Kanban (seret-letakkan → status berubah & kembali ke kanban, fallback select, status tak valid ditolak); kotak masuk (folder, tandai semua); peran editor (menu terbatas, widget admin-only tersembunyi, 403); ponsel 390px (tanpa gulir horizontal, drawer + scrim); **tanpa JavaScript** (semua grup terbuka, grafik 30 hari tampil, Kanban 200); sapuan 37 rute admin HTTP 200 (termasuk `/pengunjung` tanpa `?d=` yang dulu 500); storefront 7 rute 200 & konsol bersih.
+- Bug yang tertangkap selama uji (semua diperbaiki sebelum rilis): dasbor 500 bila ada dokumen; perangkap rail (tombol rail tertutup sidebar); panel kanan tidak terbuka (`hidden` tidak dilepas); hasil produk palet tidak bisa dipilih keyboard; baris tren tanpa kunci `d`; `height="auto"` SVG; `todo_add()` mengembalikan id audit, bukan id tugas; kolom label Kesehatan kolaps.
+- **Batasan yang jujur**: diuji pada **SQLite**, bukan MySQL production; MySQL memakai SQL yang sama (prepared statement, tanpa fungsi tanggal vendor) tetapi tidak dieksekusi di sini. Interaksi seret-letakkan HTML5 di headless sensitif waktu (dibuktikan lewat pencatatan event + maks 3 percobaan). Tema Auto mengikuti `prefers-color-scheme`. Panel Preferensi memakai `localStorage` per browser.
+
 ## [1.23.0] — 2026-12-31 (JALAK EMAS)
 
 > Fase kritis (laporan pemilik): gambar & thumbnail upload masih tidak tampil, hapus gambar di Media "sulit", upload terasa instan tanpa proses. Rombakan menyeluruh jalur gambar CMS.

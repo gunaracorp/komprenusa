@@ -120,3 +120,32 @@ jobs:
             exit 1
           fi
           echo "STOREFRONT_HEADER_REGRESSION_OK"
+
+      - name: Admin console regression checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          # v1.24.0 «KASUARI EMAS» — konsol admin (pola AdminLTE 4 + Gentelella v4).
+          # Setiap guard mencegah regresi bug yang nyata tertangkap saat sesi rilis ini.
+          # 1) Kerangka admin wajib memuat assets/js/admin.js dengan versi aset + data palet.
+          grep -Fq 'admin.js?v=<?= KOMPRESA_ASSET_VER ?>' admin/layout.php
+          grep -Fq 'id="kaData"' admin/layout.php
+          # 2) Tema Light/Dark/Auto anti-kedip: mode 'auto' wajib diselesaikan di <head> sebelum CSS.
+          grep -Fq "d.setAttribute('data-theme-mode', t)" admin/layout.php
+          # 3) API tugas wajib CSRF dan dibatasi user_id sesi (admin tak bisa sentuh tugas admin lain).
+          grep -Fq "hash_equals(\$_SESSION['csrf'], \$in['_csrf'])" admin/index.php
+          grep -Fq "WHERE id = ? AND user_id = ?" app/admin_widgets.php
+          # 4) Tabel admin_todos bermigrasi; doc_items()/doc_total() dimuat eksplisit
+          #    (tanpa ini dasbor 500 begitu ada dokumen penjualan).
+          grep -Fq "'202612310003-admin-todos'" app/migrations.php
+          grep -Fq "require_once __DIR__ . '/docs_pdf.php';" app/admin_widgets.php
+          # 5) Status dokumen penjualan daftar-pilih (dulu string apa pun tersimpan).
+          grep -Fq 'in_array($st2, $validSt, true)' admin/index.php
+          # 6) /admin/pengunjung tanpa ?d= wajib jatuh ke 7 hari (dulu $daysV=0 → max([]) → 500).
+          grep -Fq "\$daysV = in_array(\$daysReq, [7, 30], true) ? \$daysReq : 7;" admin/index.php
+          # 7) Grafik SVG sisi server: atribut width/height harus panjang valid ("auto" bukan panjang SVG).
+          if grep -Eq '(width|height)="auto"' app/svg_charts.php; then
+            echo "::error::atribut width/height=\"auto\" tidak valid pada <svg> (svg_charts.php)"
+            exit 1
+          fi
+          echo "ADMIN_CONSOLE_REGRESSION_OK"

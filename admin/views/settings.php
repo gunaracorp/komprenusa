@@ -69,7 +69,7 @@ $s = fn(string $k) => e(setting($k));
             <label>Price Range utk Schema (biarkan KOSONG — kebijakan tanpa harga)<input type="text" name="price_range" value="<?= $s('price_range') ?>" placeholder="$$ — hanya bila kebijakan berubah"></label>
             <label>Telegram Bot Token (notifikasi otomatis — kosong = nonaktif)<input type="text" name="tg_bot_token" value="<?= $s('tg_bot_token') ?>" placeholder="123456:ABC-DEF..."></label>
             <label>Telegram Chat ID<input type="text" name="tg_chat_id" value="<?= $s('tg_chat_id') ?>" placeholder="-100123456789"></label>
-            <label class="check"><input type="checkbox" name="tg_notify_messages" <?= setting('tg_notify_messages') === '0' ? '' : 'checked' ?>> 🔔 Notifikasi pesan kontak baru ke Telegram (Roadmap #93 — default aktif saat token terisi)</label>
+            <label class="check"><input type="checkbox" class="switch" name="tg_notify_messages" <?= setting('tg_notify_messages') === '0' ? '' : 'checked' ?>> 🔔 Notifikasi pesan kontak baru ke Telegram (Roadmap #93 — default aktif saat token terisi)</label>
             <label>Tokopedia<input type="url" name="tokopedia" value="<?= $s('tokopedia') ?>"></label>
             <label>Shopee<input type="url" name="shopee" value="<?= $s('shopee') ?>"></label>
             <label>Kunci API publik (Roadmap #89 — kosong = API terbuka)<input type="text" name="api_key" value="<?= $s('api_key') ?>" placeholder="mis. kn_live_9f2c..."></label>
@@ -110,10 +110,10 @@ $s = fn(string $k) => e(setting($k));
         </div>
         <div class="panel">
             <h2>🔒 Mode Situs</h2>
-            <label class="check"><input type="checkbox" name="maintenance" value="1" <?= setting('maintenance') === '1' ? 'checked' : '' ?>> Maintenance mode (publik melihat halaman maintenance, admin tetap bisa masuk)</label>
-            <label class="check"><input type="checkbox" name="heat_enabled" value="1" <?= setting('heat_enabled') === '1' ? 'checked' : '' ?>> Heatmap-lite (Roadmap #67 — rekam scroll depth & zona klik tanpa IP/cookie; laporan di menu 🔥 Heatmap)</label>
-            <label class="check"><input type="checkbox" name="visits_enabled" value="1" <?= setting('visits_enabled') === '1' ? 'checked' : '' ?>> Sistem Pengunjung (v1.17.0 — rekam kunjungan first-party tanpa IP &amp; identitas; laporan di menu 👥 Pengunjung)</label>
-            <label class="check"><input type="checkbox" name="visits_live_badge" value="1" <?= setting('visits_live_badge') === '1' ? 'checked' : '' ?>> Badge live di footer situs: 🔴 orang online · 👥 pengunjung hari ini</label>
+            <label class="check"><input type="checkbox" class="switch" name="maintenance" value="1" <?= setting('maintenance') === '1' ? 'checked' : '' ?>> Maintenance mode (publik melihat halaman maintenance, admin tetap bisa masuk)</label>
+            <label class="check"><input type="checkbox" class="switch" name="heat_enabled" value="1" <?= setting('heat_enabled') === '1' ? 'checked' : '' ?>> Heatmap-lite (Roadmap #67 — rekam scroll depth & zona klik tanpa IP/cookie; laporan di menu 🔥 Heatmap)</label>
+            <label class="check"><input type="checkbox" class="switch" name="visits_enabled" value="1" <?= setting('visits_enabled') === '1' ? 'checked' : '' ?>> Sistem Pengunjung (v1.17.0 — rekam kunjungan first-party tanpa IP &amp; identitas; laporan di menu 👥 Pengunjung)</label>
+            <label class="check"><input type="checkbox" class="switch" name="visits_live_badge" value="1" <?= setting('visits_live_badge') === '1' ? 'checked' : '' ?>> Badge live di footer situs: 🔴 orang online · 👥 pengunjung hari ini</label>
             <p class="muted small">Lingkungan <code>staging</code> diatur dari <code>config.php</code> → <code>app_env</code> (Roadmap #72) — seluruh halaman otomatis <code>noindex</code> saat staging.</p>
         </div>
     </div>

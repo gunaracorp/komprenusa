@@ -160,6 +160,11 @@ function install_schema(): void
             ref_host VARCHAR(120) DEFAULT '', ref_path VARCHAR(190) DEFAULT '',
             dev CHAR(1) DEFAULT 'd', br VARCHAR(24) DEFAULT '', lang VARCHAR(5) DEFAULT '',
             is_bot TINYINT DEFAULT 0, created_at VARCHAR(30))",
+
+        /* v1.24.0 «KASUARI EMAS» — tugas (todo) pribadi per-admin untuk
+           dasbor & panel kanan (pola "Todo list" AdminLTE / Gentelella). */
+        "admin_todos (id $auto, user_id INT NOT NULL, text VARCHAR(300) NOT NULL,
+            done INT DEFAULT 0, created_at VARCHAR(30), done_at VARCHAR(30) NULL)",
     ];
 
     foreach ($tables as $t) {

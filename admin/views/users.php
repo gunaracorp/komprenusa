@@ -4,8 +4,8 @@
         <h2>👥 <?= e(t('a_users')) ?></h2>
         <a class="btn btn-glow btn-sm" href="<?= u('/admin/users/baru') ?>">+ <?= e(t('a_add_new')) ?></a>
     </div>
-    <table class="a-table">
-        <tr><th>#</th><th>Nama</th><th>Email</th><th>Peran</th><th>Login Terakhir</th><th><?= e(t('a_actions')) ?></th></tr>
+    <table class="a-table" data-sortable>
+        <tr><th>#</th><th data-sort="nama">Nama</th><th data-sort="email">Email</th><th data-sort="peran">Peran</th><th data-sort="login">Login Terakhir</th><th><?= e(t('a_actions')) ?></th></tr>
         <?php foreach ($items as $u): ?>
         <tr>
             <td><?= (int)$u['id'] ?></td>

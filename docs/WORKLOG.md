@@ -8,6 +8,44 @@
 
 ---
 
+## Sesi 2026-12-31 (XXI) — v1.24.0 «KASUARI EMAS»: Konsol Admin (pola AdminLTE 4 + Gentelella v4)
+
+**Permintaan pemilik:** maksimalkan situs dengan mengadopsi fitur dari [AdminLTE 4](https://adminlte.io/themes/v4/) dan [Gentelella](https://github.com/ColorlibHQ/gentelella); gabungkan cabang bila ada yang diperlukan (cabang akan dihapus, tinggal `main`); dorong ke GitHub.
+
+### Keputusan awal (diambil setelah audit, sebelum menyentuh kode)
+- **Cabang:** `feat/signature-refined-v1.21.0` dan `fix/header-recovery-v1.21.1` tercatat "belum tergabung", tetapi pohon filenya **identik byte-per-byte** dengan commit `0881238` dan `9b3d8a8` di `main` (squash); dua cabang lain sudah sepenuhnya tergabung. Tidak ada isi yang perlu digabung. Header "Signature Refined" sengaja dicabut di 1.21.1 setelah beranda production blank — **tidak dihidupkan kembali**. Cabang tidak dihapus (keputusan pemilik).
+- **Lingkup:** hanya panel admin. Storefront, header, dan jalur bisnis tidak diubah. Semua perilaku JS = progressive enhancement; tanpa jQuery/CDN (keduanya MIT, tapi tidak ada kode yang disalin — hanya pola interaksi).
+- **`main` otomatis ter-deploy** (cron `autopull.sh` melakukan `git reset --hard origin/main`), sehingga semua wajib lolos uji lokal dulu.
+
+### Perubahan per file
+- `app/svg_charts.php` (baru) — grafik SVG sisi server: `svg_sparkline`, `svg_sparkbars`, `svg_area_chart` (sumbu "nice" langkah bulat, tooltip `<title>`), `svg_donut`, `svg_legend`, `svg_gauge`. Warna lewat kelas CSS (ikut tema/aksen).
+- `app/admin_widgets.php` (baru) — `a_icon()` (ikon SVG admin), tren/KPI, feed audit, dokumen, jadwal, kalender mini, `aw_low_stock_tracked()`, `aw_health()` (Kesehatan Sistem), CRUD tugas, `aw_notifications()`. Memuat `docs_pdf.php` eksplisit.
+- `app/schema.php` + `app/migrations.php` — tabel `admin_todos` (skema baru + migrasi `202612310003-admin-todos` + index).
+- `admin/index.php` — memuat 2 pustaka admin; API JSON `/admin/todo` (CSRF → 419, validasi → 422); `/penjualan/kanban`; `/penjualan/status` daftar-pilih status + `back=kanban`; `/pesan` folder + `/pesan/baca-semua`; `/todo` diizinkan bagi editor.
+- `admin/layout.php` — kerangka baru: 6 grup menu (treeview), cari menu, breadcrumb, topbar (palet, notifikasi, akun, tema 3-keadaan, layar penuh, panel kanan), panel kanan 3 tab, skrip anti-kedip di `<head>`, `kaData` JSON. Skrip pencari produk & konfirmasi dipertahankan.
+- `assets/css/admin.css` — token aksen (`--acc-rgb`/`--acc-soft-rgb` menggantikan ±65 warna ungu hardcode, bawaan identik), blok komponen konsol (treeview, rail, dropdown, control sidebar, toast, palet, alat kartu, KPI, grafik, feed, tugas, kesehatan, kalender, kanban, inbox, switch, opsi tata letak, 8 preset aksen, cetak).
+- `assets/js/admin.js` (baru) — 16 fitur, tiap fitur dalam `store()` terpisah.
+- `admin/views/`: `dashboard.php` (dasbor baru), `penjualan-kanban.php` (baru), `messages.php` (folder + tandai semua + balas WA), `penjualan.php` (tautan Kanban), `form-user.php` (kekuatan sandi), `settings.php` (5 sakelar), `logs.php` (tombol danger + konfirmasi), `users.php` (sortir kolom).
+- `app/bootstrap.php` + `VERSION` — 1.24.0 KASUARI EMAS (SW cache tidak diubah: aset storefront sama).
+- `.github/workflows/lint.yml` — langkah "Admin console regression checks" (7 guard).
+- `admin/index.php` (fix bug lama) — `/pengunjung` tanpa `?d=` → `(int)$_GET['d']` = 0 → `max([])` 500 (sejak v1.17.0); kini default 7 hari. Ditemukan oleh sapuan 37 rute admin.
+- `CHANGELOG.md`, `README.md` (badge v1.24.0, hitungan 89 file PHP / 21 migrasi, peta kode, tabel modul, riwayat rilis 1.22–1.24), `docs/WORKLOG.md`.
+
+### Verifikasi (PHP 8.2.32 statis + SQLite demo + Chromium headless 1440px/390px)
+- `php -l` seluruh repo OK · `node --check` seluruh JS OK · JSON valid · guard CI lama + baru OK · `tools/smoke_test.php` 21/21.
+- Uji unit pustaka: 14 grafik SVG terbentuk sebagai XML valid tanpa warning; fungsi widget tanpa warning.
+- **Uji end-to-end 108 pemeriksaan: 108 lolos** (termasuk sapuan 37 rute admin HTTP 200), `data/logs/app.log` kosong sepanjang suite.
+- Screenshot ditinjau: terang, gelap, aksen teal + rail + panel preferensi, palet ⌘K, Kanban, ponsel + drawer, form sandi.
+- Bug yang tertangkap oleh uji dan diperbaiki sebelum rilis: dasbor 500 bila ada dokumen (`doc_total` tak termuat); perangkap rail (tombol rail tertutup sidebar yang melebar); panel kanan tak pernah terbuka (`hidden` tidak dilepas); hasil produk palet tak bisa dipilih keyboard + fokus tak kembali; peringatan "Undefined array key d" (baris tren); `height="auto"` SVG tak valid; `todo_add()` mengembalikan id audit log (bukan id tugas); kolom label Kesehatan kolaps ke 0px; gulir horizontal di ponsel (519px) dari SVG grafik; tombol rail tampil di ponsel; `endif` ganda di dasbor; kurung nav.
+
+### Batasan yang jujur
+- Diuji pada **SQLite**, bukan MySQL production; SQL ditulis kompatibel keduanya (prepared statement, tanpa fungsi tanggal vendor, LIMIT di-inline dari int) tetapi tidak dieksekusi di MySQL.
+- Performa di 20K SKU tidak diukur; query baru adalah COUNT/LIMIT kecil + `cache_set` 5 menit untuk hitungan stok, dan umur backup dibaca dari stempel nama berkas.
+- Seret-letakkan HTML5 di headless sensitif waktu — dibuktikan dengan pencatatan event (`dragstart` → `drop` → `requestSubmit` kartu yang benar) dan diberi percobaan ulang di harness; di layar sentuh memakai fallback `<select>`.
+- Preferensi (tema/aksen/tata letak/panel) tersimpan per browser di `localStorage`.
+
+---
+
 ## Sesi 2026-12-31 (XVII) — v1.21.3 «KUCIAK EMAS III»: hotfix beranda & halaman blank
 
 **Permintaan pemilik (PANIC, URGENT):** "beranda tidak tampil, banyak halaman blank semenjak chat dengan ChatGPT" — situs live putih sejak rilis header 1.21.x.

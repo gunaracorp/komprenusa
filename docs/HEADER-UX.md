@@ -85,7 +85,7 @@ Favorite actions inside product cards and WhatsApp actions in page content are o
 Run before and after release:
 - PHP lint and JavaScript syntax checks for source and dist.
 - JSON validation and maintenance security regression checks.
-- CI header assertions for the ribbon, one desktop mega-menu, drawer, core routes/hooks, and absence of header favorite/WhatsApp controls.
+- CI header assertions use literal string checks for the ribbon, exactly one desktop mega-menu, drawer, core routes/hooks, and absence of header favorite/WhatsApp controls.
 - Browser visual checks at 1440, 1366, 1280, 1200, 1180, 1024, 820, 768, 390, and 360px.
 - Interaction checks: mega-menu alignment, outside click, Escape, language labels, drawer close/scrim, keyboard focus trap, route navigation, search autocomplete and cart count.
 - Validate production rendering after cPanel deployment. Static CI checks do not substitute for screenshot-based browser review.

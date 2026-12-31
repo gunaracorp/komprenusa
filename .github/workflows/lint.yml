@@ -44,19 +44,49 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          ERR=0
+
+          # 1) Kunci maintenance lama tidak boleh ada di file mana pun
+          #    (pemindaian seluruh repo, redaksi wajib tuntas).
+          #    Riwayat: guard lama memakai prefiks "! grep" — di bawah
+          #    "set -e" perintah berprefiks "!" DIKECUALIKAN dari errexit,
+          #    sehingga guard diam-diam tidak pernah bisa gagal (false-pass).
+          #    Kini semua guard memakai if + exit 1 yang benar-benar menegakkan.
+          if grep -R -n -F "BUAYA2026" --exclude-dir=.git --exclude=lint.yml .; then
+            echo "::error::Kunci maintenance lama masih ditemukan di repo"
+            ERR=1
+          fi
+
+          # 2) Skrip pemeliharaan wajib tetap CLI-only & tanpa parameter HTTP.
           for file in cek-kompresa.php fix-kompresa.php; do
-            grep -Fq "PHP_SAPI !== 'cli'" "$file"
+            if ! grep -Fq "PHP_SAPI !== 'cli'" "$file"; then
+              echo "::error::$file tidak lagi CLI-only"
+              ERR=1
+            fi
+            for pat in '$_GET' '$_POST'; do
+              if grep -Fq "$pat" "$file"; then
+                echo "::error::$file membaca parameter HTTP terlarang: $pat"
+                ERR=1
+              fi
+            done
           done
-          ! grep -R -n -F "BUAYA2026" cek-kompresa.php fix-kompresa.php PANDUAN-DEPLOY-cPanel.txt README.md CHANGELOG.md docs
-          ! grep -Fq '$_GET' cek-kompresa.php
-          ! grep -Fq '$_POST' cek-kompresa.php
-          ! grep -Fq '$_GET' fix-kompresa.php
-          ! grep -Fq '$_POST' fix-kompresa.php
-          ! grep -Fq 'unlink(' fix-kompresa.php
-          ! grep -Fq 'rmdir(' fix-kompresa.php
-          ! grep -Fq 'shell_exec(' fix-kompresa.php
-          ! grep -Fq 'exec(' fix-kompresa.php
-          ! grep -Fq 'system(' fix-kompresa.php
-          grep -Fq 'cek-kompresa\.php' .htaccess
-          grep -Fq 'fix-kompresa\.php' .htaccess
+
+          # 3) fix-kompresa.php tidak boleh menghidupkan operasi destruktif/shell.
+          for pat in 'unlink(' 'rmdir(' 'shell_exec(' 'exec(' 'system('; do
+            if grep -Fq "$pat" fix-kompresa.php; then
+              echo "::error::fix-kompresa.php berisi pola terlarang: $pat"
+              ERR=1
+            fi
+          done
+
+          # 4) .htaccess wajib tetap menolak HTTP ke kedua skrip (defense-in-depth).
+          if ! grep -Fq 'cek-kompresa\.php' .htaccess || ! grep -Fq 'fix-kompresa\.php' .htaccess; then
+            echo "::error::.htaccess tidak lagi menolak akses ke skrip pemeliharaan"
+            ERR=1
+          fi
+
+          if [ "$ERR" -ne 0 ]; then
+            echo "MAINTENANCE_SECURITY_GUARDS_FAILED"
+            exit 1
+          fi
           echo "MAINTENANCE_SECURITY_GUARDS_OK"

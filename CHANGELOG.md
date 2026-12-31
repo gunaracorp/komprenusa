@@ -2,6 +2,27 @@
 
 Format: [Keep a Changelog 1.1.0](https://keepachangelog.com/id/1.1.0/) · SemVer 2.0.0 · zona waktu Asia/Jakarta.
 
+## [1.25.0] — 2027-01-01 (CENDRAWASIH EMAS)
+
+> **Rencana Induk Upgrade masuk ke roadmap + tes browser kini tersimpan di repo.** Tidak ada perubahan perilaku situs/storefront/admin dalam rilis ini (hanya versi, dokumen, alat uji, CI, dan pengecualian deploy).
+
+### Added
+- **`docs/UPGRADE-MASTER-PLAN.md`** — rencana induk 20 proyek GitHub yang cocok untuk shared hosting (GSAP, Swiper, PhotoSwipe, ECharts, Tabulator, Tom Select, Flatpickr, SortableJS, Leaflet, DOMPurify, Floating UI, Fuse.js, PhpSpreadsheet, PHPMailer, Dompdf, PHPUnit, PHPStan, Playwright, Lighthouse, OWASP ZAP): keputusan arsitektur (tanpa VPS/daemon/Redis; library lokal, load per halaman), pemetaan file, risiko, 6 fase, standar penerimaan. **Setiap klaim fakta diverifikasi terhadap repo** (65 path diperiksa — semuanya ada) dan diberi kolom status eksekusi. Ditautkan dari `docs/ROADMAP-99.md` (bagian baru) dan README (Roadmap).
+- **`tests/e2e/`** — uji browser Playwright kini tersimpan dan dapat dijalankan ulang (sebelumnya hanya di mesin pengembang, dan tidak tercakup di CI): `e2e.mjs` (133 pemeriksaan + log PHP wajib kosong), `bootstrap.php` (config SQLite → skema + seed → akun uji; **menolak berjalan bila `config.php` memakai MySQL** dan menolak lewat web), `seed.php`, `package.json` + lockfile (Playwright 1.57.0), README.
+- **`.github/workflows/e2e.yml`** — tiap push: PHP 8.2 + SQLite → smoke test → 133 pemeriksaan Playwright → `data/logs/app.log` harus kosong. Node.js hanya alat CI.
+
+### Changed
+- `.cpanel/deploy.sh`: rsync mengecualikan `tests/` — suite uji tidak pernah terpasang di hosting (jalur `cp` fallback tidak memuatnya).
+- `.gitignore`: `tests/e2e/node_modules/`.
+- Versi **1.25.0 «CENDRAWASIH EMAS»**; README (badge, 93 file PHP, peta kode, CI, pengujian, Roadmap, riwayat rilis, catatan kaki versi yang tertinggal di v1.9.7).
+
+### Fixed
+- Tes statistik hero menghitung "tahun berjalan" dengan zona waktu mesin pengujian → gagal semu saat pergantian tahun; kini mengikuti Asia/Jakarta (zona waktu aplikasi). Ditemukan saat menjalankan suite dari repo pada 31 Des 23:5x WIB.
+
+### Verification
+- Jalur CI disimulasikan lokal (PHP 8.2.32 statik, SQLite): `tests/e2e/bootstrap.php --fresh` (740 produk, 47 artikel, 2 akun uji, `app.log` 0 byte) → smoke 23/23 → `node tests/e2e/e2e.mjs` **133/133** → `app.log` 0 byte; `bash -n deploy.sh`, lint.yml lokal 7/7, `check_upload_access.php` OK; workflow e2e di GitHub Actions terlihat pada rilis ini (lihat tab Actions).
+- **Batas**: CI e2e memakai SQLite + `php -S` (mengabaikan `.htaccess`) — bukan pengganti verifikasi produksi (LiteSpeed/MySQL), lihat Fase 0. PHPUnit & PHPStan (Fase 1) belum dibuat.
+
 ## [1.24.3] — 2026-12-31 (KASUARI EMAS IV)
 
 > **Perbaikan penting — semua gambar hasil unggah admin 403 di storefront.** Akar masalahnya `data/.htaccess`: sejak v1.4.0 berkas itu menolak seluruh folder `data/` ("Require all denied"), padahal `data/uploads/` — tempat semua unggahan disimpan — ada di dalamnya. Perbaikan `chmod` sebelumnya (v1.22.0, v1.23.0) tidak berdampak karena izin file bukan penyebabnya. Bukti di produksi: 6 dari 482 gambar produk 403 — semuanya foto unggahan admin (produk Copeland ZR250KCE-TWD-522 20PK, `data/uploads/products/202612/…`); gambar bawaan dari `assets/` aman karena tidak lewat `data/`.

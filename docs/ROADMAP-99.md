@@ -193,3 +193,21 @@ Nomor di bawah adalah **gerbang dan sasaran desain**, bukan janji bahwa setiap a
 - [x] **J1. Surat Penawaran PDF** — nomor KN-PEN-YYYYMMDD-NNN, item dinamis, harga opsional ("sesuai kesepakatan"), masa berlaku, catatan, ttd. *(admin/penjualan + app/docs_pdf.php — live sejak v1.3.0)*
 - [x] **J2. Invoice PDF** — nomor KN-INV-…, referensi PO, grand total, instruksi bank dari Pengaturan, watermark DRAFT saat status draft. *(idem — live sejak v1.3.0)*
 - [x] **J3. Faktur Jalan (Surat Jalan) PDF** — nomor KN-SJ-…, blok pengirim/penerima, tanpa harga, ttd penerima & pengirim, kolom kondisi barang. *(idem — live sejak v1.3.0)*
+
+---
+
+## RENCANA INDUK UPGRADE 2027 — 20 proyek GitHub (lanjutan Roadmap-99)
+
+> Diterima sebagai roadmap resmi pada **1 Januari 2027 (v1.25.0 «CENDRAWASIH EMAS»)** atas permintaan pemilik. Dokumen lengkap: **[UPGRADE-MASTER-PLAN.md](UPGRADE-MASTER-PLAN.md)** — arsitektur tetap PHP 8.2 + MySQL di shared hosting, **tanpa VPS/daemon/Redis/Elasticsearch**, library browser disimpan lokal & dimuat per halaman, Node/Composer hanya alat dev & CI.
+
+| Fase | Proyek | Status 2027-01-01 |
+|---|---|---|
+| 0 — Kunci baseline & keamanan | smoke test, guard akses unggahan, deploy + rollback, staging | 🟡 Sebagian (smoke 23 cek, `check_upload_access.php`, deploy/rollback ada) |
+| 1 — Tes yang dapat diulang | PHPUnit, PHPStan, Playwright | 🟡 **Playwright ✅ v1.25.0** (`tests/e2e/` + workflow `e2e.yml`, 133 pemeriksaan) · PHPUnit & PHPStan ⬜ |
+| 2 — UX admin | Tabulator, Flatpickr, Tom Select, Floating UI | ⬜ |
+| 3 — Storefront | Swiper, PhotoSwipe, GSAP, Leaflet | ⬜ |
+| 4 — Excel, email, PDF | PhpSpreadsheet, PHPMailer, Dompdf | ⬜ |
+| 5 — Analitik & pencarian | ECharts, Fuse.js, DOMPurify | ⬜ |
+| 6 — Audit kualitas | Lighthouse, OWASP ZAP | ⬜ |
+
+Aturan: jangan memasang 20 proyek sekaligus; setiap penambahan library lewat staging → backup → tes penerimaan → deploy, dan dicatat di CHANGELOG + WORKLOG. Status tabel ini diperbarui di setiap rilis.

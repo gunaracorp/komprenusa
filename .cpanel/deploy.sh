@@ -120,6 +120,7 @@ if command -v rsync >/dev/null 2>&1; then
             --exclude='data/backup/' \
             --exclude='data/*.log' \
             --exclude='backups/' \
+            --exclude='tests/' \
             "$REPO/" "$DEST/"
     MODE="rsync"
 else

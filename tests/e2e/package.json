@@ -1,0 +1,14 @@
+{
+  "name": "kompresa-e2e",
+  "private": true,
+  "version": "1.25.0",
+  "description": "Uji browser end-to-end KOMPRESA CMS (Playwright) — alat pengembang/CI saja, bukan bagian situs",
+  "type": "module",
+  "scripts": {
+    "e2e": "node e2e.mjs",
+    "browser": "playwright install chromium"
+  },
+  "devDependencies": {
+    "playwright": "1.57.0"
+  }
+}

@@ -1,0 +1,80 @@
+# KOMPRESA CMS — Uji browser end-to-end di GitHub Actions (v1.25.0 «CENDRAWASIH EMAS»)
+# ---------------------------------------------------------------------------
+# Menjalankan CMS di PHP 8.2 + SQLite (BUKAN produksi), lalu:
+#   1) smoke test 23 cek · 2) 133 pemeriksaan Playwright (tests/e2e/e2e.mjs)
+#   3) data/logs/app.log wajib kosong.
+# Node.js/Playwright hanyalah alat CI — bukan syarat hosting (lihat docs/UPGRADE-MASTER-PLAN.md
+# bagian 1: "Keputusan arsitektur"). tests/ tidak ikut ke hosting (.cpanel/deploy.sh).
+name: E2E
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    name: Browser E2E (PHP 8.2 + SQLite)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.2
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo_sqlite, sqlite3, gd, mbstring, fileinfo, curl, openssl, zip, dom, simplexml, xml, ctype, iconv, tokenizer, exif
+          ini-values: memory_limit=512M, upload_max_filesize=64M, post_max_size=64M, date.timezone=Asia/Jakarta
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: tests/e2e/package-lock.json
+
+      - name: Pasang Playwright + Chromium
+        working-directory: tests/e2e
+        run: |
+          npm ci --no-fund --no-audit
+          npx playwright install --with-deps chromium
+
+      - name: Basis data uji (SQLite) + akun uji
+        run: php tests/e2e/bootstrap.php --fresh
+
+      - name: Server, smoke test, e2e
+        run: |
+          set -euo pipefail
+          php -d memory_limit=512M -S 127.0.0.1:8080 router.php > /tmp/php-server.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          for _ in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:8080/status.json > /dev/null 2>&1; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:8080/status.json
+          echo
+          php tools/smoke_test.php --base=http://127.0.0.1:8080
+          node tests/e2e/e2e.mjs
+          if [ -s data/logs/app.log ]; then
+            echo "::error::data/logs/app.log tidak kosong"
+            head -c 3000 data/logs/app.log
+            exit 1
+          fi
+          echo "log error PHP kosong — TIDAK ada error PHP selama smoke + e2e"
+
+      - name: Unggah log server
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: php-server-log
+          path: /tmp/php-server.log
+          if-no-files-found: ignore

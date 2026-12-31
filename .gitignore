@@ -20,3 +20,6 @@ Thumbs.db
 desktop.ini
 *.bak
 dev.log
+
+# dependensi uji e2e (dipasang lokal/CI, bukan aset situs)
+tests/e2e/node_modules/

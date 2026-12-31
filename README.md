@@ -8,7 +8,7 @@
 **PUSAT SPAREPART AC & KOMPRESOR AC**
 *« CMS PHP murni — ringan, elegan, animasi penuh, SEO penuh, 3 bahasa, jalan di shared hosting mana pun »*
 
-[![Versi](https://img.shields.io/badge/versi-v1.24.3_KASUARI_EMAS_IV-4f46e5?style=for-the-badge&labelColor=1e1b4b)](#-riwayat-rilis)
+[![Versi](https://img.shields.io/badge/versi-v1.25.0_CENDRAWASIH_EMAS-4f46e5?style=for-the-badge&labelColor=1e1b4b)](#-riwayat-rilis)
 [![PHP](https://img.shields.io/badge/PHP-8.2-777bb3?style=for-the-badge&logo=php&logoColor=white)](#persyaratan)
 [![MySQL](https://img.shields.io/badge/DB-MySQL__utf8mb4-4479a1?style=for-the-badge&logo=mysql&logoColor=white)](#-instalasi-5-menit)
 [![Bahasa](https://img.shields.io/badge/i18n-ID_·_EN_·_中文-e4002b?style=for-the-badge)](#-tiga-bahasa)
@@ -18,7 +18,7 @@
 
 **🌐 Situs resmi: [kompresornusa.web.id](https://kompresornusa.web.id) · 📍 Harco Glodok Lt.5 Blok F10, Jl. Hayam Wuruk, Jakarta Barat**
 
-`0 dependensi composer` · `0 build step wajib` · `0 biaya bulanan` · `91 file PHP` · `1 CSS + 1 JS` (storefront) + `1 CSS + 1 JS` konsol admin · `10 animasi @keyframes + 10 interaksi JS` · `Installer web 4 langkah`
+`0 dependensi composer` · `0 build step wajib` · `0 biaya bulanan` · `93 file PHP` · `1 CSS + 1 JS` (storefront) + `1 CSS + 1 JS` konsol admin · `10 animasi @keyframes + 10 interaksi JS` · `Installer web 4 langkah`
 
 **[🚀 Mulai](#-instalasi-5-menit) · [✨ Fitur](#-fitur-dari-hulu-ke-hilir) · [💬 Sistem WhatsApp](#-sistem-whatsapp-dari-hulu-ke-hilir) · [🎬 Animasi](#-animasi--interaksi-lengkap) · [🗺️ Peta Kode](#-peta-kode) · [🌍 Tiga Bahasa](#-tiga-bahasa) · [📈 SEO](#-seo-5-lapis) · [🛠️ Admin](#-admin-cms) · [📖 Tutorial](docs/TUTORIAL-LENGKAP.md) · [🚢 Deploy](#-devops-dari-git-ke-situs-live)**
 
@@ -48,7 +48,7 @@
 
 | Item | Nilai | Catatan |
 |---|---|---|
-| **PHP** | **8.2** — standar yang diuji & disarankan | 8.1/8.3 juga lolos; installer menolak < 8.0 secara keras (halaman 503 trilingual). **Seluruh repo di-lint `php -l` di PHP 8.2 — 91/91 file OK, tanpa fitur PHP 8.3+.** |
+| **PHP** | **8.2** — standar yang diuji & disarankan | 8.1/8.3 juga lolos; installer menolak < 8.0 secara keras (halaman 503 trilingual). **Seluruh repo di-lint `php -l` di PHP 8.2 — 93/93 file OK, tanpa fitur PHP 8.3+.** |
 | **Ekstensi PHP** | `pdo_mysql` *atau* `pdo_sqlite`, `mbstring`, `gd` (WebP aktif), `json` | Semua default di shared hosting umum; installer memeriksa di Langkah 1 |
 | **Database** | MySQL 5.7+ / MariaDB 10.3+ (`utf8mb4`) **atau SQLite** | SQLite = mode demo/dev tanpa server DB |
 | **Web server** | Apache + `mod_rewrite` (pretty URL) | Tanpa mod_rewrite pun jalan: mode kompatibilitas `/index.php/produk` |
@@ -238,7 +238,8 @@ komprenusa/
 ├── data/                   ← writable: uploads, logs, backup, sqlite (diblok .htaccess)
 │   └── seed/               ← 7 file JSON sumber kebenaran + manifest gambar + CSV siap-import 20K (seed/import/)
 ├── data/lists/             ← master list Excel (20.096 SKU v3.0) + dataset historis
-├── tools/                  ← minify · smoke_test · check_links · build-demo · build_splash · backup_cron · weekly_report
+├── tools/                  ← minify · smoke_test · check_links · check_upload_access · build-demo · build_splash · backup_cron · weekly_report
+├── tests/e2e/              ← uji browser Playwright 133 pemeriksaan (v1.25.0) — alat dev/CI, tidak ikut ke hosting
 └── docs/                   ← TUTORIAL-LENGKAP · DEPLOY-CPANEL · AUTODEPLOY · DOCKER · MYSQL · OPS · IMAGE-AUTOPILOT · GIT-PUSH · WORKLOG · ROADMAP-99 · openapi.yaml
 ```
 
@@ -390,7 +391,7 @@ flowchart LR
     LIVE -.->|masalah| RB["↩️ rollback.sh 1-klik"]
 ```
 
-- **CI**: `.github/workflows/lint.yml` — lint 91 file PHP di PHP 8.2 + guard regresi admin & akses unggahan tiap push; `.github/workflows/cpanel-deploy.yml` — autodeploy best-effort (WAF hosting bisa menantang UAPI GitHub — makanya ada **cron Tier 2** sebagai jalur utama, terbukti deploy ≤15 menit).
+- **CI**: `.github/workflows/lint.yml` — lint 93 file PHP di PHP 8.2 + guard regresi admin & akses unggahan tiap push; `.github/workflows/e2e.yml` — 133 pemeriksaan browser (Playwright) di PHP 8.2 + SQLite tiap push; `.github/workflows/cpanel-deploy.yml` — autodeploy best-effort (WAF hosting bisa menantang UAPI GitHub — makanya ada **cron Tier 2** sebagai jalur utama, terbukti deploy ≤15 menit).
 - **Health**: `GET /status.json` → `{"version":"1.16.0","codename":"BEO EMAS","database":"ok","php":"8.2.37"}`.
 - **Staging**: `deploy.sh --staging` → subdomain staging dengan `noindex` otomatis (#72).
 - **Rollback**: `rollback.sh` 1-klik ke rilis sebelumnya (#73).
@@ -400,15 +401,16 @@ flowchart LR
 
 ## 🧪 Pengujian
 
-- **Lint**: 91 file PHP di-lint `php -l` di **PHP 8.2** — semua OK; tanpa fitur PHP 8.3+ (scan `json_validate`, `#[\Override]`, dll bersih).
+- **Lint**: 93 file PHP di-lint `php -l` di **PHP 8.2** — semua OK; tanpa fitur PHP 8.3+ (scan `json_validate`, `#[\Override]`, dll bersih).
 - **Smoke test resmi**: 23 cek storefront/API (+1 "Gambar unggahan" bila situs memuat unggahan) di server `php -S router.php` (PHP 8.2 + SQLite) — semua 200/302 benar, log error bersih.
 - **QA visual**: beranda, katalog, detail produk, artikel, admin — di-screenshot desktop 1440px & mobile 390px dengan browser sungguhan.
 - **Uji interaksi WA**: headless — klik CTA WA produk → panel 2 akun terbuka, pesan produk asli tersalin ke kedua kontak (2 kontak resmi sejak v1.9.6).
 - **Uji v5 (headless, browser asli)**: upload 2 file galeri → tersimpan 2 gambar urut benar (fix token `{{upload:N}}`); draf otomatis → reload → panel "Pulihkan" mengembalikan seluruh field + urutan galeri; pencari global `?q=copeland` → 8 kandidat → klik → `/admin/produk/edit/{id}`; import 20.096 baris CSV → 2 detik, 0 ditolak; slug kapital → 301.
 - **CI**: `.github/workflows/lint.yml` menjalankan lint PHP 8.2 + JS/JSON + guard keamanan, storefront, **konsol admin**, dan **akses gambar unggahan** (`php tools/check_upload_access.php`) di setiap push.
 - **Uji konsol admin v1.24.0 (headless, browser asli)**: 108 pemeriksaan end-to-end — menu/rail/tema/aksen, alat kartu + persistensi, panel kanan, tugas via API (CSRF), palet ⌘K, Kanban seret-letakkan, kotak masuk, peran editor, ponsel 390px, tanpa-JavaScript, sapuan 37 rute admin — semua lolos, log error PHP kosong.
+- **Uji browser tersimpan di repo (v1.25.0)**: `tests/e2e/e2e.mjs` — 133 pemeriksaan Playwright (132 perilaku + 1: `data/logs/app.log` kosong) terhadap `php -S` + SQLite; dijalankan GitHub Actions (`e2e.yml`) pada setiap push: dasbor & Kesehatan Sistem, tema/aksen/rail, palet perintah, panel kanan, alat kartu, tugas via API (CSRF 419/422), Kotak Masuk, Kanban, peran editor, ponsel 390px, tanpa-JS, sapuan 37 rute admin, dan storefront (indeks kategori/merek, daftar isi artikel, statistik hero, 108 tautan beranda).
 - **Uji storefront v1.24.1–v1.24.3 (headless)**: total 132 pemeriksaan end-to-end — +24: indeks kategori (10 kartu) & merek (58 logo) dalam ID/EN/ZH, **seluruh 108 tautan internal beranda bukan 404/5xx**, daftar isi artikel = jumlah heading & anchor cocok, statistik hero (dengan JS dianimasikan ke nilai benar; tanpa-JS tampil utuh, HTML mentah memuat angka asli); smoke 23/23; log error PHP kosong.
-- Alat bantu: `tools/smoke_test.php` · `tools/check_links.php` · `cek-kompresa.php` (diagnosa mandiri) · `scripts/uptime_monitor.py` (monitor uptime).
+- Alat bantu: `tests/e2e/` (Playwright) · `tools/smoke_test.php` · `tools/check_links.php` · `tools/check_upload_access.php` · `cek-kompresa.php` (diagnosa mandiri) · `scripts/uptime_monitor.py` (monitor uptime).
 
 ---
 
@@ -433,6 +435,7 @@ Data & aset dipanen lalu diperluas terus-menerus: kini **739 produk ter-seed + m
 
 | Versi | Codename | Tanggal | Ringkasan |
 |---|---|---|---|
+| v1.25.0 | 🐦 **CENDRAWASIH EMAS** | 2027-01-01 | **Rencana Induk Upgrade + tes yang dapat diulang** — `docs/UPGRADE-MASTER-PLAN.md` (20 proyek, 6 fase, status diverifikasi) masuk ke roadmap; `tests/e2e/` (133 pemeriksaan Playwright, bootstrap & seed SQLite) + workflow `e2e.yml` tiap push; `tests/` tidak ikut ke hosting. |
 | v1.24.3 | 🦤 **KASUARI EMAS IV** | 2026-12-31 | **Perbaikan penting — semua gambar unggahan 403** — `data/.htaccess` menolak seluruh `data/` termasuk `data/uploads/` (sejak v1.4.0); kini allow-list gambar unggahan + `Require all granted` di folder unggahan, deploy menyalin `.htaccess` unggahan. **Kesehatan Sistem** kini memeriksa akses gambar unggahan; guard CI + smoke test ditambah. |
 | v1.24.2 | 🦤 **KASUARI EMAS III** | 2026-12-31 | **Perbaikan statistik hero beranda** — "Tahun Pengalaman" kini = tahun berjalan − tahun berdiri (dulu tampil "2.008" karena tahun diformat pemisah ribuan); angka statistik dirender server sehingga tanpa-JS/mesin pencari melihat nilai asli (dulu "0"), JS menganimasikan dari 0; e2e 130. |
 | v1.24.1 | 🦤 **KASUARI EMAS II** | 2026-12-31 | **Perbaikan storefront** — tautan menu "Kategori" & "Merek" yang 404 kini membuka halaman indeks kategori & merek (trilingual, masuk sitemap), daftar isi artikel yang tak pernah tampil diperbaiki; smoke 23 cek, e2e 124. Tanpa perubahan header/CSS/JS. |
@@ -486,6 +489,8 @@ Detail: [CHANGELOG.md](CHANGELOG.md) — format Keep a Changelog. Catatan kerja 
 
 Rencana lengkap ada di **[docs/ROADMAP-99.md](docs/ROADMAP-99.md)** — 10 fase × 99 langkah konkret (dengan status ✅/⬜ yang selalu diperbarui setiap rilis):
 
+**Lanjutan setelah Roadmap-99 — Rencana Induk Upgrade 2027** ([docs/UPGRADE-MASTER-PLAN.md](docs/UPGRADE-MASTER-PLAN.md), diterima 1 Januari 2027): 20 proyek GitHub yang cocok untuk shared hosting, 6 fase, tanpa VPS/daemon. Urutan yang disepakati: **Fase 1 tes yang dapat diulang** (✅ Playwright masuk repo di v1.25.0; PHPUnit & PHPStan berikutnya) → Fase 2 UX admin (Tabulator, Flatpickr, Tom Select) → Fase 3 storefront (Swiper, PhotoSwipe, GSAP terbatas) → Fase 4 (PhpSpreadsheet, PHPMailer, Dompdf bila perlu) → Fase 5–6 (ECharts, Lighthouse, ZAP). Jangan memasang 20 proyek sekaligus.
+
 | Fase | Fokus | Langkah |
 |---|---|---|
 | 1 | Fondasi & Keamanan (headers, rate-limit, backup cron, audit) | 1–10 |
@@ -526,7 +531,7 @@ Panduan lengkap: [docs/PANDUAN-DOCKER.md](docs/PANDUAN-DOCKER.md) · instalasi M
 
 <sub><b>KOMPRESA</b> · PUSAT SPAREPART AC & KOMPRESOR AC · Harco Glodok Lt.5 Blok F10, Jl. Hayam Wuruk, Jakarta Barat</sub><br>
 <sub>💬 <b>Tn. H. Gugun Gunara, S.E.</b> 0813-1651-6524 · <b>Mr. Aceng Kurnia</b> 0821-8211-060</sub><br>
-<sub><code>v1.9.7 «PERKUTUT EMAS»</code> · PHP 8.2 · dibangun dengan ❄️ dinginnya refrigeran & ⚡ hangatnya pelayanan, di Jakarta</sub>
+<sub><code>v1.25.0 «CENDRAWASIH EMAS»</code> · PHP 8.2 · dibangun dengan ❄️ dinginnya refrigeran & ⚡ hangatnya pelayanan, di Jakarta</sub>
 
 <a href="#atas">⬆ kembali ke atas</a>
 

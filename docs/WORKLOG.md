@@ -8,6 +8,26 @@
 
 ---
 
+## Sesi 2027-01-01 (XXV) — v1.25.0 «CENDRAWASIH EMAS»: Rencana Induk Upgrade masuk roadmap + e2e tersimpan di repo
+
+**Permintaan pemilik:** masukkan "KOMPRESA UPGRADE MASTER PLAN" (20 proyek GitHub, 6 fase) ke roadmap di GitHub, push & merge; sempurnakan.
+
+### Keputusan
+- Dokumen diterima sebagai tahap lanjutan ROADMAP-99 (yang sudah 87/99) — bukan menggantikannya. Setiap klaim fakta diverifikasi ke repo sebelum ditulis: 65 path file/folder diperiksa (semuanya ada; `data/backup/` dibuat saat runtime), lalu diberi **kolom status eksekusi** per fase.
+- Prioritas pertama dokumen itu sendiri ("tes yang dapat diulang, bukan animasi") langsung diwujudkan: suite e2e 133 pemeriksaan yang selama ini hanya ada di mesin pengembang dipindah ke `tests/e2e/` + workflow `e2e.yml`. 18 library lain **tidak** dipasang — dokumen sendiri melarang memasang 20 proyek sekaligus.
+- `tests/` tidak boleh sampai ke hosting → `deploy.sh` mengecualikannya; skrip PHP uji menolak dijalankan lewat web dan menolak menyentuh `config.php` MySQL.
+
+### Perubahan per file
+- `docs/UPGRADE-MASTER-PLAN.md` (baru) — dokumen rencana + anotasi status (Fase 0 🟡, Fase 1 🟡 dengan Playwright ✅, Fase 2–6 ⬜); `docs/ROADMAP-99.md` — bagian "Rencana Induk Upgrade 2027" + tabel status.
+- `tests/e2e/` (baru): `e2e.mjs` (133 pemeriksaan; header tak lagi bergantung path mesin: `E2E_BASE`, `PHP`, `E2E_SKIP_SEED`), `bootstrap.php`, `seed.php`, `package.json` + `package-lock.json` (Playwright 1.57.0), `README.md`.
+- `.github/workflows/e2e.yml` (baru) — setup-php 8.2 (pdo_sqlite, gd, mbstring, fileinfo…), setup-node 22 + cache npm, `npm ci`, Chromium, bootstrap `--fresh`, server + smoke + e2e dalam satu langkah, cek `app.log`.
+- `.cpanel/deploy.sh` (rsync: `--exclude='tests/'`), `.gitignore` (`tests/e2e/node_modules/`).
+- `app/bootstrap.php`, `VERSION` — 1.25.0 «CENDRAWASIH EMAS». `README.md` (badge, 93 file PHP, peta kode, CI, pengujian, Roadmap, baris rilis, catatan kaki v1.9.7 → v1.25.0). `CHANGELOG.md`.
+
+### Bukti (lokal, PHP 8.2.32 statik + SQLite)
+- Simulasi jalur CI: `bootstrap.php --fresh` → 740 produk · 10 kategori · 69 merek · 47 artikel · akun uji; `app.log` 0 byte (setelah output bootstrap ditunda ke setelah session_start — sebelumnya 3 peringatan "headers already sent" tercatat).
+- Smoke 23/23 · e2e 133/133 (setelah perbaikan zona waktu tes; sebelum 131/133) · `bash -n deploy.sh` · lint lokal 7/7 · `check_upload_access.php` OK · `e2e.yml` valid YAML.
+
 ## Sesi 2026-12-31 (XXIV) — v1.24.3 «KASUARI EMAS IV»: SEMUA gambar unggahan 403 (data/.htaccess)
 
 **Permintaan pemilik:** "tadi posting, tetap penyakitnya gambar tidak tampil padahal sudah diupload" — jangan sampai bug sebesar itu tak terlihat.

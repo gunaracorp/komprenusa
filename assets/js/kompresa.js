@@ -69,7 +69,7 @@
                 scrim.setAttribute('aria-hidden', open ? 'false' : 'true');
             }
             burger.setAttribute('aria-expanded', open ? 'true' : 'false');
-            burger.setAttribute('aria-label', open ? 'Tutup navigasi utama' : 'Buka navigasi utama');
+            burger.setAttribute('aria-label', open ? (burger.getAttribute('data-close-label') || 'Tutup navigasi utama') : (burger.getAttribute('data-open-label') || 'Buka navigasi utama'));
             document.body.classList.toggle('nav-locked', open);
 
             if (open) {
